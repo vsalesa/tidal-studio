@@ -58,7 +58,7 @@ Los ajustes (`config.json`) se quedan en local y nunca se suben, porque guardan 
 
 ![Plan de versiones de Maestro Core](diagrams/release-plan.es.png)
 
-Fuente: [diagrams/release-plan.es.puml](diagrams/release-plan.es.puml). Cada versión empieza solo cuando la anterior pasa su puerta. Quedan aparcados, hasta que las mediciones de la 0.26 digan otra cosa: TOON, embeddings, MCP/OpenAPI, el grafo paralelo y el analista por lotes.
+Fuente: [diagrams/release-plan.es.puml](diagrams/release-plan.es.puml). Cada versión empieza solo cuando la anterior pasa su puerta. Quedan aparcados, hasta que las mediciones de la 0.26 digan otra cosa: TOON, embeddings, MCP/OpenAPI, el grafo paralelo y el analista por lotes. Los embeddings tienen ahora una condición medible: ver la sección 9, punto 6.
 
 ## 7. El número de pistas es un ajuste (0.25.1)
 
@@ -69,3 +69,23 @@ Lo mismo para todos los demás topes: son `config.json → limits` (`server/limi
 ## 8. Estado de la numeración (26-11-2026)
 
 La 0.25.0 (datos a salvo) y los parches 0.25.1–0.25.3 (pistas configurables, límites, ajustes en vivo) ya están publicados. La numeración del plan no cambia: el siguiente hito es la 0.26 «Medir», publicada como 0.26.0 (`server/ledger.py`, `GET /api/ledger`, `data/executions/executions.db`). Las 0.27–0.31 siguen como en la sección 5.
+
+## 9. Mejoras de la auditoría RAG (02-12-2026)
+
+Victor pasó una lista de comprobación de arquitectura RAG (regla de complejidad mínima: cada pieza debe arreglar un fallo medido) sobre Maestro el 02-12-2026 y aprobó añadir sus mejoras al plan. No apareció ningún antipatrón grave: la búsqueda por palabras FTS5/BM25 con alias ES↔EN y secciones padre–hijo sigue siendo el núcleo. El objetivo es bajar el **coste** (tokens de Claude) a medida que crecen skills, memorias y casos, no solo la velocidad.
+
+| # | Mejora | Versión | Por qué |
+|---|---|---|---|
+| 2 | Ampliar `tests/fixtures/retrieval_gold.json` a ~100 consultas (≈15 % fuera de tema, y continuaciones como «ahora más lento»); añadir Recall@5 y MRR a `tools/knowledge_bench.py` | **0.27, primer paso** | Medir la búsqueda antes de cambiarla |
+| 5 | El ledger guarda los ids de secciones, memorias y casos que recibió cada respuesta | **0.27, primer paso** | Distinguir si falla la búsqueda o la generación |
+| 7 | Latencia p95 del camino parser + FTS5 en el ledger (objetivo < 50 ms) | **0.27, primer paso** | Que el camino de 0 tokens siga siendo rápido |
+| 1 | Puntuación mínima absoluta para las skills (calibrada con el banco); si nada la pasa, no se manda texto de skills | 0.27 | Hoy solo hay un corte relativo (≥ 25 % de la mejor), así que las coincidencias flojas también cuestan tokens |
+| 3 | Las fichas del Gateway (FAQ, plantillas de intención…) son un `kind` más dentro de las tablas de `knowledge_store`, no una tabla `gateway_fts` aparte | 0.27 | Un índice y una sola reconciliación |
+| 4 | Cabecera de contexto sin IA (skill · ruta de encabezados) en cada sección hija indexada | 0.27 | Mejores aciertos con consultas cortas en español, 0 ms al buscar |
+| 8 | Memorias y casos en su propio índice FTS5 privado, elegidos por parecido con el mensaje dentro de un presupuesto de tokens | 0.27 | Hoy `memory.relevant` manda las 12 más recientes por ámbito y `cases_for` compara palabras con los últimos 400: al crecer lo aprendido se pierden las antiguas útiles y las que no vienen al caso cuestan tokens |
+| 9 | Juntar memorias casi iguales antes de aprobarlas | 0.30 | Que la memoria no crezca de más al ir aprendiendo |
+| 6 | Búsqueda híbrida (BM25 + embeddings pequeños, RRF k = 60, ~65 % BM25) solo si el Recall@5 sobre paráfrasis no vistas baja de un umbral acordado; se vuelve a medir en cada puerta según crecen memorias y casos | aparcada, con condición medible | Complejidad mínima |
+
+Las puertas cambian: la 0.27 exige además un Recall@5 no peor que la 0.26 y más «% respondido sin LLM»; todas las siguientes vigilan los «tokens por respuesta aceptada» según crece el corpus.
+
+Descartado para esta app: reordenador cross-encoder (metería PyTorch en la app para 3–6 secciones), GraphRAG, ColPali, HyDE (rompe los términos exactos de Tidal), caché semántica de respuestas (la canción cambia en cada mensaje), compresión de contexto y reordenación de contexto largo (el contexto de skills ronda los 3k tokens) y bucles de agentes más allá del único `mas_skills` que ya existe.
