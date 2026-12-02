@@ -7,7 +7,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.23.0** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.29.0** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -718,13 +718,13 @@ a text summary with keys masked. Details in [Setting up the AI](#setting-up-the-
 
 Tidal Studio installs as a **native app** with everything inside (TidalCycles, SuperCollider, the sounds, Python): it
 opens in its own window with no Terminal, starts the sound engine in the background and stops it when you close it.
-Download the installer for your system (version 0.23.0; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
+Download the installer for your system (version 0.29.0; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | System | Download | Then |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.23.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.23.0/TidalStudio-0.23.0-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.23.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.23.0/TidalStudio-0.23.0-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.23.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.23.0/tidal-studio_0.23.0_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.29.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.29.0/TidalStudio-0.29.0-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.29.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.29.0/TidalStudio-0.29.0-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.29.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.29.0/tidal-studio_0.29.0_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
 
 ### Tidal Studio updates itself
 
@@ -1178,6 +1178,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.27.1** | **Drill-down in the Monitor.** The retrieval trace is now a connected flow of boxes (Parser → Context → Memories → Cases → Query analysis → Search & floor → Sections sent → Caches → LLM). Click a box for its detail; click a section for why it was picked: BM25 per message, song-context share, role/genre multipliers, matched terms, the text sent and its parent context. *Search & floor* lists what was found but dropped, with the reason. Also fixes memory/case edits of the same length not being reindexed. |
 | **0.27.2** | **Exact commands without the AI.** "Set the tempo to 100" and "remove track d3" (Spanish or English) are now applied locally with 0 AI calls, respecting locks, and can be undone like any change. This closes the 0.27 gate item that was missing ("exact commands use 0 Claude calls"). The Monitor gets a stacked bar of who answered the latest requests (exact command / local rules / LLM) and labels these rules. |
 | **0.28.0** | **Local gateway.** One intent contract (`speech_act`, `intents`, evidence, confidence) and one order of resolution, cheapest first: exact-command parser (0 cost), then an optional **local model** (Qwen2.5-1.5B through `llama-server`, bound to 127.0.0.1, lazy-loaded, unloaded when idle) and only then the normal skills + Claude flow. The local model only acts alone when there is a single exact command, confidence ≥ 0.8 and its evidence appears literally in your message; anything else, or a timeout, falls back to the normal flow. **Settings → Local model** has one on/off switch and a status panel (state, size, device, load time, last latency, speed, calls understood/failed/timed out); the Monitor gets a «Local model» box with the contract it produced. New `tools/intent_bench.py` + 40-case gold set (gate: 0 false executions, precision ≥ 99 %, p95 ≤ 3 s). The installer does not bundle the model yet: `packaging/common/fetch_localmodel.sh` downloads it with pinned SHA-256 once the hashes are pinned. |
+| **0.29.0** | **Hybrid capabilities.** Simple requests like “make a salsa bass in D minor”, “add a reggaeton beat” or “jazz chords” (8 genres, Spanish or English) are now **built locally** from genre templates, with 0 AI calls, respecting locks and free tracks, and undoable. If you add “more interesting”, the AI is called once with a tiny prompt to fill only **2 creative gaps** (a passing note and the ending); the host validates that only those gaps change and within ±12 semitones, and falls back to defaults if the AI fails. **Settings → Capabilities** shows how many were built per capability and the local / hybrid / default / blocked split; the Monitor gets a «Capability» box with genre, key, resolved parts, filled gaps and tokens. `tools/capability_bench.py`: 24/24 capability × genre requests complete locally (≥ 2,300 prompt tokens avoided each, a lower bound). The blind A/B listening gate is Victor's. |
 | **0.25.2** | Fixes: with more than 12 tracks set in Settings → Limits → Tracks, Maestro, the wizard, style recipes and shared links can now use them too (they were still stopping at d12), and the live highlighting in the Code view stays aligned with the code when you scroll (also in the Mac app). |
 | **0.25.1** | [How many tracks](#how-many-tracks-12-by-default-up-to-32): the number of tracks is a setting (Settings → Limits → Tracks, 12 by default, up to 64); the TidalCycles boot file and the SuperDirt orbits are generated from it, with what each extra track costs in CPU. [Every limit, configurable](#every-limit-configurable): the other 30 caps (Maestro context, file sizes, sound, songs, undo) in Settings → Limits, with their defaults and reset. |
 | **0.25.0** | [Your data, safe across updates](#your-data-safe-across-updates): your songs, memory and settings live in their own folder outside the program, a verified backup before every update with **Restore** in Settings → Storage, and every song also saved as files that bring «My projects» back if the window loses them. |

@@ -1,3 +1,14 @@
+## What's new in 0.29.0 / Novedades
+
+Bass, beat and chords built locally; the AI only fills the creative gaps.
+
+- **Ask in plain words**: “make a salsa bass in D minor”, “add a reggaeton beat”, “jazz chords”. 8 genres, Spanish or English. Built on your computer with 0 AI calls, respecting locked tracks, and undoable.
+- **Hybrid on demand**: add “more interesting” and the AI fills just two gaps (a passing note and the ending) with a tiny prompt; it can't change anything else, and if it fails the defaults are used.
+- **Settings → Capabilities** shows what was built locally vs hybrid; the Monitor shows the new «Capability» step.
+- **Screenshots**: every screenshot of the README and website is refreshed on every release now.
+
+**Español:** **Bajo, ritmo y acordes en local; la IA solo rellena los huecos creativos.** Pide «hazme un bajo de salsa en re menor», «pon un ritmo de reggaeton» o «acordes de jazz» (8 géneros, español o inglés): se construye en tu ordenador con 0 llamadas a la IA, respeta las pistas bloqueadas y se puede deshacer. Si añades «más interesante», la IA rellena solo dos huecos con un prompt mínimo; no puede cambiar nada más y, si falla, se usan los valores por defecto. **Ajustes → Capacidades** muestra lo construido en local frente a lo híbrido y el Monitor el nuevo paso «Capacidad». Y todas las capturas del README y de la web se actualizan en cada versión.
+
 ## What's new in 0.28.0 / Novedades
 
 Maestro understands you for free: a local gateway.

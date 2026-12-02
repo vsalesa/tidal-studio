@@ -1941,3 +1941,9 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .lmod-bars { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #2a2a33; }
 .lmod-seg.ok { background: #3fb950; } .lmod-seg.bad { background: #f85149; } .lmod-seg.warn { background: #d29922; } .lmod-seg.none { background: #2a2a33; }
 .lmod-legend .ok { color: #3fb950; } .lmod-legend .bad { color: #f85149; } .lmod-legend .warn { color: #d29922; }
+
+/* Capacidades (0.29) */
+.cap-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cap-card { display: grid; gap: 2px; border: 1px solid var(--line, #3a3a44); border-radius: 8px; padding: 8px; position: relative; }
+.cap-card small { opacity: .7; } .cap-n { position: absolute; top: 6px; right: 10px; font-weight: 700; font-size: 1.3em; }
+.lmod-seg.hyb { background: #a371f7; } .lmod-legend .hyb { color: #a371f7; }

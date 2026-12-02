@@ -38,6 +38,7 @@ import { planHTML, planContext, planEnabled, setPlanEnabled, newPlan, nextStep a
 import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js";
 import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
+import { renderCapabilities } from "./capabilities.js";
 import { parseTidalFile, metaLine, readMeta, EXTRA_HEADER, baseName } from "./tidalfile.js";
 import { initAppUpdate } from "./appupdate.js";
 import { openImport, importedSummary, INSPIRE_PROMPT, generatedSummary, GEN_AGAIN_CHIP, GEN_SONG_CHIP, GEN_SONG_PROMPT, rememberMidi, hasLastMidi } from "./importsong.js";
@@ -3735,6 +3736,7 @@ async function openSettings() {
   $("#tracks-count").value = c.tracks?.count || maxTracks(); tracksCpuHint();
   renderLimits($("#limits-settings"), api);
   renderLocalModel($("#lmod-settings"), api);
+  renderCapabilities($("#cap-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();
 }

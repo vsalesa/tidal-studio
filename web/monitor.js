@@ -182,6 +182,8 @@ function flowNodes(steps) {
   const sk = f("skills"), mem = f("memories"), cs = f("cases"), ca = steps.filter((t) => t.kind === "cache"), llm = f("llm"), pa = f("parser"), cx = f("context");
   const out = [];
   if (pa) out.push({ key: "parser", cls: pa.matched ? "mn-hit" : "mn-pass", t: L("Analizador", "Parser"), s: pa.matched ? `${L("regla", "rule")} ${pa.rule || ""}` : L("ninguna regla", "no rule matched") });
+  const cp = f("capability");
+  if (cp) out.push({ key: "capability", cls: cp.status === "blocked" ? "mn-skip" : "mn-hit", t: L("Capacidad", "Capability"), s: `${cp.capability} · ${cp.genre} · ${cp.llm ? `${cp.tokens_used} tok` : L("0 tokens", "0 tokens")}` });
   const gw = f("gateway");
   if (gw) out.push({ key: "gateway", cls: gw.accepted ? "mn-hit" : "mn-skip", t: L("Modelo local", "Local model"), s: gw.accepted ? `${(gw.contract?.intents?.[0]?.type) || "ok"} · ${gw.ms ?? "?"} ms` : (gw.error ? L("no disponible", "unavailable") : L("pasa al flujo normal", "falls back to the normal flow")) });
   if (cx) out.push({ key: "context", cls: "mn-pass", t: L("Contexto", "Context"), s: `${cx.tracks ?? "?"} ${L("pistas", "tracks")}${cx.bpm ? ` · ${cx.bpm} bpm` : ""}` });
@@ -213,6 +215,14 @@ function flowDetail(key, steps, st) {
   const sk = f("skills");
   const tbl = (head, rows) => `<table class="mn-tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
   if (key === "parser") { const t = f("parser"); return `<p>${t.matched ? `${L("Regla", "Rule")} <code>${esc(t.rule)}</code> · ${L("fuente", "source")} ${esc(t.source || "")} · ${L("confianza", "confidence")} ${t.conf ?? "—"} · ${t.hits ?? 0} ${L("resultados", "results")}` : esc(t.reason || L("ninguna regla local encaja: sigue hacia las capas siguientes", "no local rule matched: it moves on to the next layers"))}</p>`; }
+  if (key === "capability") {
+    const c = f("capability"), ST = { complete: L("completa en local", "complete, local"), partial: L("parcial", "partial"), "partial-defaults": L("huecos con valores por defecto", "gaps with default values"), blocked: L("bloqueada", "blocked") };
+    const slots = (c.slots ? Object.entries(c.slots).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${(c.filled || []).includes(k) ? "IA" : L("por defecto", "default")}</td><td>${v > 0 ? "+" : ""}${v}</td></tr>`) : []);
+    return `<ul class="mn-info"><li><b>${L("Capacidad", "Capability")}</b> ${esc(c.capability)}</li><li><b>${L("Género", "Genre")}</b> ${esc(c.genre)}</li><li><b>${L("Tonalidad", "Key")}</b> ${esc(c.key)}</li><li><b>${L("Estado", "Status")}</b> ${esc(ST[c.status] || c.status)}</li><li><b>${L("Pistas", "Tracks")}</b> ${esc((c.tracks || []).join(", ") || "—")}</li><li><b>${L("IA", "AI")}</b> ${c.llm ? `${c.tokens_in} → ${c.tokens_out} tok` : L("no usada", "not used")}</li></ul>
+      <p>${(c.resolved || []).map((x) => `<span class="mn-pill">✓ ${esc(x)}</span>`).join("")}${(c.unresolved || []).map((x) => `<span class="mn-pill">… ${esc(x)}</span>`).join("")}</p>` +
+      (slots.length ? tbl([L("Hueco", "Slot"), L("Lo escribió", "Written by"), L("Semitonos", "Semitones")], slots) : "") +
+      `<p class="hint">${L("El anfitrión es dueño del resultado: la IA solo puede cambiar los huecos pedidos y dentro de ±12 semitonos.", "The host owns the result: the AI can only change the requested gaps, within ±12 semitones.")}</p>${c.reason ? `<p>${esc(c.reason)}</p>` : ""}`;
+  }
   if (key === "gateway") {
     const g = f("gateway"), c = g.contract, it = (c && c.intents && c.intents[0]) || null;
     return `<ul class="mn-info"><li><b>${L("Modelo", "Model")}</b> ${esc(g.model || "—")}</li><li><b>${L("Tiempo", "Time")}</b> ${g.ms ?? "—"} ms</li><li><b>${L("Resultado", "Result")}</b> ${g.accepted ? "✓ " + L("ejecutado en local, sin LLM", "run locally, no LLM") : "✗ " + esc(g.error || g.reason || "")}</li></ul>` +
