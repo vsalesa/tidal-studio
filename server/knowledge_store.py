@@ -24,7 +24,7 @@ import unicodedata
 
 import knowledge_parse as kparse
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2   # 2 (0.27): cabecera de contexto en lo indexado
 _LOCK = threading.RLock()
 _STATE = {"path": None, "db": None, "fts": None, "error": "", "checked": 0.0, "last": {}}
 RECONCILE_EVERY = 3.0     # segundos entre comprobaciones de los archivos (stat de cada .md: unos milisegundos)
@@ -405,7 +405,8 @@ def _index_file(db, fid, sid, rel, text, gen, skip, src, aliases):
             al.append(src.get("description") or "")
             al.append(src.get("name") or "")
         db.execute("INSERT INTO knowledge_fts(rowid, heading, aliases, body) VALUES (?,?,?,?)",
-                   (sec_id, path + " " + rel.replace("/", " ").replace(".md", ""), " ".join(al), own))
+                   (sec_id, ((src.get("name") or "") + " · " if src.get("name") else "") + path + " " + rel.replace("/", " ").replace(".md", ""),
+                    " ".join(al), own))   # 0.27: cabecera de contexto «skill · ruta de títulos» en lo indexado (sin IA)
         n += 1
     return n
 
@@ -553,6 +554,18 @@ def read_section(sec):
         _STATE["checked"] = 0.0
         return None
     return text
+
+
+def indexed_count():
+    """Secciones activas del índice (BM25 depende de este tamaño: con pocas, las puntuaciones salen más bajas)."""
+    with _LOCK:
+        db = _open()
+        if db is None:
+            return 0
+        try:
+            return int(db.execute("SELECT COUNT(*) FROM knowledge_sections WHERE enabled = 1").fetchone()[0])
+        except sqlite3.Error:
+            return 0
 
 
 def status():

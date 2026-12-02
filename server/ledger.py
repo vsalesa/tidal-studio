@@ -17,7 +17,8 @@ DAYS = 365
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS executions(
   id TEXT PRIMARY KEY, ts REAL NOT NULL, version TEXT, text TEXT, answered_by TEXT, total_ms INTEGER,
-  llm_calls INTEGER, tokens_in INTEGER, tokens_out INTEGER, tokens_cached INTEGER, provider TEXT, layers TEXT);
+  llm_calls INTEGER, tokens_in INTEGER, tokens_out INTEGER, tokens_cached INTEGER, provider TEXT, layers TEXT,
+  steps TEXT, local_ms INTEGER);
 CREATE INDEX IF NOT EXISTS ex_ts ON executions(ts);
 CREATE INDEX IF NOT EXISTS ex_version ON executions(version);
 """
@@ -36,6 +37,11 @@ class Ledger:
         self.lock = threading.Lock()
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
+        cols = [r[1] for r in self.db.execute("PRAGMA table_info(executions)")]
+        for c, t in (("steps", "TEXT"), ("local_ms", "INTEGER")):   # bases de la 0.26
+            if c not in cols:
+                self.db.execute(f"ALTER TABLE executions ADD COLUMN {c} {t}")
+        self.db.commit()
 
     def record(self, req):
         """Guarda una petición terminada (router.Request). Nunca rompe el chat."""
@@ -47,11 +53,14 @@ class Ledger:
             tin = sum(x.get("tokens_in") or 0 for x in lay.values()) if used else None
             tout = sum(x.get("tokens_out") or 0 for x in lay.values()) if used else None
             cached = sum(x.get("cached") or 0 for x in lay.values()) if used else None
+            # camino local = todo menos la IA (analizador, reglas, índices y búsqueda FTS5): objetivo p95 < 50 ms
+            local = sum(int(v.get("ms") or 0) for k, v in lay.items() if k != "llm")
             with self.lock, self.db:
-                self.db.execute("INSERT OR REPLACE INTO executions VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                self.db.execute("INSERT OR REPLACE INTO executions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                 (pub["id"], pub["t"], self.version, pub["text"], pub["answered_by"] or ("llm" if used else ""),
                                  pub["total_ms"], int(llm.get("calls") or (1 if used else 0)), tin, tout, cached,
-                                 llm.get("note") or None, json.dumps(lay, ensure_ascii=False)))
+                                 llm.get("note") or None, json.dumps(lay, ensure_ascii=False),
+                                 json.dumps(pub.get("steps") or [], ensure_ascii=False), local))
         except Exception as e:  # noqa: BLE001
             print(f"[ledger] {e}")
 
@@ -71,14 +80,33 @@ class Ledger:
         with self.lock:
             return [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
 
+    def get(self, rid):
+        """Una petición completa (capas y rastro de recuperación) para el detalle del histórico."""
+        with self.lock:
+            r = self.db.execute("SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,"
+                                "layers,steps,local_ms FROM executions WHERE id=?", (str(rid),)).fetchone()
+        if not r:
+            return None
+        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider",
+                "layers", "steps", "local_ms"]
+        out = dict(zip(cols, r))
+        for k in ("layers", "steps"):
+            try:
+                out[k] = json.loads(out[k]) if out[k] else ({} if k == "layers" else [])
+            except ValueError:
+                out[k] = {} if k == "layers" else []
+        return out
+
     def baseline(self):
         """Línea base por versión: respuestas, % sin IA, llamadas y tokens por respuesta, latencia p50/p95."""
         with self.lock:
-            rows = self.db.execute("SELECT version,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached "
+            rows = self.db.execute("SELECT version,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,local_ms "
                                    "FROM executions ORDER BY ts").fetchall()
-        by = {}
-        for v, ans, ms, calls, tin, tout, cached in rows:
+        by, loc = {}, {}
+        for v, ans, ms, calls, tin, tout, cached, lms in rows:
             by.setdefault(v or "?", []).append((ans, ms or 0, calls or 0, tin, tout, cached))
+            if lms is not None:
+                loc.setdefault(v or "?", []).append(lms)
         out = []
         for v, rs in by.items():
             n = len(rs)
@@ -90,5 +118,6 @@ class Ledger:
                         "llm_calls": sum(r[2] for r in rs), "calls_per_request": round(sum(r[2] for r in rs) / n, 3),
                         "tokens_total": sum(toks), "tokens_per_llm_request": round(sum(toks) / len(toks)) if toks else None,
                         "tokens_cached": sum(r[5] or 0 for r in with_llm),
-                        "ms_p50": _pct(ms, 0.5), "ms_p95": _pct(ms, 0.95)})
+                        "ms_p50": _pct(ms, 0.5), "ms_p95": _pct(ms, 0.95),
+                        "local_ms_p95": _pct(sorted(loc.get(v, [])), 0.95)})
         return out

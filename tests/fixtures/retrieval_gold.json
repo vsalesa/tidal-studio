@@ -1,5 +1,5 @@
 {
- "_about": "Corpus de recuperación de la 0.21 (frozen 2026-11-25, antes de ajustar pesos). 60 consultas ES/EN/mezcla sobre las skills incluidas. need: lista de requisitos; cada requisito se cumple si ALGUNA alternativa «skill|archivo|título» aparece entre las secciones enviadas. forbid: skills o «skill|archivo» que no deben enviarse (apagadas, letra en tareas instrumentales). critical: un fallo aquí es una regla o excepción que falta y bloquea la versión. need_ctx (añadido tras la primera medición, antes de ajustar nada del padre–hijo): excepciones y advertencias de la MISMA sección que deben acompañar al hijo; mide lo que el modo solo-hijos pierde.",
+ "_about": "Corpus de recuperación de la 0.21 (frozen 2026-11-25, antes de ajustar pesos). 60 consultas ES/EN/mezcla sobre las skills incluidas. need: lista de requisitos; cada requisito se cumple si ALGUNA alternativa «skill|archivo|título» aparece entre las secciones enviadas. forbid: skills o «skill|archivo» que no deben enviarse (apagadas, letra en tareas instrumentales). critical: un fallo aquí es una regla o excepción que falta y bloquea la versión. need_ctx (añadido tras la primera medición, antes de ajustar nada del padre–hijo): excepciones y advertencias de la MISMA sección que deben acompañar al hijo; mide lo que el modo solo-hijos pierde. 0.27: ampliado a ~100 consultas (+16 de dominio, +15 fuera de dominio y +7 de seguimiento «ahora más lento»; ood=true: no debe enviarse texto de skills).",
  "queries": [
   {
    "id": "hook-es-1",
@@ -769,6 +769,353 @@
     "music-evaluate",
     "music-compose"
    ]
+  },
+  {
+   "id": "contrast-es",
+   "q": "el estribillo necesita más contraste con la estrofa",
+   "need": [
+    [
+     "music-composition|popular-song-forms",
+     "music-composition|narrative-and-transitions",
+     "music-composition|energy-and-dynamics"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "bridge-en",
+   "q": "make the bridge feel like a real departure from the chorus",
+   "need": [
+    [
+     "music-composition|popular-song-forms|Bridge",
+     "music-composition|narrative-and-transitions"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "trapbass-en",
+   "q": "a sub bass that follows the kick in a trap beat",
+   "need": [
+    [
+     "music-composition|hip-hop-rnb",
+     "music-composition|instrument-idiom/bass"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "pad-es",
+   "q": "acordes de séptima mayor y novena para un colchón suave",
+   "need": [
+    [
+     "music-composition|jazz-voicings",
+     "music-composition|voicing-and-texture",
+     "music-composition|chord-construction"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "countermel-en",
+   "q": "how do I write a countermelody under the lead",
+   "need": [
+    [
+     "music-composition|counterpoint"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "breakdown-es",
+   "q": "cómo hago un breakdown en un tema de house",
+   "need": [
+    [
+     "music-composition|narrative-and-transitions",
+     "music-composition|electronic-edm",
+     "music-composition|popular-song-forms"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "snareroll-en",
+   "q": "snare roll before the drop",
+   "need": [
+    [
+     "music-composition|drums-percussion",
+     "music-composition|narrative-and-transitions",
+     "arrangement-advisor|SKILL.md"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "pentatonic-es",
+   "q": "melodía pentatónica para un solo de guitarra",
+   "need": [
+    [
+     "music-composition|melodic-construction",
+     "melody-writer|SKILL.md",
+     "music-composition|pitch-intervals-scales",
+     "music-composition|instrument-idiom/guitar"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "muddy-es",
+   "q": "mi mezcla suena embarrada en los graves",
+   "need": [
+    [
+     "music-composition|arrangement-for-mix",
+     "music-composition|instrument-idiom/bass",
+     "music-evaluate|"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "meter-es",
+   "q": "cambia a un compás de 5/4 en el puente",
+   "need": [
+    [
+     "music-composition|odd-meters-polyrhythm",
+     "music-composition|rhythm-meter"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "ghost-en",
+   "q": "ghost notes on the snare for a funk groove",
+   "need": [
+    [
+     "music-composition|drums-percussion",
+     "music-composition|groove-and-feel"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "iivmin-en",
+   "q": "ii V i in a minor key, what chords",
+   "need": [
+    [
+     "music-composition|jazz-harmony",
+     "music-composition|functional-harmony",
+     "music-composition|progressions-catalog"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "horns-en",
+   "q": "punchy unison horn stabs",
+   "need": [
+    [
+     "music-composition|instrument-idiom/brass"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "dynamics-es",
+   "q": "haz la estrofa más suave y el estribillo más grande",
+   "need": [
+    [
+     "music-composition|energy-and-dynamics",
+     "music-composition|arrangement-density",
+     "arrangement-advisor|SKILL.md",
+     "music-composition|narrative-and-transitions"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "amapiano-en",
+   "q": "amapiano log drum bassline",
+   "need": [
+    [
+     "music-composition|afrobeats-and-amapiano"
+    ]
+   ],
+   "forbid": [],
+   "genre": "afrobeat"
+  },
+  {
+   "id": "lofi-es",
+   "q": "un beat lofi relajado con acordes de jazz",
+   "need": [
+    [
+     "music-composition|hip-hop-rnb",
+     "music-composition|jazz-styles",
+     "music-composition|jazz-voicings",
+     "music-composition|groove-and-feel"
+    ]
+   ],
+   "forbid": []
+  },
+  {
+   "id": "ood-capital",
+   "q": "cuál es la capital de Francia",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-recipe",
+   "q": "dame una receta de tortilla de patatas",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-weather",
+   "q": "what's the weather like in Madrid",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-thanks",
+   "q": "gracias, perfecto",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-joke",
+   "q": "cuéntame un chiste",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-python",
+   "q": "write a python function to sort a list",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-price",
+   "q": "how much does the app cost",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-bye",
+   "q": "hasta luego",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-match",
+   "q": "¿quién ganó el partido de ayer?",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-translate",
+   "q": "translate 'good morning' to german",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-ok",
+   "q": "vale, hazlo",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-lang",
+   "q": "cambia el idioma de la app a inglés",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-save",
+   "q": "guarda la canción",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-who",
+   "q": "quién eres y qué puedes hacer",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "ood-help",
+   "q": "how do I connect my midi keyboard",
+   "need": [],
+   "forbid": [],
+   "ood": true
+  },
+  {
+   "id": "fu-slow",
+   "q": "ahora más lento",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-loud",
+   "q": "un poco más fuerte",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-bpm",
+   "q": "cambia el bpm a 90",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-more-en",
+   "q": "now a bit faster please",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-undo",
+   "q": "deshaz lo último",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-mute",
+   "q": "silencia la pista d3",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
+  },
+  {
+   "id": "fu-again",
+   "q": "otra vez, igual pero con otro sonido",
+   "need": [],
+   "forbid": [],
+   "ood": true,
+   "followup": true
   }
  ]
 }

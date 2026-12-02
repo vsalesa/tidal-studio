@@ -13,6 +13,7 @@ Para cada mensaje:
      Maestro puede pedirlo con «mas_skills» (una vez).
 Devuelve el texto para el prompt y una traza por sección (de dónde sale, líneas, por qué).
 """
+import math
 import os
 import re
 
@@ -25,6 +26,8 @@ _ALIASES = {"mtime": None, "data": {}}
 
 BUDGET_SIMPLE = 2000      # tokens estimados de skills para una petición sencilla
 BUDGET_MULTI = 3500       # … para componer/arreglar varias pistas a la vez
+ABS_FLOOR = 10.0          # 0.27: si NINGUNA sección llega a esta puntuación absoluta (calibrada con tools/knowledge_bench.py), no se envía texto de skills
+REF_SECTIONS = 2700       # tamaño del índice con el que se calibró ABS_FLOOR (las skills incluidas); con menos, el suelo baja en proporción
 PARENT_MAX = 1400         # caracteres del texto propio del padre que van enteros; si es más largo, sus reglas
 HEAD_MAX = 1200           # introducción de cada skill
 MIN_PER_SKILL = 700       # tokens mínimos por skill cargada
@@ -111,7 +114,10 @@ def analyze(query, extra="", genre=""):
     c = [t for g in gc for t in g if t not in q][:30]
     lyrics = bool({"lyrics"} & tasks) or "vocal" in roles
     multi = len(roles & set(al.get("roles_multi") or [])) >= 2 or bool({"compose", "arrange"} & tasks)
-    return {"q": q, "c": c, "gq": gq, "gc": gc, "genres": genres, "roles": roles, "tasks": tasks, "lyrics": lyrics, "multi": multi}
+    # ¿Hay vocabulario musical en el mensaje? (género, papel, tarea o una palabra del vocabulario ES↔EN)
+    ws = set(_words(query))
+    domain = bool(genres or roles or tasks or any(w in expand or any(w.startswith(k) and len(k) >= 4 for k in expand) for w in ws))
+    return {"domain": domain, "q": q, "c": c, "gq": gq, "gc": gc, "genres": genres, "roles": roles, "tasks": tasks, "lyrics": lyrics, "multi": multi}
 
 
 def _grouped(groups, sid):
@@ -245,9 +251,15 @@ def build(skill_entries, a, child_only=False, budget=None):
     tagcache = {}
     scored = [(e, _score_sections(e[1], a, tagcache)) for e in skill_entries]
     gtop = max((max(sc.values()) for _, sc in scored if sc), default=0)
+    n_idx = ks.indexed_count()
+    # BM25 puntúa más bajo en un índice pequeño: el suelo se escala con ln(tamaño) para no tirar coincidencias buenas
+    floor_abs = ABS_FLOOR * min(1.0, math.log(max(n_idx, 2)) / math.log(REF_SECTIONS))
+    # Coincidencias flojas («gracias», «cuál es la capital…»): solo las skills fijadas. El suelo solo corta si, además, el
+    # mensaje no trae vocabulario musical: «tumbao» o «snare» puntúan poco por ser una sola palabra, pero son música.
+    weak = gtop < floor_abs and not a.get("domain", True)
     for (s, sid, sc, pinned), scores in scored:
         allsecs = ks.source_sections(sid)
-        if not allsecs:
+        if not allsecs or (weak and not pinned):
             continue
         by_id = {x["section_id"]: x for x in allsecs}
         intro = next((x for x in allsecs if x["rel_path"] == "SKILL.md" and x["ordinal"] == 0 and x["enabled"]), None)
@@ -340,7 +352,7 @@ def build(skill_entries, a, child_only=False, budget=None):
                        "pinned": pinned, "score": sc, "tokens": ks.estimate_tokens(body), "trace": trace})
     meta = {"engine": "fts5", "child_only": child_only, "budget_tokens": budget, "tokens_est": used_tok,
             "generation": ks.generation(), "genres": sorted(a["genres"]), "roles": sorted(a["roles"]),
-            "tasks": sorted(a["tasks"]), "multi": a["multi"]}
+            "tasks": sorted(a["tasks"]), "multi": a["multi"], "top_score": round(gtop, 2), "abs_floor": round(floor_abs, 2), "below_floor": weak}
     return parts, loaded, meta
 
 

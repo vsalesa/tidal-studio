@@ -30,6 +30,7 @@ from assistant import (build_messages, DETAIL_LEVELS, parse_reply, build_explain
                        build_brainstorm, parse_brainstorm, with_lang, build_fix, parse_fix,
                        variants_on, fetch_on, plan_on, plan_step)  # noqa: E402
 import fetcher  # noqa: E402
+import mcache  # noqa: E402
 import github  # noqa: E402
 import skills as skillset  # noqa: E402
 import knowledge_store as kstore  # noqa: E402
@@ -895,6 +896,7 @@ class Handler(SimpleHTTPRequestHandler):
             if command:
                 msgs = [dict(m, content=expanded) if m is last_user else m for m in msgs]
         tr = Trace(str(data.get("trace") or "")[:64], data.get("lang"))
+        mc0 = dict(mcache.STATS)   # 0.27: aciertos de la caché de búsquedas web durante esta petición
         tracks = [t for t in sess.get("tracks") or [] if isinstance(t, dict)]
         sess["max_opciones"] = rcfg["max_candidates"]
         last = next((m.get("content", "") for m in reversed(msgs) if m.get("role") == "user"), "")
@@ -962,8 +964,13 @@ class Handler(SimpleHTTPRequestHandler):
         if MEMORY:
             try:
                 mctx = sess.get("_memory_ctx") or memory_ctx(sess)
-                mems = MEMORY.relevant(mctx["song_id"], mctx["course"], mctx["genre"])
+                mems = MEMORY.relevant(mctx["song_id"], mctx["course"], mctx["genre"], text=last)
                 cases = MEMORY.cases_for(last, mctx["genre"])
+                req.note("memories", sent=[{"id": m["id"], "scope": m["scope"], "why": m.get("_why"), "score": m.get("_score"),
+                                            "text": router.preview(m["text"], 70)} for m in mems],
+                         budget_tokens=memorymod.BUDGET_TOKENS)
+                req.note("cases", sent=[{"id": c["id"], "title": router.preview(c.get("title") or c["problem"], 70), "score": c.get("_score")}
+                                        for c in cases])
                 est = sess.get("estilo") if isinstance(sess.get("estilo"), dict) else {}
                 style = MEMORY.style(str(est.get("id") or "")) if est.get("id") else None
                 sess["memoria"] = memorymod.maestro_text(mems, cases, style, str(est.get("modo") or ""))
@@ -1000,6 +1007,15 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             stext, sk = "", None
             req.end("skills", "off")
+        if sk:   # lo que se envió (con su puntuación) y por qué no se envió nada
+            km = sk[3] or {}
+            req.note("skills", sent=[{"id": t["id"], "skill": x["name"], "file": t["file"], "heading": t["heading"],
+                                      "lines": t["lines"], "score": t["score"], "tokens": t.get("tokens")}
+                                     for x in sk[1] for t in x.get("trace") or []],
+                     top_score=km.get("top_score"), floor=km.get("abs_floor"), below_floor=km.get("below_floor"),
+                     tokens_est=km.get("tokens_est"))
+        elif rcfg["layers"]["skills"]:
+            req.note("skills", sent=[], below_floor=True, reason="no skill matched")
         system = [with_lang(system, data.get("lang")), stext]
         if sk:
             active, loaded = sk[0], sk[1]
@@ -1092,6 +1108,18 @@ class Handler(SimpleHTTPRequestHandler):
         finally:
             llmmod.set_cancel(None)
             tr.finish()
+            try:
+                lyr = req.layers.get("llm") or {}
+                hits_, miss_ = mcache.STATS["hits"] - mc0["hits"], mcache.STATS["misses"] - mc0["misses"]
+                if hits_ or miss_:
+                    req.note("cache", name="web lookups", hits=hits_, misses=miss_)
+                if lyr.get("calls"):
+                    cached_ = int(lyr.get("cached") or 0)
+                    req.note("llm", calls=lyr["calls"], tokens_in=lyr.get("tokens_in"), tokens_out=lyr.get("tokens_out"),
+                             prompt_cache_reused=cached_, prompt_cache_new=max(0, int(lyr.get("tokens_in") or 0) - cached_),
+                             asked_more=[g for x in (sk[1] if sk else []) for g in x.get("asked", [])] or None)
+            except Exception:  # noqa: BLE001  el rastro nunca rompe el chat
+                pass
         if sess.get("_noted"):
             reply["memoria_nueva"] = sess["_noted"]
         apply_style_saves(reply, sess, data.get("lang") == "en")
@@ -1723,6 +1751,8 @@ class Handler(SimpleHTTPRequestHandler):
                 q = parse_qs(urlparse(self.path).query)
                 if not LEDGER:
                     return self._json({"baseline": [], "recent": []})
+                if q.get("id"):
+                    return self._json(LEDGER.get(q["id"][0]) or {})
                 try:
                     n = int(q.get("limit", ["100"])[0])
                 except ValueError:

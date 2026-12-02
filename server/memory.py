@@ -36,6 +36,8 @@ SCOPE_NAME = {"song": ("esta canción", "this song"), "course": ("este curso", "
 STATUS = ("pending", "approved", "rejected")
 STYLE_VERSION = 1
 MAX_TEXT = 300
+BUDGET_TOKENS = 450     # 0.27: tokens estimados de memorias que se envían por mensaje (límite ajustable)
+MIN_RECENT = 3          # sin coincidencias con el mensaje, se envían al menos las más recientes (hasta este número)
 
 
 def _now():
@@ -393,15 +395,83 @@ class Store:
             self._log("memory", mid, "delete", by, before, None)
         self._changed()
 
-    def relevant(self, song_id="", course="", genre="", limit=12):
-        """Las memorias aprobadas que valen para lo que se está haciendo: las más concretas primero."""
+    # ------------------------------------------------------------ índice privado FTS5 (0.27)
+    # Memorias aprobadas y casos tienen SU índice, aparte del de las skills (nunca se mezcla con texto que se comparte).
+    # Se rehace solo cuando cambia algo (huella barata), así que ninguna ruta de escritura tiene que acordarse de él.
+    def _rag_sync(self):
+        try:
+            with self.lock:
+                fp = "|".join(str(x) for x in (
+                    *self.db.execute("SELECT COUNT(*), COALESCE(MAX(updated),0), COALESCE(SUM(id),0), COALESCE(SUM(length(text)+length(COALESCE(text_en,''))),0) FROM memories WHERE status='approved'").fetchone(),
+                    *self.db.execute("SELECT COUNT(*), COALESCE(SUM(id),0), COALESCE(SUM(length(data)),0) FROM cases").fetchone()))
+                self.db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS rag_fts USING fts5(kind UNINDEXED, ref UNINDEXED, body, "
+                                "tokenize='unicode61 remove_diacritics 2')")
+                self.db.execute("CREATE TABLE IF NOT EXISTS rag_meta (k TEXT PRIMARY KEY, v TEXT)")
+                have = self.db.execute("SELECT v FROM rag_meta WHERE k='fp'").fetchone()
+                if have and have[0] == fp:
+                    return True
+                with self.db:
+                    self.db.execute("DELETE FROM rag_fts")
+                    for r in self.db.execute("SELECT id, text, text_en, subject, scope_key FROM memories WHERE status='approved'").fetchall():
+                        self.db.execute("INSERT INTO rag_fts(kind, ref, body) VALUES ('m', ?, ?)",
+                                        (r["id"], " ".join(str(x or "") for x in (r["text"], r["text_en"], r["subject"], r["scope_key"]))))
+                    for r in self.db.execute("SELECT id, data FROM cases").fetchall():
+                        c = json.loads(r["data"])
+                        self.db.execute("INSERT INTO rag_fts(kind, ref, body) VALUES ('c', ?, ?)",
+                                        (r["id"], " ".join(str(c.get(k) or "") for k in ("title", "problem", "why", "genre"))))
+                    self.db.execute("INSERT OR REPLACE INTO rag_meta VALUES ('fp', ?)", (fp,))
+            return True
+        except sqlite3.Error:
+            return False    # sin FTS5: se queda el comportamiento de antes (más recientes / palabras en común)
+
+    def _rag_rank(self, kind, text, limit=50):
+        """{ref: puntuación (más alta = mejor)} de lo que encaja con el mensaje, con el índice FTS5 privado."""
+        import knowledge_store as ks
+        expr = ks.match_expr([w for w in re.findall(r"\w{3,}", _norm(text)) if w not in _STOP])
+        if not expr or not self._rag_sync():
+            return {}
+        try:
+            with self.lock:
+                rows = self.db.execute("SELECT ref, bm25(rag_fts) r FROM rag_fts WHERE rag_fts MATCH ? AND kind = ? ORDER BY r LIMIT ?",
+                                       (expr, kind, limit)).fetchall()
+        except sqlite3.Error:
+            return {}
+        return {int(r["ref"]): round(-r["r"], 3) for r in rows}
+
+    def relevant(self, song_id="", course="", genre="", limit=12, text=""):
+        """Las memorias aprobadas que valen para lo que se está haciendo. Sin `text`: las más concretas primero (como en la 0.18).
+        Con `text` (0.27): las de esta canción y este curso siempre; las demás (género, globales) según lo que encajan con
+        el mensaje, dentro de BUDGET_TOKENS; sin ninguna coincidencia, las MIN_RECENT más recientes. Cada una lleva `_why`."""
         with self.lock:
             rows = self.db.execute(
                 "SELECT * FROM memories WHERE status = 'approved' AND (scope = 'global' OR (scope = 'song' AND scope_key = ?) "
                 "OR (scope = 'course' AND scope_key = ?) OR (scope = 'genre' AND scope_key = ?)) ORDER BY updated DESC",
                 (song_id or "\0", course or "\0", genre or "\0")).fetchall()
         order = {"song": 0, "course": 1, "genre": 2, "global": 3}
-        return sorted((dict(r) for r in rows), key=lambda r: order[r["scope"]])[:limit]
+        mems = sorted((dict(r) for r in rows), key=lambda r: order[r["scope"]])
+        if not str(text or "").strip():
+            return mems[:limit]
+        rank = self._rag_rank("m", text)
+        out, used = [], 0
+        def room(m):
+            return used + max(1, len(m["text"]) // 3) <= BUDGET_TOKENS
+        for m in mems:
+            if m["scope"] in ("song", "course") and len(out) < limit:
+                out.append(dict(m, _why="scope", _score=None))
+                used += max(1, len(m["text"]) // 3)
+        rest = [m for m in mems if m["scope"] in ("genre", "global")]
+        hits = sorted((m for m in rest if m["id"] in rank), key=lambda m: -rank[m["id"]])
+        for m in hits:
+            if len(out) < limit and room(m):
+                out.append(dict(m, _why="match", _score=rank[m["id"]]))
+                used += max(1, len(m["text"]) // 3)
+        if not hits:
+            for m in rest[:MIN_RECENT]:   # `rest` ya viene de más reciente a más antigua dentro de cada ámbito
+                if len(out) < limit and room(m):
+                    out.append(dict(m, _why="recent", _score=None))
+                    used += max(1, len(m["text"]) // 3)
+        out.sort(key=lambda m: order[m["scope"]])
+        return out
 
     def learn_from_choices(self, rows, auto_approve=True, min_picks=3):
         """Convierte lo que elegiste de oído (laboratorio de sonido) en memorias de género.
@@ -625,7 +695,18 @@ class Store:
         self._changed()
 
     def cases_for(self, text, genre="", n=2):
-        """Los casos que más se parecen a lo que pides (palabras en común; los del mismo género cuentan más)."""
+        """Los casos que más se parecen a lo que pides: índice FTS5 privado (0.27); los del mismo género puntúan más.
+        Sin FTS5 queda el cálculo de antes (palabras en común sobre los últimos 400). Cada uno lleva `_score`."""
+        rank = self._rag_rank("c", text)
+        if rank:
+            by = {c["id"]: c for c in self.cases(100000)}
+            scored = []
+            for i, sc in rank.items():
+                c = by.get(i)
+                if c:
+                    scored.append((sc + (1.0 if genre and c.get("genre") == genre else 0.0), dict(c, _score=sc)))
+            scored.sort(key=lambda x: -x[0])
+            return [c for _, c in scored[:n]]
         words = set(re.findall(r"\w{4,}", _norm(text)))
         scored = []
         for c in self.cases(400):

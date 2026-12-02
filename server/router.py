@@ -199,6 +199,7 @@ class Request:
         self.done = False
         self.total_ms = 0
         self._open = {}
+        self.trace_steps = []   # 0.27: qué encontró cada paso y de dónde (ids incluidos), para el monitor y el registro
 
     def begin(self, layer):
         self._open[layer] = time.time()
@@ -216,11 +217,19 @@ class Request:
             cur["ms"] = cur.get("ms", 0) + ms
         if status == "hit" and not self.answered_by:
             self.answered_by = layer
+        if layer == "rules":   # el analizador: qué regla (o ninguna) y con qué datos
+            self.note("parser", matched=status == "hit", rule=info.get("rule"), source=info.get("source"), conf=info.get("conf"),
+                      hits=info.get("hits"), reason=info.get("reason"))
 
     def detail(self, layer, **info):
         """Detalle extra de una capa (regla, fuente, respuesta devuelta) sin cambiar su estado."""
         with self.mon.lock:
             self.layers[layer].update({k: v for k, v in info.items() if v is not None})
+
+    def note(self, kind, **info):
+        """Un paso del rastro de recuperación: kind = parser · memories · cases · skills · cache · llm …"""
+        with self.mon.lock:
+            self.trace_steps.append({"kind": kind, **{k: v for k, v in info.items() if v is not None}})
 
     def add_tokens(self, layer, tin=0, tout=0, cached=0):
         with self.mon.lock:
@@ -246,7 +255,7 @@ class Request:
     def public(self):
         return {"id": self.id, "trace": self.trace, "text": self.text, "t": round(self.t0, 3), "done": self.done,
                 "answered_by": self.answered_by, "total_ms": self.total_ms if self.done else int((time.time() - self.t0) * 1000),
-                "layers": {k: dict(v) for k, v in self.layers.items()}}
+                "layers": {k: dict(v) for k, v in self.layers.items()}, "steps": [dict(x) for x in self.trace_steps]}
 
 
 # ---------------------------------------------------------------- capa 6: validación en el servidor

@@ -37,6 +37,12 @@ DEFS = [
      "Conocimiento para una petición sencilla", "Knowledge for a simple request"),
     ("rag_multi", "knowledge_retrieve", "BUDGET_MULTI", 3500, 500, 30000, "tokens", 1, "maestro",
      "Conocimiento para componer varias pistas", "Knowledge to compose several tracks"),
+    ("rag_floor", "knowledge_retrieve", "ABS_FLOOR", 10.0, 0.0, 100.0, "", 1, "maestro",
+     "Puntuación mínima para enviar texto de skills (más alto = menos tokens en preguntas que no tratan de música)",
+     "Minimum score to send skills text (higher = fewer tokens on messages that are not about music)"),
+    ("memory_budget", "memory", "BUDGET_TOKENS", 450, 100, 5000, "tokens", 1, "maestro",
+     "Memorias tuyas que entran en cada mensaje (se eligen por lo que encajan con lo que pides)",
+     "Your memories included in each message (picked by how well they fit what you ask)"),
     ("memory_text", "memory", "MAX_TEXT", 300, 100, 4000, "caracteres|characters", 1, "maestro",
      "Largo de cada memoria", "Length of each memory"),
     # Archivos que puedes subir o abrir
