@@ -138,32 +138,37 @@ _TEMPO2 = re.compile(r"^\s*(?:pon|poner|cambia|set|change)\s+(?:a|to)?\s*(\d{2,3
 _DELETE = re.compile(r"^\s*(?:quita|quitar|elimina|eliminar|borra|borrar|remove|delete)\s+(?:la\s+|el\s+|the\s+)?(?:pista\s+|track\s+)?([a-z]\d{1,2})\s*[.!]?\s*$", re.I)
 
 
+def cmd_set_tempo(bpm, sess, lang="es"):
+    L = (lambda a, b: a if not str(lang or "es").startswith("en") else b)
+    if sess.get("bpm_lock"):
+        return ({"mensaje": L("El tempo está bloqueado: desbloquéalo para cambiarlo.", "The tempo is locked: unlock it to change it.")}, 1.0, 0, "set-tempo")
+    return ({"mensaje": L(f"Tempo a {bpm} BPM.", f"Tempo set to {bpm} BPM."), "cambios": {"bpm": bpm, "pistas": [], "eliminar": []}}, 1.0, 1, "set-tempo")
+
+
+def cmd_remove_track(tid, sess, lang="es"):
+    L = (lambda a, b: a if not str(lang or "es").startswith("en") else b)
+    tracks = [x for x in sess.get("tracks") or [] if isinstance(x, dict)]
+    tr = next((x for x in tracks if str(x.get("id")) == tid), None)
+    if not tr:
+        return ({"mensaje": L(f"No hay ninguna pista {tid} en la canción.", f"There is no track {tid} in the song.")}, 1.0, 0, "delete-track")
+    if isinstance(tr.get("lock"), dict) and any(tr["lock"].values()):   # bloqueo total o de alguna parte
+        return ({"mensaje": L(f"La pista {tid} está bloqueada: desbloquéala para quitarla.", f"Track {tid} is locked: unlock it to remove it.")}, 1.0, 0, "delete-track")
+    return ({"mensaje": L(f"Quito la pista {tid} ({tr.get('name') or ''}). Puedes deshacerlo.", f"Removing track {tid} ({tr.get('name') or ''}). You can undo it."),
+             "cambios": {"pistas": [], "eliminar": [tid]}}, 1.0, 1, "delete-track")
+
+
 def exact_command(text, session, lang="es"):
     """Orden exacta y sin margen creativo («pon el tempo a 100», «quita la pista d3»): respuesta sin IA con los mismos
     «cambios» que daría Maestro, comprobando antes los candados. Devuelve (respuesta, confianza, aciertos, regla) o None."""
-    es = not str(lang or "es").startswith("en")
-    L = (lambda a, b: a if es else b)
     t = str(text or "").strip()
     sess = session or {}
     m = _TEMPO.match(t) or _TEMPO2.match(t)
     if m:
         bpm = int(m.group(1))
-        if not 40 <= bpm <= 220:
-            return None   # fuera de rango: que decida Maestro
-        if sess.get("bpm_lock"):
-            return ({"mensaje": L("El tempo está bloqueado: desbloquéalo para cambiarlo.", "The tempo is locked: unlock it to change it.")}, 1.0, 0, "set-tempo")
-        return ({"mensaje": L(f"Tempo a {bpm} BPM.", f"Tempo set to {bpm} BPM."), "cambios": {"bpm": bpm, "pistas": [], "eliminar": []}}, 1.0, 1, "set-tempo")
+        return cmd_set_tempo(bpm, sess, lang) if 40 <= bpm <= 220 else None   # fuera de rango: que decida Maestro
     m = _DELETE.match(t)
     if m:
-        tid = m.group(1).lower()
-        tracks = [x for x in sess.get("tracks") or [] if isinstance(x, dict)]
-        tr = next((x for x in tracks if str(x.get("id")) == tid), None)
-        if not tr:
-            return ({"mensaje": L(f"No hay ninguna pista {tid} en la canción.", f"There is no track {tid} in the song.")}, 1.0, 0, "delete-track")
-        if isinstance(tr.get("lock"), dict) and any(tr["lock"].values()):   # bloqueo total o de alguna parte
-            return ({"mensaje": L(f"La pista {tid} está bloqueada: desbloquéala para quitarla.", f"Track {tid} is locked: unlock it to remove it.")}, 1.0, 0, "delete-track")
-        return ({"mensaje": L(f"Quito la pista {tid} ({tr.get('name') or ''}). Puedes deshacerlo.", f"Removing track {tid} ({tr.get('name') or ''}). You can undo it."),
-                 "cambios": {"pistas": [], "eliminar": [tid]}}, 1.0, 1, "delete-track")
+        return cmd_remove_track(m.group(1).lower(), sess, lang)
     return None
 
 
