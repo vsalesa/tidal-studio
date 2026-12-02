@@ -364,7 +364,7 @@ def build(skill_entries, a, child_only=False, budget=None):
     meta = {"engine": "fts5", "child_only": child_only, "budget_tokens": budget, "tokens_est": used_tok,
             "generation": ks.generation(), "genres": sorted(a["genres"]), "roles": sorted(a["roles"]),
             "tasks": sorted(a["tasks"]), "multi": a["multi"], "top_score": round(gtop, 2), "dropped": dropped[:8], "candidates": sum(len(sc) for _, sc in scored),
-            "terms": a["q"][:16], "groups": len(a.get("gq") or []), "domain": a.get("domain"), "abs_floor": round(floor_abs, 2), "below_floor": weak}
+            "terms": a["q"][:16], "groups": len(a.get("gq") or []), "domain": a.get("domain"), "abs_floor": round(floor_abs, 2), "below_floor": weak, "floor_bypassed": gtop < floor_abs and not weak}
     return parts, loaded, meta
 
 

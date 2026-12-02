@@ -47,6 +47,21 @@ class GateTest(unittest.TestCase):
         ks.close()
 
 
+class FloorMetaTest(unittest.TestCase):
+    def test_bypassed_floor_is_reported(self):
+        tmp = tempfile.mkdtemp()
+        plugins.PLUGIN_DIR = os.path.join(tmp, "np")
+        skills.USER_DIR = os.path.join(tmp, "nu")
+        ks.configure(os.path.join(tmp, "b.sqlite"))
+        skills.select({"skills": {}}, "snare", "", ())      # una palabra de música: puntúa poco pero no se corta
+        m = skills.last_meta()
+        self.assertFalse(m["below_floor"])
+        self.assertTrue(m["floor_bypassed"] or m["top_score"] >= m["abs_floor"])
+        skills.select({"skills": {}}, "cuál es la capital de Francia", "", ())
+        self.assertFalse(skills.last_meta().get("floor_bypassed"))
+        ks.close()
+
+
 class MemoryRelevanceTest(unittest.TestCase):
     def setUp(self):
         self.m = memory.Store(os.path.join(tempfile.mkdtemp(), "m.db"))

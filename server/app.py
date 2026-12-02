@@ -1016,7 +1016,7 @@ class Handler(SimpleHTTPRequestHandler):
                                       "lines": t["lines"], "score": t["score"], "tokens": t.get("tokens"), "reason": t.get("reason"),
                                       "parents": t.get("parents"), "explain": t.get("explain"), "snippet": t.get("snippet")}
                                      for x in sk[1] for t in x.get("trace") or []],
-                     top_score=km.get("top_score"), floor=km.get("abs_floor"), below_floor=km.get("below_floor"),
+                     top_score=km.get("top_score"), floor=km.get("abs_floor"), below_floor=km.get("below_floor"), floor_bypassed=km.get("floor_bypassed"),
                      tokens_est=km.get("tokens_est"), dropped=km.get("dropped"), candidates=km.get("candidates"),
                      terms=km.get("terms"), groups=km.get("groups"), domain=km.get("domain"), roles=km.get("roles"),
                      genres=km.get("genres"), tasks=km.get("tasks"), budget_tokens=km.get("budget_tokens"))
