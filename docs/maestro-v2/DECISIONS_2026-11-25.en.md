@@ -89,7 +89,7 @@ These edits make the main document consistent with this file:
 
 ![Maestro Core release plan](diagrams/release-plan.png)
 
-Source: [diagrams/release-plan.puml](diagrams/release-plan.puml). Each release starts only when the previous one passes its gate. Parked until 0.26 measurements say otherwise: TOON, embeddings, MCP/OpenAPI, the parallel DAG and the batch Learning Analyst.
+Source: [diagrams/release-plan.puml](diagrams/release-plan.puml). Each release starts only when the previous one passes its gate. Parked until 0.26 measurements say otherwise: TOON, embeddings, MCP/OpenAPI, the parallel DAG and the batch Learning Analyst. Embeddings now have a measurable trigger: see section 9, item 6.
 
 ## 7. Track count is a setting (0.25.1)
 
@@ -100,3 +100,23 @@ The same goes for every other cap: they are `config.json → limits` (`server/li
 ## 8. Numbering status (2026-11-26)
 
 0.25.0 (data safe) and the patches 0.25.1–0.25.3 (configurable tracks, limits, live settings) are released. Plan numbering is unchanged: the next milestone is 0.26 "Measure", shipped as 0.26.0 (`server/ledger.py`, `GET /api/ledger`, `data/executions/executions.db`). 0.27–0.31 follow as in §5.
+
+## 9. RAG audit improvements (2026-12-02)
+
+Victor ran a RAG architecture checklist (minimum-complexity rule: each piece must fix a measured failure) against Maestro on 2026-12-02 and approved adding its improvements to the plan. No red-alert anti-pattern was found: lexical FTS5/BM25 with ES↔EN aliases and parent–child sections stays the core. The aim is lower **cost** (Claude tokens) as skills, memories and cases grow, not only speed.
+
+| # | Improvement | Release | Why |
+|---|---|---|---|
+| 2 | Grow `tests/fixtures/retrieval_gold.json` to ~100 queries (≈15% out-of-domain, plus follow-ups such as "now slower"); add Recall@5 and MRR to `tools/knowledge_bench.py` | **0.27, first step** | Measure retrieval before changing it |
+| 5 | Ledger stores the retrieved section/memory/case ids per answer | **0.27, first step** | Tell a retrieval miss from a generation miss |
+| 7 | p95 latency of the parser + FTS5 path in the ledger (target < 50 ms) | **0.27, first step** | Keep the 0-token path fast |
+| 1 | Absolute score floor for skills (calibrated on the bench); if nothing passes, no skill text is sent | 0.27 | Today only a relative cutoff (≥ 25% of the best) applies, so weak matches still cost tokens |
+| 3 | Gateway records (FAQ, intent templates…) are a new `kind` inside the existing `knowledge_store` tables, not a separate `gateway_fts` table | 0.27 | One index, one reconcile (DRY) |
+| 4 | Deterministic context header (skill · heading path) added to each indexed child section, no LLM | 0.27 | Better matches for short Spanish queries, 0 ms at query time |
+| 8 | Memories and cases indexed in their own private FTS5 index and picked by relevance to the message within a token budget | 0.27 | Today `memory.relevant` sends the 12 most recent per scope and `cases_for` compares words over the last 400: as learnings grow, useful old ones are dropped and irrelevant ones cost tokens |
+| 9 | Merge near-duplicate memories before approval | 0.30 | Keeps the memory small as learning accumulates |
+| 6 | Hybrid search (BM25 + small embeddings, RRF k = 60, ~65% BM25) only if Recall@5 on held-out paraphrases drops below an agreed threshold; re-measured at every release gate as memories and cases grow | parked, measurable trigger | Minimum complexity |
+
+Gates change accordingly: 0.27 also requires Recall@5 not worse than 0.26 and a higher "% answered without LLM"; every later gate tracks "tokens per accepted answer" as the corpus grows.
+
+Rejected for this app: cross-encoder re-ranker (would put PyTorch in the app for 3–6 sections), GraphRAG, ColPali, HyDE (breaks exact Tidal terms), semantic answer cache (the song changes every message), context compression and long-context reordering (skills context is ~3k tokens), agent loops beyond the existing single `mas_skills` follow-up.

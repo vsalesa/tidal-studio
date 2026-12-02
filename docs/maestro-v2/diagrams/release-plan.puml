@@ -17,8 +17,10 @@ Restore button, songs saved as files, simulated-update test;
 persistent execution ledger, real tokens per answer;
 -> Gate: Baseline of the latest release measured?;
 :**0.27 Understanding + exact commands**
-parser, RAG/FTS5, single intent contract, Haiku only as fallback;
--> Gate: Exact commands use 0 Claude calls?;
+first: retrieval gold set + Recall@5/MRR, retrieved ids and p95 in the ledger,
+parser, RAG/FTS5, single intent contract, Haiku only as fallback,
+score floor, one index, context headers, memories and cases by relevance;
+-> Gate: Exact commands use 0 Claude calls, Recall@5 not worse, more answers without LLM?;
 :**0.28 Local model as the understanding layer**
 bundled with the app, one on/off button, Mac Metal first;
 -> Gate: Matches Haiku on the corpus without audio dropouts?;
@@ -26,7 +28,7 @@ bundled with the app, one on/off button, Mac Metal first;
 bass, rhythm, harmony: the model only fills the gaps;
 -> Gate: Fewer tokens per accepted result, blind A/B?;
 :**0.30 Learning Lab**
-evidence-backed candidates, one-click labelling;
+evidence-backed candidates, one-click labelling, near-duplicate memories merged;
 -> Gate: Nothing activates without approval?;
 :**0.31 Private GitHub data repo**
 memory, executions, learning, prompts; private check;
