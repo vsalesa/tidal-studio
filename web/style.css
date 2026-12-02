@@ -1891,3 +1891,8 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .exp-facts b { font-family: var(--mono); }
 .exp-bar { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; margin: 10px 0; }
 .exp-bar > i { display: block; height: 100%; width: 0; background: var(--danger); transition: width .4s linear; }
+.mn-hist { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.mn-hist summary { cursor: pointer; font-weight: 600; }
+.mn-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+.mn-tbl th, .mn-tbl td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--rule); }
+.mn-tbl td:first-child { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
