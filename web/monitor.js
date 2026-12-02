@@ -37,7 +37,7 @@ export async function openMonitor() {
   await refresh(true);
 }
 
-let hist = null, histTick = 0;
+let hist = null, histTick = 0, histSel = null;
 async function refresh(first = false) {
   if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } }
   try { data = await api("/api/monitor"); } catch { data = data || { layers: [], requests: [], summary: {} }; }
@@ -120,6 +120,7 @@ function paint() {
           ${det ? `<details class="mn-raw"><summary>JSON</summary><pre>${esc(JSON.stringify(det, null, 1))}</pre></details>` : ""}` : `<p class="hint">${L("Pulsa una capa para ver qué hace y el detalle de esta petición.", "Click a layer to see what it does and this request's detail.")}</p>`}</div>
       </div>
     </div>
+    ${req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) : ""}
     ${histHTML(histOpen)}
     <details class="mn-limits-box" ${formOpen ? "open" : ""}>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
@@ -155,18 +156,36 @@ function detailHTML(id, d) {
     ${(d.found || []).length ? `<li><b>${L("Encontró", "Found")}</b><ul>${d.found.map((x) => `<li><code>${esc(x)}</code></li>`).join("")}</ul></li>` : ""}</ul>`;
 }
 
+// 0.27: qué encontró cada paso y de dónde (reglas, memorias, casos, skills, cachés, LLM), para cualquier petición
+function stepsHTML(steps, title) {
+  if (!steps || !steps.length) return "";
+  const li = (k, v) => `<li><b>${k}</b> ${v}</li>`;
+  const out = steps.map((t) => {
+    if (t.kind === "parser") return li(L("Analizador", "Parser"), t.matched ? `${L("regla", "rule")} <code>${esc(t.rule || "")}</code> · ${esc(t.source || "")}${t.conf != null ? ` · ${L("confianza", "confidence")} ${t.conf}` : ""}` : esc(t.reason || L("ninguna regla encaja", "no rule matched")));
+    if (t.kind === "memories") return li(L("Memorias", "Memories"), (t.sent || []).length ? `<ul>${t.sent.map((m) => `<li><code>#${m.id}</code> ${esc(m.scope)} · ${esc({ scope: L("de esta canción/curso", "this song/course"), match: L("encaja con tu mensaje", "matches your message"), recent: L("reciente (nada encajaba)", "recent (nothing matched)") }[m.why] || m.why || "")}${m.score != null ? ` · ${m.score}` : ""}<br><small>${esc(m.text)}</small></li>`).join("")}</ul>` : L("ninguna enviada", "none sent"));
+    if (t.kind === "cases") return (t.sent || []).length ? li(L("Casos parecidos", "Similar cases"), `<ul>${t.sent.map((c) => `<li><code>#${c.id}</code> ${esc(c.title)}${c.score != null ? ` · ${c.score}` : ""}</li>`).join("")}</ul>`) : "";
+    if (t.kind === "skills") return li("Skills", (t.sent || []).length ? `<ul>${t.sent.map((x) => `<li><code>§${esc(x.id)}</code> ${esc(x.skill)} · ${esc(String(x.file).split("/").pop())} · <b>${esc(String(x.heading || "intro").split(" › ").pop())}</b> <small>L${(x.lines || []).join("–")} · ${L("puntos", "score")} ${x.score}${x.tokens ? ` · ~${x.tokens} tok` : ""}</small></li>`).join("")}</ul>` : "") + (t.below_floor ? ` ${L("no se envió texto: la mejor coincidencia", "no text sent: best match")} (${t.top_score ?? 0}) ${L("no llega al mínimo", "is below the minimum")} (${t.floor ?? ""})` : t.top_score != null ? `<small>${L("mejor", "best")} ${t.top_score} ≥ ${t.floor}</small>` : "");
+    if (t.kind === "cache") return li(L("Caché", "Cache") + ` · ${esc(t.name)}`, `${t.hits || 0} ${L("aciertos", "hits")} · ${t.misses || 0} ${L("fallos", "misses")}`);
+    if (t.kind === "llm") return li("LLM", `${t.calls} ${L("llamada(s)", "call(s)")} · ${t.tokens_in ?? "—"}→${t.tokens_out ?? "—"} tok · ${L("caché de prompt", "prompt cache")}: ${t.prompt_cache_reused || 0} ${L("reutilizados", "reused")}, ${t.prompt_cache_new ?? "—"} ${L("nuevos", "new")}${(t.asked_more || []).length ? ` · ${L("pidió más", "asked for more")}: ${esc(t.asked_more.join("; "))}` : ""}`);
+    return li(esc(t.kind), esc(JSON.stringify(t)));
+  }).join("");
+  return `<details class="mn-steps" open><summary>${title}</summary><ul class="mn-info">${out}</ul></details>`;
+}
+
 function histHTML(open) {
   const base = (hist && hist.baseline) || [], rec = (hist && hist.recent) || [];
   if (!base.length && !rec.length) return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary><p class="hint">${L("Aún no hay peticiones guardadas.", "No saved requests yet.")}</p></details>`;
   const n = (v) => (v == null ? "—" : v);
   return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
-    <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th></tr></thead><tbody>
-    ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${Math.round((b.share_without_llm || 0) * 100)}%</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
+    <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
+    ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${Math.round((b.share_without_llm || 0) * 100)}%</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
     <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th>${L("Versión", "Version")}</th></tr></thead><tbody>
-    ${rec.map((r) => `<tr><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table></details>`;
+    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`) || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
 
-function onClick(e) {
+async function onClick(e) {
+  const h = e.target.closest("[data-hist]");
+  if (h) { try { histSel = await api("/api/ledger?id=" + encodeURIComponent(h.dataset.hist)); } catch { histSel = null; } return paint(); }
   const r = e.target.closest("[data-req]");
   if (r) { sel = r.dataset.req; const rq = (data.requests || []).find((x) => x.id === sel); if (rq && rq.answered_by) selLayer = rq.answered_by; return paint(); }
   const n = e.target.closest("[data-layer]");

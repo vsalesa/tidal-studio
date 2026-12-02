@@ -121,3 +121,5 @@ Victor ran a RAG architecture checklist (minimum-complexity rule: each piece mus
 Gates change accordingly: 0.27 also requires Recall@5 not worse than 0.26 and a higher "% answered without LLM"; every later gate tracks "tokens per accepted answer" as the corpus grows.
 
 Rejected for this app: cross-encoder re-ranker (would put PyTorch in the app for 3–6 sections), GraphRAG, ColPali, HyDE (breaks exact Tidal terms), semantic answer cache (the song changes every message), context compression and long-context reordering (skills context is ~3k tokens), agent loops beyond the existing single `mas_skills` follow-up.
+
+**0.27.0 status (2026-12-02).** Items 1, 2, 4, 5, 7, 8 and 10 shipped. Baseline on the 98-query gold set (0.26.3 code): Recall@5 90.4%, MRR 0.48, coverage 95.9%, off-topic without skill text 40.9%; 0.27.0: Recall@5 90.4%, MRR 0.48, coverage 95.9%, off-topic clean 81.8%. The floor only cuts when the message also has no musical vocabulary, because single-word queries ("snare", "tumbao") score below 10 yet are music. Item 3 moves to 0.28: there are no gateway records yet, so it is built together with the gateway.

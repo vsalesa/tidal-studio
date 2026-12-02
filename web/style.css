@@ -1891,6 +1891,11 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .exp-facts b { font-family: var(--mono); }
 .exp-bar { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; margin: 10px 0; }
 .exp-bar > i { display: block; height: 100%; width: 0; background: var(--danger); transition: width .4s linear; }
+.mn-steps { margin-top: 10px; font-size: 12px; }
+.mn-steps summary { cursor: pointer; font-weight: 600; }
+.mn-steps ul ul { margin: 2px 0 4px; padding-left: 18px; }
+.mn-hrow { cursor: pointer; }
+.mn-hrow:hover { background: var(--rule); }
 .mn-hist { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
 .mn-hist summary { cursor: pointer; font-weight: 600; }
 .mn-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }

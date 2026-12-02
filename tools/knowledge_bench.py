@@ -53,6 +53,37 @@ def blocks(text):
     return out, body
 
 
+def ranked(text):
+    """Lo enviado en el orden del texto: [(skill, cabecera)]; la introducción de cada skill cuenta como «SKILL.md»."""
+    out, cur = [], None
+    for line in text.split("\n"):
+        m = re.match(r"^### Skill «([^»]+)»", line)
+        if m:
+            cur = m.group(1)
+            out.append((cur, "SKILL.md" if "·" not in line else line))
+        elif cur and (line.startswith("#### ") or line.startswith("##### ")):
+            out.append((cur, line))
+    return out
+
+
+def rank_of(alt, order):
+    """Posición (1 = primera) de la primera sección enviada que cumple esa alternativa, o 0."""
+    skill, _, rest = alt.partition("|")
+    file, _, heading = rest.partition("|")
+    for n, (sk, h) in enumerate(order, 1):
+        if sk != skill:
+            continue
+        if file == "SKILL.md" and h == "SKILL.md" and not heading:
+            return n
+        if h == "SKILL.md":
+            if not file and not heading:
+                return n
+            continue
+        if (not file or file in h) and (not heading or heading.lower() in h.lower()):
+            return n
+    return 0
+
+
 def hit(alt, heads, body, whole):
     skill, _, rest = alt.partition("|")
     file, _, heading = rest.partition("|")
@@ -71,7 +102,8 @@ def hit(alt, heads, body, whole):
 
 def run_mode(code, mode, gold, cfg):
     res = {"code": code, "mode": mode, "items": 0, "items_ok": 0, "queries_ok": 0, "critical_fail": [], "forbid": [],
-           "chars": 0, "tokens": 0, "misses": [], "ctx": 0, "ctx_ok": 0, "ctx_miss": []}
+           "chars": 0, "tokens": 0, "misses": [], "ctx": 0, "ctx_ok": 0, "ctx_miss": [],
+           "r5": 0.0, "rr": 0.0, "rq": 0, "ood": 0, "ood_clean": 0, "ood_tokens": 0}
     for g in gold:
         c = json.loads(json.dumps(cfg))
         kw = {}
@@ -85,7 +117,17 @@ def run_mode(code, mode, gold, cfg):
             c.setdefault("skills", {})["disabled"] = NEW
         _, loaded, text = skills.select(c, g["q"], "", (), genre=g.get("genre", ""), **kw)
         heads, body = blocks(text)
+        order = ranked(text)
         ok_all = True
+        if g.get("ood"):   # fuera de dominio / seguimiento: lo correcto es no enviar nada de skills
+            res["ood"] += 1
+            res["ood_clean"] += not loaded
+            res["ood_tokens"] += ks.estimate_tokens(text) if loaded else 0
+        elif g["need"] and mode != "whole":
+            rs = [min((r for r in (rank_of(a, order) for a in req) if r), default=0) for req in g["need"]]
+            res["rq"] += 1
+            res["r5"] += sum(1 for r in rs if 0 < r <= 5) / len(rs)
+            res["rr"] += sum(1 / r for r in rs if r) / len(rs)
         for req in g["need"]:
             res["items"] += 1
             if any(hit(a, heads, body, mode == "whole") for a in req):
@@ -109,6 +151,10 @@ def run_mode(code, mode, gold, cfg):
         res["chars"] += len(text)
         res["tokens"] += ks.estimate_tokens(text)
     n = len(gold)
+    res["recall5"] = round(100 * res["r5"] / max(1, res["rq"]), 1)
+    res["mrr"] = round(res["rr"] / max(1, res["rq"]), 3)
+    res["ood_clean_pct"] = round(100 * res["ood_clean"] / max(1, res["ood"]), 1)
+    res["ood_avg_tokens"] = res["ood_tokens"] // max(1, res["ood"])
     res["coverage"] = round(100 * res["items_ok"] / max(1, res["items"]), 1)
     res["ctx_coverage"] = round(100 * res["ctx_ok"] / max(1, res["ctx"]), 1)
     res["avg_chars"] = res["chars"] // n
@@ -134,6 +180,9 @@ def main():
     for r in out:
         print(f"{r['code']} {r['mode']:<12}{r['coverage']:>9}%{r['queries_ok']:>10}/{len(gold):<3}{len(r['critical_fail']):>13}"
               f"{len(r['forbid']):>12}{r['ctx_coverage']:>12}%{r['avg_chars']:>11}{r['avg_tokens']:>16}")
+    print(f"\n{'modo':<14}{'Recall@5':>10}{'MRR':>8}{'fuera dominio sin skills':>26}{'tokens colados/msg':>20}")
+    for r in out:
+        print(f"{r['code']} {r['mode']:<12}{r['recall5']:>9}%{r['mrr']:>8}{r['ood_clean']:>12}/{r['ood']:<3} ({r['ood_clean_pct']}%){r['ood_avg_tokens']:>12}")
     if a.misses:
         for r in out:
             print(f"\n{r['code']} {r['mode']}: falla {sorted(set(r['misses']))} · críticas {r['critical_fail']} · prohibidas {r['forbid']} · sin excepciones {r['ctx_miss']}")
