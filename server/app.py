@@ -63,6 +63,7 @@ import router  # noqa: E402
 import gateway  # noqa: E402
 import localmodel  # noqa: E402
 import capabilities  # noqa: E402
+import datarepo  # noqa: E402
 import songindex  # noqa: E402
 import score as scoremod  # noqa: E402
 import soundlab  # noqa: E402
@@ -175,6 +176,7 @@ DEFAULT_CONFIG = {
     "soundlab": {"critic": False, "questions": "sometimes", "detail": "short", "clamp_auto": True, "clamp_min": 10, "packs": []},
     # Maestro v2, 0.18: memoria (aprobar sola lo muy claro, apuntar lo que dices en el chat, aprender de tus
     # elecciones de oído) y copia automática en GitHub de lo aprobado (memorias, estilos y casos)
+    "data_repo": {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": False, "prompts": True},
     "memory": {"auto_approve": False, "observe_chat": True, "learn_picks": True, "backup": True, "backup_folder": "tidal-studio"},
 }
 
@@ -247,6 +249,9 @@ def public_config(cfg):
         out[p]["api_key"] = mask(cfg[p]["api_key"])
     out["github"]["token_set"] = bool(cfg["github"]["token"])
     out["github"]["token"] = mask(cfg["github"]["token"])
+    if isinstance(out.get("data_repo"), dict):
+        out["data_repo"]["token_set"] = bool(cfg["data_repo"].get("token"))
+        out["data_repo"]["token"] = mask(cfg["data_repo"].get("token") or "")
     out["samples"]["freesound_key_set"] = bool(cfg["samples"]["freesound_key"])
     out["samples"]["freesound_key"] = mask(cfg["samples"]["freesound_key"])
     return out
@@ -590,11 +595,40 @@ def sync_compare():
             "folder": folder, "repo": github.where(cfg).get("repo")}
 
 
+_datarepo = {"last_push": None, "last_restore": None, "check": None, "error": ""}
+
+
+def datarepo_status(cfg=None):
+    cfg = cfg or load_config()
+    s = datarepo.settings(cfg)
+    pub = {k: v for k, v in s.items() if k != "token"}
+    pub["has_token"] = bool(s.get("token") or (cfg.get("github") or {}).get("token"))
+    return {"settings": pub, "local": datarepo.local_counts(cfg, MEMORY, LEDGER), **{k: v for k, v in _datarepo.items()}}
+
+
+def datarepo_push():
+    cfg = load_config()
+    if not datarepo.settings(cfg)["enabled"]:
+        return {"skipped": True}
+    try:
+        r = datarepo.push(cfg, MEMORY, LEDGER)
+    except Exception as e:  # noqa: BLE001  la copia de datos nunca rompe nada
+        r = {"error": str(e)}
+    with _backup_lock:
+        _datarepo["check"] = r.get("check") or _datarepo["check"]
+        _datarepo["error"] = r.get("error") or ""
+        if r.get("ok"):
+            _datarepo["last_push"] = {"ts": r.get("ts"), "counts": r.get("counts"), "unchanged": r.get("unchanged"), "commit_url": r.get("commit_url")}
+    return r
+
+
 def backup_now():
     """Sincroniza con GitHub en los dos sentidos: trae lo nuevo de allí (otro ordenador, una instalación nueva), sube lo
     aprobado de aquí y borra allí lo que borraste aquí. Nunca la bandeja, ni votos ni audiciones. Si falla, lo reintenta."""
     cfg = load_config()
     mc = memory_cfg(cfg)
+    if MEMORY and datarepo.settings(cfg)["enabled"]:
+        datarepo_push()   # 0.31: repositorio privado de datos (con su comprobación de privacidad)
     if not (MEMORY and mc.get("backup") and github.configured(cfg)):
         return {"skipped": True}
     with _backup_lock:
@@ -1615,6 +1649,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(public_config(load_config()))
             if path == "/api/localmodel":
                 return self._json(localmodel.RUNTIME.status(load_config()))
+            if path == "/api/datarepo":
+                return self._json(datarepo_status())
             if path == "/api/capabilities":
                 return self._json(capabilities.stats())
             if path == "/api/limits":
@@ -1853,6 +1889,36 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if path.startswith("/api/midi/"):
                 return self._midi(path, data)
+            if path.startswith("/api/datarepo"):
+                cfg = load_config()
+                if path == "/api/datarepo/settings":
+                    cur = cfg.get("data_repo") if isinstance(cfg.get("data_repo"), dict) else {}
+                    new = {**DEFAULT_CONFIG["data_repo"], **cur}
+                    for k in ("enabled", "memory", "learning", "executions", "prompts"):
+                        if k in data:
+                            new[k] = bool(data[k])
+                    for k in ("repo", "branch"):
+                        if k in data:
+                            new[k] = str(data[k] or "").strip()
+                    if data.get("token"):
+                        new["token"] = str(data["token"]).strip()
+                    cfg["data_repo"] = new
+                    save_config(cfg)
+                elif path == "/api/datarepo/check":
+                    with _backup_lock:
+                        _datarepo["check"] = datarepo.check(cfg)
+                elif path == "/api/datarepo/push":
+                    datarepo_push()
+                elif path == "/api/datarepo/restore":
+                    try:
+                        r = datarepo.restore(cfg, MEMORY, LEDGER, apply=bool(data.get("apply")))
+                    except Exception as e:  # noqa: BLE001
+                        r = {"error": str(e)}
+                    with _backup_lock:
+                        _datarepo["error"] = r.get("error") or ""
+                        _datarepo["check"] = r.get("check") or _datarepo["check"]
+                        _datarepo["last_restore"] = {k: v for k, v in r.items() if k != "check"} | {"ts": time.time()}
+                return self._json(datarepo_status(load_config()))
             if path == "/api/localmodel":
                 cfg = load_config()
                 cur = localmodel.settings(cfg)

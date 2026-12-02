@@ -1,3 +1,13 @@
+## What's new in 0.31.0 / Novedades
+
+Your data in your own private repository, restorable on another computer.
+
+- **Settings → Private data repository**: memory, Learning Lab (candidates and evidence), executions (off by default) and prompt versions go to your own private GitHub repository. A four-step graphic and per-area bars show what is here and what is there.
+- **Private or nothing**: before every upload it asks GitHub whether the repository is private. If it isn't, nothing is uploaded. Settings and tokens are never uploaded.
+- **Restore on another computer**: preview first, then apply. It never deletes or overwrites what you already have, and restored candidates stay candidates.
+
+**Español:** **Tus datos en tu propio repositorio privado, restaurables en otro ordenador.** **Ajustes → Repositorio privado de datos**: memoria, Learning Lab (candidatas y pruebas), ejecuciones (apagado por defecto) y versión de los prompts van a tu repositorio privado de GitHub; un gráfico de cuatro pasos y barras por área muestran lo de aquí y lo de allí. **Privado o nada**: antes de cada subida se pregunta a GitHub si es privado; si no lo es, no se sube nada, y los ajustes y tokens nunca se suben. **Restaurar en otro ordenador**: vista previa y luego aplicar; nunca borra ni pisa lo que ya tienes y las candidatas siguen siendo candidatas.
+
 ## What's new in 0.30.0 / Novedades
 
 Learning Lab: what Maestro learns waits for your approval.
