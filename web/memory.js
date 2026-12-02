@@ -13,7 +13,7 @@ import { icon } from "./icons.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const two = (s) => { const [es, en] = String(s || "").split("|"); return L(es, en || es); };
-let ctx = null, dlg = null, data = null, styles = null, log = null, tab = "memories", cmp = null;
+let ctx = null, dlg = null, data = null, styles = null, log = null, tab = "memories", cmp = null, lab = null;
 const T = { style: null, mode: null, result: null, seed: 1, form: {}, caseDraft: null, edit: null, shared: {} };
 const SCOPE = { song: () => L("Esta canción", "This song"), course: () => L("Este curso", "This course"), genre: () => L("Género", "Genre"), global: () => L("Siempre", "Always") };
 const KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
@@ -39,6 +39,7 @@ async function load() {
     data = await (await fetch("/api/memory")).json();
     if (tab === "styles" || !styles) styles = (await (await fetch("/api/styles")).json()).styles || [];
     if (tab === "log") log = (await (await fetch("/api/memory/log")).json()).log || [];
+    if (tab === "inbox") lab = await (await fetch("/api/learning")).json();
   } catch (e) { data = { error: String(e) }; }
   render();
   ctx.badge && ctx.badge(data && data.stats ? data.stats.pending : 0);
@@ -48,7 +49,7 @@ function render() {
   const body = dlg.querySelector("#mem-body");
   if (!data || data.error) { body.innerHTML = `<p class="hint">${esc(two((data && data.error) || "…"))}</p>`; return; }
   const st = data.stats || {};
-  const tabs = [["memories", "brain", L("Memorias", "Memories"), st.approved], ["inbox", "check", L("Bandeja", "Inbox"), st.pending],
+  const tabs = [["memories", "brain", L("Memorias", "Memories"), st.approved], ["inbox", "check", L("Learning Lab", "Learning Lab"), st.pending],
     ["styles", "palette", L("Mis estilos", "My styles"), st.styles], ["cases", "score", L("Casos", "Cases"), st.cases],
     ["log", "history", L("Registro", "Log"), null], ["settings", "settings", L("Ajustes", "Settings"), null]];
   body.innerHTML = `<div class="sl-tabs">${tabs.map(([id, ic, t, n]) => `<button class="sl-tab ${tab === id ? "on" : ""}" data-tab="${id}">${icon(ic, 15)} ${t}${n ? ` <span class="mem-n ${id === "inbox" ? "hot" : ""}">${n}</span>` : ""}</button>`).join("")}</div>
@@ -113,18 +114,36 @@ function memoriesHTML() {
     ${groups.length ? groups.map(([sc, list]) => `<h4>${SCOPE[sc]()} <span class="hint">${list.length}</span></h4>${list.map((m) => memRow(m)).join("")}`).join("")
       : `<p class="hint mem-empty">${L("Aún no hay memorias aprobadas.", "No approved memories yet.")}</p>`}`;
 }
+// Learning Lab (0.30): de lo que dices a lo que Maestro recuerda, con pruebas y sin que nada se active solo
+function funnelHTML(f, gate) {
+  const rows = [[L("Cosas que dijiste o elegiste", "Things you said or picked"), f.observed, "obs"], [L("Candidatas esperando", "Candidates waiting"), f.candidates, "cand"],
+    [L("Aprobadas por ti", "Approved by you"), Math.max(0, f.approved - f.auto_approved), "ok"], [L("Aprobadas solas", "Auto-approved"), f.auto_approved, "auto"],
+    [L("Descartadas", "Discarded"), f.rejected, "rej"], [L("Duplicadas fusionadas", "Duplicates merged"), f.merged, "mrg"]];
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return `<div class="lab-funnel">${rows.map(([n, v, c]) => `<div class="lab-frow"><span>${n}</span><i class="lab-bar ${c}" style="width:${Math.max(v ? 4 : 0, Math.round((v / max) * 100))}%"></i><b>${v}</b></div>`).join("")}</div>
+    <p class="lab-gate ${gate.require_approval ? "on" : "off"}">${gate.require_approval ? L("🔒 Nada se activa sin tu aprobación.", "🔒 Nothing is activated without your approval.") : L("⚠ «Aprobar solo lo muy claro» está activado: lo muy claro se activa solo (se puede deshacer en el Registro).", "⚠ “Approve what's very clear by itself” is on: very clear things activate on their own (undo in the Log).")}</p>`;
+}
+const evLabel = (k) => ({ chat: L("chat", "chat"), manual: L("a mano", "manual"), choices: L("elección de oído", "pick by ear") })[String(k).replace("merged:", "")] || k;
+function candHTML(m) {
+  const ev = (m.evidence_rows || []).map((e) => `<li><span class="hint">${esc(evLabel(e.kind))} · ${new Date(e.ts * 1000).toLocaleDateString()}</span> «${esc(e.excerpt)}»</li>`).join("");
+  return memRow(m, true).replace(/<\/div>\s*<div class="mem-acts">/, `${ev ? `<ul class="lab-ev">${ev}</ul>` : ""}</div><div class="mem-acts">`);
+}
 function inboxHTML() {
-  const ms = (data.memories || []).filter((m) => m.status === "pending");
   const s = data.settings || {};
-  return `<p class="sl-lead">${L("Aquí espera lo que no está claro: una preferencia dicha de pasada, algo que contradice otra memoria o el tempo del género, o un sonido que elegiste pero con otro favorito cerca. Maestro no lo usa hasta que lo apruebes.", "What isn't clear waits here: a preference said in passing, something that contradicts another memory or the genre's tempo, or a sound you picked with another favourite close behind. Maestro doesn't use it until you approve it.")}</p>
-    <p class="hint">${s.auto_approve ? L("Lo muy claro (lo pediste con «recuerda…», o elegiste el mismo sonido de oído 3 veces o más sin dudar) se aprueba solo.", "What's very clear (you asked with «remember…», or picked the same sound by ear 3+ times without doubt) is approved by itself.") : L("Aprobar solo lo claro está desactivado: todo pasa por aquí.", "Auto-approve is off: everything comes through here.")}</p>
-    ${ms.length ? ms.map((m) => memRow(m, true)).join("") : `<p class="hint mem-empty">${L("La bandeja está vacía.", "The inbox is empty.")}</p>`}
-    ${(data.memories || []).some((m) => m.status === "rejected") ? `<details class="mem-rej"><summary>${L("Descartadas", "Discarded")}</summary>${data.memories.filter((m) => m.status === "rejected").map((m) => `<div class="mem-row rejected" data-id="${m.id}"><div class="mem-txt"><span>${esc(mtext(m))}</span></div><div class="mem-acts"><button data-a="approve">${L("Aprobar", "Approve")}</button></div></div>`).join("")}</details>` : ""}`;
+  const l = lab || { funnel: { observed: 0, candidates: 0, approved: 0, rejected: 0, merged: 0, auto_approved: 0 }, gate: { require_approval: !s.auto_approve }, candidates: [], duplicates: [] };
+  const byId = Object.fromEntries((data.memories || []).map((m) => [m.id, m]));
+  return `<p class="sl-lead">${L("El Learning Lab es donde lo que Maestro aprende de ti espera tu decisión: cada candidata muestra sus pruebas (lo que dijiste o elegiste), las parecidas se pueden fusionar y nada se activa hasta que lo apruebas.", "The Learning Lab is where what Maestro learns about you waits for your decision: each candidate shows its evidence (what you said or picked), similar ones can be merged, and nothing activates until you approve it.")}</p>
+    ${funnelHTML(l.funnel, l.gate)}
+    ${(l.duplicates || []).length ? `<h4 class="lm-group">${L("Parecidas: ¿las fusiono?", "Look alike: merge them?")}</h4>${l.duplicates.map((d) => `<div class="mem-row lab-dup"><div class="mem-txt"><b>${esc(d.keep_text)}</b><span class="hint">≈ ${Math.round(d.score * 100)} % · ${esc(d.drop_text)}</span></div>
+      <div class="mem-acts"><button class="primary" data-a="merge" data-keep="${d.keep}" data-drop="${d.drop}">${L("Fusionar", "Merge")}</button></div></div>`).join("")}` : ""}
+    <h4 class="lm-group">${L("Candidatas", "Candidates")}</h4>
+    ${(l.candidates || []).length ? l.candidates.map((m) => candHTML(byId[m.id] ? { ...byId[m.id], evidence_rows: m.evidence_rows } : m)).join("") : `<p class="hint mem-empty">${L("No hay candidatas: todo lo aprendido está decidido.", "No candidates: everything learned has been decided.")}</p>`}
+    ${(data.memories || []).some((m) => m.status === "rejected") ? `<details class="mem-rej"><summary>${L("Descartadas", "Discarded")}</summary>${(data.memories || []).filter((m) => m.status === "rejected").map((m) => memRow(m, false)).join("")}</details>` : ""}`;
 }
 
 // ---------------------------------------------------------------- registro
 const OBJ = { memory: () => L("memoria", "memory"), style: () => L("estilo", "style"), case: () => L("caso", "case") };
-const ACT = { add: () => L("añadida", "added"), reinforce: () => L("reforzada", "reinforced"), approve: () => L("aprobada", "approved"), reject: () => L("descartada", "discarded"), pending: () => L("a la bandeja", "to the inbox"), edit: () => L("cambiada", "changed"), delete: () => L("borrada", "deleted"), revert: () => L("deshecho", "undone"), literal: () => L("copia literal usada", "literal copy used") };
+const ACT = { merge: () => L("fusionada", "merged"), add: () => L("añadida", "added"), reinforce: () => L("reforzada", "reinforced"), approve: () => L("aprobada", "approved"), reject: () => L("descartada", "discarded"), pending: () => L("a la bandeja", "to the inbox"), edit: () => L("cambiada", "changed"), delete: () => L("borrada", "deleted"), revert: () => L("deshecho", "undone"), literal: () => L("copia literal usada", "literal copy used") };
 const BY = { user: () => L("tú", "you"), auto: () => L("solo", "automatic"), maestro: () => L("Maestro", "Maestro"), github: () => L("GitHub (otro ordenador)", "GitHub (another computer)"), shared: () => L("importado de otra persona", "imported from someone else") };
 function logLabel(e) {
   const o = e.after || e.before || {};
@@ -258,6 +277,7 @@ async function onClick(e) {
       data = await post("/api/memory/add", { text: t, scope: sc, scope_key: scopeKey(sc) });
     }
     if (a === "approve" || a === "reject") data = await post("/api/memory/status", { id, status: a === "approve" ? "approved" : "rejected" });
+    if (a === "merge") data = await post("/api/memory/merge", { keep: +b.dataset.keep, drop: +b.dataset.drop });
     if (a === "delete") data = await post("/api/memory/delete", { id });
     if (a === "edit") { T.edit = id; return render(); }
     if (a === "edit-cancel") { T.edit = null; return render(); }
@@ -344,6 +364,7 @@ async function onClick(e) {
       ctx.hush(); dlg.close(); T.style = null; T.result = null;
       return ctx.adoptStyleTracks(st, res.tracks, res.bpm, "transformation", res);
     }
+    if (tab === "inbox") lab = await (await fetch("/api/learning")).json();
   } catch (err) { ctx.toast(two(err.message)); b.disabled = false; return; }
   render();
   ctx.badge && ctx.badge(data && data.stats ? data.stats.pending : 0);

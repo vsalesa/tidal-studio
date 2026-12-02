@@ -1,3 +1,13 @@
+## What's new in 0.30.0 / Novedades
+
+Learning Lab: what Maestro learns waits for your approval.
+
+- **Memory → Learning Lab**: a funnel graphic (things you said or picked → candidates → approved / discarded / merged) and every candidate with its evidence, with one-click Approve / Discard / Edit.
+- **No more duplicates**: near-identical memories are merged into the one you already had (adding evidence), and similar ones are suggested for merging; merges can be undone from the Log.
+- **Nothing activates without approval**: «Approve what's very clear by itself» is now off by default. You can turn it on again in Memory → Settings.
+
+**Español:** **Learning Lab: lo que Maestro aprende espera tu aprobación.** **Memoria → Learning Lab**: un gráfico de embudo (lo que dijiste o elegiste → candidatas → aprobadas / descartadas / fusionadas) y cada candidata con sus pruebas, con Aprobar / Descartar / Editar con un clic. **Sin duplicados**: las memorias casi idénticas se fusionan en la que ya tenías (sumando pruebas) y las parecidas se sugieren para fusionar; las fusiones se deshacen desde el Registro. **Nada se activa sin aprobación**: «Aprobar solo lo muy claro» está ahora desactivado por defecto; puedes volver a activarlo en Memoria → Ajustes.
+
 ## What's new in 0.29.0 / Novedades
 
 Bass, beat and chords built locally; the AI only fills the creative gaps.
