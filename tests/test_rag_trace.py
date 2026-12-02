@@ -88,6 +88,13 @@ class MemoryRelevanceTest(unittest.TestCase):
         self.add("la clave va en 3-2")
         self.assertTrue(any("clave" in x["text"] for x in self.m.relevant("", "", "", text="clave")))
 
+    def test_edited_text_in_place_reindexes(self):
+        self.add("el güiro suena seco")
+        self.assertEqual(len(self.m.relevant("", "", "", text="güiro")), 1)
+        with self.m.lock, self.m.db:   # como hace la sincronización: cambia el texto sin tocar `updated`
+            self.m.db.execute("UPDATE memories SET text = 'la clave va en tres dos' ")
+        self.assertTrue(any("clave" in x["text"] for x in self.m.relevant("", "", "", text="clave")))
+
     def test_cases_ranked_and_private(self):
         for t, p in (("Bajo pisa el bombo", "el bajo choca con el bombo en el estribillo"),
                      ("Hi-hat cansino", "los hi-hats repiten sin variación")):
