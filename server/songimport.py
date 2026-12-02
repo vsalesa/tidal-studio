@@ -13,6 +13,7 @@ import struct
 from collections import Counter, defaultdict
 
 MAX_BYTES = 4 * 1024 * 1024
+MAX_WINDOW = 256  # compases que se pueden convertir de una vez ("toda la canción" = 0)
 MAX_TRACKS = 12  # por defecto; el estudio pasa su número de pistas (Ajustes → Pistas)
 
 
@@ -405,7 +406,13 @@ def analyse(data, lang="es", start_bar=None, bars=4, name="", max_tracks=MAX_TRA
             sections.append({"label": lab, "start": i * 4 + 1, "bars": min(4, total_bars - i * 4)})
 
     # ---- trozo elegido: por defecto, el primer bloque que más se repite (el estribillo o el riff)
-    bars = max(1, min(16, int(bars or 4)))
+    # bars <= 0 = «toda la canción»; si no, hasta 256 compases (antes el tope era 16 y se perdía casi toda la canción)
+    bars = int(bars or 0) if bars is not None else 4
+    whole = bars <= 0
+    if whole:
+        bars = total_bars
+        start_bar = 1 if start_bar is None else start_bar
+    bars = max(1, min(MAX_WINDOW, bars))
     if start_bar is None:
         common = Counter(labels).most_common(1)[0][0] if labels else "A"
         start_bar = labels.index(common) * 4 + 1

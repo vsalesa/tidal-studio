@@ -91,16 +91,61 @@ class MusicXMLTest(unittest.TestCase):
 
     def test_musescore_export(self):
         sc = score.from_musicxml(MUSESCORE)
-        self.assertEqual(len(sc["parts"]), 1)
+        self.assertEqual(len(sc["parts"]), 2)  # la voz 2 es una parte aparte (antes se perdía)
         bars = sc["parts"][0]["bars"]
         self.assertEqual(len(bars), 2)
         self.assertEqual([e["p"] for e in bars[0]], [[74], [77], [81]])
         self.assertEqual(bars[0][0]["d"], F(2))
         # un compás = un ciclo en Tidal: la ligadura que cruza la barra se queda en cada compás
         self.assertEqual(bars[1][0], {"p": [81], "d": F(1)})
-        self.assertEqual(sorted(bars[1][-1]["p"]), [62, 65])  # la voz 2 se ignora
+        self.assertEqual(sorted(bars[1][-1]["p"]), [62, 65])
+        self.assertIn(70, [p for b in sc["parts"][1]["bars"] for e in b for p in e["p"]])  # B♭4 de la voz 2
         code = score.part_to_tidal(sc["parts"][0])
         self.assertTrue(code.startswith('note "<'))
+
+
+def _xml(measures, extra=""):
+    return ('<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>'
+            '<part id="P1">' + measures + '</part></score-partwise>')
+
+
+def _n(step, dur, voice=1):
+    return f"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>{dur}</duration><voice>{voice}</voice></note>"
+
+
+ATTR = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
+
+
+class MusicXMLFullTest(unittest.TestCase):
+    def names(self, sc, part=0):
+        return [[score.note_name(p) for e in b for p in e["p"]] for b in sc["parts"][part]["bars"]]
+
+    def test_simple_repeat_is_expanded(self):
+        m = ('<measure number="1">' + ATTR + '<barline location="left"><repeat direction="forward"/></barline>' + _n("C", 4) + "</measure>"
+             '<measure number="2">' + _n("D", 4) + '<barline location="right"><repeat direction="backward"/></barline></measure>'
+             '<measure number="3">' + _n("E", 4) + "</measure>")
+        self.assertEqual(self.names(score.from_musicxml(_xml(m))), [["c5"], ["d5"], ["c5"], ["d5"], ["e5"]])
+
+    def test_voltas(self):
+        m = ('<measure number="1">' + ATTR + '<barline location="left"><repeat direction="forward"/></barline>' + _n("C", 4) + "</measure>"
+             '<measure number="2"><barline location="left"><ending number="1" type="start"/></barline>' + _n("D", 4)
+             + '<barline location="right"><ending number="1" type="stop"/><repeat direction="backward"/></barline></measure>'
+             '<measure number="3"><barline location="left"><ending number="2" type="start"/></barline>' + _n("E", 4)
+             + '<barline location="right"><ending number="2" type="discontinue"/></barline></measure>'
+             '<measure number="4">' + _n("F", 4) + "</measure>")
+        self.assertEqual(self.names(score.from_musicxml(_xml(m))), [["c5"], ["d5"], ["c5"], ["e5"], ["f5"]])
+
+    def test_second_voice_with_backup(self):
+        m = ('<measure number="1">' + ATTR + _n("C", 4) + "<backup><duration>4</duration></backup>" + _n("G", 2, 2) + _n("A", 2, 2) + "</measure>")
+        sc = score.from_musicxml(_xml(m))
+        self.assertEqual(len(sc["parts"]), 2)
+        self.assertEqual(self.names(sc, 1), [["g5", "a5"]])
+
+    def test_meter_change_pads_with_own_meter(self):
+        m = ('<measure number="1">' + ATTR + _n("C", 4) + "</measure>"
+             '<measure number="2"><attributes><time><beats>3</beats><beat-type>4</beat-type></time></attributes>' + _n("D", 2) + "</measure>")
+        bars = score.from_musicxml(_xml(m))["parts"][0]["bars"]
+        self.assertEqual(sum(e["d"] for e in bars[1]), 3)
 
 
 class PartituraTest(unittest.TestCase):
