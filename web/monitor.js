@@ -37,7 +37,9 @@ export async function openMonitor() {
   await refresh(true);
 }
 
+let hist = null, histTick = 0;
 async function refresh(first = false) {
+  if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } }
   try { data = await api("/api/monitor"); } catch { data = data || { layers: [], requests: [], summary: {} }; }
   const reqs = data.requests || [];
   if (!sel || !reqs.find((r) => r.id === sel)) sel = reqs.length ? reqs[reqs.length - 1].id : null;
@@ -92,6 +94,7 @@ function paint() {
   const box = $("#monitor-body");
   const keepForm = box.querySelector("#mn-limits");
   const formOpen = keepForm && keepForm.closest("details")?.open;
+  const histOpen = box.querySelector(".mn-hist")?.open;
   box.innerHTML = `
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
@@ -116,6 +119,7 @@ function paint() {
           ${det ? `<pre>${esc(JSON.stringify(det, null, 1))}</pre>` : ""}` : `<p class="hint">${L("Pulsa una capa para ver qué hace y el detalle de esta petición.", "Click a layer to see what it does and this request's detail.")}</p>`}</div>
       </div>
     </div>
+    ${histHTML(histOpen)}
     <details class="mn-limits-box" ${formOpen ? "open" : ""}>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">
@@ -133,6 +137,17 @@ function paint() {
         <div class="row end"><span class="hint mn-saved"></span><button class="primary" type="submit">${L("Guardar límites", "Save limits")}</button></div>
       </form>
     </details>`;
+}
+
+function histHTML(open) {
+  const base = (hist && hist.baseline) || [], rec = (hist && hist.recent) || [];
+  if (!base.length && !rec.length) return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary><p class="hint">${L("Aún no hay peticiones guardadas.", "No saved requests yet.")}</p></details>`;
+  const n = (v) => (v == null ? "—" : v);
+  return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
+    <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th></tr></thead><tbody>
+    ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${Math.round((b.share_without_llm || 0) * 100)}%</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
+    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th>${L("Versión", "Version")}</th></tr></thead><tbody>
+    ${rec.map((r) => `<tr><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table></details>`;
 }
 
 function onClick(e) {
