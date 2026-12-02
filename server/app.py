@@ -175,7 +175,7 @@ DEFAULT_CONFIG = {
     "soundlab": {"critic": False, "questions": "sometimes", "detail": "short", "clamp_auto": True, "clamp_min": 10, "packs": []},
     # Maestro v2, 0.18: memoria (aprobar sola lo muy claro, apuntar lo que dices en el chat, aprender de tus
     # elecciones de oído) y copia automática en GitHub de lo aprobado (memorias, estilos y casos)
-    "memory": {"auto_approve": True, "observe_chat": True, "learn_picks": True, "backup": True, "backup_folder": "tidal-studio"},
+    "memory": {"auto_approve": False, "observe_chat": True, "learn_picks": True, "backup": True, "backup_folder": "tidal-studio"},
 }
 
 _config_lock = threading.Lock()
@@ -1202,6 +1202,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(self._memory_status())
         if path == "/api/memory/log":
             return self._json({"log": MEMORY.log()})
+        if path == "/api/learning":
+            return self._json(MEMORY.lab(require_approval=not bool(memory_cfg(load_config()).get("auto_approve"))))
         if path == "/api/memory/sync":
             try:
                 r = sync_compare()
@@ -1247,6 +1249,8 @@ class Handler(SimpleHTTPRequestHandler):
                 MEMORY.set_status(int(data.get("id")), str(data.get("status")))
             elif path == "/api/memory/edit":
                 MEMORY.edit(int(data.get("id")), data.get("text"), data.get("scope"), data.get("scope_key"))
+            elif path == "/api/memory/merge":
+                MEMORY.merge(int(data.get("keep")), int(data.get("drop")))
             elif path == "/api/memory/delete":
                 MEMORY.delete(int(data.get("id")))
             elif path == "/api/memory/revert":
@@ -1756,7 +1760,7 @@ class Handler(SimpleHTTPRequestHandler):
                                    "plugins_auto_update": bool(cfg.get("plugins", {}).get("auto_update", True))})
             if path in ("/api/soundlab", "/api/sounds/rank", "/api/recipes"):
                 return self._soundlab_get(path)
-            if path in ("/api/memory", "/api/memory/log", "/api/memory/sync", "/api/styles", "/api/storage"):
+            if path in ("/api/memory", "/api/memory/log", "/api/learning", "/api/memory/sync", "/api/styles", "/api/storage"):
                 return self._memory_get(path)
             if path == "/api/knowledge":
                 return self._json(knowledge_status())
@@ -2025,7 +2029,8 @@ class Handler(SimpleHTTPRequestHandler):
                     try:
                         for o in memorymod.observe(last_txt, mctx):
                             noted.append(MEMORY.add(o["text"], o["scope"], o["scope_key"], source="chat", clear=o["clear"],
-                                                    auto_approve=bool(mc.get("auto_approve")), by="maestro"))
+                                                    auto_approve=bool(mc.get("auto_approve")), by="maestro",
+                                                    excerpt=last_txt, song_id=str(sess.get("song_id") or "")))
                     except Exception:  # noqa: BLE001
                         noted = []
                 sess["_memory_ctx"] = mctx

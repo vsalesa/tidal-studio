@@ -72,6 +72,19 @@ def _content(text):
     return {w for w in re.findall(r"\w{4,}", _norm(text)) if w not in _STOP}
 
 
+DUP_AUTO = 0.75      # parecidas de verdad: al añadir una nueva se refuerza la que ya había (no se duplica)
+DUP_SUGGEST = 0.5    # parecidas: el Learning Lab propone fusionarlas, decides tú
+
+
+def similarity(a, b):
+    """Parecido entre dos textos (0-1): palabras con contenido en común sobre las de la menor. 0 si una niega y la otra no."""
+    stem = lambda ws: {w[:-1] if len(w) > 4 and w.endswith("s") else w for w in ws}   # noqa: E731  cajas ≈ caja
+    wa, wb = stem(_content(a)), stem(_content(b))
+    if not wa or not wb or bool(_NEG.search(a)) != bool(_NEG.search(b)):
+        return 0.0
+    return len(wa & wb) / min(len(wa), len(wb)) if min(len(wa), len(wb)) >= 2 else (1.0 if wa == wb else 0.0)
+
+
 def slugify(name):
     s = re.sub(r"[^\w\s-]", "", str(name or "").lower(), flags=re.U)
     s = re.sub(r"[\s_-]+", "-", s).strip("-")
@@ -190,6 +203,8 @@ class Store:
             self.db.execute("""CREATE TABLE IF NOT EXISTS cases (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT, genre TEXT, song_id TEXT, created REAL)""")
             self.db.execute("CREATE TABLE IF NOT EXISTS sync (kind TEXT, key TEXT, hash TEXT, PRIMARY KEY (kind, key))")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS mevidence (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, mid INTEGER, ts REAL, kind TEXT, excerpt TEXT, song_id TEXT)""")
             cols = [r[1] for r in self.db.execute("PRAGMA table_info(memories)")]
             if "uid" not in cols:  # bases de datos de la 0.18
                 self.db.execute("ALTER TABLE memories ADD COLUMN uid TEXT")
@@ -309,8 +324,9 @@ class Store:
         return ""
 
     def add(self, text, scope="global", scope_key="", source="user", subject="", evidence=1, clear=False,
-            auto_approve=True, by="user", text_en="", uid=""):
-        """Añade (o refuerza) una memoria. La capa de validación decide si se aprueba sola o va a la bandeja."""
+            auto_approve=True, by="user", text_en="", uid="", excerpt="", song_id=""):
+        """Añade (o refuerza) una memoria. La capa de validación decide si se aprueba sola o va a la bandeja.
+        Si es casi igual a una que ya había (mismo ámbito), la refuerza en vez de duplicarla; excerpt es la prueba (lo que dijiste)."""
         text = _clean(text)
         if not text:
             raise ValueError("Memoria vacía|Empty memory")
@@ -325,6 +341,12 @@ class Store:
                 if _norm(r["text"]) == _norm(text):
                     same = dict(r)
                     break
+            if not same and not (by == "user" and source == "manual"):   # lo que escribes a mano se guarda tal cual
+                best = max(((similarity(r["text"], text), r) for r in self.db.execute(
+                    "SELECT * FROM memories WHERE scope = ? AND scope_key = ? AND status != 'rejected'", (scope, scope_key)).fetchall()),
+                    key=lambda x: x[0], default=(0, None))
+                if best[0] >= DUP_AUTO:
+                    same = dict(best[1])
             if same:
                 # ya la tenía: cuenta como una prueba más (y si ahora está clara, se aprueba)
                 after = dict(same, evidence=max(same["evidence"] + 1, evidence), updated=_now())
@@ -333,6 +355,7 @@ class Store:
                 self.db.execute("UPDATE memories SET evidence = ?, status = ?, auto = ?, note = ?, updated = ? WHERE id = ?",
                                 (after["evidence"], after["status"], after["auto"], after["note"], after["updated"], same["id"]))
                 self._log("memory", same["id"], "reinforce", by, same, after)
+                self._evidence(same["id"], source, excerpt or text, song_id)
                 changed = after["status"] != same["status"]
                 res = after
             else:
@@ -354,10 +377,71 @@ class Store:
                      1 if status == "approved" and not (by == "user" and source == "manual") else 0, " · ".join(notes), now, now))
                 res = self._row(cur.lastrowid)
                 self._log("memory", res["id"], "add", by, None, res)
+                self._evidence(res["id"], source, excerpt or text, song_id)
                 changed = res["status"] == "approved"
         if changed:
             self._changed()
         return res
+
+    # ------------------------------------------------------------ Learning Lab (0.30)
+    def _evidence(self, mid, kind, excerpt, song_id=""):
+        self.db.execute("INSERT INTO mevidence (mid, ts, kind, excerpt, song_id) VALUES (?,?,?,?,?)",
+                        (int(mid), _now(), _clean(kind, 40), _clean(excerpt, 200), _clean(song_id, 80)))
+
+    def evidence_of(self, mid, n=3):
+        with self.lock:
+            return [dict(r) for r in self.db.execute("SELECT ts, kind, excerpt, song_id FROM mevidence WHERE mid = ? ORDER BY id DESC LIMIT ?",
+                                                     (int(mid), int(n))).fetchall()]
+
+    def duplicates(self, limit=20):
+        """Pares de memorias vivas (pendientes o aprobadas, mismo ámbito) que se parecen: el Lab propone fusionarlas."""
+        with self.lock:
+            rows = [dict(r) for r in self.db.execute("SELECT * FROM memories WHERE status != 'rejected' ORDER BY id").fetchall()]
+        out = []
+        for i, a in enumerate(rows):
+            for b in rows[i + 1:]:
+                if (a["scope"], a["scope_key"]) != (b["scope"], b["scope_key"]) or "pending" not in (a["status"], b["status"]):
+                    continue
+                s = similarity(a["text"], b["text"])
+                if s >= DUP_SUGGEST:
+                    keep, drop = (a, b) if (a["status"] == "approved", a["evidence"]) >= (b["status"] == "approved", b["evidence"]) else (b, a)
+                    out.append({"keep": keep["id"], "drop": drop["id"], "score": round(s, 2), "keep_text": keep["text"], "drop_text": drop["text"]})
+        out.sort(key=lambda x: -x["score"])
+        return out[:limit]
+
+    def merge(self, keep, drop, by="user"):
+        """Fusiona una memoria en otra: suma las pruebas, la descartada queda rechazada (se puede deshacer desde el Registro)."""
+        keep, drop = int(keep), int(drop)
+        if keep == drop:
+            raise ValueError("Elige dos memorias distintas|Pick two different memories")
+        with self.lock, self.db:
+            k, d = self._row(keep), self._row(drop)
+            if not k or not d:
+                raise KeyError("memory")
+            after = dict(k, evidence=k["evidence"] + d["evidence"], updated=_now())
+            self.db.execute("UPDATE memories SET evidence = ?, updated = ? WHERE id = ?", (after["evidence"], after["updated"], keep))
+            for r in self.db.execute("SELECT kind, excerpt, song_id FROM mevidence WHERE mid = ?", (drop,)).fetchall():
+                self._evidence(keep, "merged:" + str(r["kind"]), r["excerpt"], r["song_id"])
+            self._log("memory", keep, "merge", by, k, after)
+            self.db.execute("UPDATE memories SET status = 'rejected', auto = 0, note = ?, updated = ? WHERE id = ?",
+                            (f"fusionada en #{keep}|merged into #{keep}", _now(), drop))
+            self._log("memory", drop, "reject", by, d, self._row(drop))
+        self._changed()
+        return self._row(keep)
+
+    def lab(self, require_approval=True):
+        """Todo lo que enseña el Learning Lab: embudo (observado → candidatas → aprobadas), candidatas con sus pruebas y duplicadas."""
+        with self.lock:
+            observed = self.db.execute("SELECT COUNT(*) FROM mevidence").fetchone()[0]
+            auto = self.db.execute("SELECT COUNT(*) FROM memories WHERE status = 'approved' AND auto = 1").fetchone()[0]
+            by = {r["status"]: r["n"] for r in self.db.execute("SELECT status, COUNT(*) n FROM memories GROUP BY status")}
+            pend = [dict(r) for r in self.db.execute("SELECT * FROM memories WHERE status = 'pending' ORDER BY evidence DESC, updated DESC LIMIT 50").fetchall()]
+            merged = self.db.execute("SELECT COUNT(*) FROM mlog WHERE action = 'merge' AND reverted = 0").fetchone()[0]
+        for m in pend:
+            m["evidence_rows"] = self.evidence_of(m["id"])
+        return {"funnel": {"observed": observed, "candidates": by.get("pending", 0), "approved": by.get("approved", 0),
+                           "rejected": by.get("rejected", 0), "merged": merged, "auto_approved": auto},
+                "gate": {"require_approval": bool(require_approval)}, "candidates": pend, "duplicates": self.duplicates()}
 
     def set_status(self, mid, status, by="user"):
         if status not in STATUS:

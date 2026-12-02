@@ -56,7 +56,7 @@ class ValidationTest(Base):
         self.assertEqual((a["status"], a["auto"]), ("approved", 0))
         b = self.m.add("Bajo grave", "genre", "cumbia", source="chat", clear=True, by="maestro")
         self.assertEqual((b["status"], b["auto"]), ("approved", 1))
-        c = self.m.add("Bajo muy grave", "genre", "cumbia", source="chat", clear=True, auto_approve=False, by="maestro")
+        c = self.m.add("Caja seca y corta", "genre", "cumbia", source="chat", clear=True, auto_approve=False, by="maestro")
         self.assertEqual(c["status"], "pending")
 
     def test_contradiction_goes_to_inbox(self):
