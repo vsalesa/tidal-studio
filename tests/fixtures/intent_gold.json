@@ -1,0 +1,216 @@
+[
+ {
+  "text": "ponlo a 90 de tempo",
+  "expect": {
+   "type": "set_tempo",
+   "value": 90
+  }
+ },
+ {
+  "text": "sube el tempo a 120",
+  "expect": {
+   "type": "set_tempo",
+   "value": 120
+  }
+ },
+ {
+  "text": "bpm 140 por favor",
+  "expect": {
+   "type": "set_tempo",
+   "value": 140
+  }
+ },
+ {
+  "text": "cambia el tempo a 100 bpm",
+  "expect": {
+   "type": "set_tempo",
+   "value": 100
+  }
+ },
+ {
+  "text": "set the tempo to 128",
+  "expect": {
+   "type": "set_tempo",
+   "value": 128
+  }
+ },
+ {
+  "text": "make it 85 bpm",
+  "expect": {
+   "type": "set_tempo",
+   "value": 85
+  }
+ },
+ {
+  "text": "tempo a 110",
+  "expect": {
+   "type": "set_tempo",
+   "value": 110
+  }
+ },
+ {
+  "text": "pon 95 bpm",
+  "expect": {
+   "type": "set_tempo",
+   "value": 95
+  }
+ },
+ {
+  "text": "change the bpm to 150",
+  "expect": {
+   "type": "set_tempo",
+   "value": 150
+  }
+ },
+ {
+  "text": "ve a 70 bpm",
+  "expect": {
+   "type": "set_tempo",
+   "value": 70
+  }
+ },
+ {
+  "text": "quita la pista d3",
+  "expect": {
+   "type": "remove_track",
+   "value": "d3"
+  }
+ },
+ {
+  "text": "elimina d2",
+  "expect": {
+   "type": "remove_track",
+   "value": "d2"
+  }
+ },
+ {
+  "text": "remove track d4",
+  "expect": {
+   "type": "remove_track",
+   "value": "d4"
+  }
+ },
+ {
+  "text": "borra la pista d1",
+  "expect": {
+   "type": "remove_track",
+   "value": "d1"
+  }
+ },
+ {
+  "text": "delete d5",
+  "expect": {
+   "type": "remove_track",
+   "value": "d5"
+  }
+ },
+ {
+  "text": "quita d6 por favor",
+  "expect": {
+   "type": "remove_track",
+   "value": "d6"
+  }
+ },
+ {
+  "text": "drop track d7",
+  "expect": {
+   "type": "remove_track",
+   "value": "d7"
+  }
+ },
+ {
+  "text": "elimina la pista d8",
+  "expect": {
+   "type": "remove_track",
+   "value": "d8"
+  }
+ },
+ {
+  "text": "hazme un bajo más funky",
+  "expect": null
+ },
+ {
+  "text": "make the drums more aggressive",
+  "expect": null
+ },
+ {
+  "text": "sube el tempo y añade un bajo",
+  "expect": null
+ },
+ {
+  "text": "¿qué es un polirritmo?",
+  "expect": null
+ },
+ {
+  "text": "what does 'jux rev' do?",
+  "expect": null
+ },
+ {
+  "text": "gracias, suena genial",
+  "expect": null
+ },
+ {
+  "text": "hola",
+  "expect": null
+ },
+ {
+  "text": "recuerda que me gusta el house",
+  "expect": null
+ },
+ {
+  "text": "ponlo más rápido",
+  "expect": null
+ },
+ {
+  "text": "quita el bajo",
+  "expect": null
+ },
+ {
+  "text": "baja un poco el tempo",
+  "expect": null
+ },
+ {
+  "text": "hazlo sonar como Daft Punk",
+  "expect": null
+ },
+ {
+  "text": "explícame cómo funciona cat",
+  "expect": null
+ },
+ {
+  "text": "añade una melodía en re menor",
+  "expect": null
+ },
+ {
+  "text": "quita la pista d3 y pon un hi-hat nuevo",
+  "expect": null
+ },
+ {
+  "text": "a 120 bpm hazme un groove de techno con bombo y bajo",
+  "expect": null
+ },
+ {
+  "text": "make a lofi beat",
+  "expect": null
+ },
+ {
+  "text": "subtitula el vídeo",
+  "expect": null
+ },
+ {
+  "text": "¿puedes poner la pista d3 más fuerte?",
+  "expect": null
+ },
+ {
+  "text": "change the kick to something punchier",
+  "expect": null
+ },
+ {
+  "text": "quita todo",
+  "expect": null
+ },
+ {
+  "text": "el tempo no me convence, ¿qué opinas?",
+  "expect": null
+ }
+]

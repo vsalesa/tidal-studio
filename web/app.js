@@ -37,6 +37,7 @@ import { fetchHTML, fetchContext, fetchEnabled, setFetchEnabled } from "./fetchc
 import { planHTML, planContext, planEnabled, setPlanEnabled, newPlan, nextStep as nextPlanStep, planDone, PLAN_START, PLAN_STEPWISE, PLAN_ALL, PLAN_SPLIT, PLAN_CONTINUE, PLAN_RETRY, planBarHTML } from "./plan.js";
 import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js";
 import { renderLimits, collectLimits } from "./limits.js";
+import { renderLocalModel } from "./localmodel.js";
 import { parseTidalFile, metaLine, readMeta, EXTRA_HEADER, baseName } from "./tidalfile.js";
 import { initAppUpdate } from "./appupdate.js";
 import { openImport, importedSummary, INSPIRE_PROMPT, generatedSummary, GEN_AGAIN_CHIP, GEN_SONG_CHIP, GEN_SONG_PROMPT, rememberMidi, hasLastMidi } from "./importsong.js";
@@ -3733,6 +3734,7 @@ async function openSettings() {
   $("#gh-msg").textContent = ""; $("#btn-gh-create").hidden = true;
   $("#tracks-count").value = c.tracks?.count || maxTracks(); tracksCpuHint();
   renderLimits($("#limits-settings"), api);
+  renderLocalModel($("#lmod-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();
 }

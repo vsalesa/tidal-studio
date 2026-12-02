@@ -1,3 +1,13 @@
+## What's new in 0.28.0 / Novedades
+
+Maestro understands you for free: a local gateway.
+
+- **One order, cheapest first**: exact commands (no AI) → optional local model → normal skills + Claude. Nothing leaves your computer for the first two.
+- **Local model (opt-in)**: Settings → Local model. It only acts on a single exact command with high confidence whose evidence is literally in your message; otherwise Maestro works as before. A status panel shows its state, speed and call counters, and the Monitor shows the contract it produced.
+- **Not bundled yet**: the installer does not include the model; without it the switch shows «Model missing» and nothing changes.
+
+**Español:** **Maestro te entiende gratis: pasarela local.** Orden de lo más barato a lo más caro: órdenes exactas (sin IA) → modelo local opcional → skills + Claude. **Modelo local (opcional)** en Ajustes → Modelo local: solo actúa con una única orden exacta, confianza alta y evidencia literal en tu mensaje; si no, todo sigue igual. Un panel muestra su estado, velocidad y contadores y el Monitor el contrato que produjo. El instalador aún no incluye el modelo: sin él, el interruptor muestra «Falta el modelo» y nada cambia.
+
 ## What's new in 0.26.1 / Novedades
 
 Real time in the Timeline, and Export instead of Record.

@@ -60,6 +60,8 @@ import references  # noqa: E402
 import inventory  # noqa: E402
 import ledger  # noqa: E402
 import router  # noqa: E402
+import gateway  # noqa: E402
+import localmodel  # noqa: E402
 import songindex  # noqa: E402
 import score as scoremod  # noqa: E402
 import soundlab  # noqa: E402
@@ -1606,6 +1608,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(backups_status())
             if path == "/api/config":
                 return self._json(public_config(load_config()))
+            if path == "/api/localmodel":
+                return self._json(localmodel.RUNTIME.status(load_config()))
             if path == "/api/limits":
                 lang = parse_qs(urlparse(self.path).query).get("lang", ["es"])[0]
                 return self._json(limits.public(load_config(), lang))
@@ -1842,6 +1846,17 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if path.startswith("/api/midi/"):
                 return self._midi(path, data)
+            if path == "/api/localmodel":
+                cfg = load_config()
+                cur = localmodel.settings(cfg)
+                cfg["local_model"] = {**(cfg.get("local_model") if isinstance(cfg.get("local_model"), dict) else {}),
+                                      "enabled": bool(data.get("enabled", cur["enabled"]))}
+                save_config(cfg)
+                if cfg["local_model"]["enabled"]:
+                    threading.Thread(target=localmodel.RUNTIME.start, args=(cfg,), daemon=True).start()   # se carga mientras sigues
+                else:
+                    localmodel.RUNTIME.stop()
+                return self._json(localmodel.RUNTIME.status(cfg))
             if path == "/api/config":
                 cfg = load_config()
                 if data.get("provider") in ("openai", "anthropic", "claudecode"):
@@ -2021,12 +2036,15 @@ class Handler(SimpleHTTPRequestHandler):
                                 conf=round(ans[1], 2))
                         req.end("validate", "skip")
                         return self._json({**ans[0], "local": True, "monitor": req.id})
-                    ex = router.exact_command(last_txt, sess, data.get("lang")) if rcfg["local_answers"] and not sess.get("plan_paso") else None
-                    if ex and ex[1] >= rcfg["confidence"]:
-                        req.end("rules", "hit", hits=ex[2], note="local", rule=ex[3], source="command", reply=router.preview(ex[0].get("mensaje")),
-                                conf=round(ex[1], 2))
+                    gw = gateway.resolve(last_txt, sess, cfg, data.get("lang")) if rcfg["local_answers"] and not sess.get("plan_paso") else None
+                    if isinstance(gw, dict):   # el modelo local miró el mensaje y no actúa solo: se anota y sigue hacia Claude
+                        req.note("gateway", **gw["trace"])
+                    elif gw and gw[1] >= rcfg["confidence"]:
+                        req.note("gateway", **{k: v for k, v in gw[5].items() if v is not None})
+                        req.end("rules", "hit", hits=gw[2], note="local", rule=gw[3], source=gw[4], reply=router.preview(gw[0].get("mensaje")),
+                                conf=round(gw[1], 2))
                         req.end("validate", "skip")
-                        return self._json({**ex[0], "local": True, "monitor": req.id})
+                        return self._json({**gw[0], "local": True, "monitor": req.id})
                     if noted and memorymod.only_memory(last_txt):
                         # «Recuerda que…» y nada más: se contesta sin IA
                         req.end("rules", "hit", hits=len(noted), note="memory", rule="remember", source="memory",
