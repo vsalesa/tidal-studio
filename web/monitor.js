@@ -156,20 +156,70 @@ function detailHTML(id, d) {
     ${(d.found || []).length ? `<li><b>${L("Encontró", "Found")}</b><ul>${d.found.map((x) => `<li><code>${esc(x)}</code></li>`).join("")}</ul></li>` : ""}</ul>`;
 }
 
-// 0.27: qué encontró cada paso y de dónde (reglas, memorias, casos, skills, cachés, LLM), para cualquier petición
-function stepsHTML(steps, title) {
+// 0.27.1: flujo de pasos conectados; cada caja se abre con su detalle y las secciones se abren hasta su desglose de puntuación
+const flowSel = { live: { step: null, sec: null }, hist: { step: null, sec: null } };
+const WHY = () => ({ scope: L("de esta canción/curso", "this song/course"), match: L("encaja con tu mensaje", "matches your message"), recent: L("reciente (nada encajaba)", "recent (nothing matched)") });
+
+function flowNodes(steps) {
+  const f = (k) => steps.find((t) => t.kind === k);
+  const sk = f("skills"), mem = f("memories"), cs = f("cases"), ca = steps.filter((t) => t.kind === "cache"), llm = f("llm"), pa = f("parser"), cx = f("context");
+  const out = [];
+  if (pa) out.push({ key: "parser", cls: pa.matched ? "mn-hit" : "mn-pass", t: L("Analizador", "Parser"), s: pa.matched ? `${L("regla", "rule")} ${pa.rule || ""}` : L("ninguna regla", "no rule matched") });
+  if (cx) out.push({ key: "context", cls: "mn-pass", t: L("Contexto", "Context"), s: `${cx.tracks ?? "?"} ${L("pistas", "tracks")}${cx.bpm ? ` · ${cx.bpm} bpm` : ""}` });
+  if (mem) out.push({ key: "memories", cls: (mem.sent || []).length ? "mn-pass" : "mn-skip", t: L("Memorias", "Memories"), s: `${(mem.sent || []).length} ${L("de", "of")} ${mem.candidates ?? "?"}` });
+  if (cs) out.push({ key: "cases", cls: (cs.sent || []).length ? "mn-pass" : "mn-skip", t: L("Casos", "Cases"), s: `${(cs.sent || []).length} ${L("parecidos", "similar")}` });
+  if (sk) {
+    out.push({ key: "analysis", cls: "mn-pass", t: L("Análisis de la petición", "Query analysis"), s: `${sk.groups ?? "?"} ${L("conceptos", "concepts")} · ${sk.domain ? L("música", "music") : L("sin vocabulario musical", "no music vocabulary")}` });
+    out.push({ key: "floor", cls: sk.below_floor ? "mn-skip" : "mn-pass", t: L("Búsqueda y suelo", "Search & floor"), s: `${sk.candidates ?? "?"} ${L("candidatas", "candidates")} · ${sk.top_score ?? 0} ${sk.below_floor || sk.floor_bypassed ? "<" : "≥"} ${sk.floor ?? ""}${sk.floor_bypassed ? " *" : ""}` });
+    out.push({ key: "sections", cls: (sk.sent || []).length ? "mn-pass" : "mn-skip", t: L("Secciones enviadas", "Sections sent"), s: `${(sk.sent || []).length}${sk.tokens_est ? ` · ~${sk.tokens_est} tok` : ""}` });
+  }
+  ca.forEach((c, i) => out.push({ key: "cache" + i, cls: "mn-pass", t: L("Caché", "Cache"), s: `${c.name}: ${c.hits || 0}/${(c.hits || 0) + (c.misses || 0)}` }));
+  if (llm) out.push({ key: "llm", cls: "mn-hit", t: "LLM", s: `${llm.tokens_in ?? "—"}→${llm.tokens_out ?? "—"} tok · ${llm.prompt_cache_reused || 0} ${L("en caché", "cached")}` });
+  return out;
+}
+
+function secDetail(x, sk) {
+  const ex = x.explain || {};
+  const rows = [[L("BM25 del mensaje (suma por concepto)", "BM25 of the message (sum per concept)"), ex.message], [L("+ contexto de la canción (peso 0,5)", "+ song context (0.5 weight)"), ex.context]]
+    .concat((ex.mult || []).map((m) => [`× ${m[0]}`, `×${m[1]}`]));
+  return `<div class="mn-sec"><h5>§${esc(x.id)} · ${esc(x.skill)} · ${esc(x.heading || "intro")}</h5>
+    <p class="hint">${esc(x.file)} · L${(x.lines || []).join("–")} · ~${x.tokens || "?"} tok · ${L("motivo", "reason")}: ${esc(x.reason || "match")}${(x.parents || []).length ? ` · +${L("contexto", "context")} §${esc(x.parents.join(" §"))}` : ""}</p>
+    <table class="mn-tbl"><tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}<tr><td><b>${L("Final", "Final")}</b> (${L("suelo", "floor")} ${sk.floor ?? ""})</td><td><b>${x.score}</b></td></tr></tbody></table>
+    ${(sk.terms || []).length ? `<p>${(sk.terms || []).map((t) => `<span class="mn-pill">${esc(t)}</span>`).join("")}</p>` : ""}
+    ${x.snippet ? `<pre class="mn-snip">${esc(x.snippet)}…</pre>` : ""}</div>`;
+}
+
+function flowDetail(key, steps, st) {
+  const f = (k) => steps.find((t) => t.kind === k) || {};
+  const sk = f("skills");
+  const tbl = (head, rows) => `<table class="mn-tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  if (key === "parser") { const t = f("parser"); return `<p>${t.matched ? `${L("Regla", "Rule")} <code>${esc(t.rule)}</code> · ${L("fuente", "source")} ${esc(t.source || "")} · ${L("confianza", "confidence")} ${t.conf ?? "—"} · ${t.hits ?? 0} ${L("resultados", "results")}` : esc(t.reason || L("ninguna regla local encaja: sigue hacia las capas siguientes", "no local rule matched: it moves on to the next layers"))}</p>`; }
+  if (key === "context") { const t = f("context"); return `<ul class="mn-info"><li><b>${L("Canción", "Song")}</b> ${esc(t.song || "—")}</li><li><b>${L("Pistas", "Tracks")}</b> ${t.tracks ?? "—"}</li><li><b>BPM</b> ${t.bpm ?? "—"}</li><li><b>${L("Estilo", "Style")}</b> ${esc(t.style || "—")}</li><li><b>${L("Paso", "Step")}</b> ${esc(t.step || "—")}</li></ul>`; }
+  if (key === "memories") { const t = f("memories"); return `<p class="hint">${L("Elegidas por lo que encajan con tu mensaje, dentro de", "Picked by how well they fit your message, within")} ${t.budget_tokens} tok · ${t.candidates ?? "?"} ${L("memorias aprobadas en total", "approved memories in total")}</p>` + ((t.sent || []).length ? tbl(["#", L("Ámbito", "Scope"), L("Por qué", "Why"), L("Puntos", "Score"), L("Texto", "Text")], t.sent.map((m) => `<tr><td>${m.id}</td><td>${esc(m.scope)}</td><td>${esc(WHY()[m.why] || m.why || "")}</td><td>${m.score ?? "—"}</td><td>${esc(m.text)}</td></tr>`)) : `<p>${L("Ninguna enviada.", "None sent.")}</p>`); }
+  if (key === "cases") { const t = f("cases"); return (t.sent || []).length ? tbl(["#", L("Caso", "Case"), L("Puntos", "Score")], t.sent.map((c) => `<tr><td>${c.id}</td><td>${esc(c.title)}</td><td>${c.score ?? "—"}</td></tr>`)) : `<p>${L("Ningún caso parecido.", "No similar case.")}</p>`; }
+  if (key === "analysis") return `<ul class="mn-info"><li><b>${L("Vocabulario musical", "Music vocabulary")}</b> ${sk.domain ? "✓" : "✗"}</li><li><b>${L("Conceptos", "Concept groups")}</b> ${sk.groups ?? "—"}</li>
+    <li><b>${L("Géneros", "Genres")}</b> ${esc((sk.genres || []).join(", ") || "—")}</li><li><b>${L("Papeles", "Roles")}</b> ${esc((sk.roles || []).join(", ") || "—")}</li><li><b>${L("Tareas", "Tasks")}</b> ${esc((sk.tasks || []).join(", ") || "—")}</li></ul>
+    <p>${(sk.terms || []).map((t) => `<span class="mn-pill">${esc(t)}</span>`).join("")}</p><p class="hint">${L("Cada palabra y su traducción ES↔EN cuentan como un solo concepto.", "Each word and its ES↔EN translation count as one concept.")}</p>`;
+  if (key === "floor") return `<p>${sk.candidates ?? "?"} ${L("secciones candidatas", "candidate sections")} · ${L("mejor", "best")} ${sk.top_score ?? 0} ${sk.below_floor ? `<b>&lt; ${sk.floor}</b> → ${L("no se envía texto de skills", "no skill text sent")}` : sk.floor_bypassed ? `&lt; ${sk.floor} — ${L("pero el mensaje tiene vocabulario musical, así que el suelo no se aplica", "but the message has music vocabulary, so the floor is not applied")}` : `≥ ${sk.floor} ✓`} · ${L("presupuesto", "budget")} ${sk.budget_tokens ?? "?"} tok</p>
+    <h5>${L("Encontradas pero descartadas", "Found but dropped")} (${(sk.dropped || []).length})</h5>` + ((sk.dropped || []).length ? tbl(["§", L("Sección", "Section"), L("Puntos", "Score"), L("Motivo", "Reason")], sk.dropped.map((d) => `<tr class="mn-dropped"><td>${d.id}</td><td>${esc(d.skill)} · ${esc(String(d.file).split("/").pop())} › ${esc(String(d.heading).split(" › ").pop())}</td><td>${d.score}</td><td>${esc(d.reason)}</td></tr>`)) : `<p>—</p>`);
+  if (key === "sections") {
+    const sent = sk.sent || [], cur = sent.find((x) => String(x.id) === String(st.sec));
+    return (sent.length ? tbl(["§", L("Sección", "Section"), L("Puntos", "Score"), "tok"], sent.map((x) => `<tr class="mn-secrow${cur === x ? " on" : ""}" data-sec="${esc(x.id)}" title="${L("Pulsa para ver por qué", "Click to see why")}"><td>${x.id}</td><td>${esc(x.skill)} · ${esc(String(x.file).split("/").pop())} › <b>${esc(String(x.heading || "intro").split(" › ").pop())}</b></td><td>${x.score}</td><td>${x.tokens ?? ""}</td></tr>`)) : `<p>${L("No se envió ninguna sección.", "No section was sent.")}</p>`) + (cur ? secDetail(cur, sk) : sent.length ? `<p class="hint">${L("Pulsa una sección para ver su desglose.", "Click a section for its breakdown.")}</p>` : "");
+  }
+  if (key.startsWith("cache")) { const c = steps.filter((t) => t.kind === "cache")[+key.slice(5)] || {}; return `<p>${esc(c.name)}: ${c.hits || 0} ${L("aciertos", "hits")} · ${c.misses || 0} ${L("fallos", "misses")}</p>`; }
+  if (key === "llm") { const t = f("llm"); return `<ul class="mn-info"><li><b>${L("Llamadas", "Calls")}</b> ${t.calls}</li><li><b>${L("Tokens", "Tokens")}</b> ${t.tokens_in ?? "—"} → ${t.tokens_out ?? "—"}</li><li><b>${L("Caché de prompt", "Prompt cache")}</b> ${t.prompt_cache_reused || 0} ${L("reutilizados", "reused")} · ${t.prompt_cache_new ?? "—"} ${L("nuevos", "new")}</li>${(t.asked_more || []).length ? `<li><b>${L("Pidió más", "Asked for more")}</b> ${esc(t.asked_more.join("; "))}</li>` : ""}</ul>`; }
+  return "";
+}
+
+function stepsHTML(steps, title, scope = "live") {
   if (!steps || !steps.length) return "";
-  const li = (k, v) => `<li><b>${k}</b> ${v}</li>`;
-  const out = steps.map((t) => {
-    if (t.kind === "parser") return li(L("Analizador", "Parser"), t.matched ? `${L("regla", "rule")} <code>${esc(t.rule || "")}</code> · ${esc(t.source || "")}${t.conf != null ? ` · ${L("confianza", "confidence")} ${t.conf}` : ""}` : esc(t.reason || L("ninguna regla encaja", "no rule matched")));
-    if (t.kind === "memories") return li(L("Memorias", "Memories"), (t.sent || []).length ? `<ul>${t.sent.map((m) => `<li><code>#${m.id}</code> ${esc(m.scope)} · ${esc({ scope: L("de esta canción/curso", "this song/course"), match: L("encaja con tu mensaje", "matches your message"), recent: L("reciente (nada encajaba)", "recent (nothing matched)") }[m.why] || m.why || "")}${m.score != null ? ` · ${m.score}` : ""}<br><small>${esc(m.text)}</small></li>`).join("")}</ul>` : L("ninguna enviada", "none sent"));
-    if (t.kind === "cases") return (t.sent || []).length ? li(L("Casos parecidos", "Similar cases"), `<ul>${t.sent.map((c) => `<li><code>#${c.id}</code> ${esc(c.title)}${c.score != null ? ` · ${c.score}` : ""}</li>`).join("")}</ul>`) : "";
-    if (t.kind === "skills") return li("Skills", (t.sent || []).length ? `<ul>${t.sent.map((x) => `<li><code>§${esc(x.id)}</code> ${esc(x.skill)} · ${esc(String(x.file).split("/").pop())} · <b>${esc(String(x.heading || "intro").split(" › ").pop())}</b> <small>L${(x.lines || []).join("–")} · ${L("puntos", "score")} ${x.score}${x.tokens ? ` · ~${x.tokens} tok` : ""}</small></li>`).join("")}</ul>` : "") + (t.below_floor ? ` ${L("no se envió texto: la mejor coincidencia", "no text sent: best match")} (${t.top_score ?? 0}) ${L("no llega al mínimo", "is below the minimum")} (${t.floor ?? ""})` : t.top_score != null ? `<small>${L("mejor", "best")} ${t.top_score} ≥ ${t.floor}</small>` : "");
-    if (t.kind === "cache") return li(L("Caché", "Cache") + ` · ${esc(t.name)}`, `${t.hits || 0} ${L("aciertos", "hits")} · ${t.misses || 0} ${L("fallos", "misses")}`);
-    if (t.kind === "llm") return li("LLM", `${t.calls} ${L("llamada(s)", "call(s)")} · ${t.tokens_in ?? "—"}→${t.tokens_out ?? "—"} tok · ${L("caché de prompt", "prompt cache")}: ${t.prompt_cache_reused || 0} ${L("reutilizados", "reused")}, ${t.prompt_cache_new ?? "—"} ${L("nuevos", "new")}${(t.asked_more || []).length ? ` · ${L("pidió más", "asked for more")}: ${esc(t.asked_more.join("; "))}` : ""}`);
-    return li(esc(t.kind), esc(JSON.stringify(t)));
-  }).join("");
-  return `<details class="mn-steps" open><summary>${title}</summary><ul class="mn-info">${out}</ul></details>`;
+  const st = flowSel[scope], nodes = flowNodes(steps);
+  if (!nodes.find((n) => n.key === st.step)) st.step = (nodes.find((n) => n.key === "sections") || nodes[0] || {}).key;
+  const cur = nodes.find((n) => n.key === st.step);
+  const bread = [L("Petición", "Request"), cur ? cur.t : "", st.step === "sections" && st.sec ? `§${st.sec}` : ""].filter(Boolean).map((x, i, a) => (i === a.length - 1 ? `<b>${esc(x)}</b>` : esc(x))).join(" › ");
+  return `<details class="mn-steps" open><summary>${title}</summary>
+    <div class="mn-flow">${nodes.map((n, i) => `${i ? '<span class="mn-arrow">→</span>' : ""}<button class="mn-fbox ${n.cls}${n.key === st.step ? " sel" : ""}" data-step="${scope}:${n.key}"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></button>`).join("")}</div>
+    <div class="mn-fdetail"><div class="hint">${bread}</div>${cur ? flowDetail(cur.key, steps, st) : ""}</div></details>`;
 }
 
 function histHTML(open) {
@@ -180,10 +230,14 @@ function histHTML(open) {
     <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
     ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${Math.round((b.share_without_llm || 0) * 100)}%</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
     <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th>${L("Versión", "Version")}</th></tr></thead><tbody>
-    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`) || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
+    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
 
 async function onClick(e) {
+  const sb = e.target.closest("[data-step]");
+  if (sb) { const [sc, k] = sb.dataset.step.split(":"); flowSel[sc].step = k; flowSel[sc].sec = null; return paint(); }
+  const sr = e.target.closest("[data-sec]");
+  if (sr) { const sc = sr.closest(".mn-hist") ? "hist" : "live"; flowSel[sc].sec = sr.dataset.sec; return paint(); }
   const h = e.target.closest("[data-hist]");
   if (h) { try { histSel = await api("/api/ledger?id=" + encodeURIComponent(h.dataset.hist)); } catch { histSel = null; } return paint(); }
   const r = e.target.closest("[data-req]");

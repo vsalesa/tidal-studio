@@ -401,9 +401,12 @@ class Store:
     def _rag_sync(self):
         try:
             with self.lock:
-                fp = "|".join(str(x) for x in (
-                    *self.db.execute("SELECT COUNT(*), COALESCE(MAX(updated),0), COALESCE(SUM(id),0), COALESCE(SUM(length(text)+length(COALESCE(text_en,''))),0) FROM memories WHERE status='approved'").fetchone(),
-                    *self.db.execute("SELECT COUNT(*), COALESCE(SUM(id),0), COALESCE(SUM(length(data)),0) FROM cases").fetchone()))
+                h = hashlib.sha1()   # huella del contenido (unas centenas de filas): cualquier edición, aunque tenga el mismo largo
+                for r in self.db.execute("SELECT id, text, text_en, subject, scope_key FROM memories WHERE status='approved' ORDER BY id"):
+                    h.update(repr(tuple(r)).encode())
+                for r in self.db.execute("SELECT id, data FROM cases ORDER BY id"):
+                    h.update(repr(tuple(r)).encode())
+                fp = h.hexdigest()
                 self.db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS rag_fts USING fts5(kind UNINDEXED, ref UNINDEXED, body, "
                                 "tokenize='unicode61 remove_diacritics 2')")
                 self.db.execute("CREATE TABLE IF NOT EXISTS rag_meta (k TEXT PRIMARY KEY, v TEXT)")

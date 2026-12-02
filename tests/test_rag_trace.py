@@ -47,6 +47,21 @@ class GateTest(unittest.TestCase):
         ks.close()
 
 
+class FloorMetaTest(unittest.TestCase):
+    def test_bypassed_floor_is_reported(self):
+        tmp = tempfile.mkdtemp()
+        plugins.PLUGIN_DIR = os.path.join(tmp, "np")
+        skills.USER_DIR = os.path.join(tmp, "nu")
+        ks.configure(os.path.join(tmp, "b.sqlite"))
+        skills.select({"skills": {}}, "snare", "", ())      # una palabra de música: puntúa poco pero no se corta
+        m = skills.last_meta()
+        self.assertFalse(m["below_floor"])
+        self.assertTrue(m["floor_bypassed"] or m["top_score"] >= m["abs_floor"])
+        skills.select({"skills": {}}, "cuál es la capital de Francia", "", ())
+        self.assertFalse(skills.last_meta().get("floor_bypassed"))
+        ks.close()
+
+
 class MemoryRelevanceTest(unittest.TestCase):
     def setUp(self):
         self.m = memory.Store(os.path.join(tempfile.mkdtemp(), "m.db"))
@@ -94,6 +109,14 @@ class MemoryRelevanceTest(unittest.TestCase):
         with self.m.lock, self.m.db:   # como hace la sincronización: cambia el texto sin tocar `updated`
             self.m.db.execute("UPDATE memories SET text = 'la clave va en tres dos' ")
         self.assertTrue(any("clave" in x["text"] for x in self.m.relevant("", "", "", text="clave")))
+
+    def test_same_length_case_edit_reindexes(self):
+        self.m.add_case({"title": "t", "problem": "bass clashes kick", "before": "a", "after": "b", "why": "x"})
+        self.assertTrue(self.m.cases_for("bass kick"))
+        with self.m.lock, self.m.db:
+            self.m.db.execute("UPDATE cases SET data = REPLACE(data, 'bass clashes kick', 'snare clashes hats')")
+        self.assertEqual(self.m.cases_for("bass kick"), [])
+        self.assertTrue(self.m.cases_for("snare clashes hats"))
 
     def test_cases_ranked_and_private(self):
         for t, p in (("Bajo pisa el bombo", "el bajo choca con el bombo en el estribillo"),

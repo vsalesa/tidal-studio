@@ -913,6 +913,8 @@ class Handler(SimpleHTTPRequestHandler):
                 tr.add("step", tr.L(f"Busco en tus canciones: {n} pistas relacionadas", f"Searching your songs: {n} related tracks"))
         else:
             req.end("index", "off")
+        req.note("context", tracks=len(tracks), bpm=sess.get("bpm"), style=str(sess.get("style") or "") or None,
+                 step=str(sess.get("step") or "") or None, song=router.preview(sess.get("name") or "", 40) or None)
         req.begin("library")
         tr.add("step", tr.L(f"Leo tu mensaje y tu canción: {len(tracks)} pistas, {sess.get('bpm') or '?'} bpm",
                             f"Reading your message and your song: {len(tracks)} tracks, {sess.get('bpm') or '?'} bpm"))
@@ -965,10 +967,11 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 mctx = sess.get("_memory_ctx") or memory_ctx(sess)
                 mems = MEMORY.relevant(mctx["song_id"], mctx["course"], mctx["genre"], text=last)
+                n_mem = MEMORY.stats().get("approved")
                 cases = MEMORY.cases_for(last, mctx["genre"])
                 req.note("memories", sent=[{"id": m["id"], "scope": m["scope"], "why": m.get("_why"), "score": m.get("_score"),
                                             "text": router.preview(m["text"], 70)} for m in mems],
-                         budget_tokens=memorymod.BUDGET_TOKENS)
+                         budget_tokens=memorymod.BUDGET_TOKENS, candidates=n_mem)
                 req.note("cases", sent=[{"id": c["id"], "title": router.preview(c.get("title") or c["problem"], 70), "score": c.get("_score")}
                                         for c in cases])
                 est = sess.get("estilo") if isinstance(sess.get("estilo"), dict) else {}
@@ -1010,10 +1013,13 @@ class Handler(SimpleHTTPRequestHandler):
         if sk:   # lo que se envió (con su puntuación) y por qué no se envió nada
             km = sk[3] or {}
             req.note("skills", sent=[{"id": t["id"], "skill": x["name"], "file": t["file"], "heading": t["heading"],
-                                      "lines": t["lines"], "score": t["score"], "tokens": t.get("tokens")}
+                                      "lines": t["lines"], "score": t["score"], "tokens": t.get("tokens"), "reason": t.get("reason"),
+                                      "parents": t.get("parents"), "explain": t.get("explain"), "snippet": t.get("snippet")}
                                      for x in sk[1] for t in x.get("trace") or []],
-                     top_score=km.get("top_score"), floor=km.get("abs_floor"), below_floor=km.get("below_floor"),
-                     tokens_est=km.get("tokens_est"))
+                     top_score=km.get("top_score"), floor=km.get("abs_floor"), below_floor=km.get("below_floor"), floor_bypassed=km.get("floor_bypassed"),
+                     tokens_est=km.get("tokens_est"), dropped=km.get("dropped"), candidates=km.get("candidates"),
+                     terms=km.get("terms"), groups=km.get("groups"), domain=km.get("domain"), roles=km.get("roles"),
+                     genres=km.get("genres"), tasks=km.get("tasks"), budget_tokens=km.get("budget_tokens"))
         elif rcfg["layers"]["skills"]:
             req.note("skills", sent=[], below_floor=True, reason="no skill matched")
         system = [with_lang(system, data.get("lang")), stext]
