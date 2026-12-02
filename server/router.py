@@ -92,7 +92,7 @@ _SEARCH = re.compile(r"^\s*(?:busca(?:r)?\s+en\s+mis\s+canciones|search\s+my\s+s
 
 
 def local_answer(text, index, lang="es"):
-    """Respuesta sin LLM si la pregunta es sobre tus propias canciones. Devuelve (respuesta, confianza, aciertos) o None."""
+    """Respuesta sin LLM si la pregunta es sobre tus propias canciones. Devuelve (respuesta, confianza, aciertos, regla) o None."""
     es = not str(lang or "es").startswith("en")
     L = (lambda a, b: a if es else b)
     t = str(text or "").strip()
@@ -102,32 +102,32 @@ def local_answer(text, index, lang="es"):
         songs = index.songs(50)
         if not songs:
             return ({"mensaje": L("Todavía no tengo ninguna canción tuya en el índice: se añaden solas cada vez que guardas.",
-                                  "I don't have any of your songs in the index yet: they're added each time you save.")}, 1.0, 0)
+                                  "I don't have any of your songs in the index yet: they're added each time you save.")}, 1.0, 0, "my-songs")
         lines = [f"- {s['name'] or L('(sin título)', '(untitled)')} · {int(s['bpm'] or 0)} BPM · "
                  f"{s['n_tracks']} {L('pistas', 'tracks')}" for s in songs[:20]]
         return ({"mensaje": L(f"Tienes {len(songs)} canciones en el índice:\n", f"You have {len(songs)} songs in the index:\n")
-                 + "\n".join(lines)}, 1.0, len(songs))
+                 + "\n".join(lines)}, 1.0, len(songs), "my-songs")
     for rx in _SONGS_WITH:
         m = rx.search(t)
         if m:
             snd = m.group(1).lower()
             hits = index.with_sound(snd, 30)
             if not hits:
-                return ({"mensaje": L(f"Ninguna de tus canciones guardadas usa «{snd}».", f"None of your saved songs use «{snd}».")}, 1.0, 0)
+                return ({"mensaje": L(f"Ninguna de tus canciones guardadas usa «{snd}».", f"None of your saved songs use «{snd}».")}, 1.0, 0, "songs-with-sound")
             by = {}
             for h in hits:
                 by.setdefault(h["song"] or L("(sin título)", "(untitled)"), []).append(f"{h['track_id']} {h['name']}")
             lines = [f"- {song}: {', '.join(tr)}" for song, tr in by.items()]
             return ({"mensaje": L(f"«{snd}» suena en {len(by)} de tus canciones:\n", f"«{snd}» plays in {len(by)} of your songs:\n")
-                     + "\n".join(lines)}, 1.0, len(hits))
+                     + "\n".join(lines)}, 1.0, len(hits), "songs-with-sound")
     m = _SEARCH.match(t)
     if m:
         hits = index.search(m.group(1), 10)
         if not hits:
-            return ({"mensaje": L("No encuentro nada parecido en tus canciones.", "I can't find anything like that in your songs.")}, 1.0, 0)
+            return ({"mensaje": L("No encuentro nada parecido en tus canciones.", "I can't find anything like that in your songs.")}, 1.0, 0, "search-songs")
         lines = [f"- {h['song'] or '?'} · {h['track_id']} {h['name']}: {str(h['code'])[:90]}" for h in hits]
         return ({"mensaje": L("Esto es lo que he encontrado en tus canciones:\n", "This is what I found in your songs:\n")
-                 + "\n".join(lines)}, 0.9, len(hits))
+                 + "\n".join(lines)}, 0.9, len(hits), "search-songs")
     return None
 
 
@@ -182,6 +182,11 @@ class Monitor:
                 "skills_tokens_est": est, "skills_followups": follow, "skills_fallbacks": fallback}
 
 
+def preview(text, n=300):
+    t = " ".join(str(text or "").split())
+    return t if len(t) <= n else t[:n - 1] + "…"
+
+
 class Request:
     def __init__(self, mon, text, trace_id):
         self.mon = mon
@@ -211,6 +216,11 @@ class Request:
             cur["ms"] = cur.get("ms", 0) + ms
         if status == "hit" and not self.answered_by:
             self.answered_by = layer
+
+    def detail(self, layer, **info):
+        """Detalle extra de una capa (regla, fuente, respuesta devuelta) sin cambiar su estado."""
+        with self.mon.lock:
+            self.layers[layer].update({k: v for k, v in info.items() if v is not None})
 
     def add_tokens(self, layer, tin=0, tout=0, cached=0):
         with self.mon.lock:
