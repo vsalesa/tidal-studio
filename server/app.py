@@ -62,6 +62,7 @@ import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
 import localmodel  # noqa: E402
+import capabilities  # noqa: E402
 import songindex  # noqa: E402
 import score as scoremod  # noqa: E402
 import soundlab  # noqa: E402
@@ -1610,6 +1611,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(public_config(load_config()))
             if path == "/api/localmodel":
                 return self._json(localmodel.RUNTIME.status(load_config()))
+            if path == "/api/capabilities":
+                return self._json(capabilities.stats())
             if path == "/api/limits":
                 lang = parse_qs(urlparse(self.path).query).get("lang", ["es"])[0]
                 return self._json(limits.public(load_config(), lang))
@@ -2045,6 +2048,21 @@ class Handler(SimpleHTTPRequestHandler):
                                 conf=round(gw[1], 2))
                         req.end("validate", "skip")
                         return self._json({**gw[0], "local": True, "monitor": req.id})
+                    cap_req = capabilities.detect(last_txt) if rcfg["local_answers"] and not sess.get("plan_paso") else None
+                    if cap_req:   # 0.29: bajo/ritmo/acordes de un género se construyen en local; la IA solo rellena huecos si los pides
+                        def _fill(prompt):
+                            llmmod.take_usage()
+                            raw = chat_completion(cfg, "You complete note slots. Reply only with the JSON asked.", [{"role": "user", "content": prompt}],
+                                                  max_tokens=capabilities.MAX_FILL_TOKENS)
+                            u = llmmod.take_usage()
+                            return raw, u.get("in", 0), u.get("out", 0)
+                        cr = capabilities.build(cap_req, sess, data.get("lang"), fill=_fill if cap_req["creative"] and llm_configured(cfg) else None)
+                        req.note("capability", **cr[4])
+                        if cr[4]["status"] != "blocked" or cr[0]:
+                            req.end("rules", "hit", hits=cr[2], note="local", rule=cr[3], source="capability", reply=router.preview(cr[0].get("mensaje")),
+                                    conf=round(cr[1], 2))
+                            req.end("validate", "skip")
+                            return self._json({**cr[0], "local": True, "monitor": req.id})
                     if noted and memorymod.only_memory(last_txt):
                         # «Recuerda que…» y nada más: se contesta sin IA
                         req.end("rules", "hit", hits=len(noted), note="memory", rule="remember", source="memory",
