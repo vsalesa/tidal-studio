@@ -7,7 +7,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server"))
 import router  # noqa: E402
 
-S = {"bpm": 120, "tracks": [{"id": "d1", "name": "Bombo"}, {"id": "d2", "name": "Bajo", "lock": {"all": True}}]}
+S = {"bpm": 120, "tracks": [{"id": "d1", "name": "Bombo"}, {"id": "d2", "name": "Bajo", "lock": {"all": True}},
+                                  {"id": "d4", "name": "Piano", "lock": {"all": False, "notes": True}}]}
 
 
 class ExactTest(unittest.TestCase):
@@ -31,6 +32,7 @@ class ExactTest(unittest.TestCase):
         self.assertEqual(r[0]["cambios"]["eliminar"], ["d1"])
         self.assertEqual(router.exact_command("remove d1", S)[0]["cambios"]["eliminar"], ["d1"])
         self.assertNotIn("cambios", router.exact_command("quita d2", S)[0])      # bloqueada
+        self.assertNotIn("cambios", router.exact_command("quita d4", S)[0])      # bloqueo de una parte
         self.assertNotIn("cambios", router.exact_command("quita d9", S)[0])      # no existe
         self.assertIsNone(router.exact_command("quita el bombo y pon un hi-hat", S))
 

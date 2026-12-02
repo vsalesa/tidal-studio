@@ -160,7 +160,7 @@ def exact_command(text, session, lang="es"):
         tr = next((x for x in tracks if str(x.get("id")) == tid), None)
         if not tr:
             return ({"mensaje": L(f"No hay ninguna pista {tid} en la canción.", f"There is no track {tid} in the song.")}, 1.0, 0, "delete-track")
-        if isinstance(tr.get("lock"), dict) and tr["lock"].get("all"):
+        if isinstance(tr.get("lock"), dict) and any(tr["lock"].values()):   # bloqueo total o de alguna parte
             return ({"mensaje": L(f"La pista {tid} está bloqueada: desbloquéala para quitarla.", f"Track {tid} is locked: unlock it to remove it.")}, 1.0, 0, "delete-track")
         return ({"mensaje": L(f"Quito la pista {tid} ({tr.get('name') or ''}). Puedes deshacerlo.", f"Removing track {tid} ({tr.get('name') or ''}). You can undo it."),
                  "cambios": {"pistas": [], "eliminar": [tid]}}, 1.0, 1, "delete-track")
