@@ -110,13 +110,14 @@ function paint() {
         <h4>${L("Últimas peticiones", "Latest requests")}</h4>
         ${reqs.length ? reqs.map((r) => `<button class="mn-req${r.id === sel ? " on" : ""}" data-req="${r.id}">
           <span class="mn-req-t">${esc(r.text || "…")}</span>
-          <span class="mn-req-m">${r.done ? esc(fmtMs(r.total_ms)) : L("en curso…", "running…")} · ${esc(r.answered_by ? (EN ? (data.layers.find((x) => x.id === r.answered_by) || {}).en : (data.layers.find((x) => x.id === r.answered_by) || {}).es) : "—")}</span></button>`).join("")
+          <span class="mn-req-m">${r.done && ["rules", "index"].includes(r.answered_by) ? `<b class="mn-noai" title="${L("Resuelta sin gastar tokens de IA", "Solved without spending AI tokens")}">${L("sin IA", "no AI")}</b> · ` : ""}${r.done ? esc(fmtMs(r.total_ms)) : L("en curso…", "running…")} · ${esc(r.answered_by ? (EN ? (data.layers.find((x) => x.id === r.answered_by) || {}).en : (data.layers.find((x) => x.id === r.answered_by) || {}).es) : "—")}</span></button>`).join("")
           : `<p class="hint">${L("Escribe algo a Maestro y aquí verás por qué capas pasa.", "Write something to Maestro and you'll see which layers it goes through here.")}</p>`}
       </div>
       <div class="mn-diagram">${diagramSVG(req)}
         <div class="mn-detail">${selLayer ? `<b>${esc(EN ? (data.layers.find((x) => x.id === selLayer) || {}).en : (data.layers.find((x) => x.id === selLayer) || {}).es)}</b><p>${esc(LAYER_TIP[selLayer] ? LAYER_TIP[selLayer]() : "")}</p>
           ${det && selLayer === "skills" && (det.trace || []).length ? `<ol class="mn-trace">${det.trace.map((t) => `<li title="${esc(t.file + " · " + (t.heading || "intro"))}"><code>§${esc(t.id)}</code> <b>${esc(String(t.heading || "intro").split(" › ").pop())}</b> <small>${esc(String(t.file).split("/").pop())}${(t.parents || []).length ? ` · +${L("contexto", "context")} §${esc(t.parents.join(" §"))}` : ""}${t.tokens ? ` · ~${t.tokens} tok` : ""}</small></li>`).join("")}</ol>` : ""}
-          ${det ? `<pre>${esc(JSON.stringify(det, null, 1))}</pre>` : ""}` : `<p class="hint">${L("Pulsa una capa para ver qué hace y el detalle de esta petición.", "Click a layer to see what it does and this request's detail.")}</p>`}</div>
+          ${det ? detailHTML(selLayer, det) : ""}
+          ${det ? `<details class="mn-raw"><summary>JSON</summary><pre>${esc(JSON.stringify(det, null, 1))}</pre></details>` : ""}` : `<p class="hint">${L("Pulsa una capa para ver qué hace y el detalle de esta petición.", "Click a layer to see what it does and this request's detail.")}</p>`}</div>
       </div>
     </div>
     ${histHTML(histOpen)}
@@ -139,6 +140,21 @@ function paint() {
     </details>`;
 }
 
+const RULES = { "my-songs": ["Lista de tus canciones", "List of your songs"], "songs-with-sound": ["Canciones que usan un sonido", "Songs that use a sound"],
+  "search-songs": ["Búsqueda en tus canciones", "Search in your songs"], remember: ["Recordar una preferencia", "Remember a preference"], "save-styles": ["Guardar estilos", "Save styles"] };
+function detailHTML(id, d) {
+  const row = (k, v) => (v == null || v === "" ? "" : `<li><b>${k}</b> ${v}</li>`);
+  const src = { index: L("índice de canciones", "song index"), memory: L("memoria", "memory") }[d.source] || d.source;
+  const rule = d.rule ? (RULES[d.rule] ? L(RULES[d.rule][0], RULES[d.rule][1]) : d.rule) : "";
+  return `<ul class="mn-info">
+    ${row(L("Estado", "Status"), esc(d.status || ""))}${row(L("Tiempo", "Time"), d.ms != null ? esc(fmtMs(d.ms)) : "")}
+    ${row(L("Regla", "Rule"), esc(rule))}${row(L("Fuente", "Source"), esc(src || ""))}
+    ${row(L("Confianza", "Confidence"), d.conf != null ? `${d.conf} (${L("mínimo", "minimum")} ${(data.router || {}).confidence ?? 0.8})` : "")}
+    ${row(L("Resultados", "Results"), d.hits != null ? d.hits : "")}${row(L("Motivo", "Reason"), esc(d.reason || ""))}
+    ${d.reply ? `<li><b>${L("Devolvió", "Returned")}</b><blockquote>${esc(d.reply)}</blockquote></li>` : ""}
+    ${(d.found || []).length ? `<li><b>${L("Encontró", "Found")}</b><ul>${d.found.map((x) => `<li><code>${esc(x)}</code></li>`).join("")}</ul></li>` : ""}</ul>`;
+}
+
 function histHTML(open) {
   const base = (hist && hist.baseline) || [], rec = (hist && hist.recent) || [];
   if (!base.length && !rec.length) return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary><p class="hint">${L("Aún no hay peticiones guardadas.", "No saved requests yet.")}</p></details>`;
@@ -152,7 +168,7 @@ function histHTML(open) {
 
 function onClick(e) {
   const r = e.target.closest("[data-req]");
-  if (r) { sel = r.dataset.req; return paint(); }
+  if (r) { sel = r.dataset.req; const rq = (data.requests || []).find((x) => x.id === sel); if (rq && rq.answered_by) selLayer = rq.answered_by; return paint(); }
   const n = e.target.closest("[data-layer]");
   if (n) { selLayer = selLayer === n.dataset.layer ? null : n.dataset.layer; return paint(); }
 }

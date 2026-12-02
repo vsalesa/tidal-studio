@@ -1896,3 +1896,8 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 .mn-tbl th, .mn-tbl td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--rule); }
 .mn-tbl td:first-child { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-noai { color: var(--accent, #c2410c); font-weight: 600; }
+.mn-info { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mn-info b { margin-right: 6px; }
+.mn-info blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 3px solid var(--rule); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+.mn-raw summary { cursor: pointer; font-size: 12px; color: var(--ink-2); }

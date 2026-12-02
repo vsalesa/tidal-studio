@@ -84,11 +84,11 @@ class RouterTest(unittest.TestCase):
         self.assertFalse(cfg["router"]["layers"]["index"])
 
     def test_local_answers_need_no_llm(self):
-        ans, conf, hits = router.local_answer("¿Qué canciones mías usan guira?", self.ix, "es")
+        ans, conf, hits, _rule = router.local_answer("¿Qué canciones mías usan guira?", self.ix, "es")
         self.assertIn("Merengue de prueba", ans["mensaje"])
         self.assertEqual(conf, 1.0)
         self.assertEqual(hits, 1)
-        ans, _, _ = router.local_answer("which songs use superfm", self.ix, "en")
+        ans, _, _, _ = router.local_answer("which songs use superfm", self.ix, "en")
         self.assertIn("d4", ans["mensaje"])
         self.assertIsNotNone(router.local_answer("mis canciones", self.ix, "es"))
         self.assertIsNone(router.local_answer("hazme un bajo más funky", self.ix, "es"))

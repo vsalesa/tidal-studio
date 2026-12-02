@@ -906,7 +906,7 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:  # noqa: BLE001
                 rel, n = [], 0
             sess["canciones_relacionadas"] = rel
-            req.end("index", "pass" if n else "skip", hits=n)
+            req.end("index", "pass" if n else "skip", hits=n, found=[router.preview(x, 160) for x in rel[:5]] or None)
             if n:
                 tr.add("step", tr.L(f"Busco en tus canciones: {n} pistas relacionadas", f"Searching your songs: {n} related tracks"))
         else:
@@ -1981,12 +1981,14 @@ class Handler(SimpleHTTPRequestHandler):
                     req.begin("rules")
                     ans = router.local_answer(last_txt, SONGS, data.get("lang")) if rcfg["local_answers"] else None
                     if ans and ans[1] >= rcfg["confidence"]:
-                        req.end("rules", "hit", hits=ans[2], note="local")
+                        req.end("rules", "hit", hits=ans[2], note="local", rule=ans[3], source="index", reply=router.preview(ans[0].get("mensaje")),
+                                conf=round(ans[1], 2))
                         req.end("validate", "skip")
                         return self._json({**ans[0], "local": True, "monitor": req.id})
                     if noted and memorymod.only_memory(last_txt):
                         # «Recuerda que…» y nada más: se contesta sin IA
-                        req.end("rules", "hit", hits=len(noted), note="memory")
+                        req.end("rules", "hit", hits=len(noted), note="memory", rule="remember", source="memory",
+                                reply=router.preview("; ".join(str(n.get("text", "")) for n in noted)))
                         req.end("validate", "skip")
                         return self._json({**memorymod.noted_reply(noted, data.get("lang") == "en"), "local": True,
                                            "memoria_nueva": noted, "monitor": req.id})
@@ -1996,11 +1998,13 @@ class Handler(SimpleHTTPRequestHandler):
                         targets = stylesave.parse_targets(last_txt, opts)
                         if targets:
                             saved, errs = stylesave.save(MEMORY, sess, [{"opcion": x} for x in targets], opts, mctx["genre"])
-                            req.end("rules", "hit", hits=len(saved), note="styles")
+                            req.end("rules", "hit", hits=len(saved), note="styles", rule="save-styles", source="memory",
+                                    reply=router.preview(", ".join(str(x.get("nombre") or x.get("name") or x.get("id") or "") for x in saved if isinstance(x, dict))))
                             req.end("validate", "skip")
                             return self._json({**stylesave.local_reply(saved, errs, data.get("lang") == "en"), "local": True,
                                                **({"memoria_nueva": noted} if noted else {}), "monitor": req.id})
-                    req.end("rules", "pass" if rcfg["local_answers"] else "off")
+                    req.end("rules", "pass" if rcfg["local_answers"] else "off",
+                            reason=("no local rule matched" if rcfg["local_answers"] else "local answers disabled in Router limits"))
                     if not llm_configured(cfg):
                         return self._json({"error": "La IA no está configurada. Abre ⚙️ Ajustes."}, 400)
                     return self._chat(cfg, rcfg, req, data, msgs, sess)
