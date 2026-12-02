@@ -31,3 +31,7 @@ Rules:
 - `packaging/VERSION` on `main` publishes a release; dev-only changes do not need a version bump.
 - Docs: README.md (English) + README.es.md (Spanish). Diagrams: PlantUML -> SVG -> PNG, never ASCII art.
 - Model choice for coding sessions: `docs/MODEL_ROUTING.md` (Spanish: `docs/MODEL_ROUTING.es.md`).
+
+## Release rule: refresh ALL screenshots
+
+Every release regenerates ALL screenshots (README EN+ES, `docs/screenshots/`) and the website (gh-pages), not only the new feature's. Use `tools/refresh_screenshots.sh` and follow `docs/RELEASE_CHECKLIST.md`.
