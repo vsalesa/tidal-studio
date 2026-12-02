@@ -122,6 +122,16 @@ const scenes = {
     await page.click('.wz-nav [data-a="use"]'); await page.waitForTimeout(1800);
     await shot(page, T(lang, 'midi-generar-estudio', 'midi-generate-studio'), lang);
   },
+  // Importar una canción entera (0.28.1): examples/sunset-groove.mid con «Toda la canción»
+  async 'import-whole-song'(b, lang) {
+    const MID = require('path').join(__dirname, '..', '..', 'examples', 'sunset-groove.mid');
+    const { page } = await open(b, { lang, state: sunday(lang) });
+    await page.click('#btn-file'); await page.waitForTimeout(300);
+    await page.click('#file-pop [data-f="import"]'); await page.waitForTimeout(500);
+    await page.setInputFiles('#np-body .imp-drop input', MID); await page.waitForSelector('.imp-window'); await page.waitForTimeout(400);
+    await page.selectOption('.imp-window [data-w=bars]', '0'); await page.waitForSelector('.imp-window'); await page.waitForTimeout(700);
+    await shot(page, T(lang, 'importar-cancion-entera', 'import-whole-song'), lang);
+  },
   async 'midi-generate-course'(b, lang) {
     const MID = require('path').join(__dirname, '..', '..', 'examples', 'little-tune.mid');
     const st = sunday(lang, { tracks: [], name: 'Merengue', course: { id: 'merengue', i: 1, done: [0],

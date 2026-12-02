@@ -644,8 +644,83 @@ def _strip_ns(root):
     return root
 
 
+def _measure_info(meas):
+    """Repeticiones y casillas (voltas) de un compás: (repetición de inicio, de final, veces, casilla)."""
+    fwd = back = False
+    times = 2
+    start_end = stop_end = None  # casilla que empieza / acaba en este compás
+    for bl in meas.findall("barline"):
+        r = bl.find("repeat")
+        if r is not None:
+            if r.get("direction") == "forward":
+                fwd = True
+            elif r.get("direction") == "backward":
+                back = True
+                try:
+                    times = max(2, int(r.get("times") or 2))
+                except ValueError:
+                    times = 2
+        e = bl.find("ending")
+        if e is not None:
+            nums = {int(x) for x in re.findall(r"\d+", e.get("number") or "")} or {1}
+            if (e.get("type") or "start") == "start":
+                start_end = nums
+            else:
+                stop_end = (e.get("type"), nums)
+    return fwd, back, times, (start_end, stop_end)
+
+
+def _play_order(measures):
+    """Orden en que suenan los compases con ritornelos y casillas 1./2. expandidos (cada uno suena tantas veces como toque)."""
+    info = [_measure_info(m) for m in measures]
+    order, start, i, pass_no, done, active = [], 0, 0, 1, {}, None
+    guard = 0
+    while i < len(measures) and guard < 20000:
+        guard += 1
+        fwd, back, times, (start_end, stop_end) = info[i]
+        if fwd and pass_no == 1:
+            start = i
+        if start_end:
+            active = start_end
+        skip = active is not None and pass_no not in active
+        if not skip:
+            order.append(i)
+        ended = stop_end is not None
+        if back and not skip:
+            done[i] = done.get(i, 0) + 1
+            if done[i] < times:
+                pass_no += 1
+                i = start
+                active = None
+                continue
+            done.pop(i, None)
+            pass_no = 1
+        if ended:
+            active = None
+        i += 1
+    return order or list(range(len(measures)))
+
+
+def _bar_from(entries, full):
+    """Entradas (inicio, duración, tonos) de una voz → compás (lista de eventos), rellenando huecos con silencio."""
+    ev, cur = [], Fraction(0)
+    for e in sorted(entries, key=lambda x: x["on"]):
+        if e["on"] > cur:
+            ev.append({"p": [], "d": e["on"] - cur})
+            cur = e["on"]
+        if e["on"] < cur:
+            continue
+        ev.append({"p": list(e["p"]), "d": e["d"]})
+        cur += e["d"]
+    if cur < full:
+        ev.append({"p": [], "d": full - cur})
+    return _merge_rests([e for e in ev if e["d"] > 0])
+
+
 def from_musicxml(text):
-    """MusicXML (score-partwise, p. ej. exportado por MuseScore) → partitura. Solo la voz 1 de cada parte."""
+    """MusicXML (score-partwise, p. ej. exportado por MuseScore) → partitura.
+    Expande ritornelos y casillas, conserva todas las voces (la 1.ª es la parte; las demás, partes aparte)
+    y respeta los cambios de compás (cada compás se rellena con su propia métrica)."""
     text = re.sub(r"<!DOCTYPE[^>]*>", "", text if isinstance(text, str) else text.decode("utf-8", "replace"))
     root = _strip_ns(ET.fromstring(text))
     if root.tag != "score-partwise":
@@ -663,30 +738,36 @@ def from_musicxml(text):
         names[sp.get("id")] = ((sp.findtext("part-name") or "").strip(), (sp.findtext("part-abbreviation") or "").strip())
     key, meter = "C", "4/4"
     parts = []
-    sections = []
-    for i, part in enumerate(root.findall("part")):
+    marks = []  # (índice de compás original, nombre)
+    all_parts = root.findall("part")
+    order = _play_order(all_parts[0].findall("measure")) if all_parts else []
+    for i, part in enumerate(all_parts):
         divisions = Fraction(1)
-        bars = []
-        voice1 = None
-        for meas in part.findall("measure"):
-            ev = []
+        cur_meter = "4/4"
+        measures = part.findall("measure")
+        voice_order = []
+        per_measure = []  # [(compás_beats, {voz: [entradas]})]
+        for mi, meas in enumerate(measures):
+            pos, last = Fraction(0), None
+            voices = {}
             for el in meas:
                 if el.tag == "attributes":
                     if el.findtext("divisions"):
                         divisions = Fraction(el.findtext("divisions"))
                     k = el.find("key")
-                    if k is not None and k.findtext("fifths") is not None and i == 0 and not bars:
+                    if k is not None and k.findtext("fifths") is not None and i == 0 and mi == 0:
                         key = _key_from_fifths(int(k.findtext("fifths")), (k.findtext("mode") or "major").strip())
                     t = el.find("time")
-                    if t is not None and t.findtext("beats") and i == 0 and not bars:
-                        meter = f"{t.findtext('beats').strip()}/{(t.findtext('beat-type') or '4').strip()}"
+                    if t is not None and t.findtext("beats"):
+                        cur_meter = f"{t.findtext('beats').strip()}/{(t.findtext('beat-type') or '4').strip()}"
+                        if i == 0 and mi == 0:
+                            meter = cur_meter
                 elif el.tag == "note":
                     if el.find("grace") is not None or el.find("cue") is not None:
                         continue
                     v = (el.findtext("voice") or "1").strip()
-                    voice1 = voice1 or v
-                    if v != voice1:
-                        continue
+                    if v not in voice_order:
+                        voice_order.append(v)
                     d = Fraction(int(el.findtext("duration") or 0)) / divisions
                     pe = el.find("pitch")
                     m = None
@@ -698,38 +779,55 @@ def from_musicxml(text):
                         step = (unp.findtext("display-step") or "C").strip()
                         m = 12 * (int(unp.findtext("display-octave") or 4) + 1) + STEP_PC[step.lower()]
                     ties = {t.get("type") for t in el.findall("tie")}
-                    if el.find("chord") is not None and ev:
-                        if m is not None and m not in ev[-1]["p"]:
-                            ev[-1]["p"] = sorted(ev[-1]["p"] + [m])
+                    lst = voices.setdefault(v, [])
+                    if el.find("chord") is not None:
+                        if last is not None and m is not None and m not in last["p"]:
+                            last["p"] = sorted(last["p"] + [m])
                         continue
-                    if "stop" in ties and ev and m is not None and m in ev[-1]["p"]:
-                        ev[-1]["d"] += d  # ligadura dentro del compás: una nota más larga
+                    if "stop" in ties and m is not None and lst and lst[-1]["on"] + lst[-1]["d"] == pos and m in lst[-1]["p"]:
+                        lst[-1]["d"] += d  # ligadura dentro del compás: una nota más larga
+                        last = lst[-1]
+                        pos += d
                         continue
-                    ev.append({"p": [m] if m is not None else [], "d": d})
+                    last = {"on": pos, "d": d, "p": [m] if m is not None else []}
+                    lst.append(last)
+                    pos += d
+                elif el.tag == "backup":
+                    pos -= Fraction(int(el.findtext("duration") or 0)) / divisions
+                    last = None
+                elif el.tag == "forward":
+                    pos += Fraction(int(el.findtext("duration") or 0)) / divisions
                 elif el.tag == "direction" and i == 0:
                     for r in el.iter("rehearsal"):
                         if (r.text or "").strip():
-                            sections.append({"name": r.text.strip(), "bar": len(bars) + 1})
-                elif el.tag == "forward":
-                    if (el.findtext("voice") or voice1 or "1").strip() == (voice1 or "1"):
-                        ev.append({"p": [], "d": Fraction(int(el.findtext("duration") or 0)) / divisions})
-            full = bar_beats(meter)
-            tot = sum((e["d"] for e in ev), Fraction(0))
-            if tot < full:
-                ev.append({"p": [], "d": full - tot})
-            bars.append(_merge_rests([e for e in ev if e["d"] > 0]))
+                            marks.append((mi, r.text.strip()))
+            per_measure.append((bar_beats(cur_meter), voices))
         name, abbr = names.get(part.get("id"), ("", ""))
-        pid = abbr if abbr in meta else (abbr or f"P{i + 1}")
-        mt = meta.get(pid, {})
-        role = mt.get("role")
-        if not role:
-            low = name.lower()
-            role = "bajo" if ("bass" in low or "bajo" in low) else "armonia" if any(w in low for w in ("piano", "chord", "acorde", "guitar", "pad")) else "melodia"
-        parts.append(new_part(pid, name or pid, role, mt.get("track"), mt.get("sound"), bars, mt.get("fx") or ""))
+        base = abbr if abbr in meta else (abbr or f"P{i + 1}")
+        # la primera voz es la parte; las demás (mano izquierda, contralto…) con notas son partes aparte (máx. 4 voces)
+        keep = [v for n, v in enumerate(voice_order) if n == 0 or any(any(e["p"] for e in ms[1].get(v, [])) for ms in per_measure)][:4]
+        for n, v in enumerate(keep):
+            bars = [_bar_from(ms[1].get(v, []), ms[0]) for ms in (per_measure[j] for j in order)]
+            pid = base if n == 0 else f"{base}{n + 1}"
+            pname = (name or pid) + ("" if n == 0 else f" ({n + 1})")
+            mt = meta.get(pid, {})
+            role = mt.get("role")
+            if not role:
+                low = name.lower()
+                role = "bajo" if ("bass" in low or "bajo" in low) else "armonia" if any(w in low for w in ("piano", "chord", "acorde", "guitar", "pad")) else "melodia"
+                if n > 0:
+                    ps = [p for b in bars for e in b for p in e["p"]]
+                    if ps and sum(ps) / len(ps) < 55:
+                        role = "bajo"
+            parts.append(new_part(pid, pname, role, mt.get("track"), mt.get("sound"), bars, mt.get("fx") or ""))
     out = {"version": VERSION, "key": key, "meter": meter, "parts": parts}
-    # las marcas de ensayo que escribe MuseScore mandan; las de más allá del último compás vienen de los datos de la app
-    marks = {s["bar"] for s in sections}
-    sections += [s for s in norm_sections(meta_sections) if s["bar"] not in marks and not any(s["bar"] <= len(p["bars"]) for p in parts[:1])]
+    # las marcas de ensayo que escribe MuseScore mandan (en el compás donde suenan por primera vez);
+    # las de más allá del último compás vienen de los datos de la app
+    sections = []
+    for mi, nm in marks:
+        sections.append({"name": nm, "bar": (order.index(mi) + 1) if mi in order else mi + 1})
+    seen = {s["bar"] for s in sections}
+    sections += [s for s in norm_sections(meta_sections) if s["bar"] not in seen and not any(s["bar"] <= len(p["bars"]) for p in parts[:1])]
     if sections:
         out["sections"] = norm_sections(sections)
     return out

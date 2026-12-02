@@ -241,7 +241,7 @@ function resultView() {
     <div class="timeline imp-sections">${s.sections.map((x) => `<div role="button" tabindex="0" data-start="${x.start}" class="${w.start >= x.start && w.start < x.start + x.bars ? "on" : ""}" style="flex:${x.bars}"><b>${esc(x.label)}</b><span>${L("compás", "bar")} ${x.start} · ${x.bars}</span></div>`).join("")}</div>
     <div class="imp-window">
       <label>${L("Desde el compás", "From bar")} <input type="number" min="1" max="${totalBars}" value="${w.start}" data-w="start"></label>
-      <label>${L("Compases", "Bars")} <select data-w="bars">${[1, 2, 4, 8, 16].map((n) => `<option ${n === w.bars ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>${L("Compases", "Bars")} <select data-w="bars">${[1, 2, 4, 8, 16, 32, 64, 0].map((n) => `<option value="${n}" ${n === cur.bars ? "selected" : ""}>${n || L("Toda la canción", "Whole song")}</option>`).join("")}</select></label>
       <span class="hint">${L("Acordes del trozo:", "Section chords:")} ${esc(w.chords.join(" "))}</span>
     </div>
     <h3>${L("Pistas de Tidal", "Tidal tracks")} <span class="hint">${L("· quita las que no quieras", "· untick the ones you don't want")}</span></h3>
