@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Token rules: Graphify MCP first for code, Context7 for lib docs (see CLAUDE.md). Model: lookups/small fixes/docs=Haiku|Sonnet low; features=Sonnet medium; architecture/hard debug=Opus high. Run only tests of changed code. README/screenshots/web and installers only at releases.'"
+            "command": "echo 'Token rules: Graphify MCP first for code, Context7 for lib docs (see CLAUDE.md). Model: lookups/small fixes/docs=Haiku|Sonnet low; features=Sonnet medium; architecture/hard debug=Opus high. Run only tests of changed code. README/web and installers only at releases. RELEASE RULE: every release refreshes ALL screenshots (README EN+ES, docs, gh-pages website): tools/refresh_screenshots.sh + docs/RELEASE_CHECKLIST.md.'"
           }
         ]
       }
