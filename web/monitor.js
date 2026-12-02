@@ -105,6 +105,7 @@ function paint() {
       ${data.knowledge && data.knowledge.available ? `<span><b>${data.knowledge.sections || 0}</b> ${L("secciones de skills indexadas", "skill sections indexed")} (${L("gen.", "gen.")} ${data.knowledge.generation || 0})</span>` : ""}
       ${data.index ? `<span><b>${data.index.songs}</b> ${L("canciones en el índice", "songs in the index")}${data.index.fts ? " (FTS5)" : ""}</span>` : ""}
     </div>
+    ${answeredBarHTML(reqs)}
     <div class="mn-main">
       <div class="mn-list">
         <h4>${L("Últimas peticiones", "Latest requests")}</h4>
@@ -142,10 +143,11 @@ function paint() {
 }
 
 const RULES = { "my-songs": ["Lista de tus canciones", "List of your songs"], "songs-with-sound": ["Canciones que usan un sonido", "Songs that use a sound"],
-  "search-songs": ["Búsqueda en tus canciones", "Search in your songs"], remember: ["Recordar una preferencia", "Remember a preference"], "save-styles": ["Guardar estilos", "Save styles"] };
+  "search-songs": ["Búsqueda en tus canciones", "Search in your songs"], remember: ["Recordar una preferencia", "Remember a preference"], "save-styles": ["Guardar estilos", "Save styles"],
+  "set-tempo": ["Orden exacta: tempo", "Exact command: tempo"], "delete-track": ["Orden exacta: quitar pista", "Exact command: remove track"] };
 function detailHTML(id, d) {
   const row = (k, v) => (v == null || v === "" ? "" : `<li><b>${k}</b> ${v}</li>`);
-  const src = { index: L("índice de canciones", "song index"), memory: L("memoria", "memory") }[d.source] || d.source;
+  const src = { index: L("índice de canciones", "song index"), memory: L("memoria", "memory"), command: L("orden exacta (sin IA)", "exact command (no AI)") }[d.source] || d.source;
   const rule = d.rule ? (RULES[d.rule] ? L(RULES[d.rule][0], RULES[d.rule][1]) : d.rule) : "";
   return `<ul class="mn-info">
     ${row(L("Estado", "Status"), esc(d.status || ""))}${row(L("Tiempo", "Time"), d.ms != null ? esc(fmtMs(d.ms)) : "")}
@@ -154,6 +156,21 @@ function detailHTML(id, d) {
     ${row(L("Resultados", "Results"), d.hits != null ? d.hits : "")}${row(L("Motivo", "Reason"), esc(d.reason || ""))}
     ${d.reply ? `<li><b>${L("Devolvió", "Returned")}</b><blockquote>${esc(d.reply)}</blockquote></li>` : ""}
     ${(d.found || []).length ? `<li><b>${L("Encontró", "Found")}</b><ul>${d.found.map((x) => `<li><code>${esc(x)}</code></li>`).join("")}</ul></li>` : ""}</ul>`;
+}
+
+// 0.27.2: quién respondió a las últimas peticiones (gráfico de barras apiladas)
+function answeredBarHTML(reqs) {
+  const done = reqs.filter((r) => r.done);
+  if (!done.length) return "";
+  const cmd = (r) => r.answered_by === "rules" && ["command"].includes((r.layers.rules || {}).source);
+  const groups = [
+    { k: "cmd", n: done.filter(cmd).length, c: "var(--gold)", t: L("Orden exacta (sin IA)", "Exact command (no AI)") },
+    { k: "local", n: done.filter((r) => ["rules", "index"].includes(r.answered_by) && !cmd(r)).length, c: "var(--teal)", t: L("Reglas e índice locales (sin IA)", "Local rules and index (no AI)") },
+    { k: "llm", n: done.filter((r) => !["rules", "index"].includes(r.answered_by)).length, c: "var(--accent)", t: L("LLM", "LLM") }];
+  const tot = done.length;
+  return `<div class="mn-answered" title="${L("Quién respondió a las últimas peticiones", "Who answered the latest requests")}">
+    <div class="mn-abar">${groups.filter((g) => g.n).map((g) => `<i style="width:${(100 * g.n / tot).toFixed(1)}%;background:${g.c}" title="${esc(g.t)}: ${g.n}"></i>`).join("")}</div>
+    <div class="mn-aleg">${groups.map((g) => `<span><b style="background:${g.c}"></b>${esc(g.t)} <strong>${g.n}</strong></span>`).join("")}</div></div>`;
 }
 
 // 0.27.1: flujo de pasos conectados; cada caja se abre con su detalle y las secciones se abren hasta su desglose de puntuación

@@ -2021,6 +2021,12 @@ class Handler(SimpleHTTPRequestHandler):
                                 conf=round(ans[1], 2))
                         req.end("validate", "skip")
                         return self._json({**ans[0], "local": True, "monitor": req.id})
+                    ex = router.exact_command(last_txt, sess, data.get("lang")) if rcfg["local_answers"] and not sess.get("plan_paso") else None
+                    if ex and ex[1] >= rcfg["confidence"]:
+                        req.end("rules", "hit", hits=ex[2], note="local", rule=ex[3], source="command", reply=router.preview(ex[0].get("mensaje")),
+                                conf=round(ex[1], 2))
+                        req.end("validate", "skip")
+                        return self._json({**ex[0], "local": True, "monitor": req.id})
                     if noted and memorymod.only_memory(last_txt):
                         # «Recuerda que…» y nada más: se contesta sin IA
                         req.end("rules", "hit", hits=len(noted), note="memory", rule="remember", source="memory",
