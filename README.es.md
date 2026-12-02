@@ -930,6 +930,10 @@ en la base de una canción **nueva** tuya.
 |---|---|
 | ![MIDI importado: tempo, tonalidad, acordes, estructura y pistas](docs/screenshots/es/importar-resultado.png) | ![Audio importado: acordes y bajo recuperados](docs/screenshots/es/importar-audio.png) |
 
+**Canción entera (0.28.1):** elige «Toda la canción» en *Compases* para convertir todos los compases de un MIDI largo (hasta 256) en vez de un trozo de 4.
+
+![Canción entera: los 24 compases del MIDI convertidos](docs/screenshots/es/importar-cancion-entera.png)
+
 ![La canción importada como proyecto nuevo, con las ideas de Maestro para hacerla tuya](docs/screenshots/es/importar-estudio.png)
 
 ### Genera desde tu MIDI, en cualquier estilo

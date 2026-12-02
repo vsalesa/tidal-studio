@@ -896,6 +896,10 @@ Each song you open gets its **own tab**, like in a browser or a code editor, so 
 |---|---|
 | ![Imported MIDI: tempo, key, chords, structure and tracks](docs/screenshots/import-result.png) | ![Imported audio: chords and bass recovered](docs/screenshots/import-audio-result.png) |
 
+**Whole song (0.28.1):** pick "Whole song" in *Bars* to convert every bar of a long MIDI (up to 256 bars) instead of a 4-bar section.
+
+![Whole song: all 24 bars of the MIDI converted](docs/screenshots/import-whole-song.png)
+
 ![The imported song as a new project, with Maestro's ideas to make it yours](docs/screenshots/import-studio.png)
 
 ### Generate from your MIDI, in any style
