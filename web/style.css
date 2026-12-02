@@ -1906,3 +1906,20 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-info b { margin-right: 6px; }
 .mn-info blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 3px solid var(--rule); white-space: pre-wrap; max-height: 160px; overflow: auto; }
 .mn-raw summary { cursor: pointer; font-size: 12px; color: var(--ink-2); }
+
+/* 0.27.1: flujo de pasos con drill-down */
+.mn-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 8px 0; }
+.mn-arrow { align-self: center; color: var(--ink-3); }
+.mn-fbox { text-align: left; border: 1.2px solid var(--rule-strong); background: var(--card); border-radius: 8px; padding: 5px 9px; cursor: pointer; font: inherit; color: inherit; max-width: 190px; }
+.mn-fbox b { display: block; font-size: 12px; }
+.mn-fbox small { color: var(--ink-3); font-size: 11px; }
+.mn-fbox.mn-pass { background: var(--teal-soft); border-color: var(--teal); }
+.mn-fbox.mn-hit { background: var(--accent-soft); border-color: var(--accent); }
+.mn-fbox.mn-skip { background: var(--sunk); border-style: dashed; }
+.mn-fbox.sel { box-shadow: 0 0 0 3px var(--gold); }
+.mn-fdetail { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--card); }
+.mn-fdetail h5 { margin: 8px 0 4px; font-size: 12px; }
+.mn-secrow { cursor: pointer; } .mn-secrow:hover, .mn-secrow.on { background: var(--gold-soft); }
+.mn-dropped td { color: var(--ink-3); }
+.mn-pill { display: inline-block; border-radius: 9px; padding: 0 7px; margin: 0 3px 3px 0; font-size: 11px; background: var(--teal-soft); }
+.mn-snip { white-space: pre-wrap; font-size: 11px; background: var(--sunk); border-radius: 6px; padding: 6px 8px; margin: 6px 0 0; }

@@ -129,7 +129,7 @@ def _grouped(groups, sid):
     return out
 
 
-def _score_sections(sid, a, tagmap_cache):
+def _score_sections(sid, a, tagmap_cache, why=None):
     rq = _grouped(a.get("gq") or [a["q"]], sid)
     rc = _grouped(a.get("gc") or ([a["c"]] if a["c"] else []), sid)
     ids = set(rq) | set(rc)
@@ -140,17 +140,24 @@ def _score_sections(sid, a, tagmap_cache):
     out = {}
     for i in ids:
         sc = rq.get(i, 0.0) + 0.5 * rc.get(i, 0.0)
+        ex = {"message": round(rq.get(i, 0.0), 2), "context": round(0.5 * rc.get(i, 0.0), 2), "mult": []}
         t = tags.get(i, set())
         g = {v for k, v in t if k == "genre"}
         r = {v for k, v in t if k == "role"}
         tk = {v for k, v in t if k == "task"}
         if a["genres"] and g:
-            sc *= 1.25 if g & a["genres"] else 0.6       # otro género: puede trasladar reglas que no aplican
+            f = 1.25 if g & a["genres"] else 0.6         # otro género: puede trasladar reglas que no aplican
+            sc *= f
+            ex["mult"].append(["genre " + ("match" if f > 1 else "other"), f])
         if a["roles"] and r & a["roles"]:
             sc *= 1.15
+            ex["mult"].append(["role " + "/".join(sorted(r & a["roles"])), 1.15])
         if ("lyrics" in tk or "vocal" in r) and not a["lyrics"] and not (r - {"vocal"}):
             sc *= 0.5                                     # letra/voz cuando se pide algo instrumental
+            ex["mult"].append(["lyrics, not asked", 0.5])
         out[i] = sc
+        if why is not None:
+            why[i] = ex
     return out
 
 
@@ -247,9 +254,9 @@ def build(skill_entries, a, child_only=False, budget=None):
     """skill_entries: [(skill dict de skills.scan, source_id, score, pinned)]. Devuelve (parts, loaded, meta)."""
     budget = budget or (BUDGET_MULTI if a["multi"] else BUDGET_SIMPLE)
     per = max(MIN_PER_SKILL, budget // max(1, len(skill_entries)))
-    parts, loaded, used_tok = [], [], 0
-    tagcache = {}
-    scored = [(e, _score_sections(e[1], a, tagcache)) for e in skill_entries]
+    parts, loaded, used_tok, dropped = [], [], 0, []
+    tagcache, why = {}, {}
+    scored = [(e, _score_sections(e[1], a, tagcache, why)) for e in skill_entries]
     gtop = max((max(sc.values()) for _, sc in scored if sc), default=0)
     n_idx = ks.indexed_count()
     # BM25 puntúa más bajo en un índice pequeño: el suelo se escala con ln(tamaño) para no tirar coincidencias buenas
@@ -282,6 +289,9 @@ def build(skill_entries, a, child_only=False, budget=None):
         floor = max(0.5, 0.25 * top, GLOBAL_REL * gtop)
         ranked = sorted(((v, i) for i, v in scores.items() if v >= floor and i in by_id), key=lambda x: (-x[0], x[1]))
         picked = []      # [(v, sec, piece, ptok)]
+        for v, i in sorted(((v, i) for i, v in scores.items() if v < floor and i in by_id), key=lambda x: -x[0])[:6]:
+            dropped.append({"id": i, "skill": s["name"], "file": by_id[i]["rel_path"], "heading": by_id[i]["heading_path"], "score": round(v, 2),
+                            "reason": f"below the cutoff {round(floor, 2)} (25% of this skill best {round(top, 2)}, 20% of overall best, min 0.5)"})
         def child(v, i):
             sec = by_id[i]
             if i in taken or not sec["enabled"]:
@@ -338,7 +348,8 @@ def build(skill_entries, a, child_only=False, budget=None):
             trace.append({"id": sec["section_id"], "file": sec["rel_path"], "heading": sec["heading_path"],
                           "lines": [sec["start_line"], sec["end_line"]], "parents": ids, "pointers": pointer[:4],
                           "tokens": ptok + (ks.estimate_tokens(env) if env else 0), "kind": sec["kind"],
-                          "score": round(v, 2), "reason": ", ".join(reasons) or "match"})
+                          "score": round(v, 2), "reason": ", ".join(reasons) or "match",
+                          "explain": why.get(sec["section_id"]), "snippet": re.sub(r"\s+", " ", sec.get("_own") or "")[:280]})
         index = [_label(x) for x in allsecs if x["section_id"] not in taken and x["enabled"] and x["heading"]
                  and not (x["rel_path"] == "SKILL.md" and x["level"] <= 1 and x["ordinal"] == 0)]
         index = list(dict.fromkeys(index))
@@ -352,7 +363,8 @@ def build(skill_entries, a, child_only=False, budget=None):
                        "pinned": pinned, "score": sc, "tokens": ks.estimate_tokens(body), "trace": trace})
     meta = {"engine": "fts5", "child_only": child_only, "budget_tokens": budget, "tokens_est": used_tok,
             "generation": ks.generation(), "genres": sorted(a["genres"]), "roles": sorted(a["roles"]),
-            "tasks": sorted(a["tasks"]), "multi": a["multi"], "top_score": round(gtop, 2), "abs_floor": round(floor_abs, 2), "below_floor": weak}
+            "tasks": sorted(a["tasks"]), "multi": a["multi"], "top_score": round(gtop, 2), "dropped": dropped[:8], "candidates": sum(len(sc) for _, sc in scored),
+            "terms": a["q"][:16], "groups": len(a.get("gq") or []), "domain": a.get("domain"), "abs_floor": round(floor_abs, 2), "below_floor": weak}
     return parts, loaded, meta
 
 
