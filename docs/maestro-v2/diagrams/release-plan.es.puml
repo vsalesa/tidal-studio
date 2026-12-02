@@ -19,7 +19,8 @@ registro de ejecuciones persistente, tokens reales por respuesta;
 :**0.27 Entender + órdenes exactas**
 primero: consultas de referencia + Recall@5/MRR, ids recuperados y p95 en el ledger,
 parser, RAG/FTS5, ficha de intención única, Haiku solo de respaldo,
-puntuación mínima, un solo índice, cabeceras de contexto, memorias y casos por relevancia;
+puntuación mínima, un solo índice, cabeceras de contexto, memorias y casos por relevancia,
+traza por paso en el Monitor RAG: qué encontró, dónde, aciertos de caché;
 -> Puerta: ¿Órdenes exactas con 0 llamadas a Claude, Recall@5 no peor, más respuestas sin LLM?;
 :**0.28 Modelo local como capa de comprensión**
 incluido en la app, un botón para encenderlo, primero Mac con Metal;
