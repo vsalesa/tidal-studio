@@ -5,7 +5,7 @@ import { L } from "./i18n.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const two = (s) => { const [es, en] = String(s || "").split("|"); return L(es, en || es); };
 const AREAS = [["memory", L("Memoria", "Memory"), L("memorias, casos y estilos", "memories, cases and styles")], ["learning", L("Aprendizaje", "Learning"), L("candidatas y sus pruebas", "candidates and their evidence")],
-  ["executions", L("Ejecuciones", "Executions"), L("tus peticiones al chat (apagado por defecto)", "your chat requests (off by default)")], ["prompts", L("Prompts", "Prompts"), L("versión de los módulos de prompt", "prompt module versions")]];
+  ["executions", L("Ejecuciones", "Executions"), L("tus peticiones al chat (puedes apagarlo)", "your chat requests (you can turn it off)")], ["prompts", L("Prompts", "Prompts"), L("versión de los módulos de prompt", "prompt module versions")]];
 let preview = null;
 
 export function dataRepoHTML(st) {

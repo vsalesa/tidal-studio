@@ -19,7 +19,7 @@ import time
 import github
 
 AREAS = ("memory", "learning", "executions", "prompts")
-DEFAULTS = {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": False, "prompts": True}
+DEFAULTS = {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": True, "prompts": True}
 MAX_EXEC = 2000
 
 
