@@ -62,6 +62,7 @@ import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
 import localmodel  # noqa: E402
+import localsetup  # noqa: E402
 import capabilities  # noqa: E402
 import datarepo  # noqa: E402
 import songindex  # noqa: E402
@@ -1658,6 +1659,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(limits.public(load_config(), lang))
             if path == "/api/appupdate":
                 return self._json(appupdate.public(load_config()))
+            if path == "/api/localmodel/setup":
+                return self._json(localsetup.public())
             if path == "/api/samples":
                 return self._json(LIBRARY.list())
             if path == "/api/loops":
@@ -1919,6 +1922,10 @@ class Handler(SimpleHTTPRequestHandler):
                         _datarepo["check"] = r.get("check") or _datarepo["check"]
                         _datarepo["last_restore"] = {k: v for k, v in r.items() if k != "check"} | {"ts": time.time()}
                 return self._json(datarepo_status(load_config()))
+            if path == "/api/localmodel/install":
+                return self._json(localsetup.start_install())
+            if path == "/api/localmodel/cancel":
+                return self._json(localsetup.cancel())
             if path == "/api/localmodel":
                 cfg = load_config()
                 cur = localmodel.settings(cfg)

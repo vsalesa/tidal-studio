@@ -1,6 +1,6 @@
 """Modelo local de la Pasarela (0.28): un llama-server de llama.cpp en este mismo equipo.
 
-Va incluido en la app (no se descarga nada al usarlo) y se enciende o apaga con UN botón (Ajustes → Maestro).
+La app lo instala y lo sirve ella misma (0.33: descarga con hash y recomendación según tu GPU, ver localsetup.py) y se enciende o apaga con UN botón (Ajustes → Maestro).
 Solo entiende lo que pides (devuelve el contrato de intención de gateway.py); nunca compone música ni cuenta como
 llamada a Claude. Reglas del diseño:
   · solo escucha en 127.0.0.1, en un puerto libre al azar, y lo detiene la propia app al salir;
@@ -30,7 +30,8 @@ _EXE = "llama-server.exe" if sys.platform.startswith("win") else "llama-server"
 
 def find_binary():
     env = (os.environ.get("TIDAL_LLAMA_SERVER") or "").strip()
-    for p in ([env] if env else []) + [os.path.join(paths.ROOT, "bin", _EXE), os.path.join(paths.ROOT, "models", _EXE)]:
+    for p in ([env] if env else []) + [os.path.join(paths.ROOT, "bin", _EXE), os.path.join(paths.ROOT, "models", _EXE),
+                                       os.path.join(paths.MODELS, "engine", _EXE)]:
         if p and os.path.isfile(p):
             return p
     return ""
