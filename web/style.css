@@ -1986,3 +1986,14 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .imp-status-bar i { display: block; height: 100%; background: var(--accent); }
 .imp-status.full { color: var(--ink); }
 .gen-keep-box[hidden], .gen-none-note[hidden] { display: none; }
+
+.lmod-steps { display: flex; gap: 14px; }
+.lmod-step.ok { color: #4caf7d; } .lmod-step.warn { color: #e0a93b; } .lmod-step.idle { opacity: .6; }
+.lmod-prog { height: 8px; border-radius: 4px; background: var(--line, #3a3a44); overflow: hidden; }
+.lmod-prog > div { height: 100%; background: #4caf7d; transition: width .4s; }
+
+/* 0.33: el modelo local se ve aparte del LLM de pago (verde = gratis) */
+.mn-node[data-layer="local_model"] rect { stroke: #2e9d6b; }
+.mn-node.mn-hit[data-layer="local_model"] rect, .mn-node.mn-pass[data-layer="local_model"] rect { fill: rgba(46, 157, 107, .16); stroke: #2e9d6b; }
+.mn-who-free { color: #2e9d6b; }
+.mn-tl-free, .mn-free b { color: #2e9d6b; font-weight: 600; }

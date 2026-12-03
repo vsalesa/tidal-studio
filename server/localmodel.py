@@ -1,6 +1,6 @@
 """Modelo local de la Pasarela (0.28): un llama-server de llama.cpp en este mismo equipo.
 
-Va incluido en la app (no se descarga nada al usarlo) y se enciende o apaga con UN botón (Ajustes → Maestro).
+La app lo instala y lo sirve ella misma (0.33: descarga con hash y recomendación según tu GPU, ver localsetup.py) y se enciende o apaga con UN botón (Ajustes → Maestro).
 Solo entiende lo que pides (devuelve el contrato de intención de gateway.py); nunca compone música ni cuenta como
 llamada a Claude. Reglas del diseño:
   · solo escucha en 127.0.0.1, en un puerto libre al azar, y lo detiene la propia app al salir;
@@ -30,7 +30,8 @@ _EXE = "llama-server.exe" if sys.platform.startswith("win") else "llama-server"
 
 def find_binary():
     env = (os.environ.get("TIDAL_LLAMA_SERVER") or "").strip()
-    for p in ([env] if env else []) + [os.path.join(paths.ROOT, "bin", _EXE), os.path.join(paths.ROOT, "models", _EXE)]:
+    for p in ([env] if env else []) + [os.path.join(paths.ROOT, "bin", _EXE), os.path.join(paths.ROOT, "models", _EXE),
+                                       os.path.join(paths.MODELS, "engine", _EXE)]:
         if p and os.path.isfile(p):
             return p
     return ""
@@ -70,6 +71,7 @@ class Runtime:
         self.stats = {"calls": 0, "ok": 0, "errors": 0, "timeouts": 0}
         self.last_used = 0.0
         self.device = ""
+        self.last_usage = (0, 0)    # tokens del último chat (gratis: corre en tu equipo)
         self._timer = None
         atexit.register(self.stop)
 
@@ -209,6 +211,10 @@ class Runtime:
         if toks and ms:
             self.tok_per_s = round(1000 * toks / ms, 1)
         self.stats["ok"] += 1
+        u = data.get("usage") or {}
+        self.last_usage = (int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0))
+        self.stats["tokens_in"] = self.stats.get("tokens_in", 0) + self.last_usage[0]
+        self.stats["tokens_out"] = self.stats.get("tokens_out", 0) + self.last_usage[1]
         try:
             return data["choices"][0]["message"]["content"], ms
         except (KeyError, IndexError, TypeError):

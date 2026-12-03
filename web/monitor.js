@@ -18,6 +18,7 @@ const LAYER_TIP = {
   index: () => L("Busca en tus canciones guardadas (copia de solo lectura en SQLite) pistas relacionadas para dar contexto.", "Searches your saved songs (read-only copy in SQLite) for related tracks as context."),
   library: () => L("Lo que hay de verdad en tu ordenador: samples, instrumentos y loops.", "What's really on your computer: samples, instruments and loops."),
   skills: () => L("Conocimiento experto (skills y plugins) que encaja con la petición.", "Expert knowledge (skills and plugins) that matches the request."),
+  local_model: () => L("El modelo que corre en TU equipo: entiende órdenes sencillas. No cuesta dinero: sus tokens son gratis y suman al ahorro total.", "The model running on YOUR computer: it understands simple commands. It costs no money: its tokens are free and add to the total savings."),
   llm: () => L("El modelo de IA: solo para lo creativo o ambiguo.", "The AI model: only for creative or ambiguous work."),
   validate: () => L("Candados y límites: quita lo que toca algo bloqueado antes de que llegue a tu canción.", "Locks and limits: drops whatever touches something locked before it reaches your song."),
 };
@@ -100,6 +101,7 @@ function paint() {
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
       ${sm.savings ? `<span title="${L("Tokens que NO se enviaron al LLM entre los que se habrían enviado: skills recortadas y respuestas locales. Estimación (~)", "Tokens NOT sent to the LLM out of those that would have been sent: trimmed skills and local answers. Estimate (~)")}"><b>~${Math.round(sm.savings.share * 100)}%</b> ${L("ahorro total del LLM", "total LLM savings")}</span>` : ""}
+      ${sm.savings && sm.savings.free_local_model ? `<span class="mn-free" title="${L("Tokens del modelo local: no cuestan dinero y ya están sumados al ahorro total", "Local model tokens: they cost no money and are already added to the total savings")}"><b>${fmtK(sm.savings.free_local_model)}</b> ${L("tokens gratis (modelo local)", "free tokens (local model)")}</span>` : ""}
       <span title="${L("Peticiones respondidas sin llamar a la IA (cuenta de llamadas, no es ahorro de tokens)", "Requests answered without calling the AI (a call count, not token savings)")}"><b>${sm.without_llm || 0}</b> ${L("llamadas sin LLM", "calls without the LLM")}</span>
       <span><b>${sm.tokens || 0}</b> ${L("tokens", "tokens")}</span>
       ${sm.skills_whole ? `<span title="${L("Caracteres de skills enviados frente a los que habría costado mandarlas enteras", "Skill characters sent versus what sending them whole would have cost")}"><b>${fmtK(sm.skills_chars)}</b> ${L("de skills", "of skills")} · <b>−${Math.round(sm.skills_saved * 100)}%</b> ${L("frente a enteras", "vs whole")}</span>` : ""}
@@ -169,7 +171,8 @@ function savingsHTML(sv, led) {
   const seg = [
     { c: "var(--accent)", n: sv.sent, t: L("Enviados al LLM (reales)", "Sent to the LLM (measured)") },
     { c: "var(--teal)", n: sv.avoided_skills, t: L("~Evitados: skills recortadas", "~Avoided: trimmed skills") },
-    { c: "var(--gold)", n: sv.avoided_local, t: L("~Evitados: respuestas locales", "~Avoided: local answers") }];
+    { c: "var(--gold)", n: sv.avoided_local, t: L("~Evitados: respuestas locales", "~Avoided: local answers") },
+    { c: "#2e9d6b", n: sv.free_local_model || 0, t: L("Gratis: modelo local", "Free: local model") }];
   const days = (led && led.days) || [];
   const mx = Math.max(1, ...days.map((d) => d.cum_sent + d.cum_avoided));
   const spark = days.length > 1 ? `<div class="mn-sv-days" title="${L("Acumulado por día: enviado (abajo) y evitado (arriba)", "Cumulative per day: sent (bottom) and avoided (top)")}">${days.map((d) =>
@@ -208,7 +211,7 @@ function flowNodes(steps) {
   const cp = f("capability");
   if (cp) out.push({ w: cp.llm ? "llm" : "loc", tok: cp.llm ? cp.tokens_used : 0, key: "capability", cls: cp.status === "blocked" ? "mn-skip" : "mn-hit", t: L("Capacidad", "Capability"), s: `${cp.capability} · ${cp.genre} · ${cp.llm ? `${cp.tokens_used} tok` : L("0 tokens", "0 tokens")}` });
   const gw = f("gateway");
-  if (gw) out.push({ w: "loc", key: "gateway", cls: gw.accepted ? "mn-hit" : "mn-skip", t: L("Modelo local", "Local model"), s: gw.accepted ? `${(gw.contract?.intents?.[0]?.type) || "ok"} · ${gw.ms ?? "?"} ms` : (gw.error ? L("no disponible", "unavailable") : L("pasa al flujo normal", "falls back to the normal flow")) });
+  if (gw) out.push({ w: "free", tok: (gw.tokens_in || 0) + (gw.tokens_out || 0), key: "gateway", cls: gw.accepted ? "mn-hit" : "mn-skip", t: L("Modelo local", "Local model"), s: gw.accepted ? `${(gw.contract?.intents?.[0]?.type) || "ok"} · ${gw.ms ?? "?"} ms` : (gw.error ? L("no disponible", "unavailable") : L("pasa al flujo normal", "falls back to the normal flow")) });
   if (cx) out.push({ w: "llm", key: "context", cls: "mn-pass", t: L("Contexto", "Context"), s: `${cx.tracks ?? "?"} ${L("pistas", "tracks")}${cx.bpm ? ` · ${cx.bpm} bpm` : ""}` });
   if (mem) out.push({ w: (mem.sent || []).length ? "llm" : "loc", key: "memories", cls: (mem.sent || []).length ? "mn-pass" : "mn-skip", t: L("Memorias", "Memories"), s: `${(mem.sent || []).length} ${L("de", "of")} ${mem.candidates ?? "?"}` });
   if (cs) out.push({ w: (cs.sent || []).length ? "llm" : "loc", key: "cases", cls: (cs.sent || []).length ? "mn-pass" : "mn-skip", t: L("Casos", "Cases"), s: `${(cs.sent || []).length} ${L("parecidos", "similar")}` });
@@ -296,6 +299,7 @@ function svgWho(id, info, xr, y) {
 function whoTag(w, tok, est) {
   if (!w) return "";
   const t = tok ? ` ${est ? "~" : ""}${fmtK(tok)} tok` : "";
+  if (w === "free") return `<span class="mn-who mn-who-free" title="${esc(L("Modelo local: gratis, corre en tu equipo", "Local model: free, runs on your computer"))}">● ${L("modelo local (gratis)", "local model (free)")}${t}</span>`;
   return w === "llm" ? `<span class="mn-who mn-who-llm" title="${esc(L("Va en una llamada al LLM", "Goes in an LLM call"))}">● ${L("con LLM", "with LLM")}${t}</span>`
     : `<span class="mn-who mn-who-loc" title="${esc(L("Se resuelve en local, sin llamada", "Handled locally, no call"))}">● ${L("sin LLM", "no LLM")}${t}</span>`;
 }
@@ -306,8 +310,10 @@ const TOK_LAYERS = () => [
   { k: "index", t: L("Índice", "Index"), tip: L("Índice de canciones (SQLite)", "Song index (SQLite)") },
   { k: "library", t: L("Biblioteca", "Library"), tip: L("Tu biblioteca", "Your library") },
   { k: "skills", t: "Skills", tip: L("Skills: enviado y recortado", "Skills: sent and trimmed") },
+  { k: "local_model", t: L("Modelo local", "Local model"), tip: L("Tokens del modelo local (gratis, corre en tu equipo)", "Local model tokens (free, runs on your computer)") },
   { k: "llm", t: "LLM", tip: L("Tokens reales de la llamada (entrada+salida)", "Real call tokens (in+out)") }];
 function tokCell(c) {
+  if (c && c.free) return `<span class="mn-tl-free" title="${L("Gratis: modelo local", "Free: local model")}">${fmtK(c.local)}</span>`;
   if (!c || (!c.local && !c.sent)) return "—";
   const e = c.est ? "~" : "";
   return [c.local ? `<span class="mn-tl-loc" title="${L("Local, sin llamada", "Local, no call")}">~${fmtK(c.local)}</span>` : "",

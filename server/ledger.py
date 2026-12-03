@@ -50,11 +50,12 @@ class Ledger:
             lay = pub["layers"]
             llm = lay.get("llm") or {}
             used = llm.get("status") in ("hit", "error") or llm.get("tokens_in") is not None
-            tin = sum(x.get("tokens_in") or 0 for x in lay.values()) if used else None
-            tout = sum(x.get("tokens_out") or 0 for x in lay.values()) if used else None
-            cached = sum(x.get("cached") or 0 for x in lay.values()) if used else None
+            paid = [v for k, v in lay.items() if k != "local_model"]   # el modelo local es gratis: no cuenta como gasto de IA
+            tin = sum(x.get("tokens_in") or 0 for x in paid) if used else None
+            tout = sum(x.get("tokens_out") or 0 for x in paid) if used else None
+            cached = sum(x.get("cached") or 0 for x in paid) if used else None
             # camino local = todo menos la IA (analizador, reglas, índices y búsqueda FTS5): objetivo p95 < 50 ms
-            local = sum(int(v.get("ms") or 0) for k, v in lay.items() if k != "llm")
+            local = sum(int(v.get("ms") or 0) for k, v in lay.items() if k not in ("llm", "local_model"))
             with self.lock, self.db:
                 self.db.execute("INSERT OR REPLACE INTO executions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                 (pub["id"], pub["t"], self.version, pub["text"], pub["answered_by"] or ("llm" if used else ""),
