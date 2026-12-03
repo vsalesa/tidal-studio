@@ -7,7 +7,7 @@ en vivo con un profesor de IA ("Maestro") que te acompaña en cada paso, aunque 
 
 **Web: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (presentación, capturas y cómo instalarlo; pulsa ES para verla en español).
 
-**Última versión: 0.31.0** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
+**Última versión: 0.32.1** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/es/estudio.png)
 
@@ -740,13 +740,13 @@ modelo y una prueba real, te dice cómo arreglar lo que falla, y **Probar modelo
 
 Tidal Studio se instala como **app nativa** con todo dentro (TidalCycles, SuperCollider, los sonidos, Python): se abre en
 su propia ventana, sin Terminal, arranca el motor de sonido en segundo plano y lo para al cerrarla. Descarga el
-instalador para tu sistema (versión 0.31.0; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
+instalador para tu sistema (versión 0.32.1; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | Sistema | Descarga | Después |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.31.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/TidalStudio-0.31.0-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.31.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/TidalStudio-0.31.0-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.31.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/tidal-studio_0.31.0_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.32.1-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/TidalStudio-0.32.1-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.32.1-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/TidalStudio-0.32.1-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.32.1_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/tidal-studio_0.32.1_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
 
 ### Tidal Studio se actualiza solo
 
@@ -1109,6 +1109,10 @@ algún día un modelo propio.
 
 ### Monitor RAG: mira qué capa respondió
 
+**Ahorro en tokens (0.32.1).** El titular es el ahorro total del LLM en tokens; cada caja dice qué parte va con LLM (rojo) y cuál sin él (verde), y el histórico tiene una columna por capa. `~` marca las estimaciones.
+
+![Ahorro de tokens en el Monitor](docs/screenshots/es/token-savings.png)
+
 Maestro ahora trabaja por capas, de la más barata a la más cara: **reglas locales** (respuestas con tus propios datos
 sin IA, como «¿qué canciones mías usan supersaw?»), el **índice de canciones** (una copia de solo lectura en SQLite de
 tus canciones guardadas, con búsqueda de texto), **tu biblioteca**, **skills**, el **LLM** solo para lo creativo o
@@ -1232,6 +1236,7 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.30.0** | **Learning Lab.** Lo que Maestro aprende de ti espera ahora tu decisión en **Memoria → Learning Lab**: un gráfico de embudo (lo que dijiste o elegiste → candidatas → aprobadas / descartadas / fusionadas), cada candidata con sus **pruebas** (los mensajes o elecciones de donde salió), Aprobar / Descartar / Editar con un clic, y **las memorias casi duplicadas se fusionan** (solas si son casi idénticas, o con una sugerencia «Parecidas: ¿las fusiono?» que se puede deshacer desde el Registro). Puerta: **nada se activa sin tu aprobación**: «Aprobar solo lo muy claro» pasa a estar **desactivado por defecto** (puedes volver a activarlo en Memoria → Ajustes). |
 | **0.31.0** | **Repositorio privado de datos.** **Ajustes → Repositorio privado de datos** guarda tu memoria (memorias, casos, estilos), el Learning Lab (candidatas y sus pruebas), tus ejecuciones (apagado por defecto) y la versión de los prompts de Maestro en **tu propio repositorio privado de GitHub**, para recuperarlo todo en otro ordenador. Un gráfico de cuatro pasos muestra el flujo (es privado → foto → subida → restaurar) y una barra por área compara lo que tienes aquí con lo que hay en el repositorio. **Antes de cada subida pregunta a GitHub si el repositorio es privado; si no lo es, no se sube nada.** Los ajustes y los tokens nunca se suben. Restaurar tiene vista previa y nunca borra ni pisa lo que ya tienes; las candidatas restauradas vuelven como candidatas, nunca aprobadas. |
 | **0.32.0** | **Canciones enteras, siempre.** Todas las utilidades que importan archivos de música traen ahora la canción *completa*, sin tope de largo: MIDI (sin ventana de 4/16/256 compases, hasta 32 MB), MusicXML (ritornelos, casillas, todas las voces, cambios de compás), importar audio (hasta 400 MB), loops (se analiza el archivo entero, no los 2 primeros minutos) y los ejemplos de baterista real (desaparece el límite «compases de un ejemplo de batería real» de Ajustes → Límites). Una barra de estado enseña cuánto de la canción se ha importado. **Generar desde mi MIDI** ya no fuerza un estilo: el nuevo valor por defecto, **Sin estilo**, te da tu MIDI tal cual (todas las pistas, todos los compases); elige un estilo solo si quieres que lo reescriba. |
+| **0.32.1** | **Ahorro medido en tokens.** El titular del Monitor es ahora el **ahorro total del LLM**: tokens evitados ÷ (tokens enviados + evitados), donde evitado = fragmentos de skills recortados (skills enteras menos lo enviado) + respuestas locales valoradas como tu respuesta media con IA (las estimaciones llevan **~**; lo enviado son los tokens reales del proveedor). Un panel gráfico compara enviado y evitado y el acumulado por día. **Llamadas sin LLM** queda como un recuento, nunca como ahorro. Cada caja (capas y rastro paso a paso) dice qué parte va **con LLM** y cuál **sin él**, y el histórico tiene una columna por capa (reglas, índice, biblioteca, skills, LLM). |
 | **0.25.2** | Arreglos: con más de 12 pistas en Ajustes → Límites → Pistas, Maestro, el asistente, las recetas de estilo y los enlaces compartidos ya también las usan (se quedaban en d12), y el resaltado en directo de la vista Código sigue alineado con el código al hacer scroll (también en la app de Mac). |
 | **0.25.1** | [Cuántas pistas](#cuántas-pistas-12-de-serie-hasta-32): el número de pistas es un ajuste (Ajustes → Límites → Pistas, 12 de serie, hasta 64); el arranque de TidalCycles y las orbits de SuperDirt se generan a partir de él, con lo que cuesta en CPU cada pista de más. [Todos los límites, configurables](#todos-los-límites-configurables): los otros 30 topes (contexto de Maestro, tamaños de archivo, sonido, canciones, deshacer) en Ajustes → Límites, con su valor de serie y restablecer. |
 | **0.25.0** | [Tus datos, a salvo en cada actualización](#tus-datos-a-salvo-en-cada-actualización): tus canciones, memoria y ajustes viven en su propia carpeta fuera del programa, una copia comprobada antes de cada actualización con **Restaurar** en Ajustes → Almacenamiento, y cada canción también en archivo para recuperar «Mis proyectos» si la ventana los pierde. |

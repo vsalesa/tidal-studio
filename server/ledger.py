@@ -70,15 +70,25 @@ class Ledger:
             return self.db.execute("DELETE FROM executions WHERE ts<?", (time.time() - days * 86400,)).rowcount
 
     def recent(self, limit=100, version=None):
-        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider FROM executions", []
+        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers FROM executions", []
         if version:
             q += " WHERE version=?"
             a.append(version)
         q += " ORDER BY ts DESC LIMIT ?"
         a.append(max(1, min(int(limit or 100), 1000)))
-        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider"]
+        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider", "layers"]
         with self.lock:
-            return [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
+            rows = [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
+        import router
+        for r in rows:
+            try:
+                r["layers"] = json.loads(r["layers"] or "{}")
+            except ValueError:
+                r["layers"] = {}
+        avg = router.savings([(r["layers"], r["answered_by"]) for r in rows])["avg_llm_tokens"]
+        for r in rows:
+            r["by_layer"] = router.layer_tokens(r.pop("layers"), r["answered_by"], avg)
+        return rows
 
     def get(self, rid):
         """Una petición completa (capas y rastro de recuperación) para el detalle del histórico."""
@@ -96,6 +106,27 @@ class Ledger:
             except ValueError:
                 out[k] = {} if k == "layers" else []
         return out
+
+    def savings_daily(self, days=30):
+        """Ahorro de tokens por día (0.32), con la misma cuenta que el Monitor (router.savings)."""
+        import router
+        since = time.time() - max(1, int(days)) * 86400
+        with self.lock:
+            rows = self.db.execute("SELECT ts,answered_by,layers FROM executions WHERE ts>=? ORDER BY ts", (since,)).fetchall()
+        by = {}
+        for ts, ans, lay in rows:
+            try:
+                lay = json.loads(lay or "{}")
+            except ValueError:
+                lay = {}
+            by.setdefault(time.strftime("%Y-%m-%d", time.localtime(ts)), []).append((lay, ans))
+        out, cs, ca = [], 0, 0
+        for d in sorted(by):
+            sv = router.savings(by[d])
+            cs, ca = cs + sv["sent"], ca + sv["avoided"]
+            out.append({"day": d, "requests": len(by[d]), "sent": sv["sent"], "avoided": sv["avoided"],
+                        "cum_sent": cs, "cum_avoided": ca})
+        return {"days": out, "total": router.savings([x for v in by.values() for x in v])}
 
     def baseline(self):
         """Línea base por versión: respuestas, % sin IA, llamadas y tokens por respuesta, latencia p50/p95."""
