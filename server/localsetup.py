@@ -127,7 +127,7 @@ def public():
     with _lock:
         s = {k: (list(v) if isinstance(v, list) else v) for k, v in STATE.items()}
     s.update({"hardware": hw, "verdict": verdict, "why": why, "installed": installed(), "supported": bool(engine_pattern(hw)),
-              "engine_tag": ENGINE_TAG, "model_mb": MODEL_SIZE // (1024 * 1024)})
+              "engine_tag": ENGINE_TAG, "engine_bundled": os.path.isfile(os.path.join(paths.ROOT, "bin", _EXE)), "model_mb": MODEL_SIZE // (1024 * 1024)})
     return s
 
 
@@ -221,7 +221,11 @@ def _engine_asset(hw):
     # primero la release fijada; si no existe (o no se lee), la última publicada
     for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API + "latest"):
         try:
-            with net.urlopen(urllib.request.Request(url, headers={"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}), timeout=30) as r:
+            hdr = {"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}
+            tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            if tok and os.environ.get("CI"):  # solo en CI (evita el límite sin autenticar al empaquetar)
+                hdr["Authorization"] = "Bearer " + tok
+            with net.urlopen(urllib.request.Request(url, headers=hdr), timeout=30) as r:
                 rel = json.loads(r.read().decode())
             break
         except Exception as e:  # noqa: BLE001

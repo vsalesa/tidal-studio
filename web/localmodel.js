@@ -38,7 +38,7 @@ export function setupHTML(u) {
     <div class="lmod-head"><span class="lmod-dot ${vc}"></span><b>${vl}</b><small>${L("Tu equipo", "Your computer")}</small></div>
     <div class="lmod-grid">${kv("GPU", gpu)}${kv("RAM", hw.ram_gb ? `${hw.ram_gb} GB` : "—")}${kv(L("Hilos CPU", "CPU threads"), hw.cpu_threads || "—")}${kv(L("Sistema", "System"), esc(`${hw.os} ${hw.arch}`))}</div>
     <p class="hint">${WHY[u.why] || ""}</p>
-    <div class="lmod-steps">${step(inst.engine, busy && u.phase === "engine", L("Motor", "Engine"))}${step(inst.model, busy && u.phase === "model", L("Modelo", "Model"))}</div>
+    <div class="lmod-steps">${step(inst.engine, busy && u.phase === "engine", u.engine_bundled ? L("Motor (incluido)", "Engine (bundled)") : L("Motor", "Engine"))}${step(inst.model, busy && u.phase === "model", L("Modelo", "Model"))}</div>
     ${busy ? `<div class="lmod-prog"><div style="width:${pct}%"></div></div><small>${partLabel} · ${u.total ? `${mb(u.done)} / ${mb(u.total)} (${pct}%)` : ""}</small>
       <button class="lmod-cancel" type="button">${L("Cancelar", "Cancel")}</button>` : ""}
     ${!busy && !(inst.engine && inst.model) && u.supported ? `<button class="lmod-install" type="button">${L(`Instalar (~${u.model_mb} MB, hash verificado)`, `Install (~${u.model_mb} MB, hash verified)`)}</button>` : ""}
