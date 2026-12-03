@@ -22,7 +22,7 @@ import net
 import paths
 
 ENGINE_TAG = "b12949"                      # release de llama.cpp fijada (se sube a mano tras probarla)
-ENGINE_API = "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/"
+ENGINE_API = "https://api.github.com/repos/ggml-org/llama.cpp/releases/"
 LOCK = os.path.join(paths.ROOT, "packaging", "common", "localmodel.lock")
 MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
 MODEL_URL = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/" + MODEL_FILE
@@ -217,11 +217,18 @@ def _engine_asset(hw):
     if not pat:
         raise RuntimeError("este equipo no tiene motor local disponible")
     import json
-    try:
-        with net.urlopen(urllib.request.Request(ENGINE_API + ENGINE_TAG, headers={"User-Agent": "tidal-studio-localmodel"}), timeout=30) as r:
-            rel = json.loads(r.read().decode())
-    except Exception as e:  # noqa: BLE001
-        raise RuntimeError(f"no puedo leer la release del motor: {str(e)[:100]}")
+    rel, errs = None, []
+    # primero la release fijada; si no existe (o no se lee), la última publicada
+    for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API + "latest"):
+        try:
+            with net.urlopen(urllib.request.Request(url, headers={"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}), timeout=30) as r:
+                rel = json.loads(r.read().decode())
+            break
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{url.rsplit('/', 1)[-1]}: {getattr(e, 'code', '') or ''} {str(e)[:80]}".strip())
+    if rel is None:
+        raise RuntimeError("no puedo leer la release del motor (" + "; ".join(errs) + ")")
+    _log(f"motor: release {rel.get('tag_name', '?')}")
     for a in rel.get("assets", []):
         if re.search(pat, a.get("name", "")):
             dig = a.get("digest") or ""
@@ -243,7 +250,7 @@ def _run(want_engine, want_model):
             _set(part="install")
             _extract(arc, engine_dir())
             os.remove(arc)
-            _log(f"motor {ENGINE_TAG} instalado")
+            _log("motor instalado")
         if want_model:
             _set(phase="model", part="model", done=0, total=MODEL_SIZE)
             _download(MODEL_URL, os.path.join(paths.MODELS, MODEL_FILE), MODEL_SHA, MODEL_SIZE)
