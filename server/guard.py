@@ -28,8 +28,33 @@ _DENY_IDENT = (
     r"curl", r"wget",
 )
 _DENY_RE = re.compile(r"(?<![\w.'])(" + "|".join(_DENY_IDENT) + r")(?![\w'])")
-_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
-_COMMENT_RE = re.compile(r"--[^\n]*|\{-.*?-\}", re.S)
+
+
+def _strip_literals(code):
+    """Quita cadenas, comentarios de línea y de bloque en UNA pasada lineal (sin regex con retroceso: un texto hostil no puede
+    colgar el servidor). Las cadenas quedan como \"\"."""
+    out, i, n = [], 0, len(code)
+    while i < n:
+        c = code[i]
+        if c == '"':
+            j = i + 1
+            while j < n and code[j] != '"' and code[j] != "\n":
+                j += 2 if code[j] == "\\" else 1
+            out.append('""')
+            i = j + 1
+        elif code.startswith("--", i):
+            j = code.find("\n", i)
+            i = n if j < 0 else j
+        elif code.startswith("{-", i):
+            j = code.find("-}", i + 2)
+            out.append(" ")
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 _SPLICE_RE = re.compile(r"\$\(|\$\$\(|\[\|\s*|\[\w*\|")
 _DIRECTIVE_RE = re.compile(r"^\s*(import\s|module\s|foreign\s|\{-#)", re.M)
 _GHCI_CMD_RE = re.compile(r"^\s*:[A-Za-z!{}]", re.M)  # «:!ls», «:load», «:set -e…», «:}» que cierra el bloque antes de tiempo
@@ -43,7 +68,7 @@ def check_tidal(code):
         reasons.append("comando de GHCi (línea que empieza por «:»)")
     if _DIRECTIVE_RE.search(code):
         reasons.append("import/module/foreign: el código de una pista no importa módulos")
-    bare = _STRING_RE.sub('""', _COMMENT_RE.sub(" ", code))
+    bare = _strip_literals(code)
     if _SPLICE_RE.search(bare):
         reasons.append("Template Haskell (splice)")
     seen = []
@@ -63,7 +88,7 @@ _TAG_RE = re.compile(r"</?\s*(dato_externo|system|assistant|user|instructions?|t
 
 def clean(text, limit=400):
     """Quita caracteres de control/invisibles/bidi y etiquetas que imitan al sistema; recorta."""
-    t = _INVISIBLE_RE.sub("", str(text or ""))
+    t = _INVISIBLE_RE.sub("", str(text or "")[: limit * 8])  # recorta antes de las regex: entrada hostil acotada
     t = _TAG_RE.sub("", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t[:limit]

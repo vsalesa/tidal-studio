@@ -724,7 +724,12 @@ def from_musicxml(text):
     text = text if isinstance(text, str) else text.decode("utf-8", "replace")
     if "<!ENTITY" in text.upper():  # entidades propias = bomba «billion laughs»/XXE: un MusicXML normal nunca las usa
         raise ValueError("MusicXML con entidades XML: no se admite por seguridad|MusicXML with XML entities: not accepted for security")
-    text = re.sub(r"<!DOCTYPE[^>]*>", "", text)
+    while True:  # quita el DOCTYPE sin regex con retroceso (entrada de usuario)
+        i = text.find("<!DOCTYPE")
+        j = text.find(">", i) if i >= 0 else -1
+        if j < 0:
+            break
+        text = text[:i] + text[j + 1:]
     root = _strip_ns(ET.fromstring(text))
     if root.tag != "score-partwise":
         raise ValueError("Solo se admite MusicXML «score-partwise» (expórtalo así desde MuseScore)")
