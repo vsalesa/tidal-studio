@@ -1974,3 +1974,10 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .dr-row { display: grid; grid-template-columns: 150px 1fr 1.2fr 70px; align-items: center; gap: 8px; margin: 4px 0; }
 .dr-bars { display: grid; gap: 3px; } .dr-b { display: block; height: 7px; border-radius: 4px; } .dr-b.here { background: #3fb950; } .dr-b.repo { background: #a371f7; }
 @media (max-width: 700px) { .dr-flow { grid-template-columns: 1fr; } .dr-flow > span { display: none; } }
+
+/* 0.32: con LLM (azul) / sin LLM (verde) en cada caja del Monitor */
+.mn-who { font-size: 10.5px; margin-top: 2px; font-weight: 600; }
+.mn-who-loc { color: var(--teal); } .mn-who-llm { color: var(--accent); }
+.mn-svg .mn-whotxt { font-size: 10.5px; font-weight: 600; }
+.mn-svg .mn-who-loc { fill: var(--teal); } .mn-svg .mn-who-llm { fill: var(--accent); }
+.mn-fin { display: block; text-align: left; } .mn-fin b, .mn-fin small, .mn-fin .mn-who { display: block; }
