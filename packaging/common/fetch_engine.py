@@ -5,7 +5,7 @@
 
 Uses the same code as the in-app installer (server/localsetup.py): the llama.cpp release is read from the GitHub API
 (pinned tag, else latest) and the archive is checked against the sha256 `digest` GitHub publishes. Nothing unverified
-ends up in an installer; the build fails instead (it scans the 15 newest published releases for a matching, hash-published asset). The CPU/Metal build is bundled (the app can still fetch a GPU build).
+ends up in an installer; the build fails instead (it scans the 15 newest recent releases for a matching, hash-published asset). The CPU/Metal build is bundled (the app can still fetch a GPU build).
 """
 import os
 import sys

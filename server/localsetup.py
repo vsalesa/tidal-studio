@@ -218,7 +218,7 @@ def _engine_asset(hw):
         raise RuntimeError("este equipo no tiene motor local disponible")
     import json
     pat_re = re.compile(pat)
-    errs, seen = [], []
+    errs, seen, nrel = [], [], 0
     # releases a probar: la fijada y las más recientes (la última puede no tener aún todos los archivos subidos)
     for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API.rstrip("/") + "?per_page=15"):
         try:
@@ -232,7 +232,8 @@ def _engine_asset(hw):
             errs.append(f"{url.split('/releases/')[-1][:20]}: {getattr(e, 'code', '') or ''} {str(e)[:60]}".strip())
             continue
         for rel in (data if isinstance(data, list) else [data]):
-            if rel.get("draft") or rel.get("prerelease"):
+            nrel += 1
+            if rel.get("draft"):
                 continue
             for a in rel.get("assets", []):
                 seen.append(a.get("name", ""))
@@ -243,7 +244,7 @@ def _engine_asset(hw):
                     _log(f"motor: release {rel.get('tag_name', '?')}")
                     return a["browser_download_url"], dig.split(":", 1)[1], a.get("size") or 0, a["name"]
     if not seen:
-        raise RuntimeError("no puedo leer la release del motor (" + "; ".join(errs) + ")")
+        raise RuntimeError("no puedo leer la release del motor (%d releases sin archivos; %s)" % (nrel, "; ".join(errs)))
     raise RuntimeError("no hay motor verificable para este equipo (patrón %s; vistos: %s)" % (pat, ", ".join(seen[:6])))
 
 
