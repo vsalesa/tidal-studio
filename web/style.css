@@ -1986,3 +1986,4 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .imp-status-bar i { display: block; height: 100%; background: var(--accent); }
 .imp-status.full { color: var(--ink); }
 .gen-keep-box[hidden], .gen-none-note[hidden] { display: none; }
+.dr-st { font-style: normal; opacity: .7; font-size: .85em; }
