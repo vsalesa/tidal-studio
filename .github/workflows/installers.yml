@@ -303,6 +303,34 @@ jobs:
           compression-level: 0
           retention-days: 30
 
+  # Release notes never wait for the installers: a build job that is cancelled or queued out (macOS runners
+  # sometimes never start) must not leave old releases with empty or bare notes.
+  notes:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write notes for releases that need them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # needs notes = empty body, GitHub's bare PR list ("## What's Changed"), or a copy of another version's notes
+          needs_notes() {
+            local b first; b="$(gh release view "$1" --json body -q .body)"
+            [ -z "$(echo "$b" | tr -d '[:space:]')" ] && return 0
+            first="$(echo "$b" | head -1)"
+            [[ "$first" == "## What's Changed"* ]] && return 0
+            if [[ "$first" =~ ^"## What's new in "v?([0-9.]+) ]] && [ "${BASH_REMATCH[1]}" != "${1#v}" ]; then return 0; fi
+            return 1
+          }
+          NOTES="$RUNNER_TEMP/notes.md"
+          for T in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            needs_notes "$T" || continue
+            v="${T#v}"
+            if [ -s "packaging/release-notes/$v.md" ]; then cp "packaging/release-notes/$v.md" "$NOTES"; else python3 tools/release_notes.py "$T" > "$NOTES"; fi
+            gh release edit "$T" --notes-file "$NOTES" && echo "Notes written for $T"
+          done
+
   release:
     needs: [reuse, macos, linux, windows]
     # with reuse the build jobs are skipped, so "all needs succeeded" can't be the rule any more
@@ -357,12 +385,7 @@ jobs:
             return 1
           }
           if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            # Main never re-publishes; it only (re)writes notes that need it (new or older releases).
-            for T in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
-              needs_notes "$T" || continue
-              notes_for "$T" "$NOTES" ""
-              gh release edit "$T" --notes-file "$NOTES" && echo "Notes filled for $T"
-            done
+            # Main never re-publishes (notes of older releases are handled by the independent "notes" job).
             if gh release view "$TAG" >/dev/null 2>&1; then
               echo "Release $TAG already exists. Bump packaging/VERSION on main to publish a new one."
               exit 0
