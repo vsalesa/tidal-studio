@@ -220,7 +220,7 @@ def _engine_asset(hw):
     pat_re = re.compile(pat)
     errs, seen = [], []
     # releases a probar: la fijada y las más recientes (la última puede no tener aún todos los archivos subidos)
-    for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API + "?per_page=15"):
+    for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API.rstrip("/") + "?per_page=15"):
         try:
             hdr = {"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}
             tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
