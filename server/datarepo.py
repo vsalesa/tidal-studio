@@ -19,7 +19,7 @@ import time
 import github
 
 AREAS = ("memory", "learning", "executions", "prompts")
-DEFAULTS = {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": False, "prompts": True}
+DEFAULTS = {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": True, "prompts": True}
 MAX_EXEC = 2000
 
 
@@ -136,12 +136,12 @@ def local_counts(cfg, memory, ledger):
     """Cuánto hay aquí en cada área (para el gráfico: aquí frente al repositorio)."""
     out = {"memory": 0, "learning": 0, "executions": 0, "prompts": len(prompt_manifest()["modules"])}
     if memory:
-        st = memory.stats()
-        out["memory"] = st.get("approved", 0) + st.get("styles", 0) + st.get("cases", 0)
+        out["memory"] = len(memory.backup_files("memory"))   # lo mismo que cuenta la subida
         out["learning"] = len(evidence_export(memory)) + len(candidates_export(memory))
     if ledger:
         with ledger.lock:
             out["executions"] = ledger.db.execute("SELECT COUNT(*) FROM executions").fetchone()[0]
+        out["executions"] = min(out["executions"], MAX_EXEC)   # la subida lleva como mucho MAX_EXEC
     return out
 
 

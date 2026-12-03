@@ -5,7 +5,7 @@ import { L } from "./i18n.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const two = (s) => { const [es, en] = String(s || "").split("|"); return L(es, en || es); };
 const AREAS = [["memory", L("Memoria", "Memory"), L("memorias, casos y estilos", "memories, cases and styles")], ["learning", L("Aprendizaje", "Learning"), L("candidatas y sus pruebas", "candidates and their evidence")],
-  ["executions", L("Ejecuciones", "Executions"), L("tus peticiones al chat (apagado por defecto)", "your chat requests (off by default)")], ["prompts", L("Prompts", "Prompts"), L("versión de los módulos de prompt", "prompt module versions")]];
+  ["executions", L("Ejecuciones", "Executions"), L("tus peticiones al chat (puedes apagarlo)", "your chat requests (you can turn it off)")], ["prompts", L("Prompts", "Prompts"), L("versión de los módulos de prompt", "prompt module versions")]];
 let preview = null;
 
 export function dataRepoHTML(st) {
@@ -18,14 +18,16 @@ export function dataRepoHTML(st) {
   const lr = st.last_restore;
   const rest = step(lr && !lr.error ? (lr.applied ? "ok" : "warn") : "idle", L("4 · Restaurar en otro ordenador", "4 · Restore on another computer"), lr && !lr.error ? (lr.applied ? L("restaurado ✓", "restored ✓") : L("vista previa lista", "preview ready")) : L("vista previa → aplicar", "preview → apply"));
   const areaRows = AREAS.map(([k, n, d]) => {
-    const ar = lr && lr.areas && lr.areas[k]; const rem = ar ? (ar.plan ? Object.values(ar.plan).reduce((a, b) => a + b, 0) : (ar.rows ?? ar.files ?? 0)) : null;
+    const ar = lr && lr.areas && lr.areas[k]; const pc = lp && lp.counts ? lp.counts[k] : undefined;
+    const rem = pc !== undefined ? pc : ar ? (ar.plan ? Object.values(ar.plan).reduce((a, b) => a + b, 0) : (ar.rows ?? ar.files ?? 0)) : null;
     const here = local[k] ?? 0, max = Math.max(1, here, rem || 0);
+    const stt = !s[k] ? L("omitido (desmarcado: no se sube)", "skipped (unchecked: not uploaded)") : rem === null ? L("pendiente de subir", "pending upload") : rem >= here ? L("subido ✓", "uploaded ✓") : L("pendiente de subir", "pending upload");
     return `<div class="dr-row"><label class="check"><input type="checkbox" data-dr-area="${k}" ${s[k] ? "checked" : ""}> <b>${n}</b></label><small>${d}</small>
-      <div class="dr-bars"><i class="dr-b here" style="width:${Math.round((here / max) * 100)}%"></i>${rem !== null ? `<i class="dr-b repo" style="width:${Math.round((rem / max) * 100)}%"></i>` : ""}</div><span>${here}${rem !== null ? ` / ${rem}` : ""}</span></div>`;
+      <div class="dr-bars"><i class="dr-b here" style="width:${Math.round((here / max) * 100)}%"></i>${rem !== null ? `<i class="dr-b repo" style="width:${Math.round((rem / max) * 100)}%"></i>` : ""}</div><span>${here}${rem !== null ? ` / ${rem}` : ""} <em class="dr-st">${stt}</em></span></div>`;
   }).join("");
   const pv = lr && !lr.error && !lr.applied && lr.areas ? `<p class="hint">${L("Se traería", "Would bring")}: ${AREAS.map(([k, n]) => `${n} ${(lr.areas[k].plan ? Object.entries(lr.areas[k].plan).filter(([a]) => a === "pull").map(([, c]) => c)[0] || 0 : lr.areas[k].rows ?? 0)}`).join(" · ")}. ${L("Nada se borra ni se pisa.", "Nothing is deleted or overwritten.")}</p>` : "";
   return `<div class="dr-flow">${priv}<span>→</span>${snap}<span>→</span>${push}<span>→</span>${rest}</div>
-    <div class="lmod-card">${areaRows}<small class="lmod-legend"><span class="ok">■</span> ${L("aquí", "here")} · <span class="hyb">■</span> ${L("en el repositorio", "in the repository")}</small></div>
+    <div class="lmod-card">${areaRows}<small class="lmod-legend">${L("Ajustes y tokens: excluido por seguridad. ", "Settings and tokens: excluded for security. ")}<span class="ok">■</span> ${L("aquí", "here")} · <span class="hyb">■</span> ${L("en el repositorio", "in the repository")}</small></div>
     ${st.error ? `<p class="hint bad">${esc(two(st.error))}</p>` : ""}${pv}`;
 }
 

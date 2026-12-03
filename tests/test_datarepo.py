@@ -83,12 +83,12 @@ class DataRepoTest(unittest.TestCase):
         self.assertTrue(datarepo.push({"data_repo": {"enabled": False, "repo": "me/data"}}, mem, led).get("skipped"))
         self.assertEqual(self.gh.commits, 0)
 
-    def test_executions_are_opt_in_and_no_secrets_uploaded(self):
+    def test_executions_on_by_default_and_no_secrets_uploaded(self):
         mem, led = _computer()
         _seed(mem, led)
         cfg = {"github": CFG["github"], "data_repo": {"enabled": True, "repo": "me/data"}}
         datarepo.push(cfg, mem, led)
-        self.assertFalse([p for p in self.gh.files if p.startswith("executions/")])
+        self.assertTrue([p for p in self.gh.files if p.startswith("executions/")])
         datarepo.push(CFG, mem, led)
         self.assertTrue([p for p in self.gh.files if p.startswith("executions/")])
         blob = "\n".join(self.gh.files.values())
