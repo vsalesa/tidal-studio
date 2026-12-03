@@ -33,7 +33,7 @@ from operator import mul
 
 SR = 11025               # el análisis trabaja a esta frecuencia (de sobra para tempo y tonalidad)
 MIN_LOOP = 1.5           # menos que esto es un golpe, no un loop
-MAX_SECONDS = 120        # se analizan como mucho los primeros 2 minutos
+MAX_SECONDS = 3600       # se analiza el archivo entero (hasta una hora); es solo un freno contra archivos absurdos
 KINDS = ["drums", "bass", "melody", "chords", "vocal", "texture", "full"]
 KIND_TYPE = {"drums": "loop", "bass": "bajo", "melody": "melodico", "chords": "melodico", "vocal": "voz", "texture": "pad", "full": "loop"}
 NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -171,7 +171,7 @@ def _read_ffmpeg(path):
         raise NoDecoder("sin ffmpeg")
     try:
         p = subprocess.run([exe, "-v", "error", "-i", path, "-t", str(MAX_SECONDS), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
-                           capture_output=True, timeout=120)
+                           capture_output=True, timeout=900)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise NoDecoder(str(e))
     if p.returncode != 0 or not p.stdout:

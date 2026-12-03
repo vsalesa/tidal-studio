@@ -22,7 +22,7 @@ MODELS = os.path.join(TOOLS, "models")
 # auto = MSST y, si falla, Demucs. Se puede forzar uno con TIDAL_STUDIO_SEPARATOR=msst|demucs
 SEPARATOR = os.environ.get("TIDAL_STUDIO_SEPARATOR", "auto")
 AUDIO_EXTS = (".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aiff", ".aif")
-MAX_AUDIO = 80 * 1024 * 1024
+MAX_AUDIO = 400 * 1024 * 1024  # una canción entera sin comprimir; solo frena lo que no es música
 
 # basic-pitch pide versiones viejas de numpy/tensorflow: lo instalamos sin dependencias y usamos su
 # modelo ONNX con onnxruntime, que funciona en Mac (Apple Silicon), Windows y Linux.

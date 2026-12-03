@@ -28,8 +28,21 @@ def long_midi(bars, ppq=480):
 
 
 class FullSongTest(unittest.TestCase):
-    def test_default_window_is_still_four_bars(self):
+    def test_default_is_the_whole_song(self):
         r = songimport.analyse(long_midi(64), "en")
+        self.assertEqual(r["summary"]["window"]["bars"], 64)
+        self.assertEqual(r["summary"]["window"]["start"], 1)
+
+    def test_no_cap_on_long_songs(self):
+        r = songimport.analyse(long_midi(400), "en")
+        self.assertEqual(r["summary"]["window"]["bars"], 400)
+
+    def test_whole_song_from_a_later_bar_goes_to_the_end(self):
+        r = songimport.analyse(long_midi(64), "en", 10, 0)
+        self.assertEqual((r["summary"]["window"]["start"], r["summary"]["window"]["bars"]), (10, 55))
+
+    def test_a_piece_is_still_possible(self):
+        r = songimport.analyse(long_midi(64), "en", 1, 4)
         self.assertEqual(r["summary"]["window"]["bars"], 4)
 
     def test_whole_song(self):
@@ -42,6 +55,21 @@ class FullSongTest(unittest.TestCase):
     def test_more_than_sixteen_bars(self):
         r = songimport.analyse(long_midi(64), "en", 1, 40)
         self.assertEqual(r["summary"]["window"]["bars"], 40)
+
+
+
+class NoStyleTest(unittest.TestCase):
+    def test_generate_without_style_keeps_the_whole_midi(self):
+        import midigen
+        for st in ("none", "midi"):
+            r = midigen.generate(long_midi(40), st, (), 1, "en")
+            self.assertEqual(r["generated"]["style"], "none")
+            self.assertEqual(r["summary"]["window"]["bars"], 40)
+            self.assertTrue(all(t["origen"] == "midi" for t in r["tracks"]))
+
+    def test_default_style_is_none(self):
+        import midigen
+        self.assertEqual(midigen.generate(long_midi(8))["generated"]["style"], "none")
 
 
 if __name__ == "__main__":

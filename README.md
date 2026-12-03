@@ -863,8 +863,9 @@ Each song you open gets its **own tab**, like in a browser or a code editor, so 
   real note names (`a3`, `[f5,a5,c6]`). Notes are snapped to the simplest grid that fits, so the code stays readable
   (`s "bd*2"`, `s "[~ sn]*2"`), and each bar becomes one cycle (`<bar1 bar2 …>`).
 - **The song's recipe**: tempo, meter, key, chord progression with Roman numerals (`i bVI bIII bVII`), groove (straight
-  or swung, how many kicks) and structure (repeated 4-bar blocks: `A B A B`). Click a part of the structure, or pick a
-  start bar and 1-16 bars, to load another section.
+  or swung, how many kicks) and structure (repeated 4-bar blocks: `A B A B`). The **whole song** is imported by
+  default (no length limit) and a status bar says how much came in ("Whole song imported: 24 bars"); click a part of
+  the structure, or pick a start bar and a number of bars, to load just one section.
 - **Create a new song inspired by it**: Maestro gets the recipe and is told to *transform, not copy*: keep the tempo,
   groove, kind of progression and energy, write a new melody, change chords, instruments or key, and explain what it
   borrowed and what it changed. Without AI you get a step-by-step list of ways to make it yours. **Study it as is**
@@ -896,7 +897,7 @@ Each song you open gets its **own tab**, like in a browser or a code editor, so 
 |---|---|
 | ![Imported MIDI: tempo, key, chords, structure and tracks](docs/screenshots/import-result.png) | ![Imported audio: chords and bass recovered](docs/screenshots/import-audio-result.png) |
 
-**Whole song (0.28.1):** pick "Whole song" in *Bars* to convert every bar of a long MIDI (up to 256 bars) instead of a 4-bar section.
+**Whole song:** a MIDI is imported in full by default, and the status bar shows how many bars came in. Pick a number of bars in *Bars* if you only want a section.
 
 ![Whole song: all 24 bars of the MIDI converted](docs/screenshots/import-whole-song.png)
 
@@ -922,6 +923,10 @@ you choose and writes the rest in the style you pick. It works offline, without 
    version** (a new melody and pattern variation) or **Change style**, and **Use this version** when you like it.
    Maestro then lists what it did with each track and offers **Turn it into a whole song** (intro, verse, chorus,
    bridge and ending with a plan) or **Generate another version**.
+
+**No style is the default (0.32):** your MIDI comes back as is, whole, with all its tracks; pick a style only to have it rewritten.
+
+![Generate from my MIDI: No style by default](docs/screenshots/midi-generate-nostyle.png)
 
 In the genre courses, **Make my MIDI Merengue** (or the course's style) does the same from your example MIDI.
 The song import's result has **Generate in a style…** too.
@@ -1186,6 +1191,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.29.0** | **Hybrid capabilities.** Simple requests like “make a salsa bass in D minor”, “add a reggaeton beat” or “jazz chords” (8 genres, Spanish or English) are now **built locally** from genre templates, with 0 AI calls, respecting locks and free tracks, and undoable. If you add “more interesting”, the AI is called once with a tiny prompt to fill only **2 creative gaps** (a passing note and the ending); the host validates that only those gaps change and within ±12 semitones, and falls back to defaults if the AI fails. **Settings → Capabilities** shows how many were built per capability and the local / hybrid / default / blocked split; the Monitor gets a «Capability» box with genre, key, resolved parts, filled gaps and tokens. `tools/capability_bench.py`: 24/24 capability × genre requests complete locally (≥ 2,300 prompt tokens avoided each, a lower bound). The blind A/B listening gate is Victor's. |
 | **0.30.0** | **Learning Lab.** What Maestro learns about you now waits for your decision in **Memory → Learning Lab**: a funnel graphic (things you said or picked → candidates → approved / discarded / merged), every candidate with its **evidence** (the messages or picks it came from), one-click Approve / Discard / Edit, and **near-duplicate memories are merged** (automatically when almost identical, or on a «Look alike: merge them?» suggestion that can be undone from the Log). Gate: **nothing is activated without your approval**: «Approve what's very clear by itself» is now **off by default** (you can still turn it on in Memory → Settings). |
 | **0.31.0** | **Private data repository.** **Settings → Private data repository** saves your memory (memories, cases, styles), the Learning Lab (candidates and their evidence), your executions (off by default) and the version of Maestro's prompts into **your own private GitHub repository**, so you can get everything back on another computer. A four-step graphic shows the flow (it is private → snapshot → upload → restore) and a bar per area compares what you have here with what is in the repository. **Before every upload it asks GitHub whether the repository is private; if it isn't, nothing is uploaded.** Settings and tokens are never uploaded. Restore has a preview first and never deletes or overwrites what you already have; restored candidates come back as candidates, never approved. |
+| **0.32.0** | **Whole songs, always.** Every utility that imports music files now brings the *complete* song, with no length cap: MIDI (no 4/16/256-bar window, up to 32 MB), MusicXML (repeats, endings, all voices, meter changes), audio import (up to 400 MB), loops (the whole file is analysed, not the first 2 minutes) and the real-drummer examples (the Settings → Limits "bars of a real drummer example" cap is gone). A status bar shows how much of the song was imported. **Generate from my MIDI** no longer forces a style: the new default, **No style**, gives your MIDI as is (all tracks, all bars); pick a style only if you want it rewritten. |
 | **0.25.2** | Fixes: with more than 12 tracks set in Settings → Limits → Tracks, Maestro, the wizard, style recipes and shared links can now use them too (they were still stopping at d12), and the live highlighting in the Code view stays aligned with the code when you scroll (also in the Mac app). |
 | **0.25.1** | [How many tracks](#how-many-tracks-12-by-default-up-to-32): the number of tracks is a setting (Settings → Limits → Tracks, 12 by default, up to 64); the TidalCycles boot file and the SuperDirt orbits are generated from it, with what each extra track costs in CPU. [Every limit, configurable](#every-limit-configurable): the other 30 caps (Maestro context, file sizes, sound, songs, undo) in Settings → Limits, with their defaults and reset. |
 | **0.25.0** | [Your data, safe across updates](#your-data-safe-across-updates): your songs, memory and settings live in their own folder outside the program, a verified backup before every update with **Restore** in Settings → Storage, and every song also saved as files that bring «My projects» back if the window loses them. |

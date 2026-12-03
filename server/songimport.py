@@ -12,8 +12,7 @@ import re
 import struct
 from collections import Counter, defaultdict
 
-MAX_BYTES = 4 * 1024 * 1024
-MAX_WINDOW = 256  # compases que se pueden convertir de una vez ("toda la canción" = 0)
+MAX_BYTES = 32 * 1024 * 1024  # un MIDI de varios minutos pesa KB; esto solo frena archivos que no son MIDI
 MAX_TRACKS = 12  # por defecto; el estudio pasa su número de pistas (Ajustes → Pistas)
 
 
@@ -39,7 +38,7 @@ def parse_midi(data):
     """Devuelve {ppq, tempos[(tick, us)], sigs[(tick, num, den)], keysig, tracks[{name, notes[], programs{}}]}.
     Cada nota: (inicio, fin, tono, velocidad, canal) en ticks."""
     if len(data) > MAX_BYTES:
-        raise ImportError_("El MIDI es demasiado grande (máx. 4 MB)|The MIDI file is too big (max 4 MB)")
+        raise ImportError_("El MIDI es demasiado grande (máx. 32 MB)|The MIDI file is too big (max 32 MB)")
     if data[:4] == b"RIFF" and data[8:12] == b"RMID":  # .rmi: un MIDI dentro de un RIFF
         j = data.find(b"MThd")
         data = data[j:] if j >= 0 else data
@@ -318,7 +317,7 @@ def _tempo_bpm(midi):
     return 60_000_000 / us
 
 
-def analyse(data, lang="es", start_bar=None, bars=4, name="", max_tracks=MAX_TRACKS):
+def analyse(data, lang="es", start_bar=None, bars=0, name="", max_tracks=MAX_TRACKS):
     """Analiza el MIDI y genera las pistas de Tidal del trozo [start_bar, start_bar + bars)."""
     midi = parse_midi(data)
     es = lang != "en"
@@ -406,17 +405,19 @@ def analyse(data, lang="es", start_bar=None, bars=4, name="", max_tracks=MAX_TRA
             sections.append({"label": lab, "start": i * 4 + 1, "bars": min(4, total_bars - i * 4)})
 
     # ---- trozo elegido: por defecto, el primer bloque que más se repite (el estribillo o el riff)
-    # bars <= 0 = «toda la canción»; si no, hasta 256 compases (antes el tope era 16 y se perdía casi toda la canción)
-    bars = int(bars or 0) if bars is not None else 4
+    # La canción entera por defecto (bars <= 0) y sin tope: se importa todo lo que hay. Con bars > 0 es un trozo.
+    bars = int(bars or 0)
     whole = bars <= 0
-    if whole:
-        bars = total_bars
-        start_bar = 1 if start_bar is None else start_bar
-    bars = max(1, min(MAX_WINDOW, bars))
     if start_bar is None:
-        common = Counter(labels).most_common(1)[0][0] if labels else "A"
-        start_bar = labels.index(common) * 4 + 1
+        if whole:
+            start_bar = 1
+        else:
+            common = Counter(labels).most_common(1)[0][0] if labels else "A"
+            start_bar = labels.index(common) * 4 + 1
     start_bar = max(1, min(total_bars, int(start_bar)))
+    if whole:
+        bars = total_bars - start_bar + 1
+    bars = max(1, bars)
     w0 = (first_bar + start_bar - 1) * bar_ticks
     w1 = w0 + bars * bar_ticks
 
@@ -510,7 +511,7 @@ def analyse(data, lang="es", start_bar=None, bars=4, name="", max_tracks=MAX_TRA
     summary = {
         "name": name, "bpm": round(bpm, 1), "studio_bpm": max(40, min(220, studio_bpm)),
         "meter": f"{num}/{den}", "key": key, "bars": total_bars,
-        "progression": prog[:16], "roman": _roman_prog(chords, key),
+        "progression": prog[:64], "roman": _roman_prog(chords, key),
         "window": {"start": start_bar, "bars": bars, "chords": win_chords,
                    "chord_data": [chords[i] if 0 <= i < len(chords) else None for i in range(start_bar - 1, start_bar - 1 + bars)]},
         "sections": sections, "groove": groove,
