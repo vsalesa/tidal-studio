@@ -62,6 +62,7 @@ import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
 import localmodel  # noqa: E402
+import localsetup  # noqa: E402
 import capabilities  # noqa: E402
 import datarepo  # noqa: E402
 import songindex  # noqa: E402
@@ -1658,6 +1659,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(limits.public(load_config(), lang))
             if path == "/api/appupdate":
                 return self._json(appupdate.public(load_config()))
+            if path == "/api/localmodel/setup":
+                return self._json(localsetup.public())
             if path == "/api/samples":
                 return self._json(LIBRARY.list())
             if path == "/api/loops":
@@ -1920,6 +1923,10 @@ class Handler(SimpleHTTPRequestHandler):
                         _datarepo["check"] = r.get("check") or _datarepo["check"]
                         _datarepo["last_restore"] = {k: v for k, v in r.items() if k != "check"} | {"ts": time.time()}
                 return self._json(datarepo_status(load_config()))
+            if path == "/api/localmodel/install":
+                return self._json(localsetup.start_install())
+            if path == "/api/localmodel/cancel":
+                return self._json(localsetup.cancel())
             if path == "/api/localmodel":
                 cfg = load_config()
                 cur = localmodel.settings(cfg)
@@ -2112,6 +2119,11 @@ class Handler(SimpleHTTPRequestHandler):
                         req.end("validate", "skip")
                         return self._json({**ans[0], "local": True, "monitor": req.id})
                     gw = gateway.resolve(last_txt, sess, cfg, data.get("lang")) if rcfg["local_answers"] and not sess.get("plan_paso") else None
+                    _gt = gw["trace"] if isinstance(gw, dict) else (gw[5] if gw else None)
+                    if _gt and _gt.get("stage") == "local-model":   # 0.33: capa propia, gratis (no suma al gasto del LLM)
+                        req.record("local_model", "error" if _gt.get("error") else "hit" if _gt.get("accepted") else "pass", _gt.get("ms") or 0,
+                                   tokens_in=_gt.get("tokens_in"), tokens_out=_gt.get("tokens_out"), calls=1,
+                                   note=_gt.get("reason") or _gt.get("error"))
                     if isinstance(gw, dict):   # el modelo local miró el mensaje y no actúa solo: se anota y sigue hacia Claude
                         req.note("gateway", **gw["trace"])
                     elif gw and gw[1] >= rcfg["confidence"]:
