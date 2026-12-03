@@ -1,3 +1,4 @@
 # name  url  sha256  platform-key   (PIN-ME = not pinned yet: fetch_localmodel.sh refuses to run until it is)
+# 0.33: the app itself downloads the engine (llama.cpp release b12949, sha256 from GitHub's asset digest) and this model (hash below) on demand; see server/localsetup.py.
 # The engine is llama.cpp's llama-server; the default model is Qwen2.5-1.5B-Instruct Q4_K_M (~1 GB, Apache-2.0).
 qwen2.5-1.5b-instruct-q4_k_m.gguf  https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf  6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  any
