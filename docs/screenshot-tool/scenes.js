@@ -230,6 +230,7 @@ const scenes = {
       await route.fulfill({ response: r, json: j });
     });
     await page.click('#btn-samples'); await page.waitForTimeout(1000);
+    await page.click('[data-a="add-samples"]').catch((e) => console.error('open samples panel', e.message)); await page.waitForTimeout(800);
     await page.locator('#sm-body .sm-types button', { hasText: /Hats|Platos/ }).first().click().catch(() => {}); await page.waitForTimeout(500);
     await shot(page, T(lang, 'biblioteca-samples', 'sample-library'), lang);
     await page.click('#sm-body .np-tabs [data-tab="mine"]'); await page.waitForTimeout(800);
