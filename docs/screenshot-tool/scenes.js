@@ -129,8 +129,17 @@ const scenes = {
     await page.click('#btn-file'); await page.waitForTimeout(300);
     await page.click('#file-pop [data-f="import"]'); await page.waitForTimeout(500);
     await page.setInputFiles('#np-body .imp-drop input', MID); await page.waitForSelector('.imp-window'); await page.waitForTimeout(400);
-    await page.selectOption('.imp-window [data-w=bars]', '0'); await page.waitForSelector('.imp-window'); await page.waitForTimeout(700);
+    await page.waitForSelector('.imp-status'); await page.waitForTimeout(500);
     await shot(page, T(lang, 'importar-cancion-entera', 'import-whole-song'), lang);
+  },
+  // Generar sin estilo (0.32): por defecto «Sin estilo», tu MIDI entero tal cual
+  async 'midi-generate-nostyle'(b, lang) {
+    const MID = require('path').join(__dirname, '..', '..', 'examples', 'sunset-groove.mid');
+    const { page } = await open(b, { lang, state: sunday(lang) });
+    await page.click('#btn-file'); await page.waitForTimeout(300);
+    await page.click('#file-pop [data-f="generate"]'); await page.waitForTimeout(500);
+    await page.setInputFiles('#np-body .imp-drop input', MID); await page.waitForSelector('.gen-styles'); await page.waitForTimeout(500);
+    await shot(page, T(lang, 'midi-generar-sin-estilo', 'midi-generate-nostyle'), lang);
   },
   async 'midi-generate-course'(b, lang) {
     const MID = require('path').join(__dirname, '..', '..', 'examples', 'little-tune.mid');

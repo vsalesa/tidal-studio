@@ -1967,3 +1967,9 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .dr-row { display: grid; grid-template-columns: 150px 1fr 1.2fr 70px; align-items: center; gap: 8px; margin: 4px 0; }
 .dr-bars { display: grid; gap: 3px; } .dr-b { display: block; height: 7px; border-radius: 4px; } .dr-b.here { background: #3fb950; } .dr-b.repo { background: #a371f7; }
 @media (max-width: 700px) { .dr-flow { grid-template-columns: 1fr; } .dr-flow > span { display: none; } }
+
+.imp-status { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; color: var(--ink-2); }
+.imp-status-bar { flex: 0 0 120px; height: 8px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.imp-status-bar i { display: block; height: 100%; background: var(--accent); }
+.imp-status.full { color: var(--ink); }
+.gen-keep-box[hidden], .gen-none-note[hidden] { display: none; }
