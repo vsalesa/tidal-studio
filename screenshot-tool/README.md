@@ -34,5 +34,4 @@ OUT=../screenshots node scenes.js studio mixer     # just some scenes
 - `v025.js` takes «your data, safe» (`data-safe.png`, `songs-recovered.png` and the Spanish `datos-a-salvo.png`, `canciones-recuperadas.png`): start the studio with `TIDAL_STUDIO_USERDATA` pointing to a folder with a couple of backups and songs in `songs/`.
 - `v014.js` takes the 0.14 shots (locks, blind A/B, Listening, RAG monitor): it needs an OpenAI-compatible test LLM that answers with fixed options for d1..d4 (`LANGS=es` for Spanish).
 - `ghimport.js` takes `github-*.png` (remote path, Settings, importer, create new songs on GitHub): start `fake-github.py 8799`, set `github.api_url` to `http://127.0.0.1:8799` in `config.json`, save a song called `night-drive` and put a few `.tidal` files in `$SONGS` (`L=es` for Spanish).
-- The Timeline, long loops, files, import, web samples and Maestro options screenshots were taken with their own
-  scenes when those features shipped and are not in this script yet.
+- `v031-shots.js` (Timeline), `v031-more.js` (web samples, Maestro options) and `v031-loops.js` (long loops, uses `mkloops.py`) take the rest; `tools/refresh_screenshots.sh` runs them all.
