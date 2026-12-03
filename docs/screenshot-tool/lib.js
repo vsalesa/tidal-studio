@@ -58,4 +58,4 @@ async function shot(page, name, lang) {
   console.log('saved', file);
 }
 
-module.exports = { chromium, open, shot, sunday, T };
+module.exports = { chromium, open, shot, sunday, T, BASE };
