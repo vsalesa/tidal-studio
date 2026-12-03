@@ -32,7 +32,6 @@ GMD_CREDIT = ("Groove MIDI Dataset · Jon Gillick, Adam Roberts, Jesse Engel, Ma
               "(Google Magenta, 2019) · CC BY 4.0")
 ZIP_NAME = "groove-v1.0.0-midionly.zip"
 MAX_ZIP = 20 * 1024 * 1024
-MAX_BARS = 8
 
 # Mapa de notas de la batería Roland TD-11 que usa el dataset → papel del golpe
 ROLE = {36: "kick", 38: "snare", 40: "snare", 37: "stick", 42: "hh", 22: "hh", 44: "hhp", 46: "oh", 26: "oh",
@@ -161,8 +160,12 @@ def _bars_pattern(per_bar):
 
 def to_tracks(midi, member, start_bar=0, bars=4, sounds=None, drop=(), steps=None, first_id=9, lang="es", bpm=None, slow=1):
     """Convierte unos compases del baterista en pistas de Tidal (una por grupo de la batería)."""
-    bars = max(1, min(MAX_BARS, int(bars)))
     start_bar = max(0, int(start_bar))
+    bars = int(bars or 0)
+    if bars <= 0:  # 0 = el archivo entero (hasta el último golpe)
+        last = max((s for t in midi["tracks"] for s, *_ in t["notes"]), default=0)
+        bars = max(1, -(-last // (midi["ppq"] * 4)) - start_bar)
+    bars = max(1, bars)
     steps = steps or best_grid(midi, start_bar, bars)
     snd = {**SOUND, **(sounds or {})}
     by_role = hits(midi, start_bar, bars, steps)

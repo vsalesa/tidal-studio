@@ -114,6 +114,13 @@ class ReferencesTest(unittest.TestCase):
         out = references.to_tracks(midi, "drummer10/session1/1_jazz-swing_124_beat_4-4.mid", 0, 2)
         self.assertEqual(out["steps"], 12)
 
+    def test_whole_file_and_no_bar_cap(self):
+        # 12 compases distintos (el bombo cambia de pulso en cada uno): antes solo entraban 8
+        midi = parse_midi(midi_bytes([(b * 4 * PPQ + (b % 4) * PPQ, 36, 90) for b in range(12)]))
+        for bars in (0, 12):  # 0 = todo el archivo
+            out = references.to_tracks(midi, MEMBER, 0, bars)
+            self.assertEqual(out["tracks"][0]["codigo"].count("bd"), 12, bars)
+
     def test_slow_and_max_tracks(self):
         midi = parse_midi(dembow(bars=1))
         out = references.to_tracks(midi, MEMBER, 0, 1, slow=2)

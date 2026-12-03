@@ -16,7 +16,7 @@ let ctx = null; // {body, kicker, open, close, adopt, evalCode, hush}
 let cur = null; // {name, midi: Uint8Array, start, bars, result, fromAudio, off:Set}
 let polling = null;
 // «Generar desde mi MIDI»: estilo elegido, qué te quedas de tu MIDI y la versión (semilla)
-let gen = { style: "merengue", keep: new Set(["melody", "chords"]), seed: 1, result: null };
+let gen = { style: "none", keep: new Set(["melody", "chords"]), seed: 1, result: null };
 let lastMidi = null; // el último MIDI que has cargado (para generar otra vez sin volver a elegirlo)
 let mode = "import"; // "generate": tras leer el MIDI se va directo a elegir estilo
 let skipUpgrade = false; // ya tiene las herramientas viejas (Demucs) y prefiere seguir con ellas
@@ -35,11 +35,11 @@ const ORIGIN = () => ({ midi: L("de tu MIDI", "from your MIDI"), style: L("del e
 export function openImport(c, opts = {}) {
   ctx = c; cur = null; stopPoll();
   mode = opts.generate ? "generate" : "import";
-  if (opts.style && GEN_STYLES.includes(opts.style)) gen.style = opts.style;
+  gen.style = opts.style && GEN_STYLES.includes(opts.style) ? opts.style : NO_STYLE; // sin estilo por defecto
   gen.result = null; gen.seed = 1;
   ctx.kicker.innerHTML = mode === "generate" ? icon("wand", 16) + " " + L("Generar desde mi MIDI", "Generate from my MIDI") : icon("upload", 16) + " " + L("Importar canción", "Import a song");
   if (opts.useLast && lastMidi) {
-    cur = { name: lastMidi.name, midi: lastMidi.midi, start: null, bars: 4, fromAudio: false, off: new Set() };
+    cur = { name: lastMidi.name, midi: lastMidi.midi, start: null, bars: 0, fromAudio: false, off: new Set() };
     ctx.open();
     return analyse();
   }
@@ -78,7 +78,7 @@ function pickView(err = "") {
 async function takeFile(f) {
   const name = f.name.replace(/\.[^.]+$/, "");
   if (MIDI_EXT.test(f.name)) {
-    cur = { name, midi: new Uint8Array(await f.arrayBuffer()), start: null, bars: 4, fromAudio: false, off: new Set() };
+    cur = { name, midi: new Uint8Array(await f.arrayBuffer()), start: null, bars: 0, fromAudio: false, off: new Set() };
     lastMidi = { name, midi: cur.midi };
     return analyse();
   }
@@ -162,7 +162,7 @@ function pollJob(id, name) {
     if (j.state === "done") {
       const bin = atob(j.midi); const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      cur = { name, midi: bytes, start: null, bars: 4, fromAudio: true, off: new Set() };
+      cur = { name, midi: bytes, start: null, bars: 0, fromAudio: true, off: new Set() };
       return analyse();
     }
     busyView(name, j.pct, msg(j.msg), `<p class="hint">${L("Separar instrumentos tarda de 1 a 6 veces lo que dura la canción, según el separador y si tu ordenador tiene tarjeta gráfica o Apple Silicon. Puedes dejar esta ventana abierta.", "Separating the instruments takes 1 to 6 times the song's length, depending on the separator and whether your computer has a graphics card or Apple Silicon. You can leave this window open.")}</p>`);
@@ -236,12 +236,16 @@ function resultView() {
       <div><small>${L("Tonalidad", "Key")}</small><b>${esc(keyTxt)}</b></div>
       <div><small>Groove</small><b class="sm">${esc(groove)}</b></div>
     </div>
+    <div class="imp-status ${w.bars >= totalBars ? "full" : "part"}" role="status">
+      <div class="imp-status-bar"><i style="width:${Math.min(100, Math.round(w.bars / totalBars * 100))}%"></i></div>
+      <span>${w.bars >= totalBars ? L(`✓ Canción completa importada: ${totalBars} compases`, `✓ Whole song imported: ${totalBars} bars`) : L(`Importados ${w.bars} de ${totalBars} compases (${w.start}-${w.start + w.bars - 1}). Elige «Toda la canción» para traerla entera.`, `Imported ${w.bars} of ${totalBars} bars (${w.start}-${w.start + w.bars - 1}). Pick «Whole song» to bring all of it.`)}</span>
+    </div>
     <h3>${L("Acordes", "Chords")}</h3><div class="imp-prog">${prog || "—"}</div>
     <h3>${L("Estructura", "Structure")} <span class="hint">${L("· pulsa una parte para cargar ese trozo", "· click a part to load that section")}</span></h3>
-    <div class="timeline imp-sections">${s.sections.map((x) => `<div role="button" tabindex="0" data-start="${x.start}" class="${w.start >= x.start && w.start < x.start + x.bars ? "on" : ""}" style="flex:${x.bars}"><b>${esc(x.label)}</b><span>${L("compás", "bar")} ${x.start} · ${x.bars}</span></div>`).join("")}</div>
+    <div class="timeline imp-sections">${s.sections.map((x) => `<div role="button" tabindex="0" data-start="${x.start}" data-bars="${x.bars}" class="${w.start >= x.start && w.start < x.start + x.bars ? "on" : ""}" style="flex:${x.bars}"><b>${esc(x.label)}</b><span>${L("compás", "bar")} ${x.start} · ${x.bars}</span></div>`).join("")}</div>
     <div class="imp-window">
       <label>${L("Desde el compás", "From bar")} <input type="number" min="1" max="${totalBars}" value="${w.start}" data-w="start"></label>
-      <label>${L("Compases", "Bars")} <select data-w="bars">${[1, 2, 4, 8, 16, 32, 64, 0].map((n) => `<option value="${n}" ${n === cur.bars ? "selected" : ""}>${n || L("Toda la canción", "Whole song")}</option>`).join("")}</select></label>
+      <label>${L("Compases", "Bars")} <select data-w="bars">${barsSelect(cur.bars)}</select></label>
       <span class="hint">${L("Acordes del trozo:", "Section chords:")} ${esc(w.chords.join(" "))}</span>
     </div>
     <h3>${L("Pistas de Tidal", "Tidal tracks")} <span class="hint">${L("· quita las que no quieras", "· untick the ones you don't want")}</span></h3>
@@ -258,7 +262,7 @@ function resultView() {
     </div>`;
   const B = ctx.body;
   B.querySelectorAll(".imp-sections [data-start]").forEach((d) => {
-    const go = () => { cur.start = +d.dataset.start; analyse(); };
+    const go = () => { cur.start = +d.dataset.start; cur.bars = +d.dataset.bars || cur.bars; analyse(); };
     d.onclick = go; d.onkeydown = (e) => { if (e.key === "Enter") go(); };
   });
   B.querySelector("[data-w=start]").onchange = (e) => { cur.start = Math.max(1, Math.min(totalBars, +e.target.value || 1)); analyse(); };
@@ -284,7 +288,14 @@ function resultView() {
 
 // ---------------------------------------------------------------- generar en un estilo
 
+const NO_STYLE = "none";
+// Compases: 0 = la canción entera (lo normal); el resto son trozos. Si el trozo es de otra medida (una parte de la estructura), sale también.
+const barsSelect = (cur0) => [1, 2, 4, 8, 16, 32, 64, ...(cur0 > 0 && ![1, 2, 4, 8, 16, 32, 64].includes(cur0) ? [cur0] : []), 0]
+  .sort((a, b) => (a || 1e9) - (b || 1e9))
+  .map((n) => `<option value="${n}" ${n === cur0 ? "selected" : ""}>${n || L("Toda la canción", "Whole song")}</option>`).join("");
+
 function styleInfo(id) {
+  if (id === NO_STYLE) return { name: L("Sin estilo", "No style"), origin: L("tu MIDI tal cual", "your MIDI as is"), bpm: 0, color: "var(--ink-3)" };
   const c = courseById(id);
   return { name: c ? c.name : id, origin: c ? c.origin : "", bpm: c ? c.bpm : 120, color: c ? c.color : "var(--accent)" };
 }
@@ -302,13 +313,16 @@ function genView(err = "") {
   ctx.body.innerHTML = `<h2 class="q" style="font-size:24px;margin:4px 0">${esc(cur.name)}</h2>
     <p class="wz-help">${L(`Compases ${w.start}-${w.start + w.bars - 1} de tu MIDI · ${s.studio_bpm} BPM · ${s.key ? s.key.name : "?"} · ${w.chords.join(" ")}`, `Bars ${w.start}-${w.start + w.bars - 1} of your MIDI · ${s.studio_bpm} BPM · ${s.key ? s.key.name : "?"} · ${w.chords.join(" ")}`)}</p>
     <h3>${L("1. ¿En qué estilo?", "1. In which style?")}</h3>
-    <div class="gen-styles" role="radiogroup">${GEN_STYLES.map((id) => { const x = styleInfo(id); return `<button role="radio" aria-checked="${gen.style === id}" data-style="${id}" class="${gen.style === id ? "on" : ""}" style="--c:${x.color}"><b>${esc(x.name)}</b><small>${esc(x.origin)} · ${x.bpm} BPM</small></button>`; }).join("")}</div>
+    <div class="gen-styles" role="radiogroup">${[NO_STYLE, ...GEN_STYLES].map((id) => { const x = styleInfo(id); return `<button role="radio" aria-checked="${gen.style === id}" data-style="${id}" class="${gen.style === id ? "on" : ""}" style="--c:${x.color}"><b>${esc(x.name)}</b><small>${esc(x.origin)}${x.bpm ? ` · ${x.bpm} BPM` : ""}</small></button>`; }).join("")}</div>
+    <div class="gen-keep-box" ${gen.style === NO_STYLE ? "hidden" : ""}>
     <h3>${L("2. ¿Qué te quedas de tu MIDI?", "2. What do you keep from your MIDI?")} <span class="hint">${L("· lo demás lo escribo yo en el estilo", "· I write the rest in the style")}</span></h3>
     <div class="gen-keep">${Object.entries(R).map(([k, [t, d]]) => `<label class="${has[k] ? "" : "off"}"><input type="checkbox" data-keep="${k}" ${gen.keep.has(k) && has[k] ? "checked" : ""} ${has[k] ? "" : "disabled"}><b>${esc(t)}</b><span>${has[k] ? esc(d) : L("No hay en este trozo de tu MIDI.", "Not in this section of your MIDI.")}</span></label>`).join("")}</div>
+    </div>
+    <p class="hint gen-none-note" ${gen.style === NO_STYLE ? "" : "hidden"}>${L("Sin estilo: uso tu MIDI entero tal cual (todas sus pistas y compases). Elige un estilo si quieres que lo reescriba.", "No style: I use your whole MIDI as is (every track and bar). Pick a style if you want me to rewrite it.")}</p>
     <div class="imp-window">
       <label>${L("Desde el compás", "From bar")} <input type="number" min="1" max="${s.bars}" value="${w.start}" data-w="start"></label>
-      <label>${L("Compases", "Bars")} <select data-w="bars">${[1, 2, 4, 8, 16].map((n) => `<option ${n === w.bars ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <span class="hint">${L("Las melodías nuevas se piensan en frases de 4 compases.", "New melodies are written in 4-bar phrases.")}</span>
+      <label>${L("Compases", "Bars")} <select data-w="bars">${barsSelect(cur.bars)}</select></label>
+      <span class="hint">${w.bars >= s.bars ? L(`✓ Canción completa: ${s.bars} compases`, `✓ Whole song: ${s.bars} bars`) : L(`${w.bars} de ${s.bars} compases`, `${w.bars} of ${s.bars} bars`)}</span>
     </div>
     ${err ? `<p class="imp-err">${esc(err)}</p>` : ""}
     <div class="wz-nav">
@@ -320,6 +334,8 @@ function genView(err = "") {
   B.querySelector(".gen-styles").onclick = (e) => {
     const b = e.target.closest("[data-style]"); if (!b) return;
     gen.style = b.dataset.style;
+    B.querySelector(".gen-keep-box").hidden = gen.style === NO_STYLE;
+    B.querySelector(".gen-none-note").hidden = gen.style !== NO_STYLE;
     B.querySelectorAll(".gen-styles button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
   };
   B.querySelectorAll("[data-keep]").forEach((c) => c.onchange = () => { c.checked ? gen.keep.add(c.dataset.keep) : gen.keep.delete(c.dataset.keep); });
@@ -335,7 +351,7 @@ function genView(err = "") {
 
 async function generate() {
   const st = styleInfo(gen.style);
-  busyView(cur.name, 70, L(`Escribiendo tu versión de ${st.name}…`, `Writing your ${st.name} version…`));
+  busyView(cur.name, 70, gen.style === NO_STYLE ? L("Preparando tu MIDI entero…", "Preparing your whole MIDI…") : L(`Escribiendo tu versión de ${st.name}…`, `Writing your ${st.name} version…`));
   const keep = [...gen.keep].filter((k) => !gen.avail || gen.avail[k]);
   const q = new URLSearchParams({ name: cur.name, lang: LANG, bars: String(cur.bars), start: String(cur.start || ""), style: gen.style, keep: keep.join(","), seed: String(gen.seed) });
   try {
@@ -353,10 +369,11 @@ function genResultView() {
   const kept0 = ["melody", "chords", "bass", "drums"].filter((k) => g.keep.includes(k)).map((k) => ROLE_TXT()[k][0].toLowerCase());
   const and = L(" y ", " and ");
   const kept = kept0.length > 1 ? [kept0.slice(0, -1).join(", ") + and + kept0[kept0.length - 1]] : kept0;
+  const none = g.style === NO_STYLE;
   ctx.body.innerHTML = `<h2 class="q" style="font-size:24px;margin:4px 0">${esc(cur.name)} · ${esc(st.name)}</h2>
-    <p class="wz-help">${kept.length ? L(`Me he quedado con tu ${kept.join(", ")} y he escrito el resto como en el ${st.name}.`, `I kept your ${kept.join(", ")} and wrote the rest the ${st.name} way.`) : L(`Solo he usado la tonalidad de tu MIDI; todo lo demás es ${st.name} nuevo.`, `I only used your MIDI's key; everything else is new ${st.name}.`)}</p>
+    <p class="wz-help">${none ? L(`Tu MIDI tal cual: ${gen.result.summary.window.bars} de ${gen.result.summary.bars} compases, con todas sus pistas.`, `Your MIDI as is: ${gen.result.summary.window.bars} of ${gen.result.summary.bars} bars, with all its tracks.`) : kept.length ? L(`Me he quedado con tu ${kept.join(", ")} y he escrito el resto como en el ${st.name}.`, `I kept your ${kept.join(", ")} and wrote the rest the ${st.name} way.`) : L(`Solo he usado la tonalidad de tu MIDI; todo lo demás es ${st.name} nuevo.`, `I only used your MIDI's key; everything else is new ${st.name}.`)}</p>
     <div class="imp-facts">
-      <div><small>${L("Tempo", "Tempo")}</small><b>${g.bpm} BPM</b><span>${g.keep.includes("tempo") ? L("el de tu MIDI", "your MIDI's") : L(`típico del ${st.name}`, `typical ${st.name}`)}</span></div>
+      <div><small>${L("Tempo", "Tempo")}</small><b>${g.bpm} BPM</b><span>${none || g.keep.includes("tempo") ? L("el de tu MIDI", "your MIDI's") : L(`típico del ${st.name}`, `typical ${st.name}`)}</span></div>
       <div><small>${L("Tonalidad", "Key")}</small><b>${esc(g.key || "?")}</b></div>
       <div style="grid-column: span 2"><small>${L("Acordes", "Chords")}</small><b class="sm">${esc(g.chords.join("  "))}</b></div>
     </div>

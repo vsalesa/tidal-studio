@@ -540,7 +540,29 @@ def pick_parts(tracks):
 
 # ---------------------------------------------------------------- generar
 
-def generate(data, style="merengue", keep=("melody", "chords"), seed=1, lang="es", start_bar=None, bars=4, name=""):
+NO_STYLE = ("none", "midi")  # «Sin estilo»: tu MIDI tal cual, entero, sin plantilla de ningún género
+
+
+def _as_is(data, lang, start_bar, bars, name):
+    """Sin estilo: la canción importada tal cual (todas sus pistas y compases); nada se reescribe."""
+    es = lang != "en"
+    imp = analyse(data, lang, start_bar, bars, name)
+    s = imp["summary"]
+    key = s["key"] or {"name": "C"}
+    why = "Tal cual está en tu MIDI." if es else "Exactly as it is in your MIDI."
+    tracks = [{**{k: v for k, v in t.items() if k != "explicacion"}, "origen": "midi", "explicacion": why} for t in imp["tracks"]]
+    names = [c for c in s["window"]["chords"]]
+    gen = {"style": "none", "style_name": "Sin estilo" if es else "No style", "keep": ["bass", "chords", "drums", "melody", "tempo"],
+           "seed": 1, "bpm": s["studio_bpm"], "key": key.get("name"), "chords": names, "notes": []}
+    ref = imp["reference"] + "\n" + (
+        f"VERSIÓN SIN ESTILO: el alumno usa su MIDI tal cual, entero ({s['window']['bars']} compases), sin plantilla de género. "
+        "Si te pide variarla o cambiarle el estilo, parte de sus notas.")
+    return {"summary": s, "generated": gen, "tracks": tracks, "reference": ref}
+
+
+def generate(data, style="none", keep=("melody", "chords"), seed=1, lang="es", start_bar=None, bars=0, name=""):
+    if style in NO_STYLE:
+        return _as_is(data, lang, start_bar, bars, name)
     st = STYLES.get(style)
     if not st:
         raise ValueError("Estilo desconocido|Unknown style")

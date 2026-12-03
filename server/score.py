@@ -479,7 +479,7 @@ def apply_partitura(score, partitura, tracks=None):
     return score, pistas
 
 
-def summary(score, max_bars=8):
+def summary(score, max_bars=64):
     """Resumen corto para Maestro: cada parte en texto compacto (los primeros compases)."""
     score = normalize(score)
     if not score or not score["parts"]:

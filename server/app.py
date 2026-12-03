@@ -1537,11 +1537,11 @@ class Handler(SimpleHTTPRequestHandler):
                     start, seed = arg("start"), arg("seed", "1")
                     return self._json(midigen.generate(raw, arg("style", "merengue"), [k for k in arg("keep").split(",") if k],
                                                        int(seed) if seed.isdigit() else 1, lang,
-                                                       int(start) if start.isdigit() else None, int(arg("bars", "4") or 4), arg("name")))
+                                                       int(start) if start.isdigit() else None, int(arg("bars", "0") or 0), arg("name")))
                 if path == "/api/import/midi":
                     start = arg("start")
                     return self._json(songimport.analyse(raw, lang, int(start) if start.isdigit() else None,
-                                                         int(arg("bars", "4") or 4), arg("name"), ENGINE.tracks))
+                                                         int(arg("bars", "0") or 0), arg("name"), ENGINE.tracks))
                 return self._json(audioimport.start_job(arg("filename", "song.mp3"), raw, arg("engine") or None))
             except (songimport.ImportError_, ValueError) as e:
                 return self._err(e, lang)

@@ -896,8 +896,10 @@ en la base de una canción **nueva** tuya.
   `note "…" # s "…"` con nombres de nota (`a3`, `[f5,a5,c6]`). Las notas se cuadran a la rejilla más sencilla que
   encaja, para que el código se lea bien (`s "bd*2"`, `s "[~ sn]*2"`), y cada compás es un ciclo (`<compás1 compás2 …>`).
 - **La receta de la canción**: tempo, compás, tonalidad, progresión de acordes con grados (`i bVI bIII bVII`), groove
-  (recto o con swing, cuántos bombos) y estructura (bloques de 4 compases que se repiten: `A B A B`). Pulsa una parte de
-  la estructura, o elige el compás de inicio y de 1 a 16 compases, para cargar otro trozo.
+  (recto o con swing, cuántos bombos) y estructura (bloques de 4 compases que se repiten: `A B A B`). Se importa la
+  **canción entera** por defecto (sin límite de largo) y una barra de estado dice cuánto ha entrado («Canción completa
+  importada: 24 compases»); pulsa una parte de la estructura, o elige el compás de inicio y cuántos compases, para
+  cargar solo un trozo.
 - **Crear una canción nueva inspirada en esta**: Maestro recibe la receta con la orden de *transformar, no copiar*:
   conserva el tempo, el groove, el tipo de progresión y la energía, escribe una melodía nueva, cambia acordes,
   instrumentos o tonalidad y te explica qué ha tomado prestado y qué ha cambiado. Sin IA te da una lista de pasos para
@@ -930,7 +932,7 @@ en la base de una canción **nueva** tuya.
 |---|---|
 | ![MIDI importado: tempo, tonalidad, acordes, estructura y pistas](docs/screenshots/es/importar-resultado.png) | ![Audio importado: acordes y bajo recuperados](docs/screenshots/es/importar-audio.png) |
 
-**Canción entera (0.28.1):** elige «Toda la canción» en *Compases* para convertir todos los compases de un MIDI largo (hasta 256) en vez de un trozo de 4.
+**Canción entera:** un MIDI se importa completo por defecto, y la barra de estado dice cuántos compases han entrado. Elige un número en *Compases* si solo quieres un trozo.
 
 ![Canción entera: los 24 compases del MIDI convertidos](docs/screenshots/es/importar-cancion-entera.png)
 
@@ -956,6 +958,10 @@ partes que elijas y escribe el resto en el estilo que quieras. Funciona sin cone
    versión** (otra melodía y otra variación del patrón) o **Cambiar estilo**, y **Usar esta versión** cuando te guste.
    Maestro te cuenta qué ha hecho con cada pista y te ofrece **Conviértela en una canción entera** (intro, estrofa,
    estribillo, puente y final con un plan) o **Generar otra versión**.
+
+**Sin estilo es el valor por defecto (0.32):** tu MIDI vuelve tal cual, entero y con todas sus pistas; elige un estilo solo si quieres que lo reescriba.
+
+![Generar desde mi MIDI: sin estilo por defecto](docs/screenshots/es/midi-generar-sin-estilo.png)
 
 En los cursos por género, **Hacer mi MIDI Merengue** (o el estilo del curso) hace lo mismo con tu MIDI de ejemplo.
 El resultado de importar una canción también tiene **Generar en un estilo…**.
@@ -1225,6 +1231,7 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.29.0** | **Capacidades híbridas.** Las peticiones simples como «hazme un bajo de salsa en re menor», «pon un ritmo de reggaeton» o «acordes de jazz» (8 géneros, en español o inglés) se **construyen en local** con plantillas de género, con 0 llamadas a la IA, respetando candados y pistas libres, y se pueden deshacer. Si añades «más interesante», la IA se llama una vez con un prompt mínimo para rellenar solo **2 huecos creativos** (una nota de paso y el final); el anfitrión valida que solo cambian esos huecos y dentro de ±12 semitonos, y usa valores por defecto si la IA falla. **Ajustes → Capacidades** muestra cuántas se construyeron por capacidad y el reparto local / híbrida / por defecto / bloqueada; el Monitor añade una caja «Capacidad» con género, tonalidad, partes resueltas, huecos rellenados y tokens. `tools/capability_bench.py`: 24/24 combinaciones capacidad × género se completan en local (≥ 2.300 tokens de prompt evitados cada una, cota inferior). La puerta de escucha A/B a ciegas es de Victor. |
 | **0.30.0** | **Learning Lab.** Lo que Maestro aprende de ti espera ahora tu decisión en **Memoria → Learning Lab**: un gráfico de embudo (lo que dijiste o elegiste → candidatas → aprobadas / descartadas / fusionadas), cada candidata con sus **pruebas** (los mensajes o elecciones de donde salió), Aprobar / Descartar / Editar con un clic, y **las memorias casi duplicadas se fusionan** (solas si son casi idénticas, o con una sugerencia «Parecidas: ¿las fusiono?» que se puede deshacer desde el Registro). Puerta: **nada se activa sin tu aprobación**: «Aprobar solo lo muy claro» pasa a estar **desactivado por defecto** (puedes volver a activarlo en Memoria → Ajustes). |
 | **0.31.0** | **Repositorio privado de datos.** **Ajustes → Repositorio privado de datos** guarda tu memoria (memorias, casos, estilos), el Learning Lab (candidatas y sus pruebas), tus ejecuciones (apagado por defecto) y la versión de los prompts de Maestro en **tu propio repositorio privado de GitHub**, para recuperarlo todo en otro ordenador. Un gráfico de cuatro pasos muestra el flujo (es privado → foto → subida → restaurar) y una barra por área compara lo que tienes aquí con lo que hay en el repositorio. **Antes de cada subida pregunta a GitHub si el repositorio es privado; si no lo es, no se sube nada.** Los ajustes y los tokens nunca se suben. Restaurar tiene vista previa y nunca borra ni pisa lo que ya tienes; las candidatas restauradas vuelven como candidatas, nunca aprobadas. |
+| **0.32.0** | **Canciones enteras, siempre.** Todas las utilidades que importan archivos de música traen ahora la canción *completa*, sin tope de largo: MIDI (sin ventana de 4/16/256 compases, hasta 32 MB), MusicXML (ritornelos, casillas, todas las voces, cambios de compás), importar audio (hasta 400 MB), loops (se analiza el archivo entero, no los 2 primeros minutos) y los ejemplos de baterista real (desaparece el límite «compases de un ejemplo de batería real» de Ajustes → Límites). Una barra de estado enseña cuánto de la canción se ha importado. **Generar desde mi MIDI** ya no fuerza un estilo: el nuevo valor por defecto, **Sin estilo**, te da tu MIDI tal cual (todas las pistas, todos los compases); elige un estilo solo si quieres que lo reescriba. |
 | **0.25.2** | Arreglos: con más de 12 pistas en Ajustes → Límites → Pistas, Maestro, el asistente, las recetas de estilo y los enlaces compartidos ya también las usan (se quedaban en d12), y el resaltado en directo de la vista Código sigue alineado con el código al hacer scroll (también en la app de Mac). |
 | **0.25.1** | [Cuántas pistas](#cuántas-pistas-12-de-serie-hasta-32): el número de pistas es un ajuste (Ajustes → Límites → Pistas, 12 de serie, hasta 64); el arranque de TidalCycles y las orbits de SuperDirt se generan a partir de él, con lo que cuesta en CPU cada pista de más. [Todos los límites, configurables](#todos-los-límites-configurables): los otros 30 topes (contexto de Maestro, tamaños de archivo, sonido, canciones, deshacer) en Ajustes → Límites, con su valor de serie y restablecer. |
 | **0.25.0** | [Tus datos, a salvo en cada actualización](#tus-datos-a-salvo-en-cada-actualización): tus canciones, memoria y ajustes viven en su propia carpeta fuera del programa, una copia comprobada antes de cada actualización con **Restaurar** en Ajustes → Almacenamiento, y cada canción también en archivo para recuperar «Mis proyectos» si la ventana los pierde. |

@@ -1981,3 +1981,8 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-svg .mn-whotxt { font-size: 10.5px; font-weight: 600; }
 .mn-svg .mn-who-loc { fill: var(--teal); } .mn-svg .mn-who-llm { fill: var(--accent); }
 .mn-fin { display: block; text-align: left; } .mn-fin b, .mn-fin small, .mn-fin .mn-who { display: block; }
+.imp-status { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; color: var(--ink-2); }
+.imp-status-bar { flex: 0 0 120px; height: 8px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.imp-status-bar i { display: block; height: 100%; background: var(--accent); }
+.imp-status.full { color: var(--ink); }
+.gen-keep-box[hidden], .gen-none-note[hidden] { display: none; }
