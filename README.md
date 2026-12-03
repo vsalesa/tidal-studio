@@ -7,7 +7,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.31.0** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.32.1** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -718,13 +718,13 @@ a text summary with keys masked. Details in [Setting up the AI](#setting-up-the-
 
 Tidal Studio installs as a **native app** with everything inside (TidalCycles, SuperCollider, the sounds, Python): it
 opens in its own window with no Terminal, starts the sound engine in the background and stops it when you close it.
-Download the installer for your system (version 0.31.0; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
+Download the installer for your system (version 0.32.1; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | System | Download | Then |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.31.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/TidalStudio-0.31.0-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.31.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/TidalStudio-0.31.0-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.31.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.31.0/tidal-studio_0.31.0_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.32.1-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/TidalStudio-0.32.1-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.32.1-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/TidalStudio-0.32.1-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.32.1_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.32.1/tidal-studio_0.32.1_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
 
 ### Tidal Studio updates itself
 
@@ -1070,6 +1070,10 @@ each release sounds better) and **Export JSONL**, a clean dataset to train a mod
 
 ### RAG monitor: see which layer answered
 
+**Token savings (0.32.1).** The headline is total LLM savings in tokens; every box says which part goes with the LLM (red) and which without (green), and the History has one column per layer. `~` marks estimates.
+
+![Token savings in the Monitor](docs/screenshots/token-savings.png)
+
 Maestro now works in layers, from the cheapest to the most expensive: **local rules** (answers from your own data with
 no AI, like «which of my songs use supersaw?»), the **song index** (a read-only SQLite copy of your saved songs, with
 full-text search), **your library**, **skills**, the **LLM** only for creative or ambiguous work, and **validation**
@@ -1192,6 +1196,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.30.0** | **Learning Lab.** What Maestro learns about you now waits for your decision in **Memory → Learning Lab**: a funnel graphic (things you said or picked → candidates → approved / discarded / merged), every candidate with its **evidence** (the messages or picks it came from), one-click Approve / Discard / Edit, and **near-duplicate memories are merged** (automatically when almost identical, or on a «Look alike: merge them?» suggestion that can be undone from the Log). Gate: **nothing is activated without your approval**: «Approve what's very clear by itself» is now **off by default** (you can still turn it on in Memory → Settings). |
 | **0.31.0** | **Private data repository.** **Settings → Private data repository** saves your memory (memories, cases, styles), the Learning Lab (candidates and their evidence), your executions (off by default) and the version of Maestro's prompts into **your own private GitHub repository**, so you can get everything back on another computer. A four-step graphic shows the flow (it is private → snapshot → upload → restore) and a bar per area compares what you have here with what is in the repository. **Before every upload it asks GitHub whether the repository is private; if it isn't, nothing is uploaded.** Settings and tokens are never uploaded. Restore has a preview first and never deletes or overwrites what you already have; restored candidates come back as candidates, never approved. |
 | **0.32.0** | **Whole songs, always.** Every utility that imports music files now brings the *complete* song, with no length cap: MIDI (no 4/16/256-bar window, up to 32 MB), MusicXML (repeats, endings, all voices, meter changes), audio import (up to 400 MB), loops (the whole file is analysed, not the first 2 minutes) and the real-drummer examples (the Settings → Limits "bars of a real drummer example" cap is gone). A status bar shows how much of the song was imported. **Generate from my MIDI** no longer forces a style: the new default, **No style**, gives your MIDI as is (all tracks, all bars); pick a style only if you want it rewritten. |
+| **0.32.1** | **Token savings, measured in tokens.** The Monitor's headline is now **total LLM savings**: tokens avoided ÷ (tokens sent + tokens avoided), where avoided = skill chunks trimmed (whole skills minus the chunks sent) + local answers valued at your average AI answer (estimates are marked **~**; sent tokens are the real ones from the provider). A graphic panel compares sent vs avoided and the cumulative total per day. **Calls without the LLM** stays as a plain count, never as savings. Every box (layers and the step-by-step trace) says which part goes **with the LLM** and which **without**, and the History table has one column per layer (rules, index, library, skills, LLM). |
 | **0.33.0** | **The app manages the local model.** Settings → Local model now detects your computer (Apple Silicon/Metal, NVIDIA/CUDA or no GPU, RAM, CPU threads) and tells you whether to turn the model on: recommended with a GPU, not recommended without one or with little RAM. One **Install** button downloads the engine (llama.cpp release pinned, checked against the SHA-256 GitHub publishes) and the model (SHA-256 pinned in `localmodel.lock`) with a progress bar, resume and cancel, then starts it by itself; a failed hash deletes the download. Nothing installs without your click. ![Install the local model](docs/screenshots/local-model-install.png) |
 | **0.25.2** | Fixes: with more than 12 tracks set in Settings → Limits → Tracks, Maestro, the wizard, style recipes and shared links can now use them too (they were still stopping at d12), and the live highlighting in the Code view stays aligned with the code when you scroll (also in the Mac app). |
 | **0.25.1** | [How many tracks](#how-many-tracks-12-by-default-up-to-32): the number of tracks is a setting (Settings → Limits → Tracks, 12 by default, up to 64); the TidalCycles boot file and the SuperDirt orbits are generated from it, with what each extra track costs in CPU. [Every limit, configurable](#every-limit-configurable): the other 30 caps (Maestro context, file sizes, sound, songs, undo) in Settings → Limits, with their defaults and reset. |

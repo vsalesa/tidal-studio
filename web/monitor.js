@@ -52,7 +52,7 @@ const fmtMs = (ms) => (ms == null ? "" : ms >= 1000 ? `${(ms / 1000).toFixed(1)}
 
 function diagramSVG(req) {
   const layers = data.layers || [];
-  const W = 560, boxW = 300, boxH = 46, gap = 18, x = (W - boxW) / 2, top = 56;
+  const W = 560, boxW = 300, boxH = 58, gap = 18, x = (W - boxW) / 2, top = 56;
   const H = top + layers.length * (boxH + gap) + 64;
   const parts = [];
   // petición
@@ -74,6 +74,7 @@ function diagramSVG(req) {
       <text x="${x + 14}" y="${y + 19}" class="mn-name">${i + 1} · ${esc(EN ? ly.en : ly.es)}</text>
       <text x="${x + 14}" y="${y + 36}" class="mn-meta">${esc(STATUS[st] ? STATUS[st]() : st)}${meta ? " · " + esc(meta) : ""}</text>
       ${answered ? `<text x="${x + boxW - 12}" y="${y + 19}" text-anchor="end" class="mn-tag">${esc(L("respuesta", "answer"))}</text>` : ""}
+      ${st !== "idle" && st !== "off" && st !== "skip" ? svgWho(ly.id, info, x + 14, y + 52) : ""}
     </g>`);
   });
   const yEnd = top + layers.length * (boxH + gap);
@@ -98,7 +99,8 @@ function paint() {
   box.innerHTML = `
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
-      <span><b>${Math.round((sm.share_without_llm || 0) * 100)}%</b> ${L("sin LLM", "without the LLM")}</span>
+      ${sm.savings ? `<span title="${L("Tokens que NO se enviaron al LLM entre los que se habrían enviado: skills recortadas y respuestas locales. Estimación (~)", "Tokens NOT sent to the LLM out of those that would have been sent: trimmed skills and local answers. Estimate (~)")}"><b>~${Math.round(sm.savings.share * 100)}%</b> ${L("ahorro total del LLM", "total LLM savings")}</span>` : ""}
+      <span title="${L("Peticiones respondidas sin llamar a la IA (cuenta de llamadas, no es ahorro de tokens)", "Requests answered without calling the AI (a call count, not token savings)")}"><b>${sm.without_llm || 0}</b> ${L("llamadas sin LLM", "calls without the LLM")}</span>
       <span><b>${sm.tokens || 0}</b> ${L("tokens", "tokens")}</span>
       ${sm.skills_whole ? `<span title="${L("Caracteres de skills enviados frente a los que habría costado mandarlas enteras", "Skill characters sent versus what sending them whole would have cost")}"><b>${fmtK(sm.skills_chars)}</b> ${L("de skills", "of skills")} · <b>−${Math.round(sm.skills_saved * 100)}%</b> ${L("frente a enteras", "vs whole")}</span>` : ""}
       ${sm.skills_tokens_est ? `<span title="${L("Estimación (caracteres ÷ 3,6), no tokens medidos por el proveedor", "Estimate (characters ÷ 3.6), not tokens measured by the provider")}">~<b>${fmtK(sm.skills_tokens_est)}</b> ${L("tokens de skills", "skill tokens")}${sm.skills_followups ? ` · <b>${sm.skills_followups}</b> ${L("pidió más", "asked for more")}` : ""}</span>` : ""}
@@ -106,6 +108,7 @@ function paint() {
       ${data.index ? `<span><b>${data.index.songs}</b> ${L("canciones en el índice", "songs in the index")}${data.index.fts ? " (FTS5)" : ""}</span>` : ""}
     </div>
     ${answeredBarHTML(reqs)}
+    ${savingsHTML(sm.savings, hist && hist.savings)}
     <div class="mn-main">
       <div class="mn-list">
         <h4>${L("Últimas peticiones", "Latest requests")}</h4>
@@ -159,6 +162,26 @@ function detailHTML(id, d) {
 }
 
 // 0.27.2: quién respondió a las últimas peticiones (gráfico de barras apiladas)
+// 0.32: ahorro en TOKENS (no en llamadas). Barra enviado vs evitado (skills recortadas + respuestas locales) y acumulado por día.
+function savingsHTML(sv, led) {
+  if (!sv || !(sv.sent + sv.avoided)) return "";
+  const tot = sv.sent + sv.avoided, pc = (v) => (100 * v / tot).toFixed(1);
+  const seg = [
+    { c: "var(--accent)", n: sv.sent, t: L("Enviados al LLM (reales)", "Sent to the LLM (measured)") },
+    { c: "var(--teal)", n: sv.avoided_skills, t: L("~Evitados: skills recortadas", "~Avoided: trimmed skills") },
+    { c: "var(--gold)", n: sv.avoided_local, t: L("~Evitados: respuestas locales", "~Avoided: local answers") }];
+  const days = (led && led.days) || [];
+  const mx = Math.max(1, ...days.map((d) => d.cum_sent + d.cum_avoided));
+  const spark = days.length > 1 ? `<div class="mn-sv-days" title="${L("Acumulado por día: enviado (abajo) y evitado (arriba)", "Cumulative per day: sent (bottom) and avoided (top)")}">${days.map((d) =>
+    `<div class="mn-sv-day" title="${esc(d.day)}: ${fmtK(d.cum_sent)} ${L("enviados", "sent")} · ~${fmtK(d.cum_avoided)} ${L("evitados", "avoided")}"><i style="height:${(100 * d.cum_avoided / mx).toFixed(1)}%;background:var(--teal)"></i><i style="height:${(100 * d.cum_sent / mx).toFixed(1)}%;background:var(--accent)"></i></div>`).join("")}</div>` : "";
+  return `<details class="mn-savings" open><summary>${L("Ahorro en tokens", "Token savings")}: <b>~${Math.round(sv.share * 100)}%</b></summary>
+    <div class="mn-abar">${seg.filter((g) => g.n).map((g) => `<i style="width:${pc(g.n)}%;background:${g.c}" title="${esc(g.t)}: ${fmtK(g.n)}"></i>`).join("")}</div>
+    <div class="mn-aleg">${seg.map((g) => `<span><b style="background:${g.c}"></b>${esc(g.t)} <strong>${fmtK(g.n)}</strong></span>`).join("")}</div>
+    ${spark}
+    <p class="hint">${L(`Evitado = skills enteras menos los fragmentos enviados (÷3,6 car./token) + ${sv.local_requests} respuestas locales × ${fmtK(sv.avg_llm_tokens)} tokens ${sv.avg_is_measured ? "(media real de tus respuestas con IA)" : "(valor por defecto: aún no hay respuestas con IA medidas)"}. Lo enviado son tokens reales del proveedor.`,
+      `Avoided = whole skills minus the chunks sent (÷3.6 chars/token) + ${sv.local_requests} local answers × ${fmtK(sv.avg_llm_tokens)} tokens ${sv.avg_is_measured ? "(real average of your AI answers)" : "(default: no measured AI answers yet)"}. Sent is real provider tokens.`)}</p></details>`;
+}
+
 function answeredBarHTML(reqs) {
   const done = reqs.filter((r) => r.done);
   if (!done.length) return "";
@@ -181,21 +204,21 @@ function flowNodes(steps) {
   const f = (k) => steps.find((t) => t.kind === k);
   const sk = f("skills"), mem = f("memories"), cs = f("cases"), ca = steps.filter((t) => t.kind === "cache"), llm = f("llm"), pa = f("parser"), cx = f("context");
   const out = [];
-  if (pa) out.push({ key: "parser", cls: pa.matched ? "mn-hit" : "mn-pass", t: L("Analizador", "Parser"), s: pa.matched ? `${L("regla", "rule")} ${pa.rule || ""}` : L("ninguna regla", "no rule matched") });
+  if (pa) out.push({ w: "loc", key: "parser", cls: pa.matched ? "mn-hit" : "mn-pass", t: L("Analizador", "Parser"), s: pa.matched ? `${L("regla", "rule")} ${pa.rule || ""}` : L("ninguna regla", "no rule matched") });
   const cp = f("capability");
-  if (cp) out.push({ key: "capability", cls: cp.status === "blocked" ? "mn-skip" : "mn-hit", t: L("Capacidad", "Capability"), s: `${cp.capability} · ${cp.genre} · ${cp.llm ? `${cp.tokens_used} tok` : L("0 tokens", "0 tokens")}` });
+  if (cp) out.push({ w: cp.llm ? "llm" : "loc", tok: cp.llm ? cp.tokens_used : 0, key: "capability", cls: cp.status === "blocked" ? "mn-skip" : "mn-hit", t: L("Capacidad", "Capability"), s: `${cp.capability} · ${cp.genre} · ${cp.llm ? `${cp.tokens_used} tok` : L("0 tokens", "0 tokens")}` });
   const gw = f("gateway");
-  if (gw) out.push({ key: "gateway", cls: gw.accepted ? "mn-hit" : "mn-skip", t: L("Modelo local", "Local model"), s: gw.accepted ? `${(gw.contract?.intents?.[0]?.type) || "ok"} · ${gw.ms ?? "?"} ms` : (gw.error ? L("no disponible", "unavailable") : L("pasa al flujo normal", "falls back to the normal flow")) });
-  if (cx) out.push({ key: "context", cls: "mn-pass", t: L("Contexto", "Context"), s: `${cx.tracks ?? "?"} ${L("pistas", "tracks")}${cx.bpm ? ` · ${cx.bpm} bpm` : ""}` });
-  if (mem) out.push({ key: "memories", cls: (mem.sent || []).length ? "mn-pass" : "mn-skip", t: L("Memorias", "Memories"), s: `${(mem.sent || []).length} ${L("de", "of")} ${mem.candidates ?? "?"}` });
-  if (cs) out.push({ key: "cases", cls: (cs.sent || []).length ? "mn-pass" : "mn-skip", t: L("Casos", "Cases"), s: `${(cs.sent || []).length} ${L("parecidos", "similar")}` });
+  if (gw) out.push({ w: "loc", key: "gateway", cls: gw.accepted ? "mn-hit" : "mn-skip", t: L("Modelo local", "Local model"), s: gw.accepted ? `${(gw.contract?.intents?.[0]?.type) || "ok"} · ${gw.ms ?? "?"} ms` : (gw.error ? L("no disponible", "unavailable") : L("pasa al flujo normal", "falls back to the normal flow")) });
+  if (cx) out.push({ w: "llm", key: "context", cls: "mn-pass", t: L("Contexto", "Context"), s: `${cx.tracks ?? "?"} ${L("pistas", "tracks")}${cx.bpm ? ` · ${cx.bpm} bpm` : ""}` });
+  if (mem) out.push({ w: (mem.sent || []).length ? "llm" : "loc", key: "memories", cls: (mem.sent || []).length ? "mn-pass" : "mn-skip", t: L("Memorias", "Memories"), s: `${(mem.sent || []).length} ${L("de", "of")} ${mem.candidates ?? "?"}` });
+  if (cs) out.push({ w: (cs.sent || []).length ? "llm" : "loc", key: "cases", cls: (cs.sent || []).length ? "mn-pass" : "mn-skip", t: L("Casos", "Cases"), s: `${(cs.sent || []).length} ${L("parecidos", "similar")}` });
   if (sk) {
-    out.push({ key: "analysis", cls: "mn-pass", t: L("Análisis de la petición", "Query analysis"), s: `${sk.groups ?? "?"} ${L("conceptos", "concepts")} · ${sk.domain ? L("música", "music") : L("sin vocabulario musical", "no music vocabulary")}` });
-    out.push({ key: "floor", cls: sk.below_floor ? "mn-skip" : "mn-pass", t: L("Búsqueda y suelo", "Search & floor"), s: `${sk.candidates ?? "?"} ${L("candidatas", "candidates")} · ${sk.top_score ?? 0} ${sk.below_floor || sk.floor_bypassed ? "<" : "≥"} ${sk.floor ?? ""}${sk.floor_bypassed ? " *" : ""}` });
-    out.push({ key: "sections", cls: (sk.sent || []).length ? "mn-pass" : "mn-skip", t: L("Secciones enviadas", "Sections sent"), s: `${(sk.sent || []).length}${sk.tokens_est ? ` · ~${sk.tokens_est} tok` : ""}` });
+    out.push({ w: "loc", key: "analysis", cls: "mn-pass", t: L("Análisis de la petición", "Query analysis"), s: `${sk.groups ?? "?"} ${L("conceptos", "concepts")} · ${sk.domain ? L("música", "music") : L("sin vocabulario musical", "no music vocabulary")}` });
+    out.push({ w: "loc", key: "floor", cls: sk.below_floor ? "mn-skip" : "mn-pass", t: L("Búsqueda y suelo", "Search & floor"), s: `${sk.candidates ?? "?"} ${L("candidatas", "candidates")} · ${sk.top_score ?? 0} ${sk.below_floor || sk.floor_bypassed ? "<" : "≥"} ${sk.floor ?? ""}${sk.floor_bypassed ? " *" : ""}` });
+    out.push({ w: (sk.sent || []).length ? "llm" : "loc", tok: sk.tokens_est || 0, est: true, key: "sections", cls: (sk.sent || []).length ? "mn-pass" : "mn-skip", t: L("Secciones enviadas", "Sections sent"), s: `${(sk.sent || []).length}${sk.tokens_est ? ` · ~${sk.tokens_est} tok` : ""}` });
   }
-  ca.forEach((c, i) => out.push({ key: "cache" + i, cls: "mn-pass", t: L("Caché", "Cache"), s: `${c.name}: ${c.hits || 0}/${(c.hits || 0) + (c.misses || 0)}` }));
-  if (llm) out.push({ key: "llm", cls: "mn-hit", t: "LLM", s: `${llm.tokens_in ?? "—"}→${llm.tokens_out ?? "—"} tok · ${llm.prompt_cache_reused || 0} ${L("en caché", "cached")}` });
+  ca.forEach((c, i) => out.push({ w: "loc", key: "cache" + i, cls: "mn-pass", t: L("Caché", "Cache"), s: `${c.name}: ${c.hits || 0}/${(c.hits || 0) + (c.misses || 0)}` }));
+  if (llm) out.push({ w: "llm", tok: (llm.tokens_in || 0) + (llm.tokens_out || 0), key: "llm", cls: "mn-hit", t: "LLM", s: `${llm.tokens_in ?? "—"}→${llm.tokens_out ?? "—"} tok · ${llm.prompt_cache_reused || 0} ${L("en caché", "cached")}` });
   return out;
 }
 
@@ -253,8 +276,42 @@ function stepsHTML(steps, title, scope = "live") {
   const cur = nodes.find((n) => n.key === st.step);
   const bread = [L("Petición", "Request"), cur ? cur.t : "", st.step === "sections" && st.sec ? `§${st.sec}` : ""].filter(Boolean).map((x, i, a) => (i === a.length - 1 ? `<b>${esc(x)}</b>` : esc(x))).join(" › ");
   return `<details class="mn-steps" open><summary>${title}</summary>
-    <div class="mn-flow">${nodes.map((n, i) => `${i ? '<span class="mn-arrow">→</span>' : ""}<button class="mn-fbox ${n.cls}${n.key === st.step ? " sel" : ""}" data-step="${scope}:${n.key}"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></button>`).join("")}</div>
+    <div class="mn-flow">${nodes.map((n, i) => `${i ? '<span class="mn-arrow">→</span>' : ""}<button class="mn-fbox ${n.cls}${n.key === st.step ? " sel" : ""}" data-step="${scope}:${n.key}"><span class="mn-fin"><b>${esc(n.t)}</b><small>${esc(n.s)}</small>${whoTag(n.w, n.tok, n.est)}</span></button>`).join("")}</div>
     <div class="mn-fdetail"><div class="hint">${bread}</div>${cur ? flowDetail(cur.key, steps, st) : ""}</div></details>`;
+}
+
+function svgWho(id, info, xr, y) {
+  const loc = (t) => `<tspan class="mn-who-loc">● ${esc(L("sin LLM", "no LLM"))}${t}</tspan>`;
+  const llm = (t) => `<tspan class="mn-who-llm">● ${esc(L("con LLM", "with LLM"))}${t}</tspan>`;
+  let body;
+  if (id === "llm") body = llm(info.tokens_in != null ? ` ${fmtK((info.tokens_in || 0) + (info.tokens_out || 0))} tok` : "");
+  else if (id === "skills") {
+    const sent = info.tokens_est || (info.chars ? Math.round(info.chars / 3.6) : 0), cut = info.whole_chars && info.chars ? Math.round((info.whole_chars - info.chars) / 3.6) : 0;
+    body = (cut ? loc(` ~${fmtK(cut)}`) + "  " : "") + (sent ? llm(` ~${fmtK(sent)}`) : "");
+  } else body = loc("");
+  return `<text x="${xr}" y="${y}" class="mn-whotxt">${body}</text>`;
+}
+
+// 0.32: en cada caja, qué parte va CON el LLM (azul) y cuál SIN él (verde); «~» = estimado
+function whoTag(w, tok, est) {
+  if (!w) return "";
+  const t = tok ? ` ${est ? "~" : ""}${fmtK(tok)} tok` : "";
+  return w === "llm" ? `<span class="mn-who mn-who-llm" title="${esc(L("Va en una llamada al LLM", "Goes in an LLM call"))}">● ${L("con LLM", "with LLM")}${t}</span>`
+    : `<span class="mn-who mn-who-loc" title="${esc(L("Se resuelve en local, sin llamada", "Handled locally, no call"))}">● ${L("sin LLM", "no LLM")}${t}</span>`;
+}
+
+// 0.32: una columna por capa con los tokens «locales» (sin llamada) y los «enviados» (con llamada)
+const TOK_LAYERS = () => [
+  { k: "rules", t: L("Reglas", "Rules"), tip: L("Reglas locales", "Local rules") },
+  { k: "index", t: L("Índice", "Index"), tip: L("Índice de canciones (SQLite)", "Song index (SQLite)") },
+  { k: "library", t: L("Biblioteca", "Library"), tip: L("Tu biblioteca", "Your library") },
+  { k: "skills", t: "Skills", tip: L("Skills: enviado y recortado", "Skills: sent and trimmed") },
+  { k: "llm", t: "LLM", tip: L("Tokens reales de la llamada (entrada+salida)", "Real call tokens (in+out)") }];
+function tokCell(c) {
+  if (!c || (!c.local && !c.sent)) return "—";
+  const e = c.est ? "~" : "";
+  return [c.local ? `<span class="mn-tl-loc" title="${L("Local, sin llamada", "Local, no call")}">~${fmtK(c.local)}</span>` : "",
+          c.sent ? `<span class="mn-tl-sent" title="${L("Enviado con llamada", "Sent with a call")}">${e}${fmtK(c.sent)}</span>` : ""].filter(Boolean).join(" ");
 }
 
 function histHTML(open) {
@@ -263,9 +320,10 @@ function histHTML(open) {
   const n = (v) => (v == null ? "—" : v);
   return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
     <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
-    ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${Math.round((b.share_without_llm || 0) * 100)}%</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
-    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th>${L("Versión", "Version")}</th></tr></thead><tbody>
-    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
+    ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${b.without_llm || 0}</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
+    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
+    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td>${TOK_LAYERS().map((x) => `<td class="mn-tl">${tokCell((r.by_layer || {})[x.k])}</td>`).join("")}<td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>
+    <p class="hint"><span class="mn-tl-loc">~12</span> ${L("= tokens resueltos o recortados en local, sin llamada (estimado)", "= tokens handled or trimmed locally, no call (estimate)")} · <span class="mn-tl-sent">12</span> ${L("= tokens enviados en una llamada al LLM (~ si es estimado)", "= tokens sent in an LLM call (~ if estimated)")}</p>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
 
 async function onClick(e) {

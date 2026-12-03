@@ -1814,7 +1814,8 @@ class Handler(SimpleHTTPRequestHandler):
                 except ValueError:
                     n = 100
                 return self._json({"version": APP_VERSION, "baseline": LEDGER.baseline(),
-                                   "recent": LEDGER.recent(n, (q.get("version") or [None])[0])})
+                                   "recent": LEDGER.recent(n, (q.get("version") or [None])[0]),
+                                   "savings": LEDGER.savings_daily()})
             if path == "/api/monitor":
                 q = parse_qs(urlparse(self.path).query)
                 try:
