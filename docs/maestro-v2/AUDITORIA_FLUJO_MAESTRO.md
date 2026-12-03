@@ -23,6 +23,10 @@ Verify three things:
 
 Return a compact table, file:line evidence, and the smallest fix and regression test for each confirmed gap. Distinguish intentional early returns from defects. Run existing relevant tests if available; state what you did not verify.
 
+### Addendum: audit decision-linked learning
+
+Review section 5 without implementing it. Trace current A/B/C votes, style saves, cases, and memory candidates: what is persisted, what the UI shows, and what reaches the prompt. Identify the smallest change to link a stable decision and option ID, factual musical features, and an in-chat approved micro-skill. Check deterministic routing before model inference without bypassing applicable validations, no full-chat retention, no attribution of inferred motives to the user, no activation across mismatched scopes, and no new default remote call on retrieval. Propose focused regression tests and separate verified behavior from the design.
+
 ---
 
 ## Informe de referencia: Maestro Core: cómo funciona y qué optimizar
@@ -127,3 +131,37 @@ Fuente del plan: [Decisiones de arquitectura](https://github.com/vsalesa/tidal-s
 - **Decisión:** primero implantar solo la instrumentación. Con datos fiables, probar el cambio de orden detrás de un ajuste y por separado del cambio de RAG. Si empeoran mandatos exactos, candados, ámbito o resultado musical, volver al orden anterior. No hay motivo para retirar todas las confirmaciones a la vez.
 
 **Conclusión:** el mayor salto no está en sumar otro modelo. Está en que Maestro sepa **cuándo leer un dato, cuándo ejecutar una herramienta, cuándo recuperar evidencia y cuándo pedir creatividad**, y que el Monitor demuestre el coste y la calidad de cada decisión.
+
+## 5. Propuesta: aprendizaje por decisión y micro-skills
+
+**Estado: diseño para auditar, no implementado.** Queremos reducir la dependencia del proveedor remoto y aprender de las elecciones musicales. No buscamos eliminar el LLM, conservar conversaciones completas ni convertir una elección en una regla general.
+
+### Cascada: detener la búsqueda sin saltarse controles
+
+Probar primero las rutas deterministas pertinentes: consultar el estado, resolver una orden exacta o ejecutar una capacidad musical local. Ante una petición compuesta, separar subtareas; no ocultar lo que quede sin resolver. Una ruta que resuelve la petición puede detener la cascada, pero conserva sus validaciones. Un candado es terminal para la acción bloqueada: no se escala para intentar hacerlo de otra forma. Distinguir «no sé resolverlo» de «sé qué pide, pero no está permitido». Usar el modelo local para desambiguar cuando aporte valor, y el proveedor remoto solo para el trabajo restante. El RAG selecciona fragmentos de skills; no ejecuta esas skills ni responde por sí solo.
+
+### Micro-skill propuesta y aprobada en el chat
+
+Al guardar una memoria, estilo o caso asociado al chat, proponer una micro-skill que compacte el **contexto inmediato de la decisión**: objetivo, ajustes relevantes, resultado elegido, motivo si se conoce, ámbito y condiciones de reutilización. Usar la petición, los cambios y la explicación musical ya disponibles. No copiar toda la conversación ni guardar razonamiento interno del modelo. Preparar la propuesta una vez, al guardar, con los datos disponibles y procesamiento local cuando sea posible; no añadir una llamada remota sistemática a cada guardado o recuperación.
+
+Mostrar en el chat el texto que se va a reutilizar y su ámbito: **Aprobar · Editar · Descartar**. El estilo, caso o memoria se guarda con su flujo habitual; aprobar ese guardado no activa automáticamente la micro-skill. Una candidata pendiente o descartada no entra en prompts. Si el usuario corrige una pauta existente, proponer actualizarla con evidencia y versionado, no acumular reglas contradictorias.
+
+Ejemplo ilustrativo, no preferencia confirmada: «Para palmas por alegrías en un arreglo parecido, conserva como base el patrón aprobado y varía los remates sin perder el compás». En otro proyecto, «palmas como la otra vez» podría recuperar tanto el criterio como el enlace al estilo. Bulerías no hereda la pauta solo porque comparte el género flamenco.
+
+### La decisión es el nodo que une los datos
+
+| Objeto | Qué guardar o enlazar |
+|---|---|
+| **Decisión** | ID estable, canción, intención compacta, contexto, selección, alternativas y momento. Enlazar el voto y los IDs de estilo, caso o memoria que nazcan de esa elección; no duplicar el material musical. |
+| **Opciones A/B/C** | Identidad de cada alternativa y rasgos observables: densidad, registro y rango de altura, tempo, capas y variación. Medirlos sobre el material disponible localmente. No llamar «aleatoriedad» a la variación si no se ha comprobado el mecanismo que la produce. |
+| **Micro-skill** | Instrucción, cuándo aplicarla, límites, justificación, evidencia, vínculo a las decisiones y estado/versiones. Distinguir el motivo explícito del usuario de una hipótesis de Maestro. |
+| **Conceptos** | Frases y alias, género/palo, instrumentos, roles y canciones. Usar relaciones distintas para «es un palo de», «es un alias», «usa instrumento», «nació de» y «aplica a». |
+
+Elegir B demuestra que B ganó esa comparación, no que ganó por tener menos notas si también cambiaron el registro y el ritmo. Para atribuir una preferencia a un rasgo, pedir el motivo o comparar opciones que solo varíen ese rasgo. Una sola decisión no generaliza una regla.
+
+### Recuperación y aceptación
+
+- Empezar con SQLite/FTS5 y relaciones explícitas, no otra base de datos. Buscar por la petición y el contexto actual; explorar pocas conexiones y filtrar por aprobación, ámbito y condiciones **antes** de incorporar la pauta. Una conexión sirve para **encontrar**, no para **autorizar** aplicación. Si hay conflicto o varias referencias plausibles, no elegir en silencio.
+- Introducir solo la micro-skill compacta y abrir el estilo o caso si aporta algo. Mostrar en el Monitor qué decisión la sustenta y por qué se recuperó.
+- Prueba de extremo a extremo: elegir B, guardarla como estilo, editar y aprobar la propuesta de micro-skill. Comprobar enlaces persistentes al voto y la opción exacta; recuperar la pauta para «palmas como la otra vez» en alegrías, pero no aplicarla a bulerías; comprobar que un voto sin motivo no atribuye una explicación al usuario, que las pendientes no entran en contexto y que la recuperación no llama al proveedor.
+- Primer incremento: el recorrido de una variante A/B/C hasta micro-skill aprobada. Validarlo antes de extender el disparador común a memorias, casos y otros estilos. Mantener cualquier futura conversión de micro-skill en herramienta fuera de ese primer incremento.
