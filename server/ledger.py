@@ -70,15 +70,25 @@ class Ledger:
             return self.db.execute("DELETE FROM executions WHERE ts<?", (time.time() - days * 86400,)).rowcount
 
     def recent(self, limit=100, version=None):
-        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider FROM executions", []
+        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers FROM executions", []
         if version:
             q += " WHERE version=?"
             a.append(version)
         q += " ORDER BY ts DESC LIMIT ?"
         a.append(max(1, min(int(limit or 100), 1000)))
-        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider"]
+        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider", "layers"]
         with self.lock:
-            return [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
+            rows = [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
+        import router
+        for r in rows:
+            try:
+                r["layers"] = json.loads(r["layers"] or "{}")
+            except ValueError:
+                r["layers"] = {}
+        avg = router.savings([(r["layers"], r["answered_by"]) for r in rows])["avg_llm_tokens"]
+        for r in rows:
+            r["by_layer"] = router.layer_tokens(r.pop("layers"), r["answered_by"], avg)
+        return rows
 
     def get(self, rid):
         """Una petición completa (capas y rastro de recuperación) para el detalle del histórico."""

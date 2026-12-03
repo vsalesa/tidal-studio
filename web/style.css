@@ -1928,6 +1928,8 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-abar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--sunk); }
 .mn-abar i { display: block; height: 100%; }
 .mn-aleg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+.mn-tl { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mn-tl-loc { color: var(--teal); } .mn-tl-sent { color: var(--accent); font-weight: 600; }
 .mn-savings { margin: 0 0 10px; }
 .mn-savings summary { cursor: pointer; font-size: 12.5px; margin-bottom: 6px; }
 .mn-sv-days { display: flex; align-items: flex-end; gap: 2px; height: 48px; margin-top: 8px; }

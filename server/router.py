@@ -218,6 +218,28 @@ def savings(rows):
             "share": round(avoided / total, 3) if total else 0}
 
 
+TOKEN_LAYERS = ("rules", "index", "library", "skills", "llm")
+
+
+def layer_tokens(lay, ans, avg):
+    """Dónde fueron los tokens de UNA petición, por capa (0.32): «local» = resuelto/recortado sin llamada (~estimado) y
+    «sent» = viajó en una llamada al LLM. llm: tokens reales del proveedor; skills: lo enviado (~) y lo recortado (~);
+    reglas/índice/biblioteca: si respondieron ellas, lo que habría costado la llamada (media real de tus respuestas)."""
+    out = {}
+    for k in TOKEN_LAYERS:
+        x = lay.get(k) or {}
+        if k == "llm":
+            if x.get("tokens_in") is not None:
+                out[k] = {"sent": (x.get("tokens_in") or 0) + (x.get("tokens_out") or 0), "local": 0, "est": False}
+        elif k == "skills":
+            if x.get("whole_chars") is not None and x.get("chars") is not None:
+                out[k] = {"sent": int(x.get("tokens_est") or x["chars"] / CHARS_PER_TOKEN),
+                          "local": round(max(0, x["whole_chars"] - x["chars"]) / CHARS_PER_TOKEN), "est": True}
+        elif x.get("status") == "hit" or (k == "rules" and ans in ("rules", "index")):
+            out[k] = {"sent": 0, "local": avg, "est": True}
+    return out
+
+
 class Monitor:
     """Últimas peticiones con lo que hizo cada capa (para el diagrama en vivo de la app)."""
 

@@ -279,6 +279,20 @@ function stepsHTML(steps, title, scope = "live") {
     <div class="mn-fdetail"><div class="hint">${bread}</div>${cur ? flowDetail(cur.key, steps, st) : ""}</div></details>`;
 }
 
+// 0.32: una columna por capa con los tokens «locales» (sin llamada) y los «enviados» (con llamada)
+const TOK_LAYERS = () => [
+  { k: "rules", t: L("Reglas", "Rules"), tip: L("Reglas locales", "Local rules") },
+  { k: "index", t: L("Índice", "Index"), tip: L("Índice de canciones (SQLite)", "Song index (SQLite)") },
+  { k: "library", t: L("Biblioteca", "Library"), tip: L("Tu biblioteca", "Your library") },
+  { k: "skills", t: "Skills", tip: L("Skills: enviado y recortado", "Skills: sent and trimmed") },
+  { k: "llm", t: "LLM", tip: L("Tokens reales de la llamada (entrada+salida)", "Real call tokens (in+out)") }];
+function tokCell(c) {
+  if (!c || (!c.local && !c.sent)) return "—";
+  const e = c.est ? "~" : "";
+  return [c.local ? `<span class="mn-tl-loc" title="${L("Local, sin llamada", "Local, no call")}">~${fmtK(c.local)}</span>` : "",
+          c.sent ? `<span class="mn-tl-sent" title="${L("Enviado con llamada", "Sent with a call")}">${e}${fmtK(c.sent)}</span>` : ""].filter(Boolean).join(" ");
+}
+
 function histHTML(open) {
   const base = (hist && hist.baseline) || [], rec = (hist && hist.recent) || [];
   if (!base.length && !rec.length) return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary><p class="hint">${L("Aún no hay peticiones guardadas.", "No saved requests yet.")}</p></details>`;
@@ -286,8 +300,9 @@ function histHTML(open) {
   return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
     <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
     ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${b.without_llm || 0}</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
-    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th>${L("Versión", "Version")}</th></tr></thead><tbody>
-    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
+    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
+    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td>${TOK_LAYERS().map((x) => `<td class="mn-tl">${tokCell((r.by_layer || {})[x.k])}</td>`).join("")}<td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>
+    <p class="hint"><span class="mn-tl-loc">~12</span> ${L("= tokens resueltos o recortados en local, sin llamada (estimado)", "= tokens handled or trimmed locally, no call (estimate)")} · <span class="mn-tl-sent">12</span> ${L("= tokens enviados en una llamada al LLM (~ si es estimado)", "= tokens sent in an LLM call (~ if estimated)")}</p>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
 
 async function onClick(e) {
