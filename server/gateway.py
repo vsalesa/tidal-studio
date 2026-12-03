@@ -108,7 +108,8 @@ def understand(text, session, cfg):
         raw, ms = localmodel.RUNTIME.chat(cfg, msgs, schema=SCHEMA)
     except RuntimeError as e:
         return None, {"error": str(e)}
-    return validate(raw), {"ms": ms, "model": localmodel.RUNTIME.model_id}
+    tin, tout = localmodel.RUNTIME.last_usage
+    return validate(raw), {"ms": ms, "model": localmodel.RUNTIME.model_id, "tokens_in": tin, "tokens_out": tout}
 
 
 def resolve(text, session, cfg, lang="es"):

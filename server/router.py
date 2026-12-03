@@ -23,6 +23,7 @@ LAYERS = [
     {"id": "index", "es": "Índice de canciones (SQLite)", "en": "Song index (SQLite)"},
     {"id": "library", "es": "Tu biblioteca", "en": "Your library"},
     {"id": "skills", "es": "Skills", "en": "Skills"},
+    {"id": "local_model", "es": "Modelo local (gratis)", "en": "Local model (free)"},
     {"id": "llm", "es": "LLM", "en": "LLM"},
     {"id": "validate", "es": "Validación (candados)", "en": "Validation (locks)"},
 ]
@@ -195,6 +196,7 @@ def savings(rows):
     (b) respuestas locales: tokens medios (reales) de una respuesta con IA por cada una que no la necesitó.
     (a) y (b) son estimaciones («~»). ahorro % = evitados / (enviados + evitados)."""
     sent = 0
+    free = 0
     measured = []
     skills_av = 0
     local_n = 0
@@ -206,19 +208,21 @@ def savings(rows):
             t = (llm.get("tokens_in") or 0) + (llm.get("tokens_out") or 0)
             sent += t
             measured.append(t)
+        lm = lay.get("local_model") or {}
+        free += (lm.get("tokens_in") or 0) + (lm.get("tokens_out") or 0)   # 0.33: el modelo local no cuesta dinero
         sk = lay.get("skills") or {}
         if sk.get("whole_chars") is not None and sk.get("chars") is not None:
             skills_av += max(0, sk["whole_chars"] - sk["chars"]) / CHARS_PER_TOKEN
     avg = round(sum(measured) / len(measured)) if measured else LOCAL_FALLBACK_TOKENS
     local_av = local_n * avg
-    avoided = round(skills_av) + local_av
+    avoided = round(skills_av) + local_av + free
     total = sent + avoided
-    return {"sent": sent, "avoided": avoided, "avoided_skills": round(skills_av), "avoided_local": local_av,
+    return {"sent": sent, "avoided": avoided, "avoided_skills": round(skills_av), "avoided_local": local_av, "free_local_model": free,
             "local_requests": local_n, "avg_llm_tokens": avg, "avg_is_measured": bool(measured),
             "share": round(avoided / total, 3) if total else 0}
 
 
-TOKEN_LAYERS = ("rules", "index", "library", "skills", "llm")
+TOKEN_LAYERS = ("rules", "index", "library", "skills", "local_model", "llm")
 
 
 def layer_tokens(lay, ans, avg):
@@ -231,6 +235,9 @@ def layer_tokens(lay, ans, avg):
         if k == "llm":
             if x.get("tokens_in") is not None:
                 out[k] = {"sent": (x.get("tokens_in") or 0) + (x.get("tokens_out") or 0), "local": 0, "est": False}
+        elif k == "local_model":
+            if x.get("tokens_in") is not None:
+                out[k] = {"sent": 0, "local": (x.get("tokens_in") or 0) + (x.get("tokens_out") or 0), "est": False, "free": True}
         elif k == "skills":
             if x.get("whole_chars") is not None and x.get("chars") is not None:
                 out[k] = {"sent": int(x.get("tokens_est") or x["chars"] / CHARS_PER_TOKEN),
@@ -265,7 +272,7 @@ class Monitor:
             done = [r for r in self.items if r.done]
         n = len(done)
         local = sum(1 for r in done if r.answered_by in ("rules", "index"))
-        toks = sum((x.get("tokens_in") or 0) + (x.get("tokens_out") or 0) for r in done for x in r.layers.values())
+        toks = sum((x.get("tokens_in") or 0) + (x.get("tokens_out") or 0) for r in done for k, x in r.layers.items() if k != "local_model")
         # Skills a la carta (0.20): caracteres de skills enviados y los que habría costado mandarlas enteras
         sk = [r.layers.get("skills") or {} for r in done]
         sent = sum(x.get("chars") or 0 for x in sk if x.get("whole_chars") is not None)
@@ -318,6 +325,13 @@ class Request:
         if layer == "rules":   # el analizador: qué regla (o ninguna) y con qué datos
             self.note("parser", matched=status == "hit", rule=info.get("rule"), source=info.get("source"), conf=info.get("conf"),
                       hits=info.get("hits"), reason=info.get("reason"))
+
+    def record(self, layer, status, ms=0, **info):
+        """Capa que se resolvió fuera de begin/end (p. ej. el modelo local, que mide su propio tiempo)."""
+        with self.mon.lock:
+            cur = self.layers[layer]
+            cur.update({k: v for k, v in info.items() if v is not None})
+            cur["status"], cur["ms"] = status, cur.get("ms", 0) + int(ms or 0)
 
     def detail(self, layer, **info):
         """Detalle extra de una capa (regla, fuente, respuesta devuelta) sin cambiar su estado."""

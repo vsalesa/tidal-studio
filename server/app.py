@@ -2119,6 +2119,11 @@ class Handler(SimpleHTTPRequestHandler):
                         req.end("validate", "skip")
                         return self._json({**ans[0], "local": True, "monitor": req.id})
                     gw = gateway.resolve(last_txt, sess, cfg, data.get("lang")) if rcfg["local_answers"] and not sess.get("plan_paso") else None
+                    _gt = gw["trace"] if isinstance(gw, dict) else (gw[5] if gw else None)
+                    if _gt and _gt.get("stage") == "local-model":   # 0.33: capa propia, gratis (no suma al gasto del LLM)
+                        req.record("local_model", "error" if _gt.get("error") else "hit" if _gt.get("accepted") else "pass", _gt.get("ms") or 0,
+                                   tokens_in=_gt.get("tokens_in"), tokens_out=_gt.get("tokens_out"), calls=1,
+                                   note=_gt.get("reason") or _gt.get("error"))
                     if isinstance(gw, dict):   # el modelo local miró el mensaje y no actúa solo: se anota y sigue hacia Claude
                         req.note("gateway", **gw["trace"])
                     elif gw and gw[1] >= rcfg["confidence"]:

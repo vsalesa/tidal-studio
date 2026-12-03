@@ -71,6 +71,7 @@ class Runtime:
         self.stats = {"calls": 0, "ok": 0, "errors": 0, "timeouts": 0}
         self.last_used = 0.0
         self.device = ""
+        self.last_usage = (0, 0)    # tokens del último chat (gratis: corre en tu equipo)
         self._timer = None
         atexit.register(self.stop)
 
@@ -210,6 +211,10 @@ class Runtime:
         if toks and ms:
             self.tok_per_s = round(1000 * toks / ms, 1)
         self.stats["ok"] += 1
+        u = data.get("usage") or {}
+        self.last_usage = (int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0))
+        self.stats["tokens_in"] = self.stats.get("tokens_in", 0) + self.last_usage[0]
+        self.stats["tokens_out"] = self.stats.get("tokens_out", 0) + self.last_usage[1]
         try:
             return data["choices"][0]["message"]["content"], ms
         except (KeyError, IndexError, TypeError):
