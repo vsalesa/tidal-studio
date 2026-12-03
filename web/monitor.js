@@ -98,7 +98,8 @@ function paint() {
   box.innerHTML = `
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
-      <span><b>${Math.round((sm.share_without_llm || 0) * 100)}%</b> ${L("sin LLM", "without the LLM")}</span>
+      ${sm.savings ? `<span title="${L("Tokens que NO se enviaron al LLM entre los que se habrían enviado: skills recortadas y respuestas locales. Estimación (~)", "Tokens NOT sent to the LLM out of those that would have been sent: trimmed skills and local answers. Estimate (~)")}"><b>~${Math.round(sm.savings.share * 100)}%</b> ${L("ahorro total del LLM", "total LLM savings")}</span>` : ""}
+      <span title="${L("Peticiones respondidas sin llamar a la IA (cuenta de llamadas, no es ahorro de tokens)", "Requests answered without calling the AI (a call count, not token savings)")}"><b>${sm.without_llm || 0}</b> ${L("de", "of")} ${sm.requests || 0} ${L("llamadas sin LLM", "calls without the LLM")}</span>
       <span><b>${sm.tokens || 0}</b> ${L("tokens", "tokens")}</span>
       ${sm.skills_whole ? `<span title="${L("Caracteres de skills enviados frente a los que habría costado mandarlas enteras", "Skill characters sent versus what sending them whole would have cost")}"><b>${fmtK(sm.skills_chars)}</b> ${L("de skills", "of skills")} · <b>−${Math.round(sm.skills_saved * 100)}%</b> ${L("frente a enteras", "vs whole")}</span>` : ""}
       ${sm.skills_tokens_est ? `<span title="${L("Estimación (caracteres ÷ 3,6), no tokens medidos por el proveedor", "Estimate (characters ÷ 3.6), not tokens measured by the provider")}">~<b>${fmtK(sm.skills_tokens_est)}</b> ${L("tokens de skills", "skill tokens")}${sm.skills_followups ? ` · <b>${sm.skills_followups}</b> ${L("pidió más", "asked for more")}` : ""}</span>` : ""}
@@ -106,6 +107,7 @@ function paint() {
       ${data.index ? `<span><b>${data.index.songs}</b> ${L("canciones en el índice", "songs in the index")}${data.index.fts ? " (FTS5)" : ""}</span>` : ""}
     </div>
     ${answeredBarHTML(reqs)}
+    ${savingsHTML(sm.savings, hist && hist.savings)}
     <div class="mn-main">
       <div class="mn-list">
         <h4>${L("Últimas peticiones", "Latest requests")}</h4>
@@ -159,6 +161,26 @@ function detailHTML(id, d) {
 }
 
 // 0.27.2: quién respondió a las últimas peticiones (gráfico de barras apiladas)
+// 0.32: ahorro en TOKENS (no en llamadas). Barra enviado vs evitado (skills recortadas + respuestas locales) y acumulado por día.
+function savingsHTML(sv, led) {
+  if (!sv || !(sv.sent + sv.avoided)) return "";
+  const tot = sv.sent + sv.avoided, pc = (v) => (100 * v / tot).toFixed(1);
+  const seg = [
+    { c: "var(--accent)", n: sv.sent, t: L("Enviados al LLM (reales)", "Sent to the LLM (measured)") },
+    { c: "var(--teal)", n: sv.avoided_skills, t: L("~Evitados: skills recortadas", "~Avoided: trimmed skills") },
+    { c: "var(--gold)", n: sv.avoided_local, t: L("~Evitados: respuestas locales", "~Avoided: local answers") }];
+  const days = (led && led.days) || [];
+  const mx = Math.max(1, ...days.map((d) => d.cum_sent + d.cum_avoided));
+  const spark = days.length > 1 ? `<div class="mn-sv-days" title="${L("Acumulado por día: enviado (abajo) y evitado (arriba)", "Cumulative per day: sent (bottom) and avoided (top)")}">${days.map((d) =>
+    `<div class="mn-sv-day" title="${esc(d.day)}: ${fmtK(d.cum_sent)} ${L("enviados", "sent")} · ~${fmtK(d.cum_avoided)} ${L("evitados", "avoided")}"><i style="height:${(100 * d.cum_avoided / mx).toFixed(1)}%;background:var(--teal)"></i><i style="height:${(100 * d.cum_sent / mx).toFixed(1)}%;background:var(--accent)"></i></div>`).join("")}</div>` : "";
+  return `<details class="mn-savings" open><summary>${L("Ahorro en tokens", "Token savings")}: <b>~${Math.round(sv.share * 100)}%</b></summary>
+    <div class="mn-abar">${seg.filter((g) => g.n).map((g) => `<i style="width:${pc(g.n)}%;background:${g.c}" title="${esc(g.t)}: ${fmtK(g.n)}"></i>`).join("")}</div>
+    <div class="mn-aleg">${seg.map((g) => `<span><b style="background:${g.c}"></b>${esc(g.t)} <strong>${fmtK(g.n)}</strong></span>`).join("")}</div>
+    ${spark}
+    <p class="hint">${L(`Evitado = skills enteras menos los fragmentos enviados (÷3,6 car./token) + ${sv.local_requests} respuestas locales × ${fmtK(sv.avg_llm_tokens)} tokens ${sv.avg_is_measured ? "(media real de tus respuestas con IA)" : "(valor por defecto: aún no hay respuestas con IA medidas)"}. Lo enviado son tokens reales del proveedor.`,
+      `Avoided = whole skills minus the chunks sent (÷3.6 chars/token) + ${sv.local_requests} local answers × ${fmtK(sv.avg_llm_tokens)} tokens ${sv.avg_is_measured ? "(real average of your AI answers)" : "(default: no measured AI answers yet)"}. Sent is real provider tokens.`)}</p></details>`;
+}
+
 function answeredBarHTML(reqs) {
   const done = reqs.filter((r) => r.done);
   if (!done.length) return "";

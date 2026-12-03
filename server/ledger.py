@@ -97,6 +97,27 @@ class Ledger:
                 out[k] = {} if k == "layers" else []
         return out
 
+    def savings_daily(self, days=30):
+        """Ahorro de tokens por día (0.32), con la misma cuenta que el Monitor (router.savings)."""
+        import router
+        since = time.time() - max(1, int(days)) * 86400
+        with self.lock:
+            rows = self.db.execute("SELECT ts,answered_by,layers FROM executions WHERE ts>=? ORDER BY ts", (since,)).fetchall()
+        by = {}
+        for ts, ans, lay in rows:
+            try:
+                lay = json.loads(lay or "{}")
+            except ValueError:
+                lay = {}
+            by.setdefault(time.strftime("%Y-%m-%d", time.localtime(ts)), []).append((lay, ans))
+        out, cs, ca = [], 0, 0
+        for d in sorted(by):
+            sv = router.savings(by[d])
+            cs, ca = cs + sv["sent"], ca + sv["avoided"]
+            out.append({"day": d, "requests": len(by[d]), "sent": sv["sent"], "avoided": sv["avoided"],
+                        "cum_sent": cs, "cum_avoided": ca})
+        return {"days": out, "total": router.savings([x for v in by.values() for x in v])}
+
     def baseline(self):
         """Línea base por versión: respuestas, % sin IA, llamadas y tokens por respuesta, latencia p50/p95."""
         with self.lock:

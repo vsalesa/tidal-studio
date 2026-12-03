@@ -27,6 +27,20 @@ class LedgerTest(unittest.TestCase):
             r.end("rules", "hit")
         r.finish()
 
+    def test_savings_in_tokens(self):
+        r = self.mon.start("cumbia")
+        r.begin("skills"); r.end("skills", "pass", chars=3600, whole_chars=36000)
+        r.begin("llm"); r.add_tokens("llm", 1000, 200, 0); r.end("llm", "hit"); r.finish()
+        self._req("mis canciones")
+        s = self.mon.summary()["savings"]
+        self.assertEqual(s["sent"], 1200)
+        self.assertEqual(s["avoided_skills"], 9000)       # (36000-3600)/3.6
+        self.assertEqual(s["avoided_local"], 1200)        # 1 local × media real 1200
+        self.assertEqual(s["share"], round(10200 / 11400, 3))
+        d = self.led.savings_daily()
+        self.assertEqual(d["total"]["avoided"], 10200)
+        self.assertEqual(d["days"][-1]["cum_sent"], 1200)
+
     def test_baseline(self):
         self._req("mis canciones")
         self._req("haz una cumbia", (1000, 200, 800))

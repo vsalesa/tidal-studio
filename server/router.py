@@ -184,6 +184,40 @@ def index_context(index, text, song_id, n):
 
 # ---------------------------------------------------------------- monitor
 
+LOCAL_FALLBACK_TOKENS = 3000   # sin ninguna llamada medida aún: lo que se estima que habría costado una respuesta con IA
+CHARS_PER_TOKEN = 3.6          # la misma estimación que knowledge_store.estimate_tokens
+
+
+def savings(rows):
+    """Ahorro del LLM EN TOKENS (0.32). rows = [(layers, answered_by), …] de peticiones terminadas.
+    enviados = tokens reales de entrada+salida de las llamadas con IA (medidos por el proveedor);
+    evitados = (a) skills recortadas: (caracteres de las skills enteras − los enviados) ÷ 3,6, y
+    (b) respuestas locales: tokens medios (reales) de una respuesta con IA por cada una que no la necesitó.
+    (a) y (b) son estimaciones («~»). ahorro % = evitados / (enviados + evitados)."""
+    sent = 0
+    measured = []
+    skills_av = 0
+    local_n = 0
+    for lay, ans in rows:
+        llm = lay.get("llm") or {}
+        if ans in ("rules", "index"):
+            local_n += 1
+        elif llm.get("tokens_in") is not None:
+            t = (llm.get("tokens_in") or 0) + (llm.get("tokens_out") or 0)
+            sent += t
+            measured.append(t)
+        sk = lay.get("skills") or {}
+        if sk.get("whole_chars") is not None and sk.get("chars") is not None:
+            skills_av += max(0, sk["whole_chars"] - sk["chars"]) / CHARS_PER_TOKEN
+    avg = round(sum(measured) / len(measured)) if measured else LOCAL_FALLBACK_TOKENS
+    local_av = local_n * avg
+    avoided = round(skills_av) + local_av
+    total = sent + avoided
+    return {"sent": sent, "avoided": avoided, "avoided_skills": round(skills_av), "avoided_local": local_av,
+            "local_requests": local_n, "avg_llm_tokens": avg, "avg_is_measured": bool(measured),
+            "share": round(avoided / total, 3) if total else 0}
+
+
 class Monitor:
     """Últimas peticiones con lo que hizo cada capa (para el diagrama en vivo de la app)."""
 
@@ -220,7 +254,8 @@ class Monitor:
         fallback = sum(1 for x in sk if x.get("fallback"))
         return {"requests": n, "without_llm": local, "share_without_llm": round(local / n, 3) if n else 0, "tokens": toks,
                 "skills_chars": sent, "skills_whole": whole, "skills_saved": round(1 - sent / whole, 3) if whole else 0,
-                "skills_tokens_est": est, "skills_followups": follow, "skills_fallbacks": fallback}
+                "skills_tokens_est": est, "skills_followups": follow, "skills_fallbacks": fallback,
+                "savings": savings([(r.layers, r.answered_by) for r in done])}
 
 
 def preview(text, n=300):
