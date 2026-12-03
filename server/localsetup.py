@@ -127,7 +127,7 @@ def public():
     with _lock:
         s = {k: (list(v) if isinstance(v, list) else v) for k, v in STATE.items()}
     s.update({"hardware": hw, "verdict": verdict, "why": why, "installed": installed(), "supported": bool(engine_pattern(hw)),
-              "engine_tag": ENGINE_TAG, "model_mb": MODEL_SIZE // (1024 * 1024)})
+              "engine_tag": ENGINE_TAG, "engine_bundled": os.path.isfile(os.path.join(paths.ROOT, "bin", _EXE)), "model_mb": MODEL_SIZE // (1024 * 1024)})
     return s
 
 
@@ -217,25 +217,35 @@ def _engine_asset(hw):
     if not pat:
         raise RuntimeError("este equipo no tiene motor local disponible")
     import json
-    rel, errs = None, []
-    # primero la release fijada; si no existe (o no se lee), la última publicada
-    for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API + "latest"):
+    pat_re = re.compile(pat)
+    errs, seen, nrel = [], [], 0
+    # releases a probar: la fijada y las más recientes (la última puede no tener aún todos los archivos subidos)
+    for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API.rstrip("/") + "?per_page=15"):
         try:
-            with net.urlopen(urllib.request.Request(url, headers={"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}), timeout=30) as r:
-                rel = json.loads(r.read().decode())
-            break
+            hdr = {"User-Agent": "tidal-studio-localmodel", "Accept": "application/vnd.github+json"}
+            tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            if tok and os.environ.get("CI"):  # solo en CI (evita el límite sin autenticar al empaquetar)
+                hdr["Authorization"] = "Bearer " + tok
+            with net.urlopen(urllib.request.Request(url, headers=hdr), timeout=30) as r:
+                data = json.loads(r.read().decode())
         except Exception as e:  # noqa: BLE001
-            errs.append(f"{url.rsplit('/', 1)[-1]}: {getattr(e, 'code', '') or ''} {str(e)[:80]}".strip())
-    if rel is None:
-        raise RuntimeError("no puedo leer la release del motor (" + "; ".join(errs) + ")")
-    _log(f"motor: release {rel.get('tag_name', '?')}")
-    for a in rel.get("assets", []):
-        if re.search(pat, a.get("name", "")):
-            dig = a.get("digest") or ""
-            if not dig.startswith("sha256:"):
-                raise RuntimeError("GitHub no publica el hash del motor: no lo instalo sin verificar")
-            return a["browser_download_url"], dig.split(":", 1)[1], a.get("size") or 0, a["name"]
-    raise RuntimeError("no hay motor para este equipo en la release fijada")
+            errs.append(f"{url.split('/releases/')[-1][:20]}: {getattr(e, 'code', '') or ''} {str(e)[:60]}".strip())
+            continue
+        for rel in (data if isinstance(data, list) else [data]):
+            nrel += 1
+            if rel.get("draft"):
+                continue
+            for a in rel.get("assets", []):
+                seen.append(a.get("name", ""))
+                if pat_re.search(a.get("name", "")):
+                    dig = a.get("digest") or ""
+                    if not dig.startswith("sha256:"):
+                        continue  # sin hash publicado no se instala: probamos otra release
+                    _log(f"motor: release {rel.get('tag_name', '?')}")
+                    return a["browser_download_url"], dig.split(":", 1)[1], a.get("size") or 0, a["name"]
+    if not seen:
+        raise RuntimeError("no puedo leer la release del motor (%d releases sin archivos; %s)" % (nrel, "; ".join(errs)))
+    raise RuntimeError("no hay motor verificable para este equipo (patrón %s; vistos: %s)" % (pat, ", ".join(seen[:6])))
 
 
 def _run(want_engine, want_model):
