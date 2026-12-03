@@ -25,7 +25,7 @@ STATS = {"hits": 0, "misses": 0}
 
 
 def _path(ns, key):
-    h = hashlib.sha1(f"{ns}\n{key}".encode("utf-8")).hexdigest()[:24]
+    h = hashlib.sha1(f"{ns}\n{key}".encode("utf-8"), usedforsecurity=False).hexdigest()[:24]
     return os.path.join(DIR, ns, h + ".json")
 
 

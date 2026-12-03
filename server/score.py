@@ -721,7 +721,10 @@ def from_musicxml(text):
     """MusicXML (score-partwise, p. ej. exportado por MuseScore) → partitura.
     Expande ritornelos y casillas, conserva todas las voces (la 1.ª es la parte; las demás, partes aparte)
     y respeta los cambios de compás (cada compás se rellena con su propia métrica)."""
-    text = re.sub(r"<!DOCTYPE[^>]*>", "", text if isinstance(text, str) else text.decode("utf-8", "replace"))
+    text = text if isinstance(text, str) else text.decode("utf-8", "replace")
+    if "<!ENTITY" in text.upper():  # entidades propias = bomba «billion laughs»/XXE: un MusicXML normal nunca las usa
+        raise ValueError("MusicXML con entidades XML: no se admite por seguridad|MusicXML with XML entities: not accepted for security")
+    text = re.sub(r"<!DOCTYPE[^>]*>", "", text)
     root = _strip_ns(ET.fromstring(text))
     if root.tag != "score-partwise":
         raise ValueError("Solo se admite MusicXML «score-partwise» (expórtalo así desde MuseScore)")

@@ -39,6 +39,7 @@ import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js
 import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
 import { renderCapabilities } from "./capabilities.js";
+import { renderSecurity } from "./security.js";
 import { renderDataRepo } from "./datarepo.js";
 import { parseTidalFile, metaLine, readMeta, EXTRA_HEADER, baseName } from "./tidalfile.js";
 import { initAppUpdate } from "./appupdate.js";
@@ -3738,6 +3739,7 @@ async function openSettings() {
   renderLimits($("#limits-settings"), api);
   renderLocalModel($("#lmod-settings"), api);
   renderCapabilities($("#cap-settings"), api);
+  renderSecurity($("#sec-settings"), api);
   renderDataRepo($("#dr-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();

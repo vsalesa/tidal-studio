@@ -1955,6 +1955,13 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .cap-card small { opacity: .7; } .cap-n { position: absolute; top: 6px; right: 10px; font-weight: 700; font-size: 1.3em; }
 .lmod-seg.hyb { background: #a371f7; } .lmod-legend .hyb { color: #a371f7; }
 
+/* Seguridad (0.34) */
+.sec-guards { grid-template-columns: repeat(2, 1fr); }
+.sec-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sec-chip { border: 1px solid var(--line, #3a3a44); border-radius: 999px; padding: 2px 10px; font-size: .85em; }
+.sec-chip.ok { border-color: #3fb950; } .sec-chip.bad { border-color: #f85149; } .sec-chip.warn { border-color: #d29922; }
+.sec-events { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+
 /* Learning Lab (0.30) */
 .lab-funnel { display: grid; gap: 6px; margin: 10px 0; }
 .lab-frow { display: grid; grid-template-columns: 220px 1fr 36px; align-items: center; gap: 8px; }

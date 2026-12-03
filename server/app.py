@@ -61,6 +61,7 @@ import inventory  # noqa: E402
 import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
+import guard  # noqa: E402
 import localmodel  # noqa: E402
 import localsetup  # noqa: E402
 import capabilities  # noqa: E402
@@ -209,6 +210,10 @@ def save_config(cfg):
     with _config_lock:
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
+        try:
+            os.chmod(CONFIG_PATH, 0o600)  # guarda claves y tokens: solo tu usuario puede leerlo
+        except OSError:
+            pass
     try:
         apply_live(cfg)
     except Exception as e:  # noqa: BLE001  aplicar no debe impedir guardar
@@ -901,6 +906,15 @@ class Handler(SimpleHTTPRequestHandler):
         if host not in ("127.0.0.1", "::1", "localhost") and not ARGS.allow_remote:
             self._json({"error": "Solo se permite acceso local"}, 403)
             return False
+        if not ARGS.allow_remote:
+            # anti DNS-rebinding: una web ajena puede resolver su dominio a 127.0.0.1 y leer la API como «mismo origen»;
+            # su cabecera Host seguiría siendo la suya, así que solo se aceptan los nombres locales
+            hh = (self.headers.get("Host") or "").strip().lower()
+            hn = hh[1:hh.index("]")] if hh.startswith("[") and "]" in hh else hh.rsplit(":", 1)[0] if ":" in hh else hh
+            if hn not in ("127.0.0.1", "localhost", "::1", ""):
+                guard.STATS.event("blocked_host", hh)
+                self._json({"error": "Host no permitido"}, 403)
+                return False
         return True
 
     def _same_origin(self):
@@ -1652,6 +1666,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(localmodel.RUNTIME.status(load_config()))
             if path == "/api/datarepo":
                 return self._json(datarepo_status())
+            if path == "/api/security":
+                return self._json(guard.status())
             if path == "/api/capabilities":
                 return self._json(capabilities.stats())
             if path == "/api/limits":
@@ -2622,7 +2638,9 @@ def main():
         check()
         return
 
-    host = "0.0.0.0" if ARGS.allow_remote else "127.0.0.1"
+    if ARGS.allow_remote:
+        print("[AVISO] --allow-remote: cualquiera en tu red puede controlar el estudio y ejecutar código Tidal. Úsalo solo en redes de confianza.", file=sys.stderr)
+    host = "0.0.0.0" if ARGS.allow_remote else "127.0.0.1"  # nosec B104
     port = ARGS.port
     server = None
     for port in range(ARGS.port, ARGS.port + 10):

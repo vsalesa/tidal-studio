@@ -49,7 +49,7 @@ def _uid():
 
 
 def _hash(obj):
-    return hashlib.sha1(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
 def _clean(s, n=None):
@@ -485,7 +485,7 @@ class Store:
     def _rag_sync(self):
         try:
             with self.lock:
-                h = hashlib.sha1()   # huella del contenido (unas centenas de filas): cualquier edición, aunque tenga el mismo largo
+                h = hashlib.sha1(usedforsecurity=False)   # huella del contenido (unas centenas de filas): cualquier edición, aunque tenga el mismo largo
                 for r in self.db.execute("SELECT id, text, text_en, subject, scope_key FROM memories WHERE status='approved' ORDER BY id"):
                     h.update(repr(tuple(r)).encode())
                 for r in self.db.execute("SELECT id, data FROM cases ORDER BY id"):

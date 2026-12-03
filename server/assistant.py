@@ -16,6 +16,7 @@ La IA siempre contesta con un bloque JSON que la interfaz entiende:
 import json
 import re
 
+import guard
 import score as scoremod
 import tracklimit
 
@@ -103,7 +104,7 @@ def session_summary(session):
         estado = " [SILENCIADA]" if t.get("muted") else ""
         lk = lock_text(t.get("lock"))
         any_lock = any_lock or bool(lk)
-        lines.append(f'- {t.get("id")} · {t.get("name", "")} ({t.get("kind", "")}){estado}{lk}: {t.get("code", "")}')
+        lines.append(f'- {t.get("id")} · {guard.wrap(t.get("name", ""), "pista", 80)} ({guard.clean(t.get("kind", ""), 30)}){estado}{lk}: {t.get("code", "")}')
     ops = [o for o in (session.get("opciones_recientes") or []) if isinstance(o, dict)][:4]
     if ops:
         lines.append("OPCIONES RECIENTES (las últimas que ofreciste): " + "; ".join(
@@ -132,7 +133,7 @@ def session_summary(session):
     related = [str(x)[:400] for x in (session.get("canciones_relacionadas") or [])][:10]
     if related:
         lines.append("Pistas de OTRAS canciones del alumno relacionadas con lo que pide (de su índice de canciones; úsalas para "
-                     "entender su gusto y estilo, sin copiarlas literalmente):\n" + "\n".join(f"  · {x}" for x in related))
+                     "entender su gusto y estilo, sin copiarlas literalmente):\n" + "\n".join(f"  · {guard.wrap(x, 'cancion', 400)}" for x in related))
     if session.get("memoria"):
         # 0.18: memorias aprobadas por el alumno (por ámbito), sus casos musicales parecidos y el estilo elegido
         lines.append(str(session["memoria"])[:6000])
@@ -344,6 +345,7 @@ def build_messages(history, session):
         system = (SYSTEM_PROMPT + SCORE_PROMPT + (VARIANTS_PROMPT if variants_on(session) else "") + (FETCH_PROMPT if fetch_on(session) else "")
                   + STYLES_SAVE_PROMPT + (PLAN_PROMPT if plan_on(session) else "")
                   + (FORCE_PLAN if (session or {}).get("plan_forzar") else ""))
+    system += guard.UNTRUSTED_PROMPT   # antes del modo corto: BRIEF_PROMPT debe seguir siendo lo último
     if brief_on(session):
         system += BRIEF_PROMPT
     return system, msgs
@@ -409,6 +411,9 @@ def _parse_changes(cambios):
         tid = str(p.get("id", "")).strip()
         if not tracklimit.valid_id(tid):
             continue
+        ok, why = guard.vet_code(p.get("codigo"), "modelo")
+        if not ok:
+            continue  # el modelo (o un texto inyectado) intentó colar algo que no es música: la pista se descarta
         pistas.append({
             "id": tid,
             "nombre": str(p.get("nombre") or tid),

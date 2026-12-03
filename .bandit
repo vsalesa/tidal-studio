@@ -1,0 +1,11 @@
+[bandit]
+# Reglas desactivadas y por qué (auditado 2026-12-03, ver SECURITY.md):
+#  B404/B603/B607/B606: el estudio lanza ghci, sclang, ffmpeg y llama-server a propósito; nunca con shell=True ni con texto del usuario.
+#  B310: todas las URLs de urlopen las construye el código con https:// fijo (o http://127.0.0.1); nunca file:// ni esquemas del usuario.
+#  B608: los f-strings SQL solo interpolan nombres de tabla de listas fijas; los valores van siempre como parámetros «?».
+#  B103: los binarios instalados (motor local, scripts de actualización) necesitan +x.
+#  B314: MusicXML de usuario; score.from_musicxml rechaza <!ENTITY antes de parsear.
+#  B323: opción explícita «insecure_ssl» del usuario, con aviso en la consola.
+#  B105/B107: falsos positivos (nombres de campos «token», «key»). B110/B112: try/except best-effort en tareas de segundo plano.
+#  B311: random para variaciones musicales, no criptografía. B405: xml.etree se usa tras el rechazo de entidades.
+skips = B404,B603,B607,B606,B310,B608,B103,B314,B323,B105,B107,B110,B112,B311,B405

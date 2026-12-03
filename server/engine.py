@@ -18,6 +18,7 @@ import subprocess
 import threading
 import time
 
+import guard
 import tracklimit
 
 SYSTEM = platform.system()  # "Darwin", "Windows", "Linux"
@@ -538,6 +539,9 @@ class Engine:
         code = (code or "").strip()
         if not code:
             return {"ok": True, "errors": [], "simulation": self.simulation}
+        ok, why = guard.vet_code(code, "ghci")
+        if not ok:  # última barrera: nada que huela a shell/archivos/red llega a GHCi, venga de donde venga
+            return {"ok": False, "errors": ["Código bloqueado por seguridad: " + "; ".join(why[:3])], "blocked": True}
         blocks = split_blocks(code)
         if not (self.ghci and self.ghci.poll() is None):
             for b in blocks:
