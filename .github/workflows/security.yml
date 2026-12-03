@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: OSV-Scanner (scans every lockfile/manifest it finds; today the app has no pip/npm dependencies)
-        uses: google/osv-scanner-action/osv-scanner-action@v2.0.2
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
         continue-on-error: true   # "no packages found" is exit 128, not a finding
         with:
           scan-args: |-
