@@ -69,7 +69,7 @@ def _load_json(path):
 
 def parse_url(url):
     """github.com/usuario/repo[/tree/rama/carpeta] o usuario/repo -> (owner, repo, ref, path)."""
-    url = (url or "").strip()
+    url = (url or "").strip()[:300]
     m = REPO_RE.match(url)
     if m:
         owner, repo, ref, path = m.groups()

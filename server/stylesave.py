@@ -71,7 +71,7 @@ def parse_targets(text, opts):
 
 def song_with(sess, cambios=None, name=""):
     """La canción de la sesión con los cambios de una opción puestos (sin tocar la sesión)."""
-    tracks = [dict(id=t.get("id"), name=re.sub(r"\s*\((editada a mano|edited by hand)[^)]*\)$", "", str(t.get("name") or "")),
+    tracks = [dict(id=t.get("id"), name=re.sub(r"\s*\((editada a mano|edited by hand)[^)]*\)$", "", str(t.get("name") or "")[:200]),
                    kind=t.get("kind"), code=t.get("code"))
               for t in (sess.get("tracks") or []) if isinstance(t, dict) and t.get("id")]
     c = cambios or {}

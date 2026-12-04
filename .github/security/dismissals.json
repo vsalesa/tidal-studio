@@ -63,5 +63,30 @@
     "alert": 227,
     "reason": "won't fix",
     "comment": "Repository age; resolves itself with time."
+  },
+  {
+    "alert": 11,
+    "reason": "used in tests",
+    "comment": "Test fake server (tests/fakes), never shipped."
+  },
+  {
+    "alert": 26,
+    "reason": "used in tests",
+    "comment": "Test asserting URL handling, not production code."
+  },
+  {
+    "alert": 166,
+    "reason": "used in tests",
+    "comment": "Test helper, never shipped."
+  },
+  {
+    "alert": 185,
+    "reason": "used in tests",
+    "comment": "Test file, never shipped."
+  },
+  {
+    "alert": 186,
+    "reason": "used in tests",
+    "comment": "Developer-only screenshot script under docs/, never shipped or run by the app."
   }
 ]

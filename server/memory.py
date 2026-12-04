@@ -161,7 +161,7 @@ def observe(text, ctx):
 def only_memory(text):
     """True si el mensaje es SOLO algo para recordar («recuerda que…»): se contesta sin IA."""
     t = str(text or "").strip()
-    return bool(_EXPLICIT.match(t)) and "?" not in t and len(t) < 300
+    return len(t) < 300 and bool(_EXPLICIT.match(t)) and "?" not in t
 
 
 def noted_reply(noted, en=False):

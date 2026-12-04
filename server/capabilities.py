@@ -82,7 +82,7 @@ def _genre_of(text):
 
 
 def _key_of(text):
-    m = _KEY.search(text)
+    m = _KEY.search(str(text)[:1000])
     if not m:
         return None
     n = m.group(1).lower()

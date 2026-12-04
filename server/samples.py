@@ -237,7 +237,7 @@ def normalize_pack_url(url):
         if not path.endswith(".json"):
             path = (path + "/" if path else "") + "strudel.json"
         return f"https://raw.githubusercontent.com/{user}/{repo}/{branch or 'main'}/{path}"
-    m = re.match(r"^https://github\.com/([\w.-]+)/([\w.-]+)/?(?:tree|blob)?/?([\w.-]+)?/?(.*)$", url)
+    m = re.match(r"^https://github\.com/([\w.-]+)/([\w.-]+)/?(?:tree|blob)?/?([\w.-]+)?/?(.*)$", url[:400])
     if m:
         user, repo, branch, path = m.groups()
         return normalize_pack_url(f"github:{user}/{repo}/{branch or 'main'}/{path}")
