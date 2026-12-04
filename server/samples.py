@@ -14,6 +14,8 @@ Solo biblioteca estándar.
 """
 import json
 import os
+
+import pathsafe
 import re
 import shutil
 import threading
@@ -99,7 +101,7 @@ class Library:
         out = []
         if os.path.isdir(self.dir):
             for name in sorted(os.listdir(self.dir)):
-                p = os.path.join(self.dir, name)
+                p = pathsafe.join(self.dir, name)
                 if not os.path.isdir(p) or name.startswith(".") or name == "packs":
                     continue
                 files = sorted(f for f in os.listdir(p) if f.lower().endswith(AUDIO_EXT))
@@ -116,7 +118,7 @@ class Library:
 
     def file_path(self, name, index):
         name = safe_name(name)
-        p = os.path.join(self.dir, name)
+        p = pathsafe.join(self.dir, name)
         files = sorted(f for f in os.listdir(p) if f.lower().endswith(AUDIO_EXT)) if os.path.isdir(p) else []
         if not 0 <= index < len(files):
             raise SampleError("No existe ese sample")
@@ -134,7 +136,7 @@ class Library:
             raise SampleError(f"El archivo es demasiado grande (máx. {max_bytes // (1024 * 1024)} MB)")
         fname = (re.sub(r"[^A-Za-z0-9_.-]+", "-", base).strip("-") or "sample")[:60] + ext.lower()
         with _lock:
-            d = os.path.join(self.dir, name)
+            d = pathsafe.join(self.dir, name)
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, fname), "wb") as f:
                 f.write(data)
@@ -168,7 +170,7 @@ class Library:
         with _lock:
             meta = self._meta()
             if index is None:
-                shutil.rmtree(os.path.join(self.dir, name), ignore_errors=True)
+                shutil.rmtree(pathsafe.join(self.dir, name), ignore_errors=True)
                 meta["sounds"].pop(name, None)
             else:
                 p = self.file_path(name, int(index))

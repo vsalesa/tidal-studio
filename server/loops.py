@@ -24,6 +24,8 @@ Solo biblioteca estándar.
 import array
 import math
 import os
+
+import pathsafe
 import re
 import shutil
 import struct
@@ -617,13 +619,13 @@ def variations(slices, hits=None):
 # ====================================================================== biblioteca
 def _audio_files(lib, name):
     from samples import AUDIO_EXT
-    d = os.path.join(lib.dir, name)
+    d = pathsafe.join(lib.dir, name)
     return sorted(f for f in os.listdir(d) if f.lower().endswith(AUDIO_EXT)) if os.path.isdir(d) else []
 
 
 def analyse_file(lib, name, fname, extra_hints=None):
     """Analiza un archivo de la biblioteca y guarda el resultado. Devuelve los metadatos (o pending)."""
-    path = os.path.join(lib.dir, name, fname)
+    path = pathsafe.join(lib.dir, name, fname)
     try:
         y, sr, dur = decode(path)
         meta = analyse_samples(y, sr, dur, fname, extra_hints)
@@ -661,13 +663,13 @@ def import_file(lib, filename, data, name=None, folder=None):
         return {"file": base, "status": "skip"}
     nm = safe_name(name) if name else loop_name(base)
     nm = nm or "loop"
-    d = os.path.join(lib.dir, nm)
+    d = pathsafe.join(lib.dir, nm)
     if os.path.isdir(d):
         same = [f for f in os.listdir(d) if os.path.getsize(os.path.join(d, f)) == len(data)]
         if same:
             return {"name": nm, "file": base, "status": "dup"}
         i = 2
-        while os.path.isdir(os.path.join(lib.dir, f"{nm[:36]}_{i}")):
+        while os.path.isdir(pathsafe.join(lib.dir, f"{nm[:36]}_{i}")):
             i += 1
         nm = f"{nm[:36]}_{i}"
     try:
@@ -707,7 +709,7 @@ def import_zip(lib, raw, folder=None):
 
 def maybe_analyse(lib, name, fname, info=None):
     """Tras añadir un archivo: si es largo, se analiza. Los golpes cortos se apuntan sin más."""
-    path = os.path.join(lib.dir, name, fname)
+    path = pathsafe.join(lib.dir, name, fname)
     dur = quick_duration(path)
     if dur is None and info and info.get("duration"):
         dur = float(info["duration"])
@@ -791,7 +793,7 @@ def scan(lib, only_new=True, limit=40):
                 continue
             if old and old.get("pending") and old.get("tried"):
                 continue
-            dur = quick_duration(os.path.join(lib.dir, snd["name"], f["file"]))
+            dur = quick_duration(pathsafe.join(lib.dir, snd["name"], f["file"]))
             if dur is not None and dur < MIN_LOOP:
                 store(lib, snd["name"], f["file"], {"v": VERSION, "duration": round(dur, 3), "loop": False})
                 continue
@@ -849,7 +851,7 @@ def for_maestro(lib, song_bpm):
 
     def _age(x):   # del más nuevo al más viejo: un loop recién descargado nunca se queda fuera
         try:
-            return -os.path.getmtime(os.path.join(lib.dir, x["name"], x["file"]))
+            return -os.path.getmtime(pathsafe.join(lib.dir, x["name"], x["file"]))
         except OSError:
             return 0
     items.sort(key=_age)
