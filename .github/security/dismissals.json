@@ -448,5 +448,25 @@
     "alert": 27,
     "reason": "won't fix",
     "comment": "Path is a temp file created by the app (mkdtemp), not user-controlled."
+  },
+  {
+    "alert": 266,
+    "reason": "won't fix",
+    "comment": "The download filename is reduced to basename and then to [\\w. -] characters; CR/LF cannot reach the header."
+  },
+  {
+    "alert": 144,
+    "reason": "won't fix",
+    "comment": "Sound name goes through safe_name() and pathsafe.join(); CodeQL does not model the sanitizer."
+  },
+  {
+    "alert": 29,
+    "reason": "won't fix",
+    "comment": "Folder chosen by the user for a sample pack (must exist as a directory); reading user-selected folders is the feature."
+  },
+  {
+    "alert": 22,
+    "reason": "won't fix",
+    "comment": "Arguments of the native file dialog (zenity/kdialog/PowerShell): no shell, values are quoted or passed as argv, start path is validated."
   }
 ]

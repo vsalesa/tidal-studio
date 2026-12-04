@@ -88,9 +88,9 @@ _SONGS_WITH = [
     re.compile(r"(?:which|what)\s+(?:of\s+)?(?:my\s+)?songs\s+(?:use|have|contain|with)\s+(?:the\s+|a\s+)?(?:sound\s+)?[\"']?([a-z0-9_]+)", re.I),
     re.compile(r"(?:where|in which songs)\s+(?:did\s+i\s+use|do\s+i\s+use)\s+(?:the\s+)?(?:sound\s+)?[\"']?([a-z0-9_]+)", re.I),
 ]
-_MY_SONGS = re.compile(r"^\s*(?:¿\s*)?(?:qu[eé]\s+canciones\s+tengo|mis\s+canciones|lista(?:r)?\s+(?:de\s+)?mis\s+canciones|"
-                       r"what\s+songs\s+do\s+i\s+have|my\s+songs|list\s+my\s+songs)\s*\??\s*$", re.I)
-_SEARCH = re.compile(r"^\s*(?:busca(?:r)?\s+en\s+mis\s+canciones|search\s+my\s+songs\s+for)\s+(.{2,60})$", re.I)
+_MY_SONGS = re.compile(r"^\s{0,3}(?:¿\s{0,3})?(?:qu[eé]\s{1,3}canciones\s{1,3}tengo|mis\s{1,3}canciones|lista(?:r)?\s{1,3}(?:de\s{1,3})?mis\s{1,3}canciones|"
+                       r"what\s{1,3}songs\s{1,3}do\s{1,3}i\s{1,3}have|my\s{1,3}songs|list\s{1,3}my\s{1,3}songs)\s{0,3}\??\s{0,3}$", re.I)
+_SEARCH = re.compile(r"^\s{0,3}(?:busca(?:r)?\s{1,3}en\s{1,3}mis\s{1,3}canciones|search\s{1,3}my\s{1,3}songs\s{1,3}for)\s{1,3}(.{2,60})$", re.I)
 
 
 def local_answer(text, index, lang="es"):
@@ -134,10 +134,10 @@ def local_answer(text, index, lang="es"):
 
 
 # 0.27.2: órdenes exactas que no necesitan ninguna IA: se aplican con los mismos «cambios» que devolvería Maestro
-_TEMPO = re.compile(r"^\s*(?:¿\s*)?(?:(?:pon|poner|cambia|cambiar|sube|baja|ajusta|deja|set|change|make)\s+)?(?:(?:el|la|the)\s+)?"
-                    r"(?:tempo|bpm|velocidad|speed)\s*(?:a|en|to|at|=|:)?\s*(\d{2,3})(?:\s*bpm)?\s*[.!]?\s*$", re.I)
-_TEMPO2 = re.compile(r"^\s*(?:pon|poner|cambia|set|change)\s+(?:a|to)?\s*(\d{2,3})\s*bpm\s*[.!]?\s*$", re.I)
-_DELETE = re.compile(r"^\s*(?:quita|quitar|elimina|eliminar|borra|borrar|remove|delete)\s+(?:la\s+|el\s+|the\s+)?(?:pista\s+|track\s+)?([a-z]\d{1,2})\s*[.!]?\s*$", re.I)
+_TEMPO = re.compile(r"^\s{0,3}(?:¿\s{0,3})?(?:(?:pon|poner|cambia|cambiar|sube|baja|ajusta|deja|set|change|make)\s{1,3})?(?:(?:el|la|the)\s{1,3})?"
+                    r"(?:tempo|bpm|velocidad|speed)\s{0,3}(?:a|en|to|at|=|:)?\s{0,3}(\d{2,3})(?:\s{0,3}bpm)?\s{0,3}[.!]?\s{0,3}$", re.I)
+_TEMPO2 = re.compile(r"^\s{0,3}(?:pon|poner|cambia|set|change)\s{1,3}(?:a|to)?\s{0,3}(\d{2,3})\s{0,3}bpm\s{0,3}[.!]?\s{0,3}$", re.I)
+_DELETE = re.compile(r"^\s{0,3}(?:quita|quitar|elimina|eliminar|borra|borrar|remove|delete)\s{1,3}(?:la\s{1,3}|el\s{1,3}|the\s{1,3})?(?:pista\s{1,3}|track\s{1,3})?([a-z]\d{1,2})\s{0,3}[.!]?\s{0,3}$", re.I)
 
 
 def cmd_set_tempo(bpm, sess, lang="es"):

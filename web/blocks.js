@@ -190,7 +190,7 @@ export function songBlocksHTML(state, { icon, uiIcon = icon, kindColor, kindName
     <div class="bk-song-head">
       <span class="bk-kind">${L("canción", "song")}</span>
       <strong>${esc(state.name || L("Canción sin título", "Untitled song"))}</strong>
-      <span class="bk-tag" data-x="setcps" data-w="setcps">${state.bpm} BPM · <code>setcps (${state.bpm}/60/4)</code></span>
+      <span class="bk-tag" data-x="setcps" data-w="setcps">${Number(state.bpm) || 120} BPM · <code>setcps (${Number(state.bpm) || 120}/60/4)</code></span>
       <span class="bk-mix">${Object.entries(kinds).map(([k, n]) => `<span style="--k:${kindColor(k)}">${icon(k, 13)} ${n}</span>`).join("")}</span>
     </div>
     <div class="bk-tracks">${tracks.map((t) => {

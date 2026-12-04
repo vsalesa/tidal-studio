@@ -26,8 +26,8 @@ export function cardHTML(c, t, state, ci) {
   if (isSongCard(c)) {
     const M = masterOf(state);
     return `<div class="ctl card" data-c="${ci}" data-t="song">
-      <div class="ctl-top"><b>${L("Tarjeta de la canción", "Song card")}</b><code class="ctl-code">setcps (${state.bpm}/60/4)</code></div>
-      <div class="card-sec"><h5>Tempo</h5>${slider(`data-song="bpm"`, { min: 60, max: 180, step: 1 }, state.bpm, `${state.bpm} BPM`)}</div>
+      <div class="ctl-top"><b>${L("Tarjeta de la canción", "Song card")}</b><code class="ctl-code">setcps (${Number(state.bpm) || 120}/60/4)</code></div>
+      <div class="card-sec"><h5>Tempo</h5>${slider(`data-song="bpm"`, { min: 60, max: 180, step: 1 }, state.bpm, `${Number(state.bpm) || 120} BPM`)}</div>
       <div class="card-sec"><h5>${L("Master (toda la canción)", "Master (whole song)")}</h5>${mixRows(M, "master")}</div>
       <div class="card-sec"><h5>${L("Volumen de cada pista", "Volume of each track")}</h5>
         ${state.tracks.map((x) => { const m = mixOf(x); return `<div class="card-trk" data-id="${esc(x.id)}"><span><code>${esc(x.id)}</code> ${esc(x.name)}</span>${slider(`data-mx="vol" data-id="${esc(x.id)}"`, { min: VOL_MIN, max: VOL_MAX, step: 0.5 }, m.vol, dbText(m.vol))}<button class="card-open" data-open="${esc(x.id)}" title="${esc(L("Abrir su tarjeta", "Open its card"))}">⋯</button></div>`; }).join("")}
