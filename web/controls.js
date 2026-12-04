@@ -193,15 +193,15 @@ export function controlsHTML(ctrls, state, mi) {
     const tag = t ? `<span class="ctl-trk">${esc(t.id)}</span>` : "";
     if (c.tipo === "bpm") {
       return `<div class="ctl" data-c="${ci}"><div class="ctl-top"><b>${esc(c.etiqueta || L("Tempo", "Tempo"))}</b><code class="ctl-code">setcps (${Number(state.bpm) || 120}/60/4)</code></div>
-        <div class="ctl-row"><input type="range" min="${c.min}" max="${c.max}" step="1" value="${Number(state.bpm) || 120}"><output>${Number(state.bpm) || 120} BPM</output></div>
+        <div class="ctl-row"><input type="range" min="${Number(c.min) || 40}" max="${Number(c.max) || 220}" step="1" value="${Number(state.bpm) || 120}"><output>${Number(state.bpm) || 120} BPM</output></div>
         <p class="ctl-ex">${L("Pulsaciones por minuto. Tidal piensa en ciclos por segundo: BPM/60/4 (un ciclo = un compás de 4 tiempos).", "Beats per minute. Tidal thinks in cycles per second: BPM/60/4 (one cycle = one 4-beat bar).")}</p></div>`;
     }
     if (c.tipo === "deslizador") {
       const P = PARAMS[c.param];
       const cur = getParam(t.code, c.param);
       const v = typeof cur === "number" ? cur : c.valor ?? P.def;
-      return `<div class="ctl" data-c="${ci}"><div class="ctl-top">${tag}<b>${esc(c.etiqueta || L(P.es, P.en))}</b><code class="ctl-code">${typeof cur === "number" ? `# ${c.param} ${fmt(cur)}` : L(`# ${c.param} (aún no está)`, `# ${c.param} (not there yet)`)}</code></div>
-        <div class="ctl-row"><input type="range" min="${P.log ? 0 : c.min}" max="${P.log ? 1000 : c.max}" step="${P.log ? 1 : c.paso}" value="${toPos(c, v)}"><output>${fmt(v)}</output></div>
+      return `<div class="ctl" data-c="${ci}"><div class="ctl-top">${tag}<b>${esc(c.etiqueta || L(P.es, P.en))}</b><code class="ctl-code">${typeof cur === "number" ? `# ${esc(c.param)} ${fmt(cur)}` : L(`# ${esc(c.param)} (aún no está)`, `# ${esc(c.param)} (not there yet)`)}</code></div>
+        <div class="ctl-row"><input type="range" min="${P.log ? 0 : Number(c.min) || 0}" max="${P.log ? 1000 : Number(c.max) || 1}" step="${P.log ? 1 : Number(c.paso) || 0.01}" value="${toPos(c, v)}"><output>${fmt(v)}</output></div>
         <p class="ctl-ex">${esc(c.explica || L(...P.ex))}</p></div>`;
     }
     if (c.tipo === "selector") {
@@ -220,8 +220,8 @@ export function controlsHTML(ctrls, state, mi) {
       const rows = [...new Set([...g.rows, ...(c.sonidos || [])])].slice(0, 4).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
       if (!rows.length) rows.push("bd");
       const m = t.code.match(/\b(?:s|sound)\s+"([^"]*)"/);
-      return `<div class="ctl" data-c="${ci}"><div class="ctl-top">${tag}<b>${L("Secuenciador", "Sequencer")} · ${c.pasos} ${L("pasos", "steps")}</b><code class="ctl-code">s "${esc(m ? m[1] : "")}"</code></div>
-        <div class="seq" style="--n:${c.pasos}">${rows.map((r) => `<div class="seq-row"><span class="seq-name">${esc(r)}</span>${g.cells.map((x, i) =>
+      return `<div class="ctl" data-c="${ci}"><div class="ctl-top">${tag}<b>${L("Secuenciador", "Sequencer")} · ${Number(c.pasos) || 8} ${L("pasos", "steps")}</b><code class="ctl-code">s "${esc(m ? m[1] : "")}"</code></div>
+        <div class="seq" style="--n:${Number(c.pasos) || 8}">${rows.map((r) => `<div class="seq-row"><span class="seq-name">${esc(r)}</span>${g.cells.map((x, i) =>
           `<button class="seq-cell ${x === r ? "on" : ""} ${i % 4 === 0 ? "beat" : ""}" data-r="${esc(r)}" data-i="${i}" aria-label="${esc(r)} ${i + 1}"></button>`).join("")}</div>`).join("")}</div>
         <p class="ctl-ex">${esc(c.explica || L("Cada casilla es un trozo igual del ciclo. Una casilla vacía se escribe ~ (silencio). Solo suena un sonido por paso.", "Each box is an equal slice of the cycle. An empty box is written ~ (rest). One sound per step."))}</p></div>`;
     }
