@@ -207,7 +207,7 @@ def _extract(archive, dest):
                         shutil.copyfileobj(src, out)
     exe = os.path.join(dest, _EXE)
     if os.path.isfile(exe):
-        os.chmod(exe, 0o755)
+        os.chmod(exe, 0o700)
     else:
         raise RuntimeError("el paquete del motor no trae llama-server")
 
