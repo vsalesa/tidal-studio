@@ -3042,7 +3042,6 @@ function wireInstLib() {
     restartEngine: async () => { await api("/api/engine/stop", {}); await api("/api/engine/start", {}); refreshStatus(); },
   });
   mountInstLib();
-  $("#btn-instlib").onclick = () => openInstLib();
 }
 // --- teclado MIDI (web/midikeys.js): tu piano suena y se traduce a pistas de Tidal
 function wireMidi() {
@@ -3171,8 +3170,7 @@ function wireLibrary() {
       if (n && live()) playAll();
     },
   });
-  // Los dos botones de siempre abren la misma librería, con el filtro puesto
-  $("#btn-instlib").onclick = () => openLibrary({ kind: "pitched", show: "" });
+  // Los libros abren la librería (los instrumentos se abren desde dentro: «Fotos, importar instrumentos y motores»)
   $("#btn-samples").onclick = () => openLibrary({ kind: "", show: "" });
 }
 // --- loops largos (web/loops.js): el cargador, el navegador y cómo entran en la canción
