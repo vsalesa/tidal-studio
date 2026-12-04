@@ -704,7 +704,7 @@ function openHistory() {
   const time = (ms) => new Date(ms).toLocaleTimeString(LANG === "en" ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   flushPending(state); renderHistoryButtons();
   const list = histEntries().reverse();
-  $("#hist-list").innerHTML = list.map((e) => `<li class="${e.current ? "current" : ""}"><button data-i="${e.i}" ${e.current ? "disabled" : ""}>
+  $("#hist-list").innerHTML = list.map((e) => `<li class="${e.current ? "current" : ""}"><button data-i="${Number(e.i)}" ${e.current ? "disabled" : ""}>
     <span class="hist-time">${time(e.at)}</span><span class="hist-label">${esc(e.label)}</span>${e.current ? `<em>${L("ahora", "now")}</em>` : `<b>${L("Volver aquí", "Go back here")}</b>`}</button></li>`).join("");
   if (!dlg.open) dlg.showModal();
 }
@@ -812,7 +812,7 @@ function renderTracks() {
     el.innerHTML = `
       <div class="head">
         <span class="kico">${icon(CATEGORIES.find((c) => c.id === t.kind) ? t.kind : "fx", 20)}</span>
-        <span class="id">${t.id}</span>
+        <span class="id">${esc(t.id)}</span>
         <input class="tname">${scoreBadgeHTML(t)}
         <span class="actions">
           <button data-a="explain" class="explain" title="${L("¿Qué hace este código?", "What does this code do?")}">${icon("explain", 15)} ${L("Explícame", "Explain")}</button>
@@ -1182,7 +1182,7 @@ function refreshVariants() {
     const m = state.chat[mi]; if (!m) return;
     const openCodes = [...box.querySelectorAll(".va-code")].map((d) => d.open);
     box.outerHTML = variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k]));
-    const nb = $(`#chat .msg[data-mi="${mi}"] .variants`);
+    const nb = $(`#chat .msg[data-mi="${+mi}"] .variants`);
     if (nb) nb.querySelectorAll(".va-code").forEach((d, i) => { if (openCodes[i]) d.open = true; });
   });
 }
@@ -1395,7 +1395,7 @@ async function offlineFetch(q) {
 let fxPlaying = null, fxAudio = null;
 function fxStop() { if (fxAudio) { fxAudio.pause(); fxAudio = null; } fxPlaying = null; }
 function refreshFetch(mi) {
-  const box = $(`#chat .msg[data-mi="${mi}"] .fetch`); const m = state.chat[mi];
+  const box = $(`#chat .msg[data-mi="${+mi}"] .fetch`); const m = state.chat[mi];
   if (box && m) box.outerHTML = fetchHTML(m, mi, fxPlaying);
 }
 async function fetchChoice(m, mi, d, k, replace) {
@@ -2627,7 +2627,7 @@ function ctlApply(mi, mutate) {
   ctlTimer = setTimeout(() => { if (!live()) return; if (touched === "all") playAll(); else if (touched) playTrack(touched); else evalCode(cps(state.bpm)); }, 180);
 }
 function refreshPanel(mi) {
-  const old = document.querySelector(`.ctl-panel[data-m="${mi}"]`);
+  const old = document.querySelector(`.ctl-panel[data-m="${+mi}"]`);
   if (old) old.outerHTML = controlsHTML(state.chat[mi].controles, state, mi);
 }
 function wireControls() {
