@@ -130,10 +130,11 @@ jobs:
       - name: Export open alerts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --paginate "repos/${{ github.repository }}/code-scanning/alerts?state=open&per_page=100" | jq -s 'add // []' > alertas.json
+        run: gh api --paginate "repos/${{ github.repository }}/code-scanning/alerts?state=open&per_page=100&ref=${{ github.ref }}" | jq -s 'add // []' > alertas.json
       - uses: actions/upload-artifact@v4
         with: { name: alertas, path: alertas.json }
       - name: Publish to the security-reports branch
+        if: github.ref == 'refs/heads/main'
         run: |
           git init -q -b security-reports out && cp alertas.json out/ && cd out
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

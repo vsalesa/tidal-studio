@@ -8,6 +8,8 @@ Solo biblioteca estándar.
 """
 import json
 import os
+
+import pathsafe
 import re
 import urllib.parse
 import urllib.request
@@ -83,7 +85,7 @@ class Photos:
         self.dir = os.path.join(samples_dir, ".photos")
 
     def path(self, iid):
-        return os.path.join(self.dir, safe_name(iid) + ".jpg")
+        return pathsafe.join(self.dir, safe_name(iid) + ".jpg")
 
     def meta(self):
         try:

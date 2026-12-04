@@ -14,6 +14,8 @@ Solo biblioteca estándar.
 import io
 import json
 import os
+
+import pathsafe
 import re
 import shutil
 import struct
@@ -274,7 +276,7 @@ class InstLib:
         self.dir = library.dir
 
     def folder(self, iid):
-        return os.path.join(self.dir, safe_name(iid))
+        return pathsafe.join(self.dir, safe_name(iid))
 
     def installed(self, iid):
         d = self.folder(iid)
@@ -285,7 +287,7 @@ class InstLib:
         if not os.path.isdir(self.dir):
             return out
         for name in sorted(os.listdir(self.dir)):
-            meta = os.path.join(self.dir, name, "instrument.json")
+            meta = pathsafe.join(self.dir, name, "instrument.json")
             if os.path.isfile(meta):
                 try:
                     with open(meta, "r", encoding="utf-8") as f:
@@ -428,7 +430,7 @@ class InstLib:
         if not os.path.isdir(self.dir):
             return out
         for name in sorted(os.listdir(self.dir)):
-            meta_f = os.path.join(self.dir, name, "instrument.json")
+            meta_f = pathsafe.join(self.dir, name, "instrument.json")
             if not os.path.isfile(meta_f):
                 continue
             try:
@@ -436,13 +438,13 @@ class InstLib:
                     meta = json.load(f)
                 if meta.get("src") == "user" or "level_db" in meta:
                     continue
-                meta["level_db"] = normalize_folder(os.path.join(self.dir, name))
+                meta["level_db"] = normalize_folder(pathsafe.join(self.dir, name))
                 with open(meta_f, "w", encoding="utf-8") as f:
                     json.dump(meta, f, ensure_ascii=False, indent=1)
                 if meta["level_db"]:
                     out.append(name)
                     if self.engine:
-                        self.engine.reload_sample(os.path.join(self.dir, name), name)
+                        self.engine.reload_sample(pathsafe.join(self.dir, name), name)
             except (OSError, ValueError):
                 continue
         return out
