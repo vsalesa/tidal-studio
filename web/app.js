@@ -2380,6 +2380,13 @@ function adoptPlan(p, applyAll) {
 
 
 // ------------------------------------------------------------------ proyectos
+// Un proyecto guardado o bajado de GitHub es un dato externo: antes de dibujarlo, el BPM es un número y las pistas tienen ids dN
+// (así nada de lo que venga en el archivo acaba como HTML en las plantillas de abajo).
+const cleanProject = (d) => {
+  const o = { ...d, bpm: Math.max(40, Math.min(220, Math.round(Number(d && d.bpm)) || 120)) };
+  if (Array.isArray(o.tracks)) o.tracks = o.tracks.map((t, i) => ({ ...t, id: /^d\d{1,2}$/.test(t && t.id) ? t.id : "d" + (i + 1) }));
+  return o;
+};
 const FRESH = () => ({ lang: LANG, bpm: 120, tracks: [], extra: "", file: null, selected: null, style: "", step: "estilo", chat: [], options: [], ideas: [],
   trying: null, learnedMusic: state.learnedMusic || [], lastError: "", offline: state.offline, projectId: "p" + Date.now(), name: "" });
 
@@ -2493,7 +2500,7 @@ function adoptStyleTracks(st, tracks, bpm, mode, res, prefix = "") {
   state.bpm = Math.max(40, Math.min(220, Math.round(bpm || st.bpm || 120))); $("#bpm").value = state.bpm;
   state.style = (res && res.genre) || st.genre || state.style;
   state.styleUse = { id: st.id, modo: mode };
-  state.tracks = tracks.slice(0, maxTracks()).map((t, i) => ({ id: t.id || "d" + (i + 1), name: t.name || t.id, kind: t.kind || "", code: fixNegatives(t.code), muted: false }));
+  state.tracks = tracks.slice(0, maxTracks()).map((t, i) => ({ id: /^d\d{1,2}$/.test(t.id) ? t.id : "d" + (i + 1), name: t.name || t.id, kind: t.kind || "", code: fixNegatives(t.code), muted: false }));
   state.step = "libre";
   resetHistory(state);
   renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons();
@@ -2533,7 +2540,7 @@ function openProjects(tab = "local") {
     <div id="np-local" ${tab === "local" ? "" : "hidden"}>
     <p class="wz-help">${L("Se guardan en este navegador. Tu progreso de aprendizaje es común a todos.", "Saved in this browser. Your learning progress is shared by all of them.")}</p>
     <div class="np-list">${list.length ? list.map((p) => `<div class="np-item ${p.id === state.projectId ? "current" : ""}" data-id="${esc(p.id)}">
-      <span class="n">${esc(p.name)}<span class="d">${p.data.tracks.length} ${L("pistas", "tracks")} · ${p.data.bpm} BPM · ${new Date(p.updated).toLocaleString(L("es-ES", "en-GB"))}</span></span>
+      <span class="n">${esc(p.name)}<span class="d">${p.data.tracks.length} ${L("pistas", "tracks")} · ${esc(p.data.bpm)} BPM · ${new Date(p.updated).toLocaleString(L("es-ES", "en-GB"))}</span></span>
       ${p.id === state.projectId ? `<span class="hint">${L("abierto", "open")}</span>` : `${tabs.ids.includes(p.id) ? `<span class="hint">${L("en otra pestaña", "in another tab")}</span>` : ""}<button data-a="open">${tabs.ids.includes(p.id) ? L("Ir", "Go") : L("Abrir", "Open")}</button>`}
       <button data-a="del" class="icon-btn" title="${L("Borrar", "Delete")}">${icon("trash", 16)}</button></div>`).join("") : `<p class="hint">${L("Todavía no hay proyectos guardados.", "No saved projects yet.")}</p>`}</div></div>
     <div id="np-github" ${tab === "github" ? "" : "hidden"}>
@@ -2564,7 +2571,7 @@ function openProjects(tab = "local") {
       const p = listProjects().find((x) => x.id === id);
       if (!p) return;
       openTabSlot();
-      state = { ...FRESH(), ...p.data, projectId: id, trying: null };
+      state = { ...FRESH(), ...cleanProject(p.data), projectId: id, trying: null };
       restoreHistory(state, null); tabOpened();
       renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons(); if (live()) playAll();
       sysMsg(L(`Proyecto «${state.name}» abierto.`, `Project «${state.name}» opened.`));
@@ -3981,7 +3988,7 @@ function tabState(id) {
   if (d) return d.state;
   const p = listProjects().find((x) => x.id === id);
   if (!p) return null;
-  const s = { ...FRESH(), ...p.data, projectId: id, trying: null };
+  const s = { ...FRESH(), ...cleanProject(p.data), projectId: id, trying: null };
   docs.set(id, { state: s, handle: null, hist: null });
   return s;
 }
