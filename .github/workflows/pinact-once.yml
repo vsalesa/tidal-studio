@@ -1,0 +1,34 @@
+# One-shot helper (delete after use): resolves action pins to commit SHAs with pinact
+# and commits the result as pinact.patch (GITHUB_TOKEN cannot push workflow files).
+name: pinact-once
+on:
+  push:
+    branches: [claude/pinact]
+    paths: [".github/workflows/pinact-once.yml"]
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Run pinact
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          url=$(gh api repos/suzuki-shunsuke/pinact/releases/latest --jq '.assets[]|select(.name|test("linux_amd64.tar.gz$"))|.browser_download_url')
+          curl -sSL "$url" | tar -xz pinact
+          ./pinact run .github/workflows/installers.yml .github/workflows/security.yml .github/workflows/tests.yml
+          git diff > /tmp/pinact.patch
+          git checkout -- .
+          cp /tmp/pinact.patch pinact.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B claude/pinact-result
+          git add pinact.patch
+          git commit -m "pinact result"
+          git push -f origin claude/pinact-result
