@@ -96,3 +96,25 @@ jobs:
         with: { results_file: scorecard.sarif, results_format: sarif, publish_results: true }
       - uses: github/codeql-action/upload-sarif@v4
         with: { sarif_file: scorecard.sarif, category: scorecard }
+
+  export-alerts:
+    # Dumps the open code-scanning alerts to alertas.json: uploaded as an artifact and force-pushed to the
+    # `security-reports` branch (never merged into main) so they can be read and triaged without a PAT.
+    if: always() && github.event_name != 'pull_request'
+    needs: [codeql, scorecard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write, security-events: read }
+    steps:
+      - name: Export open alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate "repos/${{ github.repository }}/code-scanning/alerts?state=open&per_page=100" | jq -s 'add // []' > alertas.json
+      - uses: actions/upload-artifact@v4
+        with: { name: alertas, path: alertas.json }
+      - name: Publish to the security-reports branch
+        run: |
+          git init -q -b security-reports out && cp alertas.json out/ && cd out
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alertas.json && git commit -q -m "Open code-scanning alerts ($(date -u +%F))"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" security-reports
