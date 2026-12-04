@@ -119,8 +119,8 @@ def _genre_bpm(genre):
 
 # ---------------------------------------------------------------- detectar memorias en lo que escribes
 
-_EXPLICIT = re.compile(r"^\s*(?:por favor,?\s*)?(?:recuerda|acu[eé]rdate(?:\s+de)?|apunta|memoriza|ten en cuenta|"
-                       r"remember|note|keep in mind|don'?t forget)(?:\s+(?:que|that))?\s*[:,]?\s+(.{4,280})$", re.I | re.S)
+_EXPLICIT = re.compile(r"^\s{0,5}(?:por favor,?\s{0,5})?(?:recuerda|acu[eé]rdate(?:\s+de)?|apunta|memoriza|ten en cuenta|"
+                       r"remember|note|keep in mind|don'?t forget)(?:\s{1,5}(?:que|that))?\s{0,5}[:,]?\s{1,5}(.{4,280})$", re.I | re.S)
 _PREF = re.compile(r"\b(siempre|nunca|jam[aá]s|no me gusta(?:n)?|odio|me encanta(?:n)?|prefiero|always|never|"
                    r"i (?:don'?t|do not) like|i hate|i love|i prefer)\b", re.I)
 _SONG = re.compile(r"\b(?:en )?(?:esta|this) (?:canci[oó]n|song|tema|track)\b", re.I)
@@ -161,7 +161,7 @@ def observe(text, ctx):
 def only_memory(text):
     """True si el mensaje es SOLO algo para recordar («recuerda que…»): se contesta sin IA."""
     t = str(text or "").strip()
-    return bool(_EXPLICIT.match(t)) and "?" not in t and len(t) < 300
+    return len(t) < 300 and bool(_EXPLICIT.match(t)) and "?" not in t
 
 
 def noted_reply(noted, en=False):

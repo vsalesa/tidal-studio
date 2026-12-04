@@ -35,7 +35,7 @@ _VERB = re.compile(r"\b(haz(me)?|pon(me)?|a[nñ]ade|crea(me)?|dame|quiero|necesi
 _QUESTION = re.compile(r"[?¿]|\b(c[oó]mo|por qu[eé]|qu[eé] es|explica|how|why|what is|explain)\b", re.I)
 _CREATIVE = re.compile(r"(interesante|creativ|variaci[oó]n|sorprend|relleno|m[aá]s movimiento|final|remate|picante|"
                        r"interesting|surpris|variation|spice|fill|ending|livelier)", re.I)
-_KEY = re.compile(r"\b(?:en|in)\s+(do|re|mi|fa|sol|la|si|[a-g])\s*(#|♯|b|♭|sostenido|bemol|sharp|flat)?\s*(menor|mayor|minor|major|m)?\b", re.I)
+_KEY = re.compile(r"\b(?:en|in)\s{1,3}(do|re|mi|fa|sol|la|si|[a-g])\s{0,3}(#|♯|b|♭|sostenido|bemol|sharp|flat)?\s{0,3}(menor|mayor|minor|major|m)?\b", re.I)
 
 STATS = {"complete": 0, "hybrid": 0, "defaults": 0, "blocked": 0, "llm_calls": 0, "tokens_in": 0, "tokens_out": 0}
 BY_CAP = {c: 0 for c in CAPS}
@@ -82,7 +82,7 @@ def _genre_of(text):
 
 
 def _key_of(text):
-    m = _KEY.search(text)
+    m = _KEY.search(str(text)[:1000])
     if not m:
         return None
     n = m.group(1).lower()

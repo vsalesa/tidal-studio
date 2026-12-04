@@ -97,7 +97,7 @@ def local_answer(text, index, lang="es"):
     """Respuesta sin LLM si la pregunta es sobre tus propias canciones. Devuelve (respuesta, confianza, aciertos, regla) o None."""
     es = not str(lang or "es").startswith("en")
     L = (lambda a, b: a if es else b)
-    t = str(text or "").strip()
+    t = str(text or "").strip()[:500]  # tope: las regex de abajo no se atascan con texto larguísimo
     if not t or index is None:
         return None
     if _MY_SONGS.match(t):
@@ -162,7 +162,7 @@ def cmd_remove_track(tid, sess, lang="es"):
 def exact_command(text, session, lang="es"):
     """Orden exacta y sin margen creativo («pon el tempo a 100», «quita la pista d3»): respuesta sin IA con los mismos
     «cambios» que daría Maestro, comprobando antes los candados. Devuelve (respuesta, confianza, aciertos, regla) o None."""
-    t = str(text or "").strip()
+    t = str(text or "").strip()[:500]  # tope: las regex de abajo no se atascan con texto larguísimo
     sess = session or {}
     m = _TEMPO.match(t) or _TEMPO2.match(t)
     if m:
