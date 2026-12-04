@@ -26,7 +26,7 @@ function render(a) {
   if (!bar) return;
   const key = `${a.problem}|${(a.added || []).join()}|${(a.removed || []).join()}`;
   refreshPanel(a);
-  if (!a.problem || dismissed === key || !autoPopup()) { bar.hidden = true; return; }
+  if (!a.problem || a.starting || dismissed === key || !autoPopup()) { bar.hidden = true; return; }
   const opts = [`<option value="">${L("Salida del sistema", "System output")}</option>`]
     .concat((a.devices || []).map((d) => `<option ${d === a.chosen ? "selected" : ""}>${esc(d)}</option>`)).join("");
   bar.innerHTML = `${icon("speaker", 16)} <span class="as-msg">${esc(message(a))}</span>
@@ -39,7 +39,7 @@ function render(a) {
 }
 
 export async function reconnect(out) {
-  if (busy) return;
+  if (busy || (last && last.starting && !last.problem)) return;
   busy = true;
   if (bar) bar.innerHTML = `${icon("speaker", 16)} <span class="as-msg">${L("Reconectando el audio… la canción volverá a sonar sola.", "Reconnecting audio… the song will come back on its own.")}</span>`;
   try {
@@ -68,7 +68,7 @@ function statusOf(a) {
   if (!a) return { cls: "warn", text: L("Sin datos del motor de audio", "No data from the audio engine") };
   if (a.problem) return { cls: "bad", text: message(a) };
   if (a.running && a.ready) return { cls: "ok", text: L("Audio funcionando", "Audio running") };
-  if (a.running) return { cls: "warn", text: L("El motor de audio está arrancando…", "The audio engine is starting…") };
+  if (a.running) return { cls: "warn", text: L("El motor de audio está arrancando (puede tardar un par de minutos con muchos sonidos). No lo reinicies.", "The audio engine is starting (it can take a couple of minutes with many sounds). Don't restart it.") };
   return { cls: "warn", text: L("El motor de audio está parado", "The audio engine is stopped") };
 }
 
@@ -79,10 +79,11 @@ function panelHtml(a) {
   return `<div class="ap-state ${st.cls}"><span class="ap-dot"></span><span>${esc(st.text)}</span></div>
     <dl class="ap-kv"><dt>${L("Salida en uso", "Output in use")}</dt><dd>${esc(cur)}</dd>
       <dt>${L("Frecuencia", "Sample rate")}</dt><dd>${a && a.rate ? a.rate + " Hz" : "—"}</dd>
-      <dt>${L("Salidas detectadas", "Outputs detected")}</dt><dd>${devs.length ? devs.map(esc).join(", ") : L("ninguna (reinicia el audio para detectarlas)", "none (restart audio to detect them)")}</dd></dl>
+      <dt>${L("Salidas detectadas", "Outputs detected")}</dt><dd>${devs.length ? devs.map(esc).join(", ") : (a && a.starting ? L("detectando… (aparecen cuando el motor termina de arrancar)", "detecting… (they show up when the engine finishes starting)") : L("ninguna detectada todavía", "none detected yet"))}</dd>
+      ${a && a.restarts > 2 ? `<dt>${L("Reinicios", "Restarts")}</dt><dd>${L(`${a.restarts} en los últimos 2 minutos: espera o revisa Diagnóstico`, `${a.restarts} in the last 2 minutes: wait or check Diagnostics`)}</dd>` : ""}</dl>
     <label class="ap-row">${L("Elegir salida", "Choose output")} <select class="ap-out">${opts}</select></label>
-    <div class="ap-actions"><button class="primary ap-go">${L("Aplicar y reiniciar audio", "Apply and restart audio")}</button>
-      <button class="ap-re">${L("Reiniciar sin cambiar", "Restart without changing")}</button></div>
+    <div class="ap-actions"><button class="primary ap-go" ${a && a.starting && !a.problem ? "disabled" : ""}>${L("Aplicar y reiniciar audio", "Apply and restart audio")}</button>
+      <button class="ap-re" ${a && a.starting && !a.problem ? "disabled" : ""}>${L("Reiniciar sin cambiar", "Restart without changing")}</button></div>
     <label class="ap-row ap-check"><input type="checkbox" class="ap-auto" ${autoPopup() ? "checked" : ""}> ${L("Avisarme solo cuando cambie la salida de sonido", "Warn me automatically when the sound output changes")}</label>
     <p class="hint">${L("La canción sigue en Tidal y suena sola cuando el audio vuelve.", "The song stays in Tidal and plays again on its own when audio is back.")}</p>`;
 }
