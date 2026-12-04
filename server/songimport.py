@@ -35,6 +35,14 @@ def _varlen(data, i):
 
 
 def parse_midi(data):
+    """Como _parse_midi, pero un MIDI dañado da siempre ImportError_ (nunca IndexError/struct.error)."""
+    try:
+        return _parse_midi(data)
+    except (IndexError, struct.error, ValueError):
+        raise ImportError_("MIDI dañado|Damaged MIDI file")
+
+
+def _parse_midi(data):
     """Devuelve {ppq, tempos[(tick, us)], sigs[(tick, num, den)], keysig, tracks[{name, notes[], programs{}}]}.
     Cada nota: (inicio, fin, tono, velocidad, canal) en ticks."""
     if len(data) > MAX_BYTES:
