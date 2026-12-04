@@ -51,6 +51,7 @@ import { initLibrary, openLibrary, loadLibrary } from "./library.js";
 import { initSoundLab } from "./soundlab.js";
 import { initMemory, openMemory } from "./memory.js";
 import { initStorage, openStorage } from "./storage.js";
+import { initLocations, openLocations } from "./locations.js";
 import { initReplace, replaceSound } from "./replace.js";
 import { initLoops, mountLoops, loadLoops, loadFiles, filesFromDrop, isFileDrag, stopLoop, loopCodeFor, loopKindFor } from "./loops.js";
 import { steps as builderSteps, defaultsFor, compose, SLOTS, STRUCTURE_EXPLAIN, EFFECTS } from "./builder.js";
@@ -4368,6 +4369,7 @@ function renderFilePop() {
     <hr>
     <button data-f="save" role="menuitem">${icon("save", 16)} ${L("Guardar", "Save")} ${k("S")}</button>
     <button data-f="saveas" role="menuitem">${icon("save", 16)} ${L("Guardar como…", "Save as…")} ${k(KEY_MOD === "⌘" ? "⇧S" : "Shift+S")}</button>
+    <button data-f="locations" role="menuitem">${icon("folder", 16)} ${L("Dónde se guarda y renombrar…", "Where it is saved and rename…")}</button>
     <button data-f="download" role="menuitem">${icon("download", 16)} ${L("Descargar .tidal", "Download .tidal")}</button>
     <button data-f="close" role="menuitem">${icon("close", 16)} ${state.file ? L("Cerrar archivo", "Close file") : L("Cerrar pestaña", "Close tab")} ${macPanels() ? k("W") : ""}</button>
     <hr>
@@ -4384,7 +4386,7 @@ function toggleFilePop(open) {
   if (show) renderFilePop();
   pop.hidden = !show; btn.setAttribute("aria-expanded", String(show));
 }
-const FILE_CMDS = { new: () => openNewProject(), import: () => openImportSong(), generate: () => openImportSong({ generate: true, useLast: hasLastMidi() }), open: openFile, save: () => saveCmd(), saveas: () => saveFileAs(), download: downloadTidal, projects: () => openProjects(), github: () => openProjects("github"), close: () => closeTab(), newtab: () => openNewProject(),
+const FILE_CMDS = { new: () => openNewProject(), import: () => openImportSong(), generate: () => openImportSong({ generate: true, useLast: hasLastMidi() }), open: openFile, save: () => saveCmd(), saveas: () => saveFileAs(), download: downloadTidal, locations: () => openLocations(), projects: () => openProjects(), github: () => openProjects("github"), close: () => closeTab(), newtab: () => openNewProject(),
   nexttab: () => switchTab((tabs.active + 1) % tabs.ids.length), prevtab: () => switchTab((tabs.active + tabs.ids.length - 1) % tabs.ids.length) };
 function wireFiles() {
   $("#btn-file").onclick = (e) => { e.stopPropagation(); toggleFilePop(); };
@@ -5092,6 +5094,8 @@ function init() {
     useStyle, adoptStyleTracks });
   initStorage({ api, toast, librarySync: () => { server.samples = null; sm.mine = null; }, recoverSongs: recoverLocalSongs });
   $("#btn-storage").onclick = () => { $("#settings").close(); openStorage(); };
+  initLocations({ api, getState: () => state, server: () => server, save, slugify, projectPayload, ghFrom, refreshStatus });
+  $("#btn-locations").onclick = () => { $("#settings").close(); openLocations(); };
   refreshMemBadge();
   initScore({ api, getState: () => state, changed, sysMsg, toast, playTrack: (t) => live() && playTrack(t) });
   $("#bpm-lock").onclick = () => { state.bpmLock = !state.bpmLock; save(); renderBpmLock(); };
@@ -5106,6 +5110,13 @@ function init() {
     if (!bd.created && bd.sel.estilo) { evalCode("hush"); if (live() && state.tracks.length) playAll(); }
   });
   $("#proj-name").onchange = (e) => { state.name = e.target.value.trim(); save(); };
+  // 0.34.7: si la carpeta de GitHub ya no coincide con el nombre, se avisa (sin tocar la línea de arriba)
+  $("#proj-name").addEventListener("change", () => {
+    const g = state.github;
+    if (g && g.slug && state.name && slugify(state.name) !== g.slug) {
+      toastSoft(L(`La carpeta en GitHub sigue siendo «${g.slug}». Archivo → «Dónde se guarda y renombrar…» la cambia también allí.`, `The folder on GitHub is still «${g.slug}». File → «Where it is saved and rename…» changes it there too.`));
+    }
+  });
   $("#wz-close").onclick = () => $("#wizard").close();
   $("#wizard").addEventListener("close", () => stopPreHear());
   document.querySelectorAll("input[name=provider]").forEach((r) => r.onchange = toggleProvider);

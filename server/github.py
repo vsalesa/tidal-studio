@@ -35,6 +35,9 @@ EN = {
 
 
 def translate(msg, lang):
+    if "|" in msg:   # mensajes con «es|en»
+        es, _, en = msg.partition("|")
+        return en if lang == "en" else es
     if lang != "en":
         return msg
     for es, en in EN.items():
@@ -230,6 +233,73 @@ def save_song(cfg, project, message="", slug=None):
     _req(g, "PATCH", f"{repo}/git/refs/heads/{urllib.parse.quote(g['branch'])}", {"sha": commit["sha"]})
     sha, url = commit["sha"], commit.get("html_url")
     return {"slug": slug, "sha": sha, "commit_url": url or f"https://github.com/{g['repo']}/commit/{sha}", **remote_where(g, slug)}
+
+
+def _tree_under(g, base):
+    """{ruta: (sha, modo)} de los ficheros bajo «base/» en la rama de g (vacío si no hay repo, rama o carpeta)."""
+    repo = f"/repos/{g['repo']}"
+    try:
+        tree = _req(g, "GET", f"{repo}/git/trees/{urllib.parse.quote(g['branch'])}?recursive=1", ok404=True)
+    except GitHubError as e:
+        if e.status == 409:
+            return {}
+        raise
+    return {it["path"]: (it["sha"], it.get("mode") or "100644") for it in (tree or {}).get("tree") or []
+            if it.get("type") == "blob" and (it.get("path") or "").startswith(base + "/")}
+
+
+def relocate_song(cfg, src, new_slug, project=None):
+    """0.34.7: renombra o mueve una canción YA subida a GitHub, en un solo paso.
+    src = {repo, branch, folder, slug} de donde está ahora; el destino es lo que hay en los ajustes (repo, rama,
+    carpeta) con la carpeta new_slug. Mismo repo y rama: un único commit que mueve los ficheros (GitHub los
+    detecta como renombrados, así el historial se sigue). Otro repo o rama: copia al destino y borra el origen.
+    Si «project» viene, los ficheros se reescriben con el nombre nuevo. Nunca pisa una canción que ya exista."""
+    d = _cfg(cfg)
+    new_slug = slugify(new_slug)
+    s = {"token": d["token"], "api_url": d["api_url"], "repo": normalize_repo(src.get("repo")) or d["repo"],
+         "branch": (src.get("branch") or d["branch"]).strip(), "folder": (src.get("folder") or d["folder"]).strip().strip("/")}
+    old_slug = slugify(src.get("slug"))
+    owner_name = s["repo"].split("/")
+    if len(owner_name) != 2 or not all(re.fullmatch(r"[\w.-]+", x) for x in owner_name):
+        raise GitHubError("Repositorio de origen no válido|Invalid source repository", 400)
+    old_base, new_base = f"{s['folder']}/{old_slug}", f"{d['folder']}/{new_slug}"
+    same_place = (s["repo"].lower(), s["branch"]) == (d["repo"].lower(), d["branch"])
+    if same_place and old_base == new_base:
+        raise GitHubError("Ya está ahí|It is already there", 400)
+    old_files = _tree_under(s, old_base)
+    if not old_files:
+        raise GitHubError(f"No encuentro «{old_base}» en {s['repo']} ({s['branch']})|Cannot find «{old_base}» in {s['repo']} ({s['branch']})", 404)
+    if _tree_under(d, new_base):
+        raise GitHubError(f"Ya hay una canción en «{new_base}»: elige otro nombre|There is already a song at «{new_base}»: pick another name", 409)
+    if project:
+        entries = [{"path": f"{new_base}/{n}", "mode": "100644", "type": "blob", "content": c} for n, c in song_files(project).items()]
+    else:
+        entries = [{"path": f"{new_base}/{p_[len(old_base) + 1:]}", "mode": mode, "type": "blob", "sha": sha}
+                   for p_, (sha, mode) in old_files.items()]
+        if not same_place:   # otro repo: los ficheros hay que leerlos y volver a subirlos
+            for e in entries:
+                blob = _req(s, "GET", f"/repos/{s['repo']}/git/blobs/{e.pop('sha')}")
+                e["content"] = base64.b64decode(blob.get("content") or "").decode("utf-8", "replace")
+    repo_d = f"/repos/{d['repo']}"
+    head = _branch_head(d, repo_d)
+    base_tree = _req(d, "GET", f"{repo_d}/git/commits/{head}")["tree"]["sha"]
+    drop = [{"path": p_, "mode": "100644", "type": "blob", "sha": None} for p_ in old_files] if same_place else []
+    tree = _req(d, "POST", f"{repo_d}/git/trees", {"base_tree": base_tree, "tree": entries + drop})
+    msg = (f"Renombro «{old_slug}» a «{new_slug}»" if same_place and s["folder"] == d["folder"]
+           else f"Muevo «{old_slug}» a {d['repo']}/{new_base}")
+    commit = _req(d, "POST", f"{repo_d}/git/commits", {"message": msg, "tree": tree["sha"], "parents": [head]})
+    _req(d, "PATCH", f"{repo_d}/git/refs/heads/{urllib.parse.quote(d['branch'])}", {"sha": commit["sha"]})
+    if not same_place:   # el origen se borra solo después de que el destino ya está guardado
+        repo_s = f"/repos/{s['repo']}"
+        head_s = _branch_head(s, repo_s)
+        bt = _req(s, "GET", f"{repo_s}/git/commits/{head_s}")["tree"]["sha"]
+        t2 = _req(s, "POST", f"{repo_s}/git/trees", {"base_tree": bt, "tree": [
+            {"path": p_, "mode": "100644", "type": "blob", "sha": None} for p_ in old_files]})
+        c2 = _req(s, "POST", f"{repo_s}/git/commits", {"message": f"«{old_slug}» ahora vive en {d['repo']}/{new_base}", "tree": t2["sha"], "parents": [head_s]})
+        _req(s, "PATCH", f"{repo_s}/git/refs/heads/{urllib.parse.quote(s['branch'])}", {"sha": c2["sha"]})
+    return {"slug": new_slug, "old_slug": old_slug, "moved": not same_place or s["folder"] != d["folder"],
+            "sha": commit["sha"], "commit_url": commit.get("html_url") or f"https://github.com/{d['repo']}/commit/{commit['sha']}",
+            **remote_where(d, new_slug)}
 
 
 def commit_files(cfg, files, message, delete=()):
