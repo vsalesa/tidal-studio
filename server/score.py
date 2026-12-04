@@ -730,7 +730,10 @@ def from_musicxml(text):
         if j < 0:
             break
         text = text[:i] + text[j + 1:]
-    root = _strip_ns(ET.fromstring(text))
+    try:
+        root = _strip_ns(ET.fromstring(text))  # entidades/DOCTYPE ya rechazados arriba
+    except ET.ParseError as e:
+        raise ValueError(f"XML no válido|Invalid XML: {e}")
     if root.tag != "score-partwise":
         raise ValueError("Solo se admite MusicXML «score-partwise» (expórtalo así desde MuseScore)")
     meta, meta_sections = {}, []
