@@ -30,7 +30,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
   actions: read     # to find and download the installers of an earlier branch build
 
 # a newer push to the same branch cancels the older build (never on main, where releases happen)
@@ -304,6 +304,7 @@ jobs:
           retention-days: 30
 
   release:
+    permissions: { contents: write, actions: read }   # the only job that creates releases and uploads assets
     needs: [reuse, macos, linux, windows]
     # with reuse the build jobs are skipped, so "all needs succeeded" can't be the rule any more
     if: >-
