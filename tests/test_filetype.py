@@ -36,6 +36,16 @@ class FileTypeTest(unittest.TestCase):
             with self.assertRaises(filetype.FileTypeError):
                 filetype.check_zip_names([n])
 
+    def test_security_panel_counts_checked_and_rejected_files(self):
+        import guard
+        before = guard.STATS.public()["counts"]
+        filetype.check_audio("a.wav", wav())
+        with self.assertRaises(filetype.FileTypeError):
+            filetype.check_audio("a.wav", b"MZ" + b"\0" * 60)
+        after = guard.STATS.public()["counts"]
+        self.assertEqual(after["files_checked"] - before["files_checked"], 2)
+        self.assertEqual(after["blocked_file"] - before["blocked_file"], 1)
+
     def test_midi_and_images(self):
         filetype.check_midi(b"MThd\x00\x00\x00\x06\x00\x01\x00\x01\x01\xe0")
         with self.assertRaises(filetype.FileTypeError):

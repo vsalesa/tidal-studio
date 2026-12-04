@@ -16,6 +16,24 @@ class FileTypeError(ValueError):
     pass
 
 
+def _tracked(fn):
+    """Cuenta en el panel Ajustes → Seguridad cada archivo revisado y cada rechazado (si el panel está disponible)."""
+    def run(*a, **k):
+        try:
+            import guard
+        except ImportError:  # usado fuera del servidor
+            return fn(*a, **k)
+        guard.STATS.bump("files_checked")
+        try:
+            return fn(*a, **k)
+        except FileTypeError as e:
+            guard.STATS.event("blocked_file", f"{(str(a[0]) if a and isinstance(a[0], str) else '')[:60]}: {str(e).split('|')[-1]}")
+            raise
+    run.__name__ = fn.__name__
+    run.__doc__ = fn.__doc__
+    return run
+
+
 def _bad(es, en):
     raise FileTypeError(f"{es}|{en}")
 
@@ -112,6 +130,7 @@ def _mp3(data):
 _AUDIO_CHECK = {"wav": _wav, "aiff": _aiff, "flac": _flac, "ogg": _ogg, "mp3": _mp3}
 
 
+@_tracked
 def check_audio(filename, data):
     """Extensión de audio + cabecera real que coincide con ella. Devuelve el tipo (wav, aiff, flac, ogg, mp3)."""
     ext = os.path.splitext(str(filename or ""))[1].lower()
@@ -126,6 +145,7 @@ def check_audio(filename, data):
     return want
 
 
+@_tracked
 def check_image(filename, data):
     ext = os.path.splitext(str(filename or ""))[1].lower()
     want = IMAGE_KINDS.get(ext)
@@ -134,11 +154,13 @@ def check_image(filename, data):
     return want
 
 
+@_tracked
 def check_midi(data):
     if sniff(data) != "midi" or len(data) < 14 or struct.unpack(">I", data[4:8])[0] < 6:
         _bad("No es un archivo MIDI válido", "Not a valid MIDI file")
 
 
+@_tracked
 def check_zip_names(names):
     """Un zip de instrumentos solo puede traer audio, SFZ/SF2 y texto: nada ejecutable ni rutas que salgan de la carpeta."""
     for n in names:

@@ -8,9 +8,10 @@ const GUARDS = {
   tidal: [L("Filtro de código Tidal", "Tidal code filter"), L("Bloquea shell, archivos, red e imports antes de GHCi", "Blocks shell, files, network and imports before GHCi")],
   untrusted: [L("Contenido de fuera = dato", "Outside content = data"), L("MIDI, nombres y memoria van delimitados y limpios", "MIDI, names and memory are delimited and cleaned")],
   schema: [L("Respuesta validada", "Validated reply"), L("Solo JSON con la forma esperada", "Only JSON of the expected shape")],
+  files: [L("Archivos con cabecera real", "Files with a real header"), L("Audio, imágenes, MIDI y zips se validan al importar", "Audio, images, MIDI and zips are validated on import")],
   confirm: [L("Acciones con tu permiso", "Actions need your OK"), L("El Maestro propone, la app aplica", "Maestro proposes, the app applies")],
 };
-const KIND = { blocked_code: L("Código bloqueado", "Code blocked"), injection: L("Posible inyección", "Possible injection"), blocked_host: L("Host rechazado", "Host rejected") };
+const KIND = { blocked_code: L("Código bloqueado", "Code blocked"), injection: L("Posible inyección", "Possible injection"), blocked_host: L("Host rechazado", "Host rejected"), blocked_file: L("Archivo rechazado", "File rejected") };
 const CI = { success: ["ok", L("Sin hallazgos", "No findings")], failure: ["bad", L("Hay hallazgos", "Findings open")], in_progress: ["warn", L("Analizando…", "Scanning…")], queued: ["warn", L("En cola", "Queued")] };
 
 export function securityHTML(s) {
@@ -23,7 +24,7 @@ export function securityHTML(s) {
   return `<div class="lmod-card">
     <div class="lmod-head"><span class="lmod-dot ok"></span><b>${L("Defensas del LLM activas", "LLM defences active")}</b></div>
     <div class="cap-cards sec-guards">${guards}</div>
-    <div class="lmod-grid">${kv(L("Códigos revisados", "Code checked"), c.checked || 0)}${kv(L("Códigos bloqueados", "Code blocked"), c.blocked_code || 0)}${kv(L("Textos de fuera", "Outside texts"), c.wrapped || 0)}${kv(L("Posibles inyecciones", "Possible injections"), c.injection || 0)}</div>
+    <div class="lmod-grid">${kv(L("Códigos revisados", "Code checked"), c.checked || 0)}${kv(L("Códigos bloqueados", "Code blocked"), c.blocked_code || 0)}${kv(L("Textos de fuera", "Outside texts"), c.wrapped || 0)}${kv(L("Posibles inyecciones", "Possible injections"), c.injection || 0)}${kv(L("Archivos revisados", "Files checked"), c.files_checked || 0)}${kv(L("Archivos rechazados", "Files rejected"), c.blocked_file || 0)}</div>
     <ul class="sec-events">${evs}</ul>
   </div>
   <div class="lmod-card">
