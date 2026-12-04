@@ -384,7 +384,7 @@ def install(lang="es"):
                 creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 close_fds=True)
         else:
-            os.chmod(script, 0o755)
+            os.chmod(script, 0o700)
             # su propia sesión: así sobrevive cuando la app cierra el grupo de procesos del servidor
             run(["/bin/bash", script], start_new_session=True, stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
