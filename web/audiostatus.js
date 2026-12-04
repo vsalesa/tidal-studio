@@ -25,7 +25,8 @@ function message(a) {
 function render(a) {
   if (!bar) return;
   const key = `${a.problem}|${(a.added || []).join()}|${(a.removed || []).join()}`;
-  if (!a.problem || dismissed === key) { bar.hidden = true; return; }
+  refreshPanel(a);
+  if (!a.problem || dismissed === key || !autoPopup()) { bar.hidden = true; return; }
   const opts = [`<option value="">${L("Salida del sistema", "System output")}</option>`]
     .concat((a.devices || []).map((d) => `<option ${d === a.chosen ? "selected" : ""}>${esc(d)}</option>`)).join("");
   bar.innerHTML = `${icon("speaker", 16)} <span class="as-msg">${esc(message(a))}</span>
@@ -59,6 +60,67 @@ async function check() {
 
 export const audioState = () => last;
 
+// ---- Panel de audio permanente (botón del encabezado + Ajustes): ver la salida actual, elegir otra y reiniciar el audio a mano ----
+const autoPopup = () => { try { return localStorage.getItem("tidal-studio-audio-popup") !== "off"; } catch { return true; } };
+let panel = null, btn = null;
+
+function statusOf(a) {
+  if (!a) return { cls: "warn", text: L("Sin datos del motor de audio", "No data from the audio engine") };
+  if (a.problem) return { cls: "bad", text: message(a) };
+  if (a.running && a.ready) return { cls: "ok", text: L("Audio funcionando", "Audio running") };
+  if (a.running) return { cls: "warn", text: L("El motor de audio está arrancando…", "The audio engine is starting…") };
+  return { cls: "warn", text: L("El motor de audio está parado", "The audio engine is stopped") };
+}
+
+function panelHtml(a) {
+  const st = statusOf(a), devs = (a && a.devices) || [], cur = (a && a.out) || L("Salida del sistema", "System output");
+  const opts = [`<option value="">${L("Salida del sistema", "System output")}</option>`]
+    .concat(devs.map((d) => `<option ${d === (a && a.chosen) ? "selected" : ""}>${esc(d)}</option>`)).join("");
+  return `<div class="ap-state ${st.cls}"><span class="ap-dot"></span><span>${esc(st.text)}</span></div>
+    <dl class="ap-kv"><dt>${L("Salida en uso", "Output in use")}</dt><dd>${esc(cur)}</dd>
+      <dt>${L("Frecuencia", "Sample rate")}</dt><dd>${a && a.rate ? a.rate + " Hz" : "—"}</dd>
+      <dt>${L("Salidas detectadas", "Outputs detected")}</dt><dd>${devs.length ? devs.map(esc).join(", ") : L("ninguna (reinicia el audio para detectarlas)", "none (restart audio to detect them)")}</dd></dl>
+    <label class="ap-row">${L("Elegir salida", "Choose output")} <select class="ap-out">${opts}</select></label>
+    <div class="ap-actions"><button class="primary ap-go">${L("Aplicar y reiniciar audio", "Apply and restart audio")}</button>
+      <button class="ap-re">${L("Reiniciar sin cambiar", "Restart without changing")}</button></div>
+    <label class="ap-row ap-check"><input type="checkbox" class="ap-auto" ${autoPopup() ? "checked" : ""}> ${L("Avisarme solo cuando cambie la salida de sonido", "Warn me automatically when the sound output changes")}</label>
+    <p class="hint">${L("La canción sigue en Tidal y suena sola cuando el audio vuelve.", "The song stays in Tidal and plays again on its own when audio is back.")}</p>`;
+}
+
+function bindPanel(root) {
+  const q = (c) => root.querySelector(c);
+  q(".ap-go").onclick = () => reconnect(q(".ap-out").value);
+  q(".ap-re").onclick = () => reconnect(undefined);
+  q(".ap-auto").onchange = (e) => { try { localStorage.setItem("tidal-studio-audio-popup", e.target.checked ? "on" : "off"); } catch { /* sin almacenamiento */ } if (!e.target.checked && bar) bar.hidden = true; };
+}
+
+function refreshPanel(a) {
+  if (btn) { const st = statusOf(a); btn.dataset.state = st.cls; btn.title = L("Audio: ", "Audio: ") + st.text; }
+  if (panel && panel.open && !panel.contains(document.activeElement?.closest?.("select") ? document.activeElement : null)) {
+    const body = panel.querySelector(".ap-body");
+    body.innerHTML = panelHtml(a); bindPanel(body);
+  }
+  const host = document.getElementById("audio-settings");
+  if (host && host.offsetParent !== null && !host.contains(document.activeElement)) { host.innerHTML = panelHtml(a); bindPanel(host); }
+}
+
+export function openAudioPanel() {
+  if (!panel) {
+    panel = document.createElement("dialog");
+    panel.className = "audio-panel";
+    panel.innerHTML = `<h3>${icon("speaker", 18)} ${L("Salida de audio", "Audio output")}</h3><div class="ap-body"></div>
+      <div class="ap-actions"><button class="ap-close">${L("Cerrar", "Close")}</button></div>`;
+    document.body.appendChild(panel);
+    panel.querySelector(".ap-close").onclick = () => panel.close();
+  }
+  const body = panel.querySelector(".ap-body");
+  body.innerHTML = panelHtml(last); bindPanel(body);
+  panel.showModal();
+  check();
+}
+
+export function renderAudioSettings(host) { if (host) { host.innerHTML = panelHtml(last); bindPanel(host); } }
+
 export function initAudioStatus() {
   bar = document.createElement("div");
   bar.id = "audio-bar";
@@ -66,5 +128,7 @@ export function initAudioStatus() {
   bar.setAttribute("role", "status");
   bar.hidden = true;
   document.body.appendChild(bar);
+  btn = document.getElementById("btn-audio");
+  if (btn) btn.onclick = openAudioPanel;
   check();
 }
