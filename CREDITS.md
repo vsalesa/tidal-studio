@@ -143,3 +143,9 @@ Tidal Studio's own code is AGPL-3.0-only (see [LICENSE](LICENSE)). The offline i
 | Dirt-Samples | one license per sample (CC0, CC BY and others; see the pack's README) | shipped unmodified as separate data, not relicensed |
 
 Test-only dependencies (Hypothesis, MPL-2.0) are not shipped.
+
+## Third-party code
+
+| Component | Use | License |
+|---|---|---|
+| [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.1 (`web/vendor/purify.es.mjs`, license in `web/vendor/DOMPURIFY-LICENSE`) | Sanitizes the HTML built from AI/server text (`web/safe.js`) | Apache-2.0 OR MPL-2.0 |

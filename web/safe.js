@@ -1,3 +1,5 @@
+import DOMPurify from "./vendor/purify.es.mjs";
+
 // Etapa 3 del validador de Maestro (0.35): formato seguro.
 // El texto de la IA puede traer Markdown (negrita, cursiva, listas, `código`, enlaces): se convierte a HTML con una
 // LISTA BLANCA estricta de etiquetas y atributos; todo lo demás se quita. Las plantillas de la interfaz que mezclan datos
@@ -16,38 +18,44 @@ const UI_TAGS = new Set([...TEXT_TAGS, "div", "button", "label", "input", "selec
 const BASE_ATTRS = new Set(["class", "title", "role", "colspan", "rowspan"]);
 const UI_ATTRS = new Set(["type", "value", "min", "max", "step", "checked", "disabled", "selected", "placeholder", "name", "for", "open", "readonly", "maxlength", "rows", "cols", "spellcheck", "tabindex",
   "viewbox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "x2", "y1", "y2", "width", "height", "points", "transform", "opacity", "xmlns", "preload", "controls", "src", "alt", "text-anchor", "font-size", "id"]);
-const SAFE_URL = /^(https?:|mailto:|#|\/(?!\/)|[\w./-]+$)/i;   // sin javascript:, data:, vbscript: ni //host
-const SAFE_SRC = /^(\/(?!\/)|blob:|[\w./-]+$)/i;               // src solo local (nada de recursos de otra web)
-
+const SAFE_URI = /^(?:https?:|mailto:|#|\/(?!\/)|blob:|[\w./-]+$)/i;   // sin javascript:, data:, vbscript: ni //host
 const BAD_STYLE = /url\s*\(|expression|javascript|@import|behavior|binding|\\/i;
-function walk(node, tags, attrs, mode) {
-  for (const el of [...node.children]) {
-    const tag = el.tagName.toLowerCase();
-    if (!tags.has(tag)) {   // fuera la etiqueta (y su contenido si es ejecutable); el texto de las demás se conserva
-      note("tags", tag);
-      if (["script", "style", "iframe", "object", "embed", "link", "meta", "template", "noscript", "foreignobject", "base", "form"].includes(tag)) el.remove();
-      else { walk(el, tags, attrs, mode); el.replaceWith(...el.childNodes); }
-      continue;
+
+// El saneador es DOMPurify (vendor/, Apache-2.0 o MPL-2.0) con NUESTRA lista blanca de etiquetas y atributos.
+// mode "text": solo formato de texto (lo que escribe la IA). mode "ui": plantillas de la app (botones, formularios, iconos SVG).
+let hooked = false;
+function hookOnce() {
+  if (hooked) return;
+  hooked = true;
+  DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+    if (data.attrName === "style" && BAD_STYLE.test(data.attrValue)) data.keepAttr = false;   // estilos en línea sin url(), expression ni @import
+  });
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A") {
+      node.setAttribute("rel", "noopener noreferrer");
+      const h = node.getAttribute("href") || "";
+      if (h && !h.startsWith("#")) node.setAttribute("target", "_blank");
     }
-    for (const a of [...el.attributes]) {
-      const n = a.name.toLowerCase();
-      const ok = BASE_ATTRS.has(n) || n.startsWith("data-") || n.startsWith("aria-") || attrs.has(n) || (n === "href" && tag === "a");
-      if (n === "style" && mode === "ui" && !BAD_STYLE.test(a.value)) continue;   // estilos en línea de las plantillas: sin url(), expression ni @import
-      if (!ok || n.startsWith("on") || n === "style") { el.removeAttribute(a.name); note("attrs", `${tag}[${n}]`); continue; }
-      if (n === "href" && !SAFE_URL.test(a.value.trim())) { el.removeAttribute(a.name); note("links", a.value.slice(0, 40)); }
-      if (n === "src" && !SAFE_SRC.test(a.value.trim())) { el.removeAttribute(a.name); note("links", a.value.slice(0, 40)); }
-    }
-    if (tag === "a") { el.setAttribute("rel", "noopener noreferrer"); if (el.getAttribute("href") && !el.getAttribute("href").startsWith("#")) el.setAttribute("target", "_blank"); }
-    walk(el, tags, attrs, mode);
-  }
+  });
 }
 
-// mode "text": solo formato de texto (lo que escribe la IA). mode "ui": plantillas de la app (botones, formularios, iconos SVG).
 export function sanitizeHTML(html, mode = "ui") {
-  const doc = new DOMParser().parseFromString(`<body>${String(html ?? "")}</body>`, "text/html");
-  walk(doc.body, mode === "text" ? TEXT_TAGS : UI_TAGS, mode === "text" ? new Set() : UI_ATTRS, mode);
+  hookOnce();
+  const text = mode === "text";
+  const out = DOMPurify.sanitize(String(html ?? ""), {
+    ALLOWED_TAGS: [...(text ? TEXT_TAGS : UI_TAGS)],
+    ALLOWED_ATTR: [...BASE_ATTRS, ...(text ? ["href"] : [...UI_ATTRS, "href", "style"])],
+    ALLOW_DATA_ATTR: true,
+    ALLOW_ARIA_ATTR: true,
+    ALLOWED_URI_REGEXP: SAFE_URI,
+    FORBID_ATTR: text ? ["style"] : [],
+  });
   SAFE_STATS.rendered++;
-  return doc.body.innerHTML;
+  for (const r of DOMPurify.removed || []) {   // contadores del Monitor
+    if (r.element && r.element.nodeName !== "BODY") note("tags", (r.element.nodeName || "?").toLowerCase());
+    else if (r.attribute) note(/^(href|src|xlink:href)$/i.test(r.attribute.name) ? "links" : "attrs", r.attribute.name);
+  }
+  return out;
 }
 
 // ---- Markdown mínimo → HTML. Primero se escapa TODO; las etiquetas las crea este código, no la IA.
