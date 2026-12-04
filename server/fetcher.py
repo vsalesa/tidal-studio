@@ -18,6 +18,8 @@ Si no encuentra nada, cambia el sonido por la "alternativa" de Dirt-Samples para
 Solo biblioteca estándar.
 """
 import os
+
+import pathsafe
 import re
 import urllib.request
 
@@ -224,7 +226,10 @@ def install(lib, engine, name, c):
 
 
 def _have(lib, name):
-    d = os.path.join(lib.dir, name)
+    try:
+        d = pathsafe.join(lib.dir, name)
+    except ValueError:
+        return False
     return os.path.isdir(d) and any(not f.startswith(".") for f in os.listdir(d))
 
 

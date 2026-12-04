@@ -16,6 +16,8 @@ bases. Antes de restaurar se hace otra copia del estado actual, así que restaur
 import hashlib
 import json
 import os
+
+import pathsafe
 import re
 import shutil
 import sqlite3
@@ -120,7 +122,7 @@ def summary(info):
 def _manifest(bid):
     if not ID_RX.match(str(bid or "")):
         raise ValueError("copia desconocida")
-    with open(os.path.join(paths.BACKUPS, bid, "manifest.json"), encoding="utf-8") as f:
+    with open(pathsafe.join(paths.BACKUPS, bid, "manifest.json"), encoding="utf-8") as f:
         return json.load(f)
 
 

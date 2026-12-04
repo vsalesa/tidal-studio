@@ -15,6 +15,7 @@ import io
 import json
 import os
 
+import filetype
 import pathsafe
 import re
 import shutil
@@ -252,7 +253,7 @@ def store(folder, fname, data):
             data = wav_to16(data)
         except (ValueError, KeyError, struct.error):
             pass
-    path = os.path.join(folder, fname)
+    path = pathsafe.join(folder, fname)
     with open(path, "wb") as f:
         f.write(data)
     if ext in (".mp3",):
@@ -502,7 +503,7 @@ class InstLib:
         if ext in (".sf2", ".sf3"):
             if ext == ".sf3":
                 raise SampleError("Los .sf3 van comprimidos: guárdalo como .sf2 (por ejemplo con Polyphone) y vuelve a probar")
-            path = os.path.join(self.import_dir(), safe_name(base) + ".sf2")
+            path = pathsafe.join(self.import_dir(), safe_name(base) + ".sf2")
             with open(path, "wb") as f:
                 f.write(data)
             presets = SF2(path).presets()
@@ -533,6 +534,10 @@ class InstLib:
             z = zipfile.ZipFile(io.BytesIO(data))
         except zipfile.BadZipFile:
             raise SampleError("Ese .zip está roto")
+        try:
+            filetype.check_zip_names([n for n in z.namelist() if "__MACOSX" not in n])
+        except filetype.FileTypeError as e:
+            raise SampleError(str(e))
         names = [n for n in z.namelist() if not n.endswith("/") and "__MACOSX" not in n]
         sfz = [n for n in names if n.lower().endswith(".sfz")]
         iid = safe_name(name or base)

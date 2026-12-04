@@ -25,6 +25,7 @@ import array
 import math
 import os
 
+import filetype
 import pathsafe
 import re
 import shutil
@@ -661,6 +662,10 @@ def import_file(lib, filename, data, name=None, folder=None):
     base = os.path.basename((filename or "").replace("\\", "/"))
     if not base.lower().endswith(AUDIO_EXT):
         return {"file": base, "status": "skip"}
+    try:
+        filetype.check_audio(base, data)
+    except filetype.FileTypeError as e:
+        return {"file": base, "status": "skip", "error": str(e)}
     nm = safe_name(name) if name else loop_name(base)
     nm = nm or "loop"
     d = pathsafe.join(lib.dir, nm)

@@ -15,6 +15,7 @@ Solo biblioteca estándar.
 import json
 import os
 
+import filetype
 import pathsafe
 import re
 import shutil
@@ -132,6 +133,10 @@ class Library:
         base, ext = os.path.splitext(os.path.basename(filename or "sample.wav"))
         if ext.lower() not in AUDIO_EXT:
             raise SampleError("Formato no soportado: usa WAV, AIFF, FLAC u OGG")
+        try:
+            filetype.check_audio(filename, data)
+        except filetype.FileTypeError as e:
+            raise SampleError(str(e))
         if len(data) > max_bytes:
             raise SampleError(f"El archivo es demasiado grande (máx. {max_bytes // (1024 * 1024)} MB)")
         fname = (re.sub(r"[^A-Za-z0-9_.-]+", "-", base).strip("-") or "sample")[:60] + ext.lower()

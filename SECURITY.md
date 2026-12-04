@@ -23,3 +23,8 @@ The app shows the latest result in **Settings → Security**.
 Fixed: Host-header check (DNS rebinding), `config.json` permissions, MusicXML entity bomb, SHA-1 flagged as security hash (now `usedforsecurity=False`), model code reaching GHCi unfiltered.
 Accepted, documented in `.bandit`: subprocess use for ghci/sclang/ffmpeg (no shell, no user text), fixed-scheme `urlopen`, SQL f-strings with constant table names, `--allow-remote` (opt-in, prints a warning), `insecure_ssl` (opt-in, warns).
 Known limit: the guard is a deny-list; a determined attacker can try to bypass it, so GHCi should not run with more privileges than your user.
+
+## Files and paths (0.34.6–0.34.7)
+- **Paths:** `server/pathsafe.py` resolves every path built from a name (library, loops, photos, instruments, skills, songs, backups) and refuses anything outside its data folder, symlinks included.
+- **Imported files:** `server/filetype.py` checks the extension and the real header (WAV/AIFF/FLAC/OGG/MP3 channels, sample rate, bits; PNG/JPEG; MIDI; zip entry names) and rejects executables and escaping paths inside zips. It is a barrier against corrupt or disguised files, not a guarantee; size limits and path confinement still apply.
+- **By design, not confined:** opening and saving songs (`files.py`: the user picks any folder; only `.tidal/.hs/.txt`) and plugin download (`plugins.py`). Their CodeQL alerts are listed with the reason in `.github/security/dismissals.json`, which the Security workflow applies automatically.
