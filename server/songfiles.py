@@ -19,7 +19,31 @@ import score as scoremod
 
 MAX_SONGS = 2000
 _root = None          # carpeta elegida por ti (0.34.7); None = <datos>/songs
-FORBIDDEN = ("/", "/etc", "/usr", "/bin", "/sbin", "/var", "/System", "/Library", "/proc", "/sys", "/dev", "/boot")
+
+
+def _bases():
+    """Dónde se puede poner la carpeta de canciones: tu carpeta personal, la de datos, discos externos y temporales."""
+    import tempfile
+    b = [os.path.realpath(os.path.expanduser("~")), os.path.realpath(paths.USER), os.path.realpath(tempfile.gettempdir()),
+         "/Volumes", "/media", "/mnt", "/run/media"]
+    if os.name == "nt":
+        b += [d + ":\\" for d in "CDEFGHIJKLMNOPQRSTUVWXYZ"]
+    return b
+
+
+def confine(value):
+    """Ruta absoluta de la carpeta elegida, comprobada contra _bases(). ValueError si cae fuera o es una base entera de sistema."""
+    d = os.path.realpath(os.path.abspath(os.path.expanduser(str(value))))
+    for base in _bases():
+        rb = os.path.realpath(base)
+        if d != rb and d.startswith(rb.rstrip(os.sep) + os.sep):
+            return pathsafe.join(rb, os.path.relpath(d, rb))
+    raise ValueError("Elige una carpeta dentro de tu carpeta personal o de un disco externo|Pick a folder inside your home folder or an external drive")
+
+
+def _p(*parts):
+    """Ruta dentro de la carpeta de canciones, sin salir de ella."""
+    return pathsafe.join(root(), *parts)
 
 
 def root():
@@ -31,21 +55,24 @@ def configure(cfg):
     """Lee «songs.dir» de la configuración (vacío = la de siempre)."""
     global _root
     d = str(((cfg or {}).get("songs") or {}).get("dir") or "").strip()
-    _root = os.path.abspath(os.path.expanduser(d)) if d else None
+    try:
+        _root = confine(d) if d else None
+    except ValueError:
+        _root = None
 
 
 def check_dir(value):
     """Valida la carpeta que eliges: absoluta, no de sistema, y que se pueda escribir. Devuelve la ruta limpia."""
-    d = os.path.abspath(os.path.expanduser(str(value or "").strip()))
     if not str(value or "").strip():
         return ""
-    if "\0" in d or any(d == f or d.rstrip(os.sep) == f for f in FORBIDDEN):
+    if "\0" in str(value):
         raise ValueError("Carpeta no permitida|Folder not allowed")
+    d = confine(str(value).strip())
     if os.path.exists(d) and not os.path.isdir(d):
         raise ValueError("Esa ruta es un archivo, no una carpeta|That path is a file, not a folder")
     try:
         os.makedirs(d, exist_ok=True)
-        probe = os.path.join(d, ".tidal-studio-write-test")
+        probe = pathsafe.join(d, ".tidal-studio-write-test")
         with open(probe, "w") as f:
             f.write("ok")
         os.remove(probe)
@@ -58,7 +85,7 @@ def status():
     r = root()
     n = 0
     try:
-        n = sum(1 for d in os.listdir(r) if os.path.isfile(os.path.join(r, d, "song.json")))
+        n = sum(1 for d in os.listdir(r) if os.path.isfile(_p(d, "song.json")))
     except OSError:
         pass
     writable = os.path.isdir(r) and os.access(r, os.W_OK)
@@ -76,10 +103,10 @@ def relocate(new_dir, move=True):
     if move and os.path.realpath(old) != os.path.realpath(target) and os.path.isdir(old):
         os.makedirs(target, exist_ok=True)
         for name in sorted(os.listdir(old)):
-            src = os.path.join(old, name)
-            if not os.path.isfile(os.path.join(src, "song.json")):
+            src = pathsafe.join(old, name)
+            if not os.path.isfile(pathsafe.join(src, "song.json")):
                 continue
-            dst = os.path.join(target, name)
+            dst = pathsafe.join(target, name)
             if os.path.exists(dst):
                 skipped.append(name)
                 continue
@@ -108,7 +135,7 @@ def _index():
     out = {}
     if os.path.isdir(root()):
         for d in os.listdir(root()):
-            meta = _read_json(os.path.join(root(), d, "song.json"))
+            meta = _read_json(_p(d, "song.json"))
             if isinstance(meta, dict) and meta.get("projectId"):
                 out[str(meta["projectId"])] = d
     return out
@@ -120,7 +147,7 @@ def _folder_for(pid, name):
         return idx[pid]
     base = slug(name)
     d, n = base, 1
-    while os.path.exists(os.path.join(root(), d)):
+    while os.path.exists(_p(d)):
         n += 1
         d = f"{base}-{n}"
     return d
@@ -142,11 +169,11 @@ def write(song):
     if old and not (old == want or old.startswith(want + "-")) and project["name"]:
         new = _folder_for("", want)
         try:
-            os.rename(pathsafe.join(root(), old), pathsafe.join(root(), new))
+            os.rename(_p(old), _p(new))
             folder = new
         except OSError:
             pass
-    d = pathsafe.join(root(), folder)
+    d = _p(folder)
     os.makedirs(d, exist_ok=True)
     for fname, text in files.items():
         tmp = os.path.join(d, fname + ".tmp")
@@ -165,14 +192,14 @@ def forget(pid):
     """Borras un proyecto en «Mis proyectos»: se borran sus archivos (las copias de seguridad lo conservan)."""
     folder = _index().get(str(pid or ""))
     if folder:
-        shutil.rmtree(pathsafe.join(root(), folder), ignore_errors=True)
+        shutil.rmtree(_p(folder), ignore_errors=True)
     return folder
 
 
 def list_local():
     out = []
     for pid, folder in list(_index().items())[:MAX_SONGS]:
-        d = os.path.join(root(), folder)
+        d = _p(folder)
         meta = _read_json(os.path.join(d, "song.json")) or {}
         try:
             mtime = os.path.getmtime(os.path.join(d, "song.json"))
@@ -189,7 +216,7 @@ def load(folder):
     """Lo mismo que devuelve github.load_song, pero desde tu disco."""
     if not re.match(r"^[a-z0-9][a-z0-9-]{0,70}$", str(folder or "")):
         raise ValueError("canción desconocida")
-    d = pathsafe.join(root(), folder)
+    d = _p(folder)
     data = _read_json(os.path.join(d, "song.json"))
     if not isinstance(data, dict):
         raise ValueError("canción desconocida")
@@ -214,7 +241,7 @@ def rename(pid, new_name):
     if old == want:
         return old
     new = _folder_for("", want)
-    src, dst = pathsafe.join(root(), old), pathsafe.join(root(), new)
+    src, dst = _p(old), _p(new)
     os.rename(src, dst)
     meta = _read_json(os.path.join(dst, "song.json")) or {}
     meta["name"] = str(new_name)[:200]

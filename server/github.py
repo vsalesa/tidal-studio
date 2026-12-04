@@ -259,7 +259,8 @@ def relocate_song(cfg, src, new_slug, project=None):
     s = {"token": d["token"], "api_url": d["api_url"], "repo": normalize_repo(src.get("repo")) or d["repo"],
          "branch": (src.get("branch") or d["branch"]).strip(), "folder": (src.get("folder") or d["folder"]).strip().strip("/")}
     old_slug = slugify(src.get("slug"))
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", s["repo"]):
+    owner_name = s["repo"].split("/")
+    if len(owner_name) != 2 or not all(re.fullmatch(r"[\w.-]+", x) for x in owner_name):
         raise GitHubError("Repositorio de origen no válido|Invalid source repository", 400)
     old_base, new_base = f"{s['folder']}/{old_slug}", f"{d['folder']}/{new_slug}"
     same_place = (s["repo"].lower(), s["branch"]) == (d["repo"].lower(), d["branch"])
