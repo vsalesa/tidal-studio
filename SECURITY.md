@@ -3,6 +3,8 @@
 ## Report a vulnerability
 Open a private report: **Security → Report a vulnerability** on this repository (GitHub private vulnerability reporting). Please do not open a public issue for security problems.
 
+Report here: <https://github.com/vsalesa/tidal-studio/security/advisories/new>. Expect a first answer within a few days; fixes ship in the next release and are listed in the [release notes](https://github.com/vsalesa/tidal-studio/releases).
+
 ## What runs on every pull request, on main and every Monday (`.github/workflows/security.yml`)
 | Layer | Tool | What it looks for |
 |---|---|---|
