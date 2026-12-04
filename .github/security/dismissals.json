@@ -468,5 +468,15 @@
     "alert": 22,
     "reason": "won't fix",
     "comment": "Arguments of the native file dialog (zenity/kdialog/PowerShell): no shell, values are quoted or passed as argv, start path is validated."
+  },
+  {
+    "alert": 219,
+    "reason": "won't fix",
+    "comment": "install.sh runs the official ghcup bootstrap over HTTPS (TLS 1.2+). The script changes with every ghcup release, so a hash pin would break installs; the offline installers do not use it."
+  },
+  {
+    "alert": 223,
+    "reason": "won't fix",
+    "comment": "Fallback only: Inno Setup is preinstalled on the Windows runner; choco has no way to pin a package by hash."
   }
 ]
