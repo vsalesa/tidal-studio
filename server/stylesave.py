@@ -73,7 +73,7 @@ def _plain_name(name):
     """Quita el « (editada a mano)» final del nombre de una pista (sin regex con retroceso)."""
     name = str(name or "")[:200]
     i = max(name.rfind("(editada a mano"), name.rfind("(edited by hand"))
-    if i >= 0 and re.fullmatch(r"\((?:editada a mano|edited by hand)[^)]*\)", name[i:]):
+    if i >= 0 and name.endswith(")") and ")" not in name[i:-1]:
         name = name[:i].rstrip()
     return name
 
