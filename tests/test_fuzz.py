@@ -10,7 +10,7 @@ try:
 except ImportError:  # optional dev dependency (installed in CI)
     raise unittest.SkipTest("hypothesis not installed")
 
-import assistant, audio_worker, score, songimport  # noqa: E402
+import assistant, score, songimport  # noqa: E402
 
 FAST = settings(max_examples=150, deadline=None)
 
@@ -69,6 +69,10 @@ class FuzzImporters(unittest.TestCase):
                     unique_by=lambda n: (n[0], n[2])))
     def test_midi_roundtrip_never_drops_notes(self, notes):
         """A song written to MIDI and read back keeps every note: imports are never truncated."""
+        try:
+            import audio_worker  # needs numpy
+        except ImportError:
+            self.skipTest("numpy not installed")
         part = [("Piano", 0, 0, [(s / 4, s / 4 + d / 4, p, 90) for s, d, p in notes])]
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "x.mid")
