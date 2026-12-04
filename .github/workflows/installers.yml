@@ -111,13 +111,13 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: steps.gate.outputs.skip != 'true'
 
       - name: Restore GHC + Tidal cache
         if: steps.gate.outputs.skip != 'true'
         id: cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /Users/Shared/TidalStudio/ghc
@@ -139,7 +139,7 @@ jobs:
 
       - name: Save GHC + Tidal cache
         if: always() && steps.hs.outputs.ok == 'true' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /Users/Shared/TidalStudio/ghc
@@ -168,7 +168,7 @@ jobs:
           if pgrep -fl "/Users/Shared/TidalStudio/|scsynth|sclang|ghc-9"; then echo "processes left running after quit"; exit 1; fi
           echo "clean shutdown"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.gate.outputs.skip != 'true'
         with:
           name: TidalStudio-macOS-${{ matrix.label }}
@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build dependencies
         run: |
@@ -193,7 +193,7 @@ jobs:
 
       - name: Restore GHC + Tidal cache
         id: cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /opt/tidal-studio/ghc
@@ -215,7 +215,7 @@ jobs:
 
       - name: Save GHC + Tidal cache
         if: always() && steps.hs.outputs.ok == 'true' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /opt/tidal-studio/ghc
@@ -234,7 +234,7 @@ jobs:
           sleep 3
           if pgrep -fl "/opt/tidal-studio/|scsynth|sclang|ghc-9"; then echo "processes left running"; exit 1; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: TidalStudio-Linux
           path: dist/*.deb
@@ -251,11 +251,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Restore GHC + Tidal cache
         id: cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             C:/TidalStudio/ghc
@@ -277,7 +277,7 @@ jobs:
 
       - name: Save GHC + Tidal cache
         if: always() && steps.hs.outputs.ok == 'true' && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             C:/TidalStudio/ghc
@@ -296,7 +296,7 @@ jobs:
           sleep 3
           if tasklist | grep -iE "sclang|scsynth|ghc"; then echo "processes left running"; exit 1; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: TidalStudio-Windows
           path: dist/*Setup.exe
@@ -315,16 +315,16 @@ jobs:
        (needs.macos.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success'))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Download the installers built in this run
         if: needs.reuse.outputs.run_id == ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
       - name: Download the installers of the reused branch build
         if: needs.reuse.outputs.run_id != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           pattern: TidalStudio-*
