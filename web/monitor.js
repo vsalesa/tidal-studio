@@ -3,6 +3,7 @@
 // Debajo, los límites del enrutador (tokens, tiempo, opciones, capas activas) para ajustarlos sin tocar config.json.
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
+import { SAFE_STATS } from "./safe.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -21,6 +22,7 @@ const LAYER_TIP = {
   local_model: () => L("El modelo que corre en TU equipo: entiende órdenes sencillas. No cuesta dinero: sus tokens son gratis y suman al ahorro total.", "The model running on YOUR computer: it understands simple commands. It costs no money: its tokens are free and add to the total savings."),
   llm: () => L("El modelo de IA: solo para lo creativo o ambiguo.", "The AI model: only for creative or ambiguous work."),
   schema: () => L("Formato: comprueba que el JSON de Maestro es válido (opciones, cambios…); si no, lo repara o se lo pide corregido a la IA (máx. 2 veces). Nunca verás JSON crudo.", "Format: checks Maestro's JSON is valid (options, changes…); if not, repairs it or asks the AI to fix it (max 2 times). You never see raw JSON."),
+  reality: () => L("Realidad: comprueba que lo que dice Maestro existe (parámetros de Tidal/SuperDirt, rangos, enlaces solo de búsquedas reales, código bien cerrado). Lo dudoso se pide de nuevo o se corrige.", "Reality: checks what Maestro says actually exists (Tidal/SuperDirt params, ranges, links only from real searches, well-closed code). Doubtful bits are re-asked or fixed."),
   validate: () => L("Candados y límites: quita lo que toca algo bloqueado antes de que llegue a tu canción.", "Locks and limits: drops whatever touches something locked before it reaches your song."),
 };
 
@@ -87,6 +89,21 @@ function diagramSVG(req) {
 
 const fmtK = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n || 0));
 
+// Las 3 etapas del validador de Maestro (0.35): forma → realidad → formato seguro
+function stagesHTML(req) {
+  const lay = (req && req.layers) || {};
+  const st = (l) => (lay[l] && lay[l].status) || "idle";
+  const cls = (x) => (x === "error" ? "mn-err" : x === "blocked" ? "mn-skip" : x === "pass" || x === "hit" ? "mn-hit" : "mn-off");
+  const sc = lay.schema || {}, re = lay.reality || {};
+  const n = (v) => v || 0;
+  const chip = (title, tip, status, lines) => `<div class="mn-stage ${cls(status)}" title="${esc(tip)}"><b>${esc(title)}</b><span>${lines.map(esc).join(" · ")}</span></div>`;
+  return `<div class="mn-stages"><h4>${L("Validador de Maestro", "Maestro validator")}</h4><div class="mn-stage-row">
+    ${chip("1 · " + L("Forma", "Shape"), LAYER_TIP.schema(), st("schema"), [`${n(sc.retries)} ${L("reintentos", "retries")}`, sc.repaired ? L("reparado", "repaired") : L("JSON válido", "valid JSON")])}
+    ${chip("2 · " + L("Realidad", "Reality"), LAYER_TIP.reality(), st("reality"), [`${n(re.params_removed)} ${L("parámetros inventados", "invented params")}`, `${n(re.clamped)} ${L("rangos ajustados", "ranges clamped")}`, `${n(re.urls_removed)} ${L("enlaces quitados", "links removed")}`, `${n(re.bad_code)} ${L("códigos rotos", "broken code")}`])}
+    ${chip("3 · " + L("Formato seguro", "Safe formatting"), L("Markdown de la IA → HTML con lista blanca; todo lo demás se quita antes de pintarlo (en esta sesión del navegador).", "AI Markdown → HTML with an allowlist; everything else is stripped before rendering (this browser session)."), SAFE_STATS.rendered ? "pass" : "idle", [`${SAFE_STATS.rendered} ${L("textos saneados", "texts sanitized")}`, `${SAFE_STATS.tags} ${L("etiquetas", "tags")}`, `${SAFE_STATS.attrs} ${L("atributos", "attributes")}`, `${SAFE_STATS.links} ${L("enlaces bloqueados", "links blocked")}`])}
+  </div></div>`;
+}
+
 function paint() {
   const reqs = (data.requests || []).slice().reverse();
   const req = reqs.find((r) => r.id === sel);
@@ -111,6 +128,7 @@ function paint() {
       ${data.index ? `<span><b>${data.index.songs}</b> ${L("canciones en el índice", "songs in the index")}${data.index.fts ? " (FTS5)" : ""}</span>` : ""}
     </div>
     ${answeredBarHTML(reqs)}
+    ${stagesHTML(req)}
     ${savingsHTML(sm.savings, hist && hist.savings)}
     <div class="mn-main">
       <div class="mn-list">

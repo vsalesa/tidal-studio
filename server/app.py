@@ -38,6 +38,7 @@ import skills as skillset  # noqa: E402
 import knowledge_store as kstore  # noqa: E402
 import plugins as pluginset  # noqa: E402
 from assistant import _extract_json, check_reply, repair_prompt  # noqa: E402
+import reality  # noqa: E402
 import net  # noqa: E402
 import llm as llmmod  # noqa: E402
 import llmdiag  # noqa: E402
@@ -1156,6 +1157,31 @@ class Handler(SimpleHTTPRequestHandler):
                         cur["asked"] = cur.get("asked", []) + [sec]
             tr.add("step", tr.L("Respuesta recibida: aplico los cambios", "Answer received: applying the changes"))
             reply = parse_reply(raw)
+            # Etapa 2 (realidad): parámetros inventados / código roto → se repite una vez con la IA; rangos y enlaces se arreglan solos
+            req.begin("reality")
+            r_issues, r_tries = ([] if reply.get("raw") else reality.find_issues(reply)), 0
+            if r_issues and not tr.cancel.is_set():
+                r_tries = 1
+                tr.add("step", tr.L(f"Datos dudosos ({'; '.join(r_issues[:2])}): se lo pido corregido a la IA",
+                                    f"Doubtful data ({'; '.join(r_issues[:2])}): asking the AI to fix it"))
+                try:
+                    raw2 = chat_completion(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
+                                                                    {"role": "user", "content": reality.retry_prompt(r_issues)}],
+                                           max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
+                    u = llmmod.take_usage()
+                    req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                    if not check_reply(raw2)[0]:
+                        raw, reply = raw2, parse_reply(raw2)
+                except (LLMTimeout, LLMCancelled):
+                    pass
+            urls_ok = [u for mm in msgs if isinstance(mm, dict) and mm.get("role") == "user"
+                       for u in re.findall(r"https?://[^\s)\]>\"']+", str(mm.get("content") or ""))]
+            rc = reality.fix_reply(reply, urls_ok) if not reply.get("raw") else {}
+            fixed = sum(rc.get(k, 0) for k in ("clamped", "params_removed", "urls_removed", "bad_code"))
+            req.end("reality", "blocked" if fixed or r_tries else "pass", retries=r_tries or None, checked=rc.get("checked"),
+                    clamped=rc.get("clamped") or None, params_removed=rc.get("params_removed") or None,
+                    urls_removed=rc.get("urls_removed") or None, bad_code=rc.get("bad_code") or None,
+                    note=(f"{fixed} arreglo(s)" if fixed else "") + (f", {r_tries} reintento" if r_tries else "") or "datos reales")
             _score_reply(reply, sess)
             req.begin("validate")
             blocked = router.validate(reply, sess, rcfg["max_candidates"])

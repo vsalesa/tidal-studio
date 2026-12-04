@@ -28,6 +28,7 @@ const curCourse = () => (state.course ? courseFor(state.course.id, state.course.
 // El primer sonido de una pista: s "x" / # s "x" (sin el «:n»)
 const soundOf = (code) => { const m = /(?:^|[\s(#$])(?:s|sound)\s+"\[?\s*([A-Za-z][\w.]*)/.exec(code || ""); return m ? m[1] : ""; };
 import { skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
+import { md, safe } from "./safe.js";
 import { variantsHTML, variantsContext, variantsEnabled, setVariantsEnabled, LETTERS, blindStart, BLIND, recentOptions } from "./variants.js";
 import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked } from "./locks.js";
 import { initListen, recordVote, songContext } from "./listen.js";
@@ -1182,7 +1183,7 @@ function refreshVariants() {
     const mi = +box.closest(".msg").dataset.mi;
     const m = state.chat[mi]; if (!m) return;
     const openCodes = [...box.querySelectorAll(".va-code")].map((d) => d.open);
-    box.outerHTML = variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k]));
+    box.outerHTML = safe(variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k])));
     const nb = $(`#chat .msg[data-mi="${+mi}"] .variants`);
     if (nb) nb.querySelectorAll(".va-code").forEach((d, i) => { if (openCodes[i]) d.open = true; });
   });
@@ -1397,7 +1398,7 @@ let fxPlaying = null, fxAudio = null;
 function fxStop() { if (fxAudio) { fxAudio.pause(); fxAudio = null; } fxPlaying = null; }
 function refreshFetch(mi) {
   const box = $(`#chat .msg[data-mi="${+mi}"] .fetch`); const m = state.chat[mi];
-  if (box && m) box.outerHTML = fetchHTML(m, mi, fxPlaying);
+  if (box && m) box.outerHTML = safe(fetchHTML(m, mi, fxPlaying));
 }
 async function fetchChoice(m, mi, d, k, replace) {
   d.busy = true; refreshFetch(mi);
@@ -1755,7 +1756,7 @@ function renderChat() {
     const el = document.createElement("div");
     el.className = "msg " + m.role;
     el.dataset.mi = mi;
-    el.textContent = m.content;
+    if (m.role === "assistant") el.innerHTML = md(m.content); else el.textContent = m.content;   // la IA puede usar Markdown: se convierte a HTML con lista blanca (safe.js)
     if (m.planTag) el.insertAdjacentHTML("afterbegin", `<div class="pl-tag">${icon("steps", 12)} ${esc(m.planTag)}</div>`);
     if (m.plan) el.insertAdjacentHTML("beforeend", planHTML(m, mi, planRun && planRun.mi === mi));
     // Cómo ha usado Maestro las skills para decidir (justo debajo del texto, para que se vea)
@@ -1765,16 +1766,16 @@ function renderChat() {
         `<li><code>${esc(p.fragmento)}</code><span>${esc(p.explicacion)}</span></li>`).join("")}</ul>`);
     }
     if (m.diff && m.diff.length) el.insertAdjacentHTML("beforeend", diffHTML(m.diff));
-    if (m.descargas && m.descargas.length) el.insertAdjacentHTML("beforeend", fetchHTML(m, mi, fxPlaying));
+    if (m.descargas && m.descargas.length) el.insertAdjacentHTML("beforeend", safe(fetchHTML(m, mi, fxPlaying)));
     if (m.instrumentos && m.instrumentos.length) el.insertAdjacentHTML("beforeend", `<div class="inst-fetch">${m.instrumentos.map((x) => x.estado === "descargado"
       ? `<span class="ok">${icon("check", 13)} ${L("Instrumento descargado", "Instrument downloaded")}: <b>${esc(L(x.es, x.en))}</b> <code>${esc(x.id)}</code></span>`
       : `<button data-instlib="${esc(x.id)}">${icon("download", 13)} ${x.estado === "error" ? L("Reintentar", "Retry") : L("Descargar", "Download")} ${esc(L(x.es, x.en))}${x.mb ? ` · ${x.mb} MB` : ""}</button>`).join("")}</div>`);
-    if (m.variantes && m.variantes.length) el.insertAdjacentHTML("beforeend", variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k])));
+    if (m.variantes && m.variantes.length) el.insertAdjacentHTML("beforeend", safe(variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k]))));
     if (m.reto) el.insertAdjacentHTML("beforeend", `<div class="reto"><b>${L("Reto.", "Challenge.")}</b> ${esc(m.reto.replace(/^Reto:\s*/i, ""))}</div>`);
     if (m.changes) el.insertAdjacentHTML("beforeend", `<div class="changes">${esc(m.changes)}</div>`);
     if (m.links && m.links.length) el.insertAdjacentHTML("beforeend", `<div class="links">${m.links.map((a) =>
       `<a href="${esc(a.href)}" target="_blank" rel="noopener">${icon("link", 14)} ${esc(a.label)}</a>`).join("")}</div>`);
-    if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", controlsHTML(m.controles, state, mi));
+    if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", safe(controlsHTML(m.controles, state, mi)));
     if (m.skills) el.insertAdjacentHTML("beforeend", skillsLineHTML(m.skills));
     if (m.trace && m.trace.events && m.trace.events.length) el.insertAdjacentHTML("beforeend", traceHTML(m.trace));
     box.appendChild(el);
@@ -2611,7 +2612,7 @@ function refreshCards(except) {
   document.querySelectorAll("#chat .ctl-panel").forEach((panel) => {
     const mi = +panel.dataset.m;
     if (mi === except || panel.contains(document.activeElement) || !state.chat[mi] || !state.chat[mi].controles) return;
-    panel.outerHTML = controlsHTML(state.chat[mi].controles, state, mi);
+    panel.outerHTML = safe(controlsHTML(state.chat[mi].controles, state, mi));
   });
 }
 function ctlApply(mi, mutate) {
@@ -2629,7 +2630,7 @@ function ctlApply(mi, mutate) {
 }
 function refreshPanel(mi) {
   const old = document.querySelector(`.ctl-panel[data-m="${+mi}"]`);
-  if (old) old.outerHTML = controlsHTML(state.chat[mi].controles, state, mi);
+  if (old) old.outerHTML = safe(controlsHTML(state.chat[mi].controles, state, mi));
 }
 function wireControls() {
   const box = $("#chat");
@@ -2873,7 +2874,7 @@ async function renderSamples() {
   if (sm.tab === "packs") {
     if (!sm.pack) {
       html += `<p class="wz-help">${L("Packs de la comunidad de Tidal y Strudel publicados en GitHub. Explora uno, escucha cada sonido y pulsa <b>Instalar</b>: se descarga a tu biblioteca y ya lo puedes usar con <code>s \"nombre\"</code>.", "Community packs from Tidal and Strudel published on GitHub. Explore one, listen to each sound and press <b>Install</b>: it downloads to your library and you can use it with <code>s \"name\"</code>.")}</p>
-        <div class="sm-packs">${PACKS.map((p) => `<div class="sm-pack"><b>${esc(p.name)}</b>${p.lic ? ` <span class="lic">${p.lic}</span>` : ""}<p>${esc(L(p.es, p.en))}</p>
+        <div class="sm-packs">${PACKS.map((p) => `<div class="sm-pack"><b>${esc(p.name)}</b>${p.lic ? ` <span class="lic">${esc(p.lic)}</span>` : ""}<p>${esc(L(p.es, p.en))}</p>
           <div class="row"><button class="primary" data-a="pack-open" data-id="${p.id}">${icon("search", 13)} ${L("Explorar", "Explore")}</button><a href="${p.repo}" target="_blank" rel="noopener">${L("repositorio y licencia", "repository and license")}</a></div></div>`).join("")}</div>
         <form id="sm-pack-url" class="sm-search" style="grid-template-columns:1fr auto;margin-top:12px">
           <input name="url" placeholder="${L("Otro pack: github:usuario/repo o URL de un strudel.json", "Another pack: github:user/repo or a strudel.json URL")}" required>
@@ -2881,7 +2882,8 @@ async function renderSamples() {
         <p class="hint">${L("Más opciones: <b>tidal-drum-machines</b> completo con <code>git clone https://github.com/geikha/tidal-drum-machines samples/packs/tidal-drum-machines</code> (se carga solo al arrancar), o descargas manuales como 99Sounds en «Mis samples».", "More options: the full <b>tidal-drum-machines</b> with <code>git clone https://github.com/geikha/tidal-drum-machines samples/packs/tidal-drum-machines</code> (loaded automatically on start), or manual downloads like 99Sounds in «My samples».")}</p>`;
     } else {
       const P = sm.pack;
-      html += `<div class="row"><button data-a="pack-back">${icon("back", 13)} ${L("Todos los packs", "All packs")}</button><b>${esc(P.name)}</b>${P.lic ? `<span class="lic">${P.lic}</span>` : ""}<a href="${esc(P.repo || P.url)}" target="_blank" rel="noopener">${L("licencia", "license")}</a></div>`;
+      html += `<div class="row"><button data-a="pack-back">${icon("back", 13)} ${L("Todos los packs", "All packs")}</button><b>${esc(P.name)}</b>${P.lic ? `<span class="lic">${esc(P.lic)}</span>
+` : ""}<a href="${esc(P.repo || P.url)}" target="_blank" rel="noopener">${L("licencia", "license")}</a></div>`;
       if (!sm.packIdx) html += `<p class="hint">${L("Cargando el índice del pack…", "Loading the pack index…")}</p>`;
       else if (sm.packIdx.error) html += `<p class="hint">Error: ${esc(sm.packIdx.error)}</p>`;
       else {
@@ -2903,7 +2905,7 @@ async function renderSamples() {
     }
   }
   if (sm.tab === "loops") html += `<div id="lp-root"></div>`;
-  body.innerHTML = html;
+  body.innerHTML = safe(html);
   if (sm.tab === "loops") mountLoops($("#lp-root"));
   if (sm.wave && sm.tab === "mine") paintWave();
 }
