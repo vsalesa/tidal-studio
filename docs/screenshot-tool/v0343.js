@@ -1,4 +1,4 @@
-// Capturas de 0.34.3: panel de salida de audio (botón del encabezado y Ajustes).
+// Capturas de 0.34.4: panel de salida de audio (botón del encabezado y Ajustes).
 //   OUT=../screenshots LANGS=en node v0343.js
 const { chromium, open, shot, sunday, T } = require('./lib');
 const audio = { out: 'MacBook Pro Speakers', rate: 48000, inputs: 0, devices: ['MacBook Pro Speakers', 'Digital Piano', 'AirPods Pro'], boot_devices: ['MacBook Pro Speakers'],
