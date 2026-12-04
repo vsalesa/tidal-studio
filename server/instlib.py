@@ -222,6 +222,7 @@ def to_wav(path):
     exe = converter()
     if not exe:
         return path
+    path = os.path.abspath(path)  # nunca empieza por «-»: no se confunde con una opción de afconvert/ffmpeg
     out = os.path.splitext(path)[0] + ".wav"
     cmd = ["afconvert", "-f", "WAVE", "-d", "LEI16", path, out] if exe == "afconvert" else \
         ["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-acodec", "pcm_s16le", out]

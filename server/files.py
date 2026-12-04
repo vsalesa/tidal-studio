@@ -194,7 +194,8 @@ def _as_str(s):
 
 
 def _ps_str(s):
-    return "'" + str(s).replace("'", "''") + "'"
+    # PowerShell trata como comilla simple también \u2018 \u2019 \u201a \u201b: hay que duplicarlas todas
+    return "'" + "".join(c * 2 if c in "'\u2018\u2019\u201a\u201b" else c for c in str(s)) + "'"
 
 
 def dialog(mode, name="", start="", title=""):
@@ -204,7 +205,7 @@ def dialog(mode, name="", start="", title=""):
         return {"unavailable": True}
     save = mode == "save"
     folder = mode == "folder"
-    start = os.path.expanduser(start or "")
+    start = os.path.abspath(os.path.expanduser(start)) if start else ""
     if start and not os.path.isdir(start):
         start = os.path.dirname(start)
     if not start or not os.path.isdir(start):
