@@ -83,6 +83,8 @@ async function render() {
 }
 
 const val = (id) => dlg.querySelector(id).value.trim();
+// El nombre acaba en plantillas HTML de toda la app: se quitan los caracteres de marcado desde el origen
+const cleanName = (v) => String(v).replace(/[<>&"'`]/g, "").trim().slice(0, 120);
 async function run(msg, fn) {
   busy = msg; await render();
   try { note = { text: await fn() }; } catch (e) { note = { err: true, text: two(e.message) }; }
@@ -94,7 +96,7 @@ async function onClick(e) {
   if (!b || busy) return;
   const st = ctx.getState(), a = b.dataset.a;
   if (a === "rename") {
-    const name = val("#loc-name");
+    const name = cleanName(val("#loc-name"));
     if (!name) { note = { err: true, text: L("Escribe un nombre.", "Type a name.") }; return render(); }
     return run(L("Renombrando…", "Renaming…"), async () => {
       const gh = st.github && st.github.slug ? st.github : null;
