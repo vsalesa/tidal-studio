@@ -25,6 +25,7 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
+      - run: pip install hypothesis==6.170.28   # property-based (fuzz) tests in tests/test_fuzz.py
       - name: Python tests
         run: python3 -m unittest discover tests
       - name: JS tests
