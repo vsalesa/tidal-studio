@@ -731,7 +731,7 @@ def from_musicxml(text):
             break
         text = text[:i] + text[j + 1:]
     try:
-        root = _strip_ns(ET.fromstring(text))
+        root = _strip_ns(ET.fromstring(text))  # entidades/DOCTYPE ya rechazados arriba
     except ET.ParseError as e:
         raise ValueError(f"XML no válido|Invalid XML: {e}")
     if root.tag != "score-partwise":
