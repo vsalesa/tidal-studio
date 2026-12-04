@@ -40,7 +40,6 @@ MAX_FILE = 400_000
 MAX_FILES = 2000
 MAX_TOTAL = 40_000_000
 
-REPO_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/(?:tree|blob)/([^/]+)(?:/(.*?))?)?/?(?:[?#].*)?$")
 SHORT_RE = re.compile(r"^([\w.-]+)/([\w.-]+)$")
 
 
@@ -70,10 +69,14 @@ def _load_json(path):
 def parse_url(url):
     """github.com/usuario/repo[/tree/rama/carpeta] o usuario/repo -> (owner, repo, ref, path)."""
     url = (url or "").strip()[:300]
-    m = REPO_RE.match(url)
-    if m:
-        owner, repo, ref, path = m.groups()
-        return owner, repo, ref or "", (path or "").strip("/")
+    parsed = urllib.parse.urlparse(url if "://" in url else "https://" + url)
+    if (parsed.hostname or "").removeprefix("www.") == "github.com":  # github.com/usuario/repo[/tree|blob/rama[/carpeta]]
+        parts = [x for x in parsed.path.split("/") if x]
+        if len(parts) >= 2 and all(re.fullmatch(r"[\w.-]+", x) for x in parts[:2]):
+            repo = parts[1][:-4] if parts[1].endswith(".git") else parts[1]
+            ref = parts[3] if len(parts) >= 4 and parts[2] in ("tree", "blob") else ""
+            path = "/".join(parts[4:]) if ref else ""
+            return parts[0], repo, ref, path
     m = SHORT_RE.match(url)
     if m:
         return m.group(1), m.group(2), "", ""

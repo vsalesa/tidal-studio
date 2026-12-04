@@ -192,8 +192,8 @@ export function controlsHTML(ctrls, state, mi) {
     if (c.pista && !t) return `<div class="ctl off">${L(`La pista ${esc(c.pista)} ya no existe.`, `Track ${esc(c.pista)} no longer exists.`)}</div>`;
     const tag = t ? `<span class="ctl-trk">${esc(t.id)}</span>` : "";
     if (c.tipo === "bpm") {
-      return `<div class="ctl" data-c="${ci}"><div class="ctl-top"><b>${esc(c.etiqueta || L("Tempo", "Tempo"))}</b><code class="ctl-code">setcps (${state.bpm}/60/4)</code></div>
-        <div class="ctl-row"><input type="range" min="${c.min}" max="${c.max}" step="1" value="${state.bpm}"><output>${state.bpm} BPM</output></div>
+      return `<div class="ctl" data-c="${ci}"><div class="ctl-top"><b>${esc(c.etiqueta || L("Tempo", "Tempo"))}</b><code class="ctl-code">setcps (${Number(state.bpm) || 120}/60/4)</code></div>
+        <div class="ctl-row"><input type="range" min="${c.min}" max="${c.max}" step="1" value="${Number(state.bpm) || 120}"><output>${Number(state.bpm) || 120} BPM</output></div>
         <p class="ctl-ex">${L("Pulsaciones por minuto. Tidal piensa en ciclos por segundo: BPM/60/4 (un ciclo = un compás de 4 tiempos).", "Beats per minute. Tidal thinks in cycles per second: BPM/60/4 (one cycle = one 4-beat bar).")}</p></div>`;
     }
     if (c.tipo === "deslizador") {
