@@ -186,7 +186,7 @@ async function api(path, body, signal) {
 const cps = (bpm) => `setcps (${bpm}/60/4)`;
 
 function buildCode() {
-  const lines = [`-- Tidal Studio · ${state.bpm} BPM${state.style ? " · " + STYLES[state.style].nombre : ""}`,
+  const lines = [`-- Tidal Studio · ${Number(state.bpm) || 120} BPM${state.style ? " · " + STYLES[state.style].nombre : ""}`,
                  cps(state.bpm), ""];
   const M = state.master || {};
   if (M.vol || M.low || M.mid || M.high) lines.push(L(`-- Master: ${dbText(M.vol || 0)} · EQ graves ${M.low || 0} / medios ${M.mid || 0} / agudos ${M.high || 0} dB (ya sumado en cada pista)`, `-- Master: ${dbText(M.vol || 0)} · EQ lows ${M.low || 0} / mids ${M.mid || 0} / highs ${M.high || 0} dB (already added to each track)`), "");
@@ -508,8 +508,8 @@ function bkEditorHTML(t, part) {
 function bkOpen(el) {
   const pop = $("#bk-pop");
   if (bkSel && bkSel.key === "bpm") {
-    pop.innerHTML = `<div class="bk-pop-head"><code>setcps (${state.bpm}/60/4)</code><button class="close" data-bk="close">${icon("close", 14)}</button></div>
-      <p>${esc(blockInfo(el).text)}</p><div class="bk-ed"><label>BPM<input type="number" data-bk-in="bpm" min="40" max="220" value="${state.bpm}"></label></div>
+    pop.innerHTML = `<div class="bk-pop-head"><code>setcps (${Number(state.bpm) || 120}/60/4)</code><button class="close" data-bk="close">${icon("close", 14)}</button></div>
+      <p>${esc(blockInfo(el).text)}</p><div class="bk-ed"><label>BPM<input type="number" data-bk-in="bpm" min="40" max="220" value="${Number(state.bpm) || 120}"></label></div>
       <div class="bk-pop-foot"><button data-bk="songcard">${icon("sliders", 14)} ${L("Tarjeta de la canción en Maestro", "Song card in Maestro")}</button></div>`;
     pop.hidden = false; return bkPlace(el);
   }
@@ -705,7 +705,7 @@ function openHistory() {
   const time = (ms) => new Date(ms).toLocaleTimeString(LANG === "en" ? "en-GB" : "es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   flushPending(state); renderHistoryButtons();
   const list = histEntries().reverse();
-  $("#hist-list").innerHTML = list.map((e) => `<li class="${e.current ? "current" : ""}"><button data-i="${e.i}" ${e.current ? "disabled" : ""}>
+  $("#hist-list").innerHTML = list.map((e) => `<li class="${e.current ? "current" : ""}"><button data-i="${Number(e.i)}" ${e.current ? "disabled" : ""}>
     <span class="hist-time">${time(e.at)}</span><span class="hist-label">${esc(e.label)}</span>${e.current ? `<em>${L("ahora", "now")}</em>` : `<b>${L("Volver aquí", "Go back here")}</b>`}</button></li>`).join("");
   if (!dlg.open) dlg.showModal();
 }
@@ -813,7 +813,7 @@ function renderTracks() {
     el.innerHTML = `
       <div class="head">
         <span class="kico">${icon(CATEGORIES.find((c) => c.id === t.kind) ? t.kind : "fx", 20)}</span>
-        <span class="id">${t.id}</span>
+        <span class="id">${esc(t.id)}</span>
         <input class="tname">${scoreBadgeHTML(t)}
         <span class="actions">
           <button data-a="explain" class="explain" title="${L("¿Qué hace este código?", "What does this code do?")}">${icon("explain", 15)} ${L("Explícame", "Explain")}</button>
@@ -1183,7 +1183,7 @@ function refreshVariants() {
     const m = state.chat[mi]; if (!m) return;
     const openCodes = [...box.querySelectorAll(".va-code")].map((d) => d.open);
     box.outerHTML = variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k]));
-    const nb = $(`#chat .msg[data-mi="${mi}"] .variants`);
+    const nb = $(`#chat .msg[data-mi="${+mi}"] .variants`);
     if (nb) nb.querySelectorAll(".va-code").forEach((d, i) => { if (openCodes[i]) d.open = true; });
   });
 }
@@ -1396,7 +1396,7 @@ async function offlineFetch(q) {
 let fxPlaying = null, fxAudio = null;
 function fxStop() { if (fxAudio) { fxAudio.pause(); fxAudio = null; } fxPlaying = null; }
 function refreshFetch(mi) {
-  const box = $(`#chat .msg[data-mi="${mi}"] .fetch`); const m = state.chat[mi];
+  const box = $(`#chat .msg[data-mi="${+mi}"] .fetch`); const m = state.chat[mi];
   if (box && m) box.outerHTML = fetchHTML(m, mi, fxPlaying);
 }
 async function fetchChoice(m, mi, d, k, replace) {
@@ -2091,7 +2091,7 @@ function applyChanges(c) {
   c = g.cambios;
   if (c.bpm && Math.round(c.bpm) !== state.bpm) {
     state.bpm = Math.round(c.bpm); $("#bpm").value = state.bpm;
-    notes.push(`${state.bpm} BPM`);
+    notes.push(`${Number(state.bpm) || 120} BPM`);
     if (live()) evalCode(cps(state.bpm));
   }
   for (const id of c.eliminar || []) {
@@ -2212,7 +2212,7 @@ async function offlineGuide(text) {
     else if (low.includes("rápido") || low.includes("rapido") || low.includes("faster")) state.bpm = Math.min(220, state.bpm + 10);
     else { const n = parseInt(low.match(/\d+/)?.[0]); if (n) state.bpm = Math.max(40, Math.min(220, n)); }
     $("#bpm").value = state.bpm; evalCode(cps(state.bpm)); changed();
-    return say(L(`Ahora a ${state.bpm} BPM. ¿Mejor así?`, `Now at ${state.bpm} BPM. Better?`), [L("Más lento", "Slower"), L("Más rápido", "Faster"), L("Así está perfecto", "That's perfect")]);
+    return say(L(`Ahora a ${Number(state.bpm) || 120} BPM. ¿Mejor así?`, `Now at ${Number(state.bpm) || 120} BPM. Better?`), [L("Más lento", "Slower"), L("Más rápido", "Faster"), L("Así está perfecto", "That's perfect")]);
   }
   const target = text.match(/(?:Usar|Use) (d\d+)/);
   if (target) { state.selected = target[1]; save(); renderTracks(); return goStep(state.step); }
@@ -2509,7 +2509,7 @@ function adoptStyleTracks(st, tracks, bpm, mode, res, prefix = "") {
   save();
   say(prefix + (mode === "literal"
     ? L(`Copia literal de «${st.name}»: sus ${state.tracks.length} pistas tal cual, con sus notas. Queda anotada en el registro de Memoria.`, `Literal copy of «${st.name}»: its ${state.tracks.length} tracks as they are, with their notes. It's noted in the Memory log.`)
-    : L(`«${st.name}» transformado a ${res.key}, ${state.bpm} BPM: el groove es el de tu estilo y el bajo, los acordes y la melodía están escritos de nuevo para ${res.genre}.`, `«${st.name}» transformed to ${res.key}, ${state.bpm} BPM: the groove is your style's, and the bass, chords and melody are written again for ${res.genre}.`)),
+    : L(`«${st.name}» transformado a ${res.key}, ${Number(state.bpm) || 120} BPM: el groove es el de tu estilo y el bajo, los acordes y la melodía están escritos de nuevo para ${res.genre}.`, `«${st.name}» transformed to ${res.key}, ${Number(state.bpm) || 120} BPM: the groove is your style's, and the bass, chords and melody are written again for ${res.genre}.`)),
     [L("Explícame cómo está hecha", "Explain how it's made"), L("Dale otro aire a la melodía", "Give the melody a different feel"), MEM_OPEN()]);
 }
 
@@ -2628,7 +2628,7 @@ function ctlApply(mi, mutate) {
   ctlTimer = setTimeout(() => { if (!live()) return; if (touched === "all") playAll(); else if (touched) playTrack(touched); else evalCode(cps(state.bpm)); }, 180);
 }
 function refreshPanel(mi) {
-  const old = document.querySelector(`.ctl-panel[data-m="${mi}"]`);
+  const old = document.querySelector(`.ctl-panel[data-m="${+mi}"]`);
   if (old) old.outerHTML = controlsHTML(state.chat[mi].controles, state, mi);
 }
 function wireControls() {
@@ -2650,7 +2650,7 @@ function wireControls() {
   };
   // --- tarjeta configuradora
   const cardOf = (el) => { const card = el.closest(".ctl.card"); if (!card) return null; const mi = +card.closest(".ctl-panel").dataset.m; return { card, mi, id: card.dataset.t }; };
-  const cardRefreshCode = (k) => { const t = state.tracks.find((x) => x.id === k.id); const code = k.card.querySelector(".card-code"); if (t && code) code.textContent = cardCode(t, state); if (k.id === "song") k.card.querySelector(".ctl-code").textContent = `setcps (${state.bpm}/60/4)`; };
+  const cardRefreshCode = (k) => { const t = state.tracks.find((x) => x.id === k.id); const code = k.card.querySelector(".card-code"); if (t && code) code.textContent = cardCode(t, state); if (k.id === "song") k.card.querySelector(".ctl-code").textContent = `setcps (${Number(state.bpm) || 120}/60/4)`; };
   box.addEventListener("input", (e) => {
     const k = cardOf(e.target); if (!k || e.target.type !== "range") return;
     const x = e.target, out = x.nextElementSibling;
@@ -2661,7 +2661,7 @@ function wireControls() {
       out.textContent = x.dataset.mx === "vol" ? dbText(+x.value) : `${+x.value > 0 ? "+" : ""}${+x.value} dB`;
     } else if (x.dataset.song === "bpm") {
       ctlApply(k.mi, () => { state.bpm = +x.value; $("#bpm").value = state.bpm; return null; });
-      out.textContent = `${state.bpm} BPM`;
+      out.textContent = `${Number(state.bpm) || 120} BPM`;
     } else if (x.dataset.key) {
       const t = state.tracks.find((y) => y.id === k.id); if (!t) return;
       let v = +x.value;
@@ -2721,8 +2721,8 @@ function wireControls() {
     const c = state.chat[mi].controles[ci];
     if (c.tipo === "bpm") {
       ctlApply(mi, () => { state.bpm = +r.value; $("#bpm").value = state.bpm; return null; });
-      r.nextElementSibling.textContent = `${state.bpm} BPM`;
-      r.closest(".ctl").querySelector(".ctl-code").textContent = `setcps (${state.bpm}/60/4)`;
+      r.nextElementSibling.textContent = `${Number(state.bpm) || 120} BPM`;
+      r.closest(".ctl").querySelector(".ctl-code").textContent = `setcps (${Number(state.bpm) || 120}/60/4)`;
       return;
     }
     const t = state.tracks.find((x) => x.id === c.pista); if (!t) return;
@@ -3179,14 +3179,14 @@ function wireLoops() {
   initLoops({
     api, state, lang: LANG, toast, say: (text) => say(text, state.options),
     onLibraryChanged: () => { server.samples = null; sm.mine = null; },
-    setBpm: (bpm) => { state.bpm = Math.max(40, Math.min(220, bpm)); $("#bpm").value = state.bpm; changed(); evalCode(cps(state.bpm)); toast(L(`Canción a ${state.bpm} BPM: así el loop suena a su velocidad y en su tono original.`, `Song set to ${state.bpm} BPM: now the loop plays at its own speed and in its original key.`)); },
+    setBpm: (bpm) => { state.bpm = Math.max(40, Math.min(220, bpm)); $("#bpm").value = state.bpm; changed(); evalCode(cps(state.bpm)); toast(L(`Canción a ${Number(state.bpm) || 120} BPM: así el loop suena a su velocidad y en su tono original.`, `Song set to ${Number(state.bpm) || 120} BPM: now the loop plays at its own speed and in its original key.`)); },
     addLoopTrack: (x, code, what, p) => {
       const t = addTrack(x.name, loopKindFor(x.ref) || "percusion", code);
       if (!t) return;
       $("#samples").close();
       const pct = Math.round((p.speed - 1) * 100);
-      say(L(`Nueva pista ${t.id} con el loop «${x.ref}»${what}. Lo he escuchado: ${x.bpm ? `${Math.round(x.bpm * 10) / 10} BPM` : "tempo sin detectar"}, ${p.bars} ${p.bars === 1 ? "compás" : "compases"}${x.key ? `, ${x.key}` : ""}. «loopAt ${p.n}» hace que dure ${p.n} ${p.n === 1 ? "ciclo" : "ciclos"} de tu canción (${state.bpm} BPM)${Math.abs(pct) >= 1 ? `, así que suena un ${Math.abs(pct)}% más ${pct > 0 ? "rápido" : "lento"}` : ""}, y «# cut 1» evita que una vuelta se pise con la siguiente.`,
-        `New track ${t.id} with the loop «${x.ref}»${what}. I listened to it: ${x.bpm ? `${Math.round(x.bpm * 10) / 10} BPM` : "tempo not detected"}, ${p.bars} ${p.bars === 1 ? "bar" : "bars"}${x.key ? `, ${x.key}` : ""}. «loopAt ${p.n}» makes it last ${p.n} ${p.n === 1 ? "cycle" : "cycles"} of your song (${state.bpm} BPM)${Math.abs(pct) >= 1 ? `, so it plays ${Math.abs(pct)}% ${pct > 0 ? "faster" : "slower"}` : ""}, and «# cut 1» stops one pass from overlapping the next.`),
+      say(L(`Nueva pista ${t.id} con el loop «${x.ref}»${what}. Lo he escuchado: ${x.bpm ? `${Math.round(x.bpm * 10) / 10} BPM` : "tempo sin detectar"}, ${p.bars} ${p.bars === 1 ? "compás" : "compases"}${x.key ? `, ${x.key}` : ""}. «loopAt ${p.n}» hace que dure ${p.n} ${p.n === 1 ? "ciclo" : "ciclos"} de tu canción (${Number(state.bpm) || 120} BPM)${Math.abs(pct) >= 1 ? `, así que suena un ${Math.abs(pct)}% más ${pct > 0 ? "rápido" : "lento"}` : ""}, y «# cut 1» evita que una vuelta se pise con la siguiente.`,
+        `New track ${t.id} with the loop «${x.ref}»${what}. I listened to it: ${x.bpm ? `${Math.round(x.bpm * 10) / 10} BPM` : "tempo not detected"}, ${p.bars} ${p.bars === 1 ? "bar" : "bars"}${x.key ? `, ${x.key}` : ""}. «loopAt ${p.n}» makes it last ${p.n} ${p.n === 1 ? "cycle" : "cycles"} of your song (${Number(state.bpm) || 120} BPM)${Math.abs(pct) >= 1 ? `, so it plays ${Math.abs(pct)}% ${pct > 0 ? "faster" : "slower"}` : ""}, and «# cut 1» stops one pass from overlapping the next.`),
         state.options, { explicacion: explainLocal(t.code).partes });
     },
   });
@@ -3903,7 +3903,7 @@ function importSharedSong() {
     if (!tracks.length) return;
     openTabSlot();
     state = { ...FRESH(), name: String(d.name || L("Canción compartida", "Shared song")).slice(0, 80), bpm: Math.max(40, Math.min(220, +d.bpm || 120)), style: STYLES[d.style] ? d.style : "", tracks, step: "libre" };
-    state.chat = [{ role: "assistant", content: L(`Has abierto «${state.name}», una canción compartida (${tracks.length} pistas, ${state.bpm} BPM). Está en una pestaña nueva; tu canción anterior sigue abierta en la suya. Pulsa Tocar todo para escucharla, o pídeme que te explique cómo está hecha.`, `You opened «${state.name}», a shared song (${tracks.length} tracks, ${state.bpm} BPM). It's open in a new tab; your previous song is still open in its own tab. Press Play all to hear it, or ask me how it's made.`) }];
+    state.chat = [{ role: "assistant", content: L(`Has abierto «${state.name}», una canción compartida (${tracks.length} pistas, ${Number(state.bpm) || 120} BPM). Está en una pestaña nueva; tu canción anterior sigue abierta en la suya. Pulsa Tocar todo para escucharla, o pídeme que te explique cómo está hecha.`, `You opened «${state.name}», a shared song (${tracks.length} tracks, ${Number(state.bpm) || 120} BPM). It's open in a new tab; your previous song is still open in its own tab. Press Play all to hear it, or ask me how it's made.`) }];
     state.options = [L("Explícame cómo está hecha", "Explain how it's made"), CTL_CHIP()];
     resetHistory(state); tabOpened();
     save();
@@ -3920,7 +3920,7 @@ function openExport() {
   dlg.innerHTML = `<h2>${L("Exportar a WAV", "Export to WAV")}</h2>
     <p>${L("Elige cuántos ciclos quieres. La app empieza desde el principio, graba y para sola.", "Pick how many cycles you want. The app starts from the top, records and stops by itself.")}</p>
     <div class="exp-facts">
-      <span>${L("1 ciclo", "1 cycle")} (${L("1 compás", "1 bar")}) = <b>${per.toFixed(2)} s</b> ${L("a", "at")} ${state.bpm} BPM</span>
+      <span>${L("1 ciclo", "1 cycle")} (${L("1 compás", "1 bar")}) = <b>${per.toFixed(2)} s</b> ${L("a", "at")} ${Number(state.bpm) || 120} BPM</span>
       <span>${L("Canción entera", "One full song pass")} = <b>${full}</b> ${full === 1 ? L("ciclo", "cycle") : L("ciclos", "cycles")} = <b>${fmtTime(secsFor(full), 1)}</b>${full === 1 ? ` <small>(${L("sin arreglo: elige tú cuántos", "no arrangement: you choose how many")})</small>` : ""}</span>
     </div>
     <div class="exp-row"><label>${L("Ciclos", "Cycles")} <input id="exp-n" type="number" min="1" max="999" value="${full > 1 ? full : 4}"></label>
@@ -4270,7 +4270,7 @@ async function loadFileText(text, file, handle = null) {
   resetHistory(state);
   tabOpened();
   const n = p.tracks.length;
-  say(L(`He abierto «${file.name}»: ${n} ${n === 1 ? "pista" : "pistas"} a ${state.bpm} BPM.`, `I opened «${file.name}»: ${n} ${n === 1 ? "track" : "tracks"} at ${state.bpm} BPM.`)
+  say(L(`He abierto «${file.name}»: ${n} ${n === 1 ? "pista" : "pistas"} a ${Number(state.bpm) || 120} BPM.`, `I opened «${file.name}»: ${n} ${n === 1 ? "track" : "tracks"} at ${Number(state.bpm) || 120} BPM.`)
     + (p.extra ? L(" El código que no es una pista (definiciones, let, once…) está intacto en «Código extra», arriba de las pistas.", " Code that isn't a track (definitions, let, once…) is kept intact in «Extra code», above the tracks.") : "")
     + (p.skipped.length ? L(` He quitado ${p.skipped.join(", ")}: aquí se para con el botón Silencio.`, ` I left out ${p.skipped.join(", ")}: here you stop with the Hush button.`) : "")
     + (file.score ? L(` Con su partitura (${file.score.parts.length} ${file.score.parts.length === 1 ? "parte" : "partes"})${regen.length ? `: he regenerado ${regen.join(", ")} a partir de ella` : ""}.`,

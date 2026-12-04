@@ -88,5 +88,385 @@
     "alert": 186,
     "reason": "used in tests",
     "comment": "Developer-only screenshot script under docs/, never shipped or run by the app."
+  },
+  {
+    "alert": 163,
+    "reason": "won't fix",
+    "comment": "Path is a temp file created by the app (mkdtemp), not user-controlled."
+  },
+  {
+    "alert": 140,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 139,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 138,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 137,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 136,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 135,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 134,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 133,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 132,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 131,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 130,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 129,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 128,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 127,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 126,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 125,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 124,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 123,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 122,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 121,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 120,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 119,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 118,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 117,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 116,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 115,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 114,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 113,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 112,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 111,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 110,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 109,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 108,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 107,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 106,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 105,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 104,
+    "reason": "won't fix",
+    "comment": "Plugin files come from a GitHub tarball: '..' and non-regular members are skipped, only text files are kept, and manifest paths go through _inside(); the destination is the app's own plugin folder."
+  },
+  {
+    "alert": 65,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 64,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 63,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 62,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 61,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 60,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 59,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 58,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 57,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 56,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 55,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 54,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 53,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 52,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 51,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 50,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 49,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 48,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 47,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 46,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 45,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 44,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 43,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 42,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 41,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 40,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 39,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 38,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 37,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 36,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 35,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 34,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 33,
+    "reason": "won't fix",
+    "comment": "By design: the user chooses where to open/save songs (native dialogs, any folder). Only .tidal/.hs/.txt are accepted, paths are normalized, directories rejected, and the server only listens on 127.0.0.1 with Origin/Host checks."
+  },
+  {
+    "alert": 27,
+    "reason": "won't fix",
+    "comment": "Path is a temp file created by the app (mkdtemp), not user-controlled."
+  },
+  {
+    "alert": 266,
+    "reason": "won't fix",
+    "comment": "The download filename is reduced to basename and then to [\\w. -] characters; CR/LF cannot reach the header."
+  },
+  {
+    "alert": 144,
+    "reason": "won't fix",
+    "comment": "Sound name goes through safe_name() and pathsafe.join(); CodeQL does not model the sanitizer."
+  },
+  {
+    "alert": 29,
+    "reason": "won't fix",
+    "comment": "Folder chosen by the user for a sample pack (must exist as a directory); reading user-selected folders is the feature."
+  },
+  {
+    "alert": 22,
+    "reason": "won't fix",
+    "comment": "Arguments of the native file dialog (zenity/kdialog/PowerShell): no shell, values are quoted or passed as argv, start path is validated."
   }
 ]

@@ -11,6 +11,8 @@ Solo usa la biblioteca estándar de Python (3.8+), así que no hace falta "pip i
 import argparse
 import json
 import os
+
+import pathsafe
 import platform
 import re
 import sys
@@ -1750,7 +1752,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({"folder": d, "files": [{"name": f, "size": os.path.getsize(os.path.join(d, f))} for f in files[:30]]})
             if path == "/api/recordings/file":
                 name = os.path.basename(parse_qs(urlparse(self.path).query).get("name", [""])[0])
-                fp = os.path.join(paths.RECORDINGS, name)
+                fp = pathsafe.join(paths.RECORDINGS, name)
                 if not name.endswith(".wav") or not os.path.isfile(fp):
                     return self._json({"error": "No existe esa grabación"}, 404)
                 with open(fp, "rb") as f:

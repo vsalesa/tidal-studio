@@ -136,7 +136,7 @@ def scan(text):
 class Stats:
     def __init__(self):
         self.lock = threading.Lock()
-        self.n = {"checked": 0, "blocked_code": 0, "injection": 0, "wrapped": 0}
+        self.n = {"checked": 0, "blocked_code": 0, "injection": 0, "wrapped": 0, "files_checked": 0, "blocked_file": 0}
         self.events = []
         self.since = int(time.time())
 
@@ -208,5 +208,6 @@ def status():
     return {"stats": STATS.public(), "ci": ci_status(), "layers": [{"id": i, "name": n, "what": w} for i, n, w in CI_LAYERS],
             "guards": [
                 {"id": "tidal", "name": "tidal_filter"}, {"id": "untrusted", "name": "untrusted_data"},
-                {"id": "schema", "name": "json_schema"}, {"id": "confirm", "name": "confirm_actions"}],
+                {"id": "schema", "name": "json_schema"}, {"id": "confirm", "name": "confirm_actions"},
+                {"id": "files", "name": "file_validation"}],
             "repo": REPO}

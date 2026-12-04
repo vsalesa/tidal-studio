@@ -7,6 +7,8 @@ perfil nuevo, reinstalación), la app las recupera desde aquí.
 """
 import json
 import os
+
+import pathsafe
 import re
 import shutil
 import unicodedata

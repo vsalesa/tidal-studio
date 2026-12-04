@@ -23,6 +23,8 @@ import hashlib
 import json
 import math
 import os
+
+import pathsafe
 import re
 import threading
 from collections import Counter
@@ -1017,14 +1019,17 @@ def install(url, token=""):
             files["LICENSE"] = lic.get("download_url")
         except SkillError:
             pass
-    dest = os.path.join(USER_DIR, name)
+    dest = pathsafe.join(USER_DIR, name)
     tmp = dest + ".tmp"
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp, exist_ok=True)
     for rel, dl in files.items():
         if not dl or ".." in rel.split("/"):
             continue
-        target = os.path.join(tmp, *rel.split("/"))
+        try:
+            target = pathsafe.join(tmp, *rel.split("/"))
+        except ValueError:
+            continue
         os.makedirs(os.path.dirname(target), exist_ok=True)
         try:
             data = skill_text.encode("utf-8") if rel == "SKILL.md" else _get(dl, raw=True)
