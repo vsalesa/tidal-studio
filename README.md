@@ -1464,3 +1464,11 @@ Each track is a Tidal `dN` (d1…d12) with its own effects channel (orbit).
 ```
 python3 server/app.py [--port 8765] [--no-browser] [--no-engine] [--check]
 ```
+
+## License
+
+Tidal Studio is free software under the **[GNU Affero General Public License v3.0](LICENSE)** (AGPL-3.0-only): you can
+use, study, change and share it, and if you run a modified version as a network service you must offer its source to the
+people who use it. The installers also ship other people's work under their own licenses (SuperCollider, SuperDirt and
+TidalCycles are GPL-3.0, GHC is BSD-3-Clause, Python is PSF), and the sound packs and skills keep theirs: see
+[CREDITS.md](CREDITS.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).

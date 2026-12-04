@@ -128,3 +128,18 @@ its credit to `samples/CREDITS.md`.
 - [`skills/arrangement-advisor`](skills/arrangement-advisor), [`skills/melody-writer`](skills/melody-writer), [`skills/hook-writer`](skills/hook-writer) and [`skills/prosody-checker`](skills/prosody-checker) from [Vocaler-AI/music-skills](https://github.com/Vocaler-AI/music-skills) (commit `4479796`), MIT License, © 2026 Vocaler. Only each `SKILL.md`, unchanged; scripts, evals and assets were left out.
 - Every included skill keeps its `LICENSE` and a `SOURCE.json` (URL, commit, files copied) in its folder; `skills/BUNDLE-MANIFEST.json` lists the SHA-256 of every file.
 - Skills you install from the app keep the license of their repository (shown in the Skills panel).
+
+## Licenses of bundled and downloaded software
+
+Tidal Studio's own code is AGPL-3.0-only (see [LICENSE](LICENSE)). The offline installers also include:
+
+| Component | License | Compatible with AGPL-3.0 |
+|---|---|---|
+| SuperCollider, SuperDirt, Vowel | GPL-3.0 | yes (GPL-3.0 allows combining with AGPL-3.0) |
+| TidalCycles (Haskell library) | GPL-3.0 | yes |
+| GHC | BSD-3-Clause | yes |
+| Python (python-build-standalone) | PSF-2.0 | yes |
+| Bundled skills (`skills/`) | MIT, CC BY 4.0 or CC0 (each folder has its own `LICENSE`) | yes; keep the attribution |
+| Dirt-Samples | one license per sample (CC0, CC BY and others; see the pack's README) | shipped unmodified as separate data, not relicensed |
+
+Test-only dependencies (Hypothesis, MPL-2.0) are not shipped.
