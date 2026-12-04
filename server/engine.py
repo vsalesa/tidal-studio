@@ -188,6 +188,11 @@ class Engine:
         self.tracks = tracklimit.DEFAULT  # pistas d1..dN (Ajustes → Pistas); BootTidal y orbits salen de aquí
         self.boot_dir = ""             # dónde escribir el BootTidal.hs generado ("" = <programa>/cache)
         self.audio = self._audio_blank()
+        self.sys_devices = []          # salidas del sistema (macOS: system_profiler), por si SuperCollider aún no las ha dicho
+        self._sys_probe_at = 0.0
+        self.sc_started_at = 0.0       # cuándo lanzamos sclang por última vez
+        self.sc_starts = []            # momentos de los últimos arranques de sclang (para avisar de un bucle de reinicios)
+        self._restart_busy = False
         self._stopping = False
 
     # ---------- notas que suenan ----------
@@ -348,8 +353,13 @@ class Engine:
                     self.sounds, self.missing = set(), set()
                     self.sounds_rev += 1
                     rev = self.audio["rev"] + 1
+                    keep = list(self.audio.get("devices") or [])   # la lista de salidas no desaparece mientras rearranca
                     self.audio = self._audio_blank()
                     self.audio["rev"] = rev
+                    self.audio["devices"] = keep
+                    now = time.time()
+                    self.sc_started_at = now
+                    self.sc_starts = [t for t in self.sc_starts if now - t < 120] + [now]
                 self._stopping = False
                 self.sclang = self._popen(cmd, os.path.dirname(sclang), {"TIDAL_SC_OUTDEVICE": self.audio_out or "",
                                                                          "TIDAL_STUDIO_TRACKS": str(tracklimit.clamp(self.tracks))})
@@ -487,12 +497,37 @@ class Engine:
                 self.audio["rev"] += 1
         return False
 
+    def _probe_system_outputs(self):
+        """macOS: lista las salidas de audio con system_profiler (sin esperar a SuperCollider)."""
+        try:
+            import json
+            out = subprocess.run(["system_profiler", "SPAudioDataType", "-json"], capture_output=True, text=True, timeout=20).stdout
+            names = []
+            for grp in json.loads(out or "{}").get("SPAudioDataType", []):
+                for it in grp.get("_items", []):
+                    if it.get("coreaudio_device_output") and it.get("_name"):
+                        names.append(str(it["_name"]))
+            self.sys_devices = names
+        except Exception:  # noqa: BLE001
+            pass
+
     def audio_state(self):
         with self.lock:
             a = dict(self.audio)
         a["chosen"] = self.audio_out
         a["running"] = bool(self.sclang and self.sclang.poll() is None)
         a["ready"] = bool(self.osc_ready)
+        # Arrancando: SuperCollider está vivo pero SuperDirt aún no responde (puede tardar). No se debe reiniciar ahora.
+        a["starting"] = bool(a["running"] and not a["ready"])
+        a["restarts"] = len([t for t in self.sc_starts if time.time() - t < 120])
+        a["devices_from"] = "supercollider"
+        if not a["devices"]:
+            if SYSTEM == "Darwin" and time.time() - self._sys_probe_at > 60:
+                self._sys_probe_at = time.time()
+                threading.Thread(target=self._probe_system_outputs, daemon=True).start()
+        if not a["devices"]:
+            if self.sys_devices:
+                a["devices"], a["devices_from"] = list(self.sys_devices), "system"
         return a
 
     def restart_audio(self, out=None):
@@ -500,6 +535,24 @@ class Engine:
         Tidal sigue vivo y sigue mandando la canción, así que vuelve a sonar sola en cuanto SuperDirt escucha."""
         if out is not None:
             self.audio_out = str(out or "")[:200]
+        # Si ya se está reiniciando o SuperDirt aún está arrancando, no lo matamos a medias: eso era el bucle de
+        # «reiniciando todo el rato» (cada pulsación mataba el arranque anterior y nunca terminaba). La salida
+        # elegida queda apuntada para el arranque en curso.
+        with self.lock:
+            booting = bool(self.sclang and self.sclang.poll() is None and not self.osc_ready
+                           and time.time() - self.sc_started_at < 180 and not self.audio["problem"])
+            busy = self._restart_busy or booting
+            if not busy:
+                self._restart_busy = True
+        if busy:
+            self._add("studio", "El audio ya se está reiniciando; espera a que termine.")
+            return self.status()
+        try:
+            return self._restart_audio_now()
+        finally:
+            self._restart_busy = False
+
+    def _restart_audio_now(self):
         self._add("studio", "Reconectando el audio…" + (f" (salida: {self.audio_out})" if self.audio_out else ""))
         self.stop(only=("sclang",))
         self._kill_orphan_scsynth()

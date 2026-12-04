@@ -152,3 +152,47 @@ class ScripsStayConsistent(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AudioRestartGuard(unittest.TestCase):
+    """«Reconectar audio» no mata un arranque en curso (bucle de reinicios) y la lista de salidas sobrevive."""
+
+    def setUp(self):
+        self.e = engine.Engine(ROOT)
+        calls = []
+        self.e.stop = lambda only=None: calls.append("stop")
+        self.e._kill_orphan_scsynth = lambda: None
+        self.e.start = lambda: calls.append("start") or {}
+        self.calls = calls
+
+    def _booting(self):
+        class P:
+            def poll(self): return None
+        self.e.sclang = P()
+        self.e.osc_ready = False
+        self.e.sc_started_at = engine.time.time()
+
+    def test_restart_while_booting_is_ignored(self):
+        self._booting()
+        self.e.restart_audio("Zoom")
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.e.audio_out, "Zoom")   # la salida queda apuntada
+        self.assertTrue(self.e.audio_state()["starting"])
+
+    def test_restart_allowed_after_a_problem(self):
+        self._booting()
+        self.e._audio_line("TIDAL_STUDIO_AUDIO_LOST")
+        self.e.restart_audio()
+        self.assertEqual(self.calls, ["stop", "start"])
+
+    def test_restart_allowed_when_idle(self):
+        self.e.restart_audio()
+        self.assertEqual(self.calls, ["stop", "start"])
+
+    def test_devices_fall_back_to_system_list(self):
+        self.e._sys_probe_at = engine.time.time()
+        self.e.sys_devices = ["MacBook Pro Speakers", "AirPods"]
+        a = self.e.audio_state()
+        self.assertEqual(a["devices"], ["MacBook Pro Speakers", "AirPods"])
+        self.e.audio["devices"] = ["Zoom"]
+        self.assertEqual(self.e.audio_state()["devices"], ["Zoom"])
