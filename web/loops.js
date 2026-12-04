@@ -295,8 +295,8 @@ function modeHTML(x, p) {
   const mode = lp.mode[x.ref] || "fit";
   const tabs = [["fit", "loop", L("Al tempo", "At tempo")], ["vary", "dice", L("Variaciones", "Variations")], ["section", "steps", L("Un trozo", "A section")], ["slices", "scissors", L("Trozos", "Slices")]];
   let code = p.fit, help = "";
-  if (mode === "fit") help = L(`<b>loopAt ${fmtN(p.n)}</b> estira o encoge el loop para que dure ${fmtN(p.n)} ${p.n === 1 ? "ciclo" : "ciclos"} (1 ciclo = 1 compás) y vaya a ${ctx.state.bpm} BPM. ${p.fit.includes("chop") ? `<b>chop ${p.slices * (p.n <= p.bars ? 1 : 2)}</b> lo parte en trozos que se recolocan en cada vuelta, así no se desfasa aunque empieces a mitad. ` : ""}<b># cut 1</b>: cada vuelta corta a la anterior, no se pisan.`,
-    `<b>loopAt ${fmtN(p.n)}</b> stretches or squeezes the loop to last ${fmtN(p.n)} ${p.n === 1 ? "cycle" : "cycles"} (1 cycle = 1 bar) at ${ctx.state.bpm} BPM. ${p.fit.includes("chop") ? `<b>chop ${p.slices * (p.n <= p.bars ? 1 : 2)}</b> cuts it into pieces that line up every pass, so it never drifts even if you start halfway. ` : ""}<b># cut 1</b>: each pass cuts the previous one, so they don't overlap.`);
+  if (mode === "fit") help = L(`<b>loopAt ${fmtN(p.n)}</b> estira o encoge el loop para que dure ${fmtN(p.n)} ${p.n === 1 ? "ciclo" : "ciclos"} (1 ciclo = 1 compás) y vaya a ${Number(ctx.state.bpm) || 120} BPM. ${p.fit.includes("chop") ? `<b>chop ${p.slices * (p.n <= p.bars ? 1 : 2)}</b> lo parte en trozos que se recolocan en cada vuelta, así no se desfasa aunque empieces a mitad. ` : ""}<b># cut 1</b>: cada vuelta corta a la anterior, no se pisan.`,
+    `<b>loopAt ${fmtN(p.n)}</b> stretches or squeezes the loop to last ${fmtN(p.n)} ${p.n === 1 ? "cycle" : "cycles"} (1 cycle = 1 bar) at ${Number(ctx.state.bpm) || 120} BPM. ${p.fit.includes("chop") ? `<b>chop ${p.slices * (p.n <= p.bars ? 1 : 2)}</b> cuts it into pieces that line up every pass, so it never drifts even if you start halfway. ` : ""}<b># cut 1</b>: each pass cuts the previous one, so they don't overlap.`);
   if (mode === "vary") { code = p.vary(); help = L(`Para que no suene siempre igual: <b>splice ${p.vslices}</b> lo parte en ${p.vslices} trozos y la lista dice en qué orden tocarlos. <b>&lt;[…] […]&gt;</b> usa una lista distinta en cada vuelta: <b>!2</b> repite el original dos veces, luego un relleno que repite el final ([12 12] = el trozo 12 dos veces, rápido) y otra con trozos cambiados.`, `So it doesn't always sound the same: <b>splice ${p.vslices}</b> cuts it into ${p.vslices} slices and the list says in which order to play them. <b>&lt;[…] […]&gt;</b> uses a different list each pass: <b>!2</b> repeats the original twice, then a fill that repeats the end ([12 12] = slice 12 twice, fast) and one with swapped slices.`); }
   if (mode === "section") {
     const [a, b] = lp.bars[x.ref] || [0, Math.min(1, p.bars)];
@@ -330,7 +330,7 @@ function cardHTML(x) {
   const p = plan(x.ref, x, ctx.state.bpm), open = lp.open === x.ref;
   return `<div class="lp-card ${open ? "open" : ""}" data-ref="${esc(x.ref)}" style="--k:var(--k-${kindTrack(x.kind)})">
     <div class="lp-head">
-      <button class="icon-btn lp-play" data-lp="hear" data-m="fit" title="${esc(L(`Escuchar a ${ctx.state.bpm} BPM`, `Listen at ${ctx.state.bpm} BPM`))}">${icon("play", 15)}</button>
+      <button class="icon-btn lp-play" data-lp="hear" data-m="fit" title="${esc(L(`Escuchar a ${Number(ctx.state.bpm) || 120} BPM`, `Listen at ${Number(ctx.state.bpm) || 120} BPM`))}">${icon("play", 15)}</button>
       <span class="lp-name"><code>${esc(x.ref)}</code><span class="lp-tags">${tags(x, p)}</span></span>
       ${speedNote(x, p)}
       <button class="primary" data-lp="add" data-m="fit">${icon("plus", 13)} ${L("Añadir como pista", "Add as track")}</button>
@@ -363,7 +363,7 @@ function render() {
     <div class="lp-tools">
       <div class="sm-types"><button data-lp="kind" data-k="" class="${lp.kind ? "" : "active"}">${L("Todos", "All")} <span>${(d.loops || []).length}</span></button>${KINDS.filter((k) => counts[k.id]).map((k) => `<button data-lp="kind" data-k="${k.id}" class="${lp.kind === k.id ? "active" : ""}" style="--k:var(--k-${k.track})">${esc(L(k.es, k.en))} <span>${counts[k.id]}</span></button>`).join("")}</div>
       <input data-lp="q" value="${esc(lp.q)}" placeholder="${L("Buscar: dembow, Am…", "Search: dembow, Am…")}">
-      <span class="hint">${L(`Tu canción: <b>${ctx.state.bpm} BPM</b> · los más cercanos primero`, `Your song: <b>${ctx.state.bpm} BPM</b> · closest first`)}</span>
+      <span class="hint">${L(`Tu canción: <b>${Number(ctx.state.bpm) || 120} BPM</b> · los más cercanos primero`, `Your song: <b>${Number(ctx.state.bpm) || 120} BPM</b> · closest first`)}</span>
       <button data-lp="scan" title="${esc(L("Analiza los sonidos largos que ya tenías en la biblioteca", "Analyses the long sounds already in your library"))}">${icon("search", 13)} ${L("Buscar loops en mi biblioteca", "Find loops in my library")}</button>
     </div>
     <div class="lp-list">${list.length ? list.map(cardHTML).join("") : `<p class="hint">${(d.loops || []).length ? L("Ningún loop con ese filtro.", "No loops match that filter.") : L("Todavía no hay loops. Suelta aquí los que has descargado (o un zip con un pack entero).", "No loops yet. Drop the ones you downloaded here (or a zip with a whole pack).")}</p>`}</div>`;
