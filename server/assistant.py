@@ -379,18 +379,140 @@ def variants_on(session):
     return (session or {}).get("variantes", True) is not False
 
 
-def _extract_json(text):
+def repair_json(text):
+    """Reparación indulgente de JSON roto de una IA: comillas tipográficas, comentarios, comas colgantes,
+    saltos de línea dentro de cadenas y llaves/corchetes sin cerrar (respuesta cortada). None si no se puede."""
+    if not isinstance(text, str):
+        return None
+    t = text.replace("\u201c", '"').replace("\u201d", '"').replace("\ufeff", "")
+    start = t.find("{")
+    if start == -1:
+        return None
+    t = t[start:]
+    out, stack, in_str, esc = [], [], False, False
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if in_str:
+            if esc:
+                esc = False
+                out.append(c)
+            elif c == "\\":
+                esc = True
+                out.append(c)
+            elif c == '"':
+                in_str = False
+                out.append(c)
+            elif c == "\n":
+                out.append("\\n")
+            elif c == "\t":
+                out.append("\\t")
+            else:
+                out.append(c)
+        else:
+            if c == '"':
+                in_str = True
+                out.append(c)
+            elif c == "/" and t[i:i + 2] == "//":
+                j = t.find("\n", i)
+                i = len(t) if j == -1 else j
+                continue
+            elif c in "{[":
+                stack.append("}" if c == "{" else "]")
+                out.append(c)
+            elif c in "}]":
+                if not stack:
+                    break  # texto sobrante tras el objeto
+                if stack[-1] != c:
+                    out.append(stack[-1])
+                    stack.pop()
+                    continue
+                stack.pop()
+                out.append(c)
+                if not stack:
+                    break
+            else:
+                out.append(c)
+        i += 1
+    r = "".join(out)
+    if in_str:
+        r += '"'
+    r = re.sub(r",\s*$", "", r.rstrip())
+    r += "".join(reversed(stack))
+    r = re.sub(r",\s*([}\]])", r"\1", r)
+    r = re.sub(r'("[^"\n]*"\s*:)\s*([}\]])', r"\1 null\2", r)
+    try:
+        return json.loads(r)
+    except json.JSONDecodeError:
+        return None
+
+
+def _extract_json(text, repair=True):
     text = text.strip()
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
     if fence:
         text = fence.group(1)
     start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
+    if start == -1:
         return None
-    try:
-        return json.loads(text[start:end + 1])
-    except json.JSONDecodeError:
-        return None
+    if end > start:
+        try:
+            return json.loads(text[start:end + 1])
+        except json.JSONDecodeError:
+            pass
+    return repair_json(text) if repair else None
+
+
+def check_reply(raw):
+    """Valida la respuesta de Maestro contra el esquema. Devuelve (errores, reparada):
+    errores = [] si es utilizable; reparada = True si hizo falta la reparación indulgente."""
+    text = (raw or "").strip()
+    strict = _extract_json(text, repair=False)
+    data = strict if isinstance(strict, dict) else _extract_json(text)
+    if not isinstance(data, dict):
+        return ["la respuesta no es un objeto JSON (no se encontró un {...} válido)"], False
+    errs = []
+    for k, typ, nm in (("mensaje", str, "texto"), ("opciones", list, "lista de textos"), ("variantes", list, "lista de objetos"),
+                       ("sugerencias", list, "lista de objetos"), ("explicacion", (list, str), "lista"), ("cambios", dict, "objeto")):
+        if data.get(k) is not None and not isinstance(data[k], typ):
+            errs.append(f'"{k}" debe ser {nm}')
+    if isinstance(data.get("opciones"), list) and any(not isinstance(o, (str, int, float)) for o in data["opciones"]):
+        errs.append('"opciones" debe contener solo textos cortos')
+    if isinstance(data.get("variantes"), list):
+        for n, v in enumerate(data["variantes"][:4], 1):
+            if not isinstance(v, dict):
+                errs.append(f"variantes[{n}] debe ser un objeto con titulo, descripcion y cambios")
+            elif not isinstance(v.get("cambios") or {}, dict):
+                errs.append(f'variantes[{n}].cambios debe ser un objeto')
+            elif not _parse_changes(v.get("cambios") or {})["pistas"] and not (v.get("cambios") or {}).get("bpm"):
+                errs.append(f"variantes[{n}] no trae pistas con codigo en cambios.pistas")
+    if not errs and not any(data.get(k) for k in ("mensaje", "plan", "variantes", "cambios", "sugerencias", "explicacion")):
+        errs.append('falta "mensaje"')
+    return errs, bool(not errs and strict is None)
+
+
+def repair_prompt(errors):
+    """Mensaje que se le manda a la IA cuando su respuesta no pasó la validación."""
+    return ("Tu respuesta anterior NO es válida: " + "; ".join(errors[:5]) + ". "
+            "Responde de nuevo con UN SOLO objeto JSON válido (comillas dobles, sin comas finales, sin texto fuera del JSON, "
+            "sin bloques ```) con el mismo contenido y exactamente el formato pedido.")
+
+
+def readable_fallback(raw):
+    """Último recurso: nunca se enseña JSON crudo al alumno. Saca el texto de \"mensaje\" o limpia el JSON."""
+    t = (raw or "").strip()
+    if not t:
+        return "(respuesta vacía)"
+    m = re.search(r'"mensaje"\s*:\s*"((?:[^"\\]|\\.)*)"', t, re.S)
+    if m:
+        try:
+            return json.loads('"' + m.group(1) + '"').strip() or "(respuesta vacía)"
+        except json.JSONDecodeError:
+            return m.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
+    if "{" in t and ('":' in t or '" :' in t):
+        pre = t[:t.find("{")].strip()
+        return pre or "No he podido darte las opciones bien formadas esta vez. Pídemelo otra vez, por favor."
+    return t
 
 
 def _clean_code(code, track_id):
@@ -451,7 +573,7 @@ def parse_reply(raw):
     data = _extract_json(raw)
     if not isinstance(data, dict):
         # La IA no respetó el formato: mostramos el texto tal cual
-        return {"mensaje": raw.strip() or "(respuesta vacía)", "opciones": [], "cambios": {},
+        return {"mensaje": readable_fallback(raw), "opciones": [], "cambios": {},
                 "explicacion": [], "sugerencias": [], "raw": True}
     sugerencias = []
     for sug in (data.get("sugerencias") or [])[:3]:

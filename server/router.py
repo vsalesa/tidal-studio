@@ -25,6 +25,7 @@ LAYERS = [
     {"id": "skills", "es": "Skills", "en": "Skills"},
     {"id": "local_model", "es": "Modelo local (gratis)", "en": "Local model (free)"},
     {"id": "llm", "es": "LLM", "en": "LLM"},
+    {"id": "schema", "es": "Formato (esquema JSON)", "en": "Format (JSON schema)"},
     {"id": "validate", "es": "Validación (candados)", "en": "Validation (locks)"},
 ]
 LAYER_IDS = [x["id"] for x in LAYERS]
