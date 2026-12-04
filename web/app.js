@@ -46,7 +46,7 @@ import { initAppUpdate } from "./appupdate.js";
 import { openImport, importedSummary, INSPIRE_PROMPT, generatedSummary, GEN_AGAIN_CHIP, GEN_SONG_CHIP, GEN_SONG_PROMPT, rememberMidi, hasLastMidi } from "./importsong.js";
 import { initInstLib, openInstLib, mountInstLib, instLibData, pinnedInstruments } from "./instlib.js";
 import { initMidi, toggleMidi, clockLines, midiSilence } from "./midikeys.js";
-import { initAudioStatus } from "./audiostatus.js";
+import { initAudioStatus, renderAudioSettings } from "./audiostatus.js";
 import { initLibrary, openLibrary, loadLibrary } from "./library.js";
 import { initSoundLab } from "./soundlab.js";
 import { initMemory, openMemory } from "./memory.js";
@@ -3740,6 +3740,7 @@ async function openSettings() {
   renderLocalModel($("#lmod-settings"), api);
   renderCapabilities($("#cap-settings"), api);
   renderSecurity($("#sec-settings"), api);
+  renderAudioSettings($("#audio-settings"));
   renderDataRepo($("#dr-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();

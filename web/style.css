@@ -1538,6 +1538,20 @@ dialog label.gi-file input { width: auto; display: inline-block; margin: 0; acce
 .audio-bar[hidden] { display: none; }
 .audio-bar .as-msg { flex: 1 1 280px; }
 .audio-bar select { max-width: 220px; }
+.audio-btn { position: relative; }
+.audio-btn::after { content: ""; position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #d9a400; }
+.audio-btn[data-state="ok"]::after { background: #2e9e5b; }
+.audio-btn[data-state="bad"]::after { background: #d33; }
+.audio-panel { max-width: min(520px, calc(100vw - 32px)); }
+.ap-state { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(217,164,0,.12); margin-bottom: 8px; }
+.ap-state.ok { background: rgba(46,158,91,.14); } .ap-state.bad { background: rgba(211,51,51,.12); }
+.ap-dot { width: 10px; height: 10px; border-radius: 50%; background: #d9a400; flex: none; }
+.ap-state.ok .ap-dot { background: #2e9e5b; } .ap-state.bad .ap-dot { background: #d33; }
+.ap-kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
+.ap-kv dt { opacity: .7; } .ap-kv dd { margin: 0; }
+.ap-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.ap-row select { flex: 1; min-width: 0; }
+.ap-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 
 /* Teclado MIDI: enviar a mi teclado (salida) */
 .mk-out { margin: 4px 0 8px; }
