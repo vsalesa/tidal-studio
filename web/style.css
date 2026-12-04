@@ -2019,3 +2019,21 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-node.mn-hit[data-layer="local_model"] rect, .mn-node.mn-pass[data-layer="local_model"] rect { fill: rgba(46, 157, 107, .16); stroke: #2e9d6b; }
 .mn-who-free { color: #2e9d6b; }
 .mn-tl-free, .mn-free b { color: #2e9d6b; font-weight: 600; }
+
+/* 0.34.7 dónde se guarda y cómo se llama */
+.loc-dlg #loc-body { display: grid; gap: 14px; padding: 4px 2px 8px; }
+.loc-card { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; display: grid; gap: 8px; }
+.loc-card h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.loc-flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.loc-node { background: var(--sunk); border-radius: var(--r-sm); padding: 8px 10px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.loc-arrow { display: flex; align-items: center; color: var(--ink-3); }
+.loc-path { font-family: var(--mono, monospace); font-size: 12px; overflow-wrap: anywhere; color: var(--ink-2); }
+.loc-sep { color: var(--ink-3); padding: 0 1px; }
+.loc-three { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.loc-card label { display: grid; gap: 3px; font-size: 13px; }
+.loc-card label.check { display: flex; gap: 6px; align-items: center; }
+.loc-note { margin: 0; padding: 8px 12px; border-radius: var(--r-sm); font-size: 13px; }
+.loc-note.ok { background: #e1f0e6; color: var(--ok); }
+.loc-note.err { background: var(--gold-soft); color: #8a5d05; }
+@media (max-width: 640px) { .loc-flow, .loc-three { grid-template-columns: 1fr; } .loc-arrow { justify-content: center; } }
+.loc-node .pill { justify-self: start; }

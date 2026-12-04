@@ -249,6 +249,13 @@
     </div>
     <div id="mem-body"></div>
   </dialog>
+  <dialog id="locations" class="wide sl-dlg loc-dlg">
+    <div class="wz-head">
+      <span class="wz-kicker"><i data-icon="folder" data-size="16"></i> <span data-t="Where it is saved and what it is called">Dónde se guarda y cómo se llama</span></span>
+      <button class="icon-btn" data-close title="Cerrar" data-tt="Close"><i data-icon="close" data-size="18"></i></button>
+    </div>
+    <div id="loc-body"></div>
+  </dialog>
   <dialog id="storage" class="wide sl-dlg st-dlg">
     <div class="wz-head">
       <span class="wz-kicker"><i data-icon="disk" data-size="16"></i> <span data-t="Storage: what takes space and what to delete">Almacenamiento: qué ocupa sitio y qué borrar</span></span>
@@ -398,6 +405,7 @@
           <button type="button" id="btn-gh-create" hidden><span data-t="Create private repository">Crear repositorio privado</span></button>
           <span id="gh-msg" class="hint"></span>
         </div>
+        <div class="row"><button type="button" id="btn-locations"><i data-icon="folder" data-size="14"></i> <span data-t="Where it is saved, rename and move…">Dónde se guarda, renombrar y mover…</span></button></div>
         <label class="check"><input type="checkbox" id="gh-create-new"> <span data-t="Create new songs directly on GitHub (blank, wizard, brainstorm, course… any template)">Crear las canciones nuevas directamente en GitHub (en blanco, asistente, lluvia de ideas, curso… cualquier plantilla)</span></label>
         <div class="row">
           <button type="button" id="btn-gh-import"><i data-icon="cloud" data-size="14"></i> <span data-t="Upload songs from my computer…">Subir canciones desde mi ordenador…</span></button>

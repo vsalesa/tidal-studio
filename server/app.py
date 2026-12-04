@@ -178,6 +178,7 @@ DEFAULT_CONFIG = {
     "soundlab": {"critic": False, "questions": "sometimes", "detail": "short", "clamp_auto": True, "clamp_min": 10, "packs": []},
     # Maestro v2, 0.18: memoria (aprobar sola lo muy claro, apuntar lo que dices en el chat, aprender de tus
     # elecciones de oído) y copia automática en GitHub de lo aprobado (memorias, estilos y casos)
+    "songs": {"dir": ""},          # 0.34.7: carpeta de canciones en archivo (vacío = <datos>/songs)
     "data_repo": {"enabled": False, "repo": "", "token": "", "branch": "main", "memory": True, "learning": True, "executions": False, "prompts": True},
     "memory": {"auto_approve": False, "observe_chat": True, "learn_picks": True, "backup": True, "backup_folder": "tidal-studio"},
 }
@@ -1678,7 +1679,8 @@ class Handler(SimpleHTTPRequestHandler):
                     "data": startup_notice(),
                 })
             if path == "/api/songs/local":
-                return self._json({"songs": songfiles.list_local(), "folder": paths.SONGS})
+                songfiles.configure(load_config())
+                return self._json({"songs": songfiles.list_local(), "folder": songfiles.root(), "status": songfiles.status()})
             if path == "/api/backups":
                 return self._json(backups_status())
             if path == "/api/config":
@@ -2059,7 +2061,25 @@ class Handler(SimpleHTTPRequestHandler):
                 except ValueError as e:
                     es, _, en = str(e).partition("|")
                     return self._json({"error": en if data.get("lang") == "en" and en else es}, 400)
+            if path == "/api/songs/folder":
+                # 0.34.7: cambiar la carpeta donde se guardan las canciones en tu ordenador (y llevarte las que ya hay)
+                cfg = load_config()
+                songfiles.configure(cfg)
+                try:
+                    r = songfiles.relocate(str(data.get("dir") or ""), move=bool(data.get("move", True)))
+                except (ValueError, OSError) as e:
+                    return self._err(str(e), data.get("lang") or "es", 400)
+                cfg.setdefault("songs", {})["dir"] = songfiles._root or ""
+                save_config(cfg)
+                return self._json(r)
+            if path == "/api/songs/rename":
+                songfiles.configure(load_config())
+                try:
+                    return self._json({"folder": songfiles.rename(data.get("id"), str(data.get("name") or "")[:200])})
+                except (ValueError, OSError) as e:
+                    return self._err(str(e), data.get("lang") or "es", 400)
             if path == "/api/songs/sync":
+                songfiles.configure(load_config())
                 # Copia de SOLO LECTURA de la canción del navegador: el servidor nunca la escribe de vuelta.
                 # 0.25: además queda en archivo en <datos>/songs/<nombre>/ (como en GitHub)
                 song = data.get("song") if isinstance(data.get("song"), dict) else {}
@@ -2075,12 +2095,14 @@ class Handler(SimpleHTTPRequestHandler):
                 except ValueError as e:
                     return self._json({"ok": False, "error": str(e), "file": folder}, 400)
             if path == "/api/songs/forget":
+                songfiles.configure(load_config())
                 pid = str(data.get("id") or "")
                 if SONGS:
                     SONGS.forget(pid)
                 songfiles.forget(pid)
                 return self._json({"ok": True})
             if path == "/api/songs/local/load":
+                songfiles.configure(load_config())
                 try:
                     return self._json(songfiles.load(str(data.get("slug") or "")))
                 except ValueError as e:
@@ -2342,6 +2364,9 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(github.create_repo(cfg))
                 if act == "save":
                     return self._json(github.save_song(cfg, data.get("project") or {}, data.get("message", ""), data.get("slug")))
+                if act == "relocate":
+                    # 0.34.7: renombrar o mover a la ubicación de Ajustes una canción que ya está en GitHub
+                    return self._json(github.relocate_song(cfg, data.get("src") or {}, data.get("slug") or "", data.get("project")))
                 if act == "list":
                     return self._json({"songs": github.list_songs(cfg)})
                 if act == "load":
