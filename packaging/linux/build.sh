@@ -25,8 +25,11 @@ mkdir -p "$WORK" "$DIST"
 # ------------------------------------------------------------------ Python (standalone build)
 if [ ! -x "$RT/python/bin/python3" ]; then
   log "Python $PY_SERIES (python-build-standalone)"
-  command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
-  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v uv >/dev/null; then
+    python3 -m venv "$WORK/uv-venv"
+    "$WORK/uv-venv/bin/pip" install --quiet --require-hashes -r "$REPO/packaging/common/requirements/uv.txt"
+    export PATH="$WORK/uv-venv/bin:$PATH"
+  fi
   rm -rf "$WORK/uv-python"
   uv python install "$PY_SERIES" --install-dir "$WORK/uv-python"
   PYDIR="$(dirname "$(dirname "$(ls -d "$WORK"/uv-python/cpython-*/bin/python3 | head -1)")")"

@@ -23,7 +23,7 @@ mkdir -p "$RT" "$WORK" "$DIST"
 # ------------------------------------------------------------------ Python (standalone build)
 if [ ! -x "$RT/python/python.exe" ]; then
   log "Python $PY_SERIES (python-build-standalone)"
-  command -v uv >/dev/null || pip install uv
+  command -v uv >/dev/null || pip install --quiet --require-hashes -r "$REPO/packaging/common/requirements/uv.txt"
   rm -rf "$WORK/uv-python"
   uv python install "$PY_SERIES" --install-dir "$(cygpath -w "$WORK/uv-python")"
   PYDIR="$(dirname "$(ls -d "$WORK"/uv-python/cpython-*/python.exe | head -1)")"
@@ -108,7 +108,7 @@ find "$RT/app" -name '__pycache__' -prune -exec rm -rf {} +
 echo "$VERSION" > "$RT/VERSION"
 mkdir -p "$RT/bin"
 cp "$REPO/packaging/common/launcher.py" "$RT/bin/launcher.py"
-python -m pip install --quiet pillow
+python -m pip install --quiet --require-hashes -r "$REPO/packaging/common/requirements/pillow.txt"
 python - "$REPO/packaging/macos/AppIcon.png" "$(cygpath -w "$RT/bin/TidalStudio.ico")" <<'EOF'
 import sys
 from PIL import Image
