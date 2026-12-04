@@ -7,6 +7,8 @@ perfil nuevo, reinstalación), la app las recupera desde aquí.
 """
 import json
 import os
+
+import pathsafe
 import re
 import shutil
 import unicodedata
@@ -76,7 +78,7 @@ def write(song):
             folder = new
         except OSError:
             pass
-    d = os.path.join(paths.SONGS, folder)
+    d = pathsafe.join(paths.SONGS, folder)
     os.makedirs(d, exist_ok=True)
     for fname, text in files.items():
         tmp = os.path.join(d, fname + ".tmp")
@@ -102,7 +104,7 @@ def forget(pid):
 def list_local():
     out = []
     for pid, folder in list(_index().items())[:MAX_SONGS]:
-        d = os.path.join(paths.SONGS, folder)
+        d = pathsafe.join(paths.SONGS, folder)
         meta = _read_json(os.path.join(d, "song.json")) or {}
         try:
             mtime = os.path.getmtime(os.path.join(d, "song.json"))
@@ -119,7 +121,7 @@ def load(folder):
     """Lo mismo que devuelve github.load_song, pero desde tu disco."""
     if not re.match(r"^[a-z0-9][a-z0-9-]{0,70}$", str(folder or "")):
         raise ValueError("canción desconocida")
-    d = os.path.join(paths.SONGS, folder)
+    d = pathsafe.join(paths.SONGS, folder)
     data = _read_json(os.path.join(d, "song.json"))
     if not isinstance(data, dict):
         raise ValueError("canción desconocida")

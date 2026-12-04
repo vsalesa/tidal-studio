@@ -11,6 +11,8 @@ Impacto de borrar, de menos a más:
 - keep      no se borra desde aquí (tu aprendizaje: votos, elecciones, memoria; tiene su propio panel)
 """
 import os
+
+import pathsafe
 import shutil
 import time
 
@@ -192,7 +194,7 @@ def delete(paths, gid, item=None, hooks=None):
         _rm(os.path.join(root, "references"))
     elif gid == "stems":
         if item:
-            p = os.path.join(stems, os.path.basename(item))
+            p = pathsafe.join(stems, os.path.basename(item))
             if not os.path.isdir(p):
                 raise KeyError(item)
             _rm(p)
