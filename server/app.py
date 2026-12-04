@@ -35,7 +35,7 @@ import github  # noqa: E402
 import skills as skillset  # noqa: E402
 import knowledge_store as kstore  # noqa: E402
 import plugins as pluginset  # noqa: E402
-from assistant import _extract_json  # noqa: E402
+from assistant import _extract_json, check_reply, repair_prompt  # noqa: E402
 import net  # noqa: E402
 import llm as llmmod  # noqa: E402
 import llmdiag  # noqa: E402
@@ -1108,6 +1108,27 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({"error": "Cancelado", "cancelled": True}, 409)
             if tr.cancel.is_set():  # canceló justo cuando llegaba la respuesta: no se descarga nada
                 return self._json({"error": "Cancelado", "cancelled": True}, 409)
+            # Capa de esquema: valida el JSON; si falla, reparación indulgente y, si hace falta, se le pide a la IA que lo corrija
+            req.begin("schema")
+            errs, repaired = check_reply(raw)
+            tries = 0
+            while errs and tries < 2 and not tr.cancel.is_set():
+                tries += 1
+                tr.add("step", tr.L(f"Formato inválido ({'; '.join(errs[:2])}): se lo pido corregido a la IA ({tries}/2)",
+                                    f"Invalid format ({'; '.join(errs[:2])}): asking the AI to fix it ({tries}/2)"))
+                try:
+                    raw2 = chat_completion(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
+                                                                    {"role": "user", "content": repair_prompt(errs)}],
+                                           max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
+                    u = llmmod.take_usage()
+                    req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                except (LLMTimeout, LLMCancelled):
+                    break
+                raw = raw2
+                errs, repaired = check_reply(raw)
+            req.end("schema", "error" if errs else "pass",
+                    retries=tries, repaired=bool(repaired) or None, errors=errs[:3] or None,
+                    note=("texto plano (sin JSON)" if errs else f"corregido con {tries} reintento(s)" if tries else "reparado sin reintento" if repaired else "JSON válido"))
             more = (_extract_json(raw) or {}).get("mas_skills") if sk and skill_mode(cfg) != "whole" else None
             if isinstance(more, list) and more:
                 # Skills a la carta: Maestro pide una sección que no le mandé. Se la mando y pregunto otra vez (una sola vez).

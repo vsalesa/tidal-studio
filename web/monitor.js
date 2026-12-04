@@ -20,6 +20,7 @@ const LAYER_TIP = {
   skills: () => L("Conocimiento experto (skills y plugins) que encaja con la petición.", "Expert knowledge (skills and plugins) that matches the request."),
   local_model: () => L("El modelo que corre en TU equipo: entiende órdenes sencillas. No cuesta dinero: sus tokens son gratis y suman al ahorro total.", "The model running on YOUR computer: it understands simple commands. It costs no money: its tokens are free and add to the total savings."),
   llm: () => L("El modelo de IA: solo para lo creativo o ambiguo.", "The AI model: only for creative or ambiguous work."),
+  schema: () => L("Formato: comprueba que el JSON de Maestro es válido (opciones, cambios…); si no, lo repara o se lo pide corregido a la IA (máx. 2 veces). Nunca verás JSON crudo.", "Format: checks Maestro's JSON is valid (options, changes…); if not, repairs it or asks the AI to fix it (max 2 times). You never see raw JSON."),
   validate: () => L("Candados y límites: quita lo que toca algo bloqueado antes de que llegue a tu canción.", "Locks and limits: drops whatever touches something locked before it reaches your song."),
 };
 
