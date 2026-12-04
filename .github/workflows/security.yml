@@ -97,11 +97,32 @@ jobs:
       - uses: github/codeql-action/upload-sarif@v4
         with: { sarif_file: scorecard.sarif, category: scorecard }
 
+  dismissals:
+    # Applies .github/security/dismissals.json (alert number, reason, comment) so reviewed false positives stay dismissed.
+    if: always() && github.event_name != 'pull_request'
+    needs: [codeql, scorecard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dismiss reviewed alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -c '.[]' .github/security/dismissals.json | while read -r d; do
+            n=$(jq -r .alert <<<"$d"); reason=$(jq -r .reason <<<"$d"); comment=$(jq -r .comment <<<"$d")
+            state=$(gh api "repos/${{ github.repository }}/code-scanning/alerts/$n" --jq .state 2>/dev/null || echo missing)
+            if [ "$state" = open ]; then
+              gh api -X PATCH "repos/${{ github.repository }}/code-scanning/alerts/$n" -f state=dismissed -f "dismissed_reason=$reason" -f "dismissed_comment=$comment" --silent && echo "dismissed #$n"
+            else echo "#$n: $state, skipped"; fi
+          done
+
   export-alerts:
     # Dumps the open code-scanning alerts to alertas.json: uploaded as an artifact and force-pushed to the
     # `security-reports` branch (never merged into main) so they can be read and triaged without a PAT.
     if: always() && github.event_name != 'pull_request'
-    needs: [codeql, scorecard]
+    needs: [codeql, scorecard, dismissals]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: { contents: write, security-events: read }

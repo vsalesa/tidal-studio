@@ -410,7 +410,7 @@ def _http(url, accept_json=True):
     req = urllib.request.Request(url, headers={"User-Agent": "tidal-studio/0.1"})
     if accept_json:
         req.add_header("Accept", "application/vnd.github+json")
-    if GITHUB_TOKEN and "api.github.com" in url:
+    if GITHUB_TOKEN and (urllib.parse.urlparse(url).hostname or "") == "api.github.com":
         req.add_header("Authorization", "Bearer " + GITHUB_TOKEN)
     with net.urlopen(req, timeout=20) as r:
         return r.read(2_000_000)

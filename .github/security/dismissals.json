@@ -1,0 +1,67 @@
+[
+  {
+    "alert": 5,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 6,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 7,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 8,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 9,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 167,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 168,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 169,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 170,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 171,
+    "reason": "false positive",
+    "comment": "Request goes through a host allowlist (GitHub / Freesound / Wikimedia) before the network call; CodeQL does not model the check."
+  },
+  {
+    "alert": 254,
+    "reason": "false positive",
+    "comment": "MusicXML with <!ENTITY is rejected before parsing and DOCTYPE is stripped; no entity expansion is possible."
+  },
+  {
+    "alert": 225,
+    "reason": "won't fix",
+    "comment": "Single-maintainer project: there is no second reviewer."
+  },
+  {
+    "alert": 227,
+    "reason": "won't fix",
+    "comment": "Repository age; resolves itself with time."
+  }
+]

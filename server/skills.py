@@ -945,7 +945,7 @@ def _get(url, token="", raw=False):
     req.add_header("User-Agent", "tidal-studio/0.1")
     if not raw:
         req.add_header("Accept", "application/vnd.github+json")
-    if token and "api.github.com" in url:
+    if token and (urllib.parse.urlparse(url).hostname or "") == "api.github.com":
         req.add_header("Authorization", "Bearer " + token)
     try:
         with net.urlopen(req, timeout=30) as r:
