@@ -5109,13 +5109,14 @@ function init() {
   $("#builder").addEventListener("close", () => {
     if (!bd.created && bd.sel.estilo) { evalCode("hush"); if (live() && state.tracks.length) playAll(); }
   });
-  $("#proj-name").onchange = (e) => {
-    state.name = e.target.value.trim(); save();
+  $("#proj-name").onchange = (e) => { state.name = e.target.value.trim(); save(); };
+  // 0.34.7: si la carpeta de GitHub ya no coincide con el nombre, se avisa (sin tocar la línea de arriba)
+  $("#proj-name").addEventListener("change", () => {
     const g = state.github;
     if (g && g.slug && state.name && slugify(state.name) !== g.slug) {
       toastSoft(L(`La carpeta en GitHub sigue siendo «${g.slug}». Archivo → «Dónde se guarda y renombrar…» la cambia también allí.`, `The folder on GitHub is still «${g.slug}». File → «Where it is saved and rename…» changes it there too.`));
     }
-  };
+  });
   $("#wz-close").onclick = () => $("#wizard").close();
   $("#wizard").addEventListener("close", () => stopPreHear());
   document.querySelectorAll("input[name=provider]").forEach((r) => r.onchange = toggleProvider);
