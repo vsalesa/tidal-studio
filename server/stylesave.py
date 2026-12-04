@@ -69,9 +69,18 @@ def parse_targets(text, opts):
     return None
 
 
+def _plain_name(name):
+    """Quita el « (editada a mano)» final del nombre de una pista (sin regex con retroceso)."""
+    name = str(name or "")[:200]
+    i = max(name.rfind("(editada a mano"), name.rfind("(edited by hand"))
+    if i >= 0 and re.fullmatch(r"\((?:editada a mano|edited by hand)[^)]*\)", name[i:]):
+        name = name[:i].rstrip()
+    return name
+
+
 def song_with(sess, cambios=None, name=""):
     """La canción de la sesión con los cambios de una opción puestos (sin tocar la sesión)."""
-    tracks = [dict(id=t.get("id"), name=re.sub(r"\s*\((editada a mano|edited by hand)[^)]*\)$", "", str(t.get("name") or "")[:200]),
+    tracks = [dict(id=t.get("id"), name=_plain_name(t.get("name")),
                    kind=t.get("kind"), code=t.get("code"))
               for t in (sess.get("tracks") or []) if isinstance(t, dict) and t.get("id")]
     c = cambios or {}

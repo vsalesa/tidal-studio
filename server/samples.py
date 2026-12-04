@@ -237,10 +237,13 @@ def normalize_pack_url(url):
         if not path.endswith(".json"):
             path = (path + "/" if path else "") + "strudel.json"
         return f"https://raw.githubusercontent.com/{user}/{repo}/{branch or 'main'}/{path}"
-    m = re.match(r"^https://github\.com/([\w.-]+)/([\w.-]+)/?(?:tree|blob)?/?([\w.-]+)?/?(.*)$", url[:400])
-    if m:
-        user, repo, branch, path = m.groups()
-        return normalize_pack_url(f"github:{user}/{repo}/{branch or 'main'}/{path}")
+    gh = urllib.parse.urlparse(url[:400])
+    parts = [x for x in gh.path.split("/") if x]
+    if gh.scheme == "https" and gh.hostname == "github.com" and len(parts) >= 2 and all(re.fullmatch(r"[\w.-]+", x) for x in parts[:2]):
+        rest = parts[2:]
+        if rest and rest[0] in ("tree", "blob"):
+            rest = rest[1:]
+        return normalize_pack_url(f"github:{parts[0]}/{parts[1]}/{rest[0] if rest else 'main'}/{'/'.join(rest[1:])}")
     if not url.startswith("https://"):
         raise SampleError("Escribe github:usuario/repo o una URL https a un strudel.json")
     return url
