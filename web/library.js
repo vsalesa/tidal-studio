@@ -2,6 +2,7 @@
 // descargado o subido tú. Dirt-Samples, sintes, biblioteca de instrumentos, tus samples, Freesound, packs,
 // lo que descargó Maestro y tus loops salen en la misma lista, con el mismo buscador y los mismos botones.
 // El origen es una etiqueta pequeña, no una sección. Los datos vienen de server/library.py (/api/library).
+import { resetPage } from "./pager.js";
 import { L, LANG } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -16,7 +17,7 @@ const ORIGIN = { builtin: ["Incluido", "Built-in"], library: ["Biblioteca", "Lib
 const KIND_NAME = { hit: ["golpe", "hit"], pitched: ["instrumento", "instrument"], synth: ["sinte", "synth"], engine: ["motor", "engine"], loop: ["loop", "loop"], midi: ["teclado", "keyboard"] };
 
 let ctx = null, dlg = null;
-const S = { items: null, families: [], q: "", kind: "", show: "", family: "", limit: 80, busy: new Set() };
+const S = { items: null, families: [], q: "", kind: "", show: "", family: "", limit: 2000, busy: new Set() };
 
 export function initLibrary(c) { ctx = c; }
 export const libraryItems = () => S.items;
@@ -53,7 +54,7 @@ export function entryBadges(e) {
 
 export async function openLibrary(opts = {}) {
   dlg = dlg || document.querySelector("#library");
-  Object.assign(S, { q: opts.q ?? S.q, kind: opts.kind ?? S.kind, show: opts.show ?? S.show, family: opts.family ?? S.family, limit: 80 });
+  Object.assign(S, { q: opts.q ?? S.q, kind: opts.kind ?? S.kind, show: opts.show ?? S.show, family: opts.family ?? S.family, limit: 2000 });
   render(true);
   if (!dlg.open) dlg.showModal();
   await loadLibrary(true);
@@ -84,6 +85,11 @@ function render(loading) {
       <h2>${icon("library", 20)} ${L("Librería", "Library")} <small class="hint">${S.items ? L(`${S.items.length} sonidos, todos en un sitio`, `${S.items.length} sounds, all in one place`) : ""}</small></h2>
       <button class="icon-btn" data-a="close" title="${L("Cerrar", "Close")}">${icon("close", 18)}</button>
     </div>
+    <nav class="subtabs lib-nav" data-libnav-bar>
+      <button type="button" data-libnav="library" class="on">${icon("library", 14)} ${L("Sonidos", "Sounds")}</button>
+      <button type="button" data-libnav="samples">${icon("upload", 14)} ${L("Samples y loops", "Samples & loops")}</button>
+      <button type="button" data-libnav="instlib">${icon("speaker", 14)} ${L("Instrumentos e importar", "Instruments & import")}</button>
+    </nav>
     <div class="lb-bar">
       <input class="lb-q" type="search" value="${esc(S.q)}" placeholder="${L("Busca: piano, bombo, trompeta, pad, 808…", "Search: piano, kick, trumpet, pad, 808…")}">
       <select class="lb-fam"><option value="">${L("Todas las familias", "All families")}</option>${fams.map((f) => `<option value="${esc(f.id)}" ${S.family === f.id ? "selected" : ""}>${esc(LANG === "en" ? f.en : f.es)}</option>`).join("")}</select>
@@ -93,11 +99,7 @@ function render(loading) {
     <div class="lb-list">${loading ? `<p class="hint">${L("Cargando…", "Loading…")}</p>` : list.length ? list.slice(0, S.limit).map(row).join("")
       + (list.length > S.limit ? `<button class="link lb-more" data-a="more">${L(`Ver ${Math.min(80, list.length - S.limit)} más (de ${list.length - S.limit})`, `Show ${Math.min(80, list.length - S.limit)} more (of ${list.length - S.limit})`)}</button>` : "")
       : `<p class="hint">${L("No hay nada con eso. Prueba otra palabra o añade sonidos nuevos.", "Nothing matches. Try another word or add new sounds.")}</p>`}</div>
-    <div class="lb-foot">
-      <span class="hint">${L("¿Te falta algo?", "Missing something?")}</span>
-      <button data-a="add-samples">${icon("plus", 14)} ${L("Subir, Freesound, packs y loops", "Upload, Freesound, packs and loops")}</button>
-      <button data-a="instlib">${icon("speaker", 14)} ${L("Fotos, importar instrumentos y motores", "Photos, import instruments and engines")}</button>
-    </div>`;
+`;
   wire();
 }
 
@@ -114,11 +116,11 @@ function row(e) {
 }
 
 function wire() {
-  dlg.querySelector(".lb-q").oninput = (ev) => { S.q = ev.target.value; S.limit = 80; renderList(); };
-  dlg.querySelector(".lb-fam").onchange = (ev) => { S.family = ev.target.value; S.limit = 80; render(); };
+  dlg.querySelector(".lb-q").oninput = (ev) => { S.q = ev.target.value; resetPage(dlg.querySelector(".lb-list")); S.limit = 2000; renderList(); };
+  dlg.querySelector(".lb-fam").onchange = (ev) => { S.family = ev.target.value; S.limit = 2000; render(); };
   dlg.onclick = async (ev) => {
     const chip = ev.target.closest("[data-kind],[data-show]");
-    if (chip) { if (chip.dataset.kind !== undefined) S.kind = chip.dataset.kind; else S.show = chip.dataset.show; S.limit = 80; return render(); }
+    if (chip) { if (chip.dataset.kind !== undefined) S.kind = chip.dataset.kind; else S.show = chip.dataset.show; S.limit = 2000; return render(); }
     const b = ev.target.closest("button[data-a]"); if (!b) return;
     const a = b.dataset.a;
     if (a === "close") return dlg.close();

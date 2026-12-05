@@ -2082,3 +2082,76 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .ag-chip { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; opacity: .85; } .ag-chip.sp { background: #1f6f43; color: #fff; } .ag-chip.ma { background: #3b3f6d; color: #fff; }
 .ag-line { margin-top: 6px; } .ag-ask, .ag-note { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .mn-agents { margin: 10px 0; } .mn-agents summary { cursor: pointer; }
+/* ----- Ajustes con pestañas (ancho, sin scroll general) ----- */
+dialog.set-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(840px, 94vh); padding: 0; display: none; }
+dialog.set-dialog[open] { display: flex; }
+#settings-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; padding: 14px 18px 12px; box-sizing: border-box; }
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.set-head h2 { margin: 0; }
+.set-head #set-search { width: min(320px, 50%); padding: 7px 12px; border: 1px solid var(--rule-strong); border-radius: 99px; background: var(--card); font: inherit; box-sizing: border-box; }
+.set-body { display: grid; grid-template-columns: 190px 1fr; gap: 16px; flex: 1; min-height: 0; }
+.set-tabs { display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--rule); padding-right: 12px; overflow-y: auto; }
+.set-tabs button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid transparent; background: transparent; border-radius: var(--r-sm); padding: 9px 10px; cursor: pointer; font: inherit; color: var(--ink-2); }
+.set-tabs button:hover { background: var(--accent-soft); }
+.set-tabs button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.set-tabs button.dim { opacity: .4; }
+.set-panels { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.set-pane { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.set-pane[hidden] { display: none; }
+.set-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.set-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.set-card { border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 14px 12px; min-width: 0; }
+.set-card[hidden] { display: none; }
+.set-card-h { margin: 0 0 6px; font-size: 1em; display: flex; align-items: center; gap: 6px; }
+#gh-section { padding: 10px 14px 12px; margin: 0; }
+.set-cols > #gh-section { align-self: start; }
+@media (max-width: 860px) {
+  .set-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .set-tabs { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 8px; }
+  .set-cols { grid-template-columns: 1fr; }
+}
+
+/* ----- Pestañas dentro de ventanas (Skills…) ----- */
+.subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin: 10px 0 12px; }
+.subtabs button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 7px 14px; cursor: pointer; font: inherit; color: var(--ink-2); }
+.subtabs button:hover { background: var(--accent-soft); }
+.subtabs button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.subtabs small { opacity: .7; }
+.subpane[hidden] { display: none; }
+dialog.skills-dlg { width: min(1040px, 96vw); height: min(860px, 92vh); }
+dialog.skills-dlg[open] { display: flex; flex-direction: column; }
+#skills-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#skills-body .subpane { flex: 1; min-height: 0; overflow-y: auto; }
+.lm-tabs { flex-wrap: wrap; }
+.lm-pane > .lm-group { display: none; }
+
+/* ----- Las tres ventanas de la biblioteca comparten tamaño y barra de pestañas ----- */
+.lib-nav { margin: 4px 0 10px; }
+dialog#library.lb-dialog, dialog#samples, dialog#instlib.il-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(820px, 90vh); max-height: 90vh; box-sizing: border-box; }
+dialog#samples[open] { display: flex; flex-direction: column; }
+#sm-body { flex: 1; min-height: 0; overflow-y: auto; }
+.set-pane[data-pane="data"] .set-col { display: contents; }
+
+/* ----- Sin scroll: listas largas en páginas (pager.js) ----- */
+.pgd.pgd { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; max-height: none; }
+.pg-bar { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.pg-bar button { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 99px; width: 32px; height: 28px; cursor: pointer; font-size: 16px; line-height: 1; }
+.pg-bar button:disabled { opacity: .35; cursor: default; }
+dialog#samples #sm-body, #courses-body, .il-main, #skills-body .subpane { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+dialog#samples #sm-body { flex: 1; }
+.sm-list { max-height: none; overflow: hidden; }
+.il-main { overflow: hidden; }
+.lb-list { overflow: hidden; }
+dialog.courses-dlg[open] { display: flex; flex-direction: column; height: min(900px, 94vh); }
+dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
+#hist-list { max-height: none; overflow: hidden; }
+.il-grid, .sk-grid, .cs-grid { align-content: start; }
+.il-cat { padding: 3px 8px; font-size: 12.5px; }
+.il-cat img, .il-cat .il-thumb { width: 26px; height: 26px; }
+.set-pane[data-pane="ai"] .set-cols { grid-template-columns: minmax(0, 720px); }
+#lmod-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+#lmod-settings > label, #lmod-settings > p { grid-column: 1 / -1; }
+#dr-settings { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 0 18px; align-items: start; }
+#dr-settings > #dr-panel { grid-column: 2; grid-row: 1 / span 6; }
+#dr-settings > :not(#dr-panel) { grid-column: 1; }
+@media (max-width: 860px) { #lmod-settings, #dr-settings { grid-template-columns: 1fr; } #dr-settings > #dr-panel { grid-column: 1; grid-row: auto; } }

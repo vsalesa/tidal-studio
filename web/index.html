@@ -287,6 +287,11 @@
       <span class="wz-kicker"><i data-icon="library" data-size="16"></i> <span data-t="Sample library">Biblioteca de samples</span></span>
       <button class="icon-btn" data-close title="Cerrar" data-tt="Close"><i data-icon="close" data-size="18"></i></button>
     </div>
+    <nav class="subtabs lib-nav" data-libnav-bar>
+      <button type="button" data-libnav="library" class=""><i data-icon="library" data-size="14"></i> <span data-t="Sounds">Sonidos</span></button>
+      <button type="button" data-libnav="samples" class="on"><i data-icon="upload" data-size="14"></i> <span data-t="Samples & loops">Samples y loops</span></button>
+      <button type="button" data-libnav="instlib" class=""><i data-icon="speaker" data-size="14"></i> <span data-t="Instruments & import">Instrumentos e importar</span></button>
+    </nav>
     <div id="sm-body"></div>
   </dialog>
 
@@ -295,6 +300,11 @@
       <span class="wz-kicker"><i data-icon="speaker" data-size="16"></i> <span data-t="Instrument library">Biblioteca de instrumentos</span></span>
       <button class="icon-btn" data-close title="Cerrar" data-tt="Close"><i data-icon="close" data-size="18"></i></button>
     </div>
+    <nav class="subtabs lib-nav" data-libnav-bar>
+      <button type="button" data-libnav="library" class=""><i data-icon="library" data-size="14"></i> <span data-t="Sounds">Sonidos</span></button>
+      <button type="button" data-libnav="samples" class=""><i data-icon="upload" data-size="14"></i> <span data-t="Samples & loops">Samples y loops</span></button>
+      <button type="button" data-libnav="instlib" class="on"><i data-icon="speaker" data-size="14"></i> <span data-t="Instruments & import">Instrumentos e importar</span></button>
+    </nav>
     <div id="il-body"></div>
   </dialog>
 
@@ -327,9 +337,29 @@
   </dialog>
 
   <!-- Ajustes -->
-  <dialog id="settings">
+  <dialog id="settings" class="set-dialog">
     <form method="dialog" id="settings-form">
-      <h2><span data-t="Connect the AI">Conectar la IA</span></h2>
+      <div class="set-head">
+        <h2><span data-t="Settings">Ajustes</span></h2>
+        <input type="search" id="set-search" placeholder="Buscar un ajuste…" data-tp="Search a setting…" autocomplete="off">
+      </div>
+      <div class="set-body">
+        <nav class="set-tabs" id="set-tabs" role="tablist" aria-orientation="vertical">
+          <button type="button" role="tab" data-tab="ai"><i data-icon="cpu" data-size="16"></i> <span data-t="AI &amp; models">IA y modelos</span></button>
+          <button type="button" role="tab" data-tab="local"><i data-icon="cpu" data-size="16"></i> <span data-t="Local model">Modelo local</span></button>
+          <button type="button" role="tab" data-tab="agents"><i data-icon="sliders" data-size="16"></i> <span data-t="Agents">Agentes</span></button>
+          <button type="button" role="tab" data-tab="sound"><i data-icon="speaker" data-size="16"></i> <span data-t="Sound">Sonido</span></button>
+          <button type="button" role="tab" data-tab="data"><i data-icon="cloud" data-size="16"></i> <span data-t="Data">Datos</span></button>
+          <button type="button" role="tab" data-tab="backup"><i data-icon="cloud" data-size="16"></i> <span data-t="Private backup">Copia privada</span></button>
+          <button type="button" role="tab" data-tab="security"><i data-icon="lock" data-size="16"></i> <span data-t="Security">Seguridad</span></button>
+          <button type="button" role="tab" data-tab="limits"><i data-icon="sliders" data-size="16"></i> <span data-t="Limits">Límites</span></button>
+          <button type="button" role="tab" data-tab="updates"><i data-icon="download" data-size="16"></i> <span data-t="Updates">Actualizaciones</span></button>
+        </nav>
+        <div class="set-panels">
+          <section class="set-pane" data-pane="ai" role="tabpanel">
+            <div class="set-cols">
+              <div class="set-card" id="provider-card">
+      <h3 class="set-card-h"><span data-t="Connect the AI">Conectar la IA</span></h3>
       <p class="hint"><span data-th="Choose which AI Maestro talks to. Keys are stored only on your computer (<code>config.json</code>).">Elige con qué inteligencia artificial habla Maestro. Las claves se guardan solo en tu ordenador (<code>config.json</code>).</span></p>
       <div class="radio">
         <label><input type="radio" name="provider" value="openai" checked> <span data-t="OpenAI-compatible">Compatible con OpenAI</span> <span class="hint">(OpenAI, OpenRouter, Groq, Ollama, LM Studio…)</span></label>
@@ -391,8 +421,50 @@
           <p id="cc-auto" class="hint"></p>
         </div>
       </fieldset>
-      <details id="gh-section">
-        <summary><i data-icon="cloud" data-size="16"></i> <span data-t="GitHub: save your songs with version history">GitHub: guarda tus canciones con historial de versiones</span></summary>
+      <div class="row">
+        <button type="button" id="btn-test"><span data-t="Test connection">Probar conexión</span></button>
+        <button type="button" id="btn-diag"><i data-icon="search" data-size="14"></i> <span data-t="Diagnostics">Diagnóstico</span></button>
+        <span id="test-msg" class="hint"></span>
+      </div>
+      <div id="diag" hidden>
+        <div class="row">
+          <b data-t="Connection diagnostics">Diagnóstico de la conexión</b>
+          <span id="diag-msg" class="hint"></span>
+          <button type="button" id="btn-diag-models"><span data-t="Test models">Probar modelos</span></button>
+          <button type="button" id="btn-diag-copy"><span data-t="Copy report">Copiar informe</span></button>
+        </div>
+        <ul id="diag-hints"></ul>
+        <ol id="diag-steps"></ol>
+        <div id="diag-models"></div>
+      </div>
+              </div>
+            </div>
+          </section>
+          <section class="set-pane" data-pane="local" role="tabpanel" hidden>
+      <div id="lmod-section" class="set-card"><h3 class="set-card-h"><i data-icon="cpu" data-size="16"></i> <span data-t="Local model: understands your messages for free">Modelo local: entiende tus mensajes gratis</span></h3>
+        <div id="lmod-settings"></div>
+      </div>
+          </section>
+          <section class="set-pane" data-pane="agents" role="tabpanel" hidden>
+            <div class="set-card" id="agents-card"><h3 class="set-card-h"><i data-icon="sliders" data-size="16"></i> <span data-t="Maestro agents">Agentes de Maestro</span></h3>
+              <p class="hint"><span data-t="Soon: choose, for each Maestro role, whether the local model or Claude answers, with a recommended starting setup you can tune.">Próximamente: elige, para cada rol de Maestro, si responde el modelo local o Claude, con una configuración inicial recomendada que podrás ajustar.</span></p>
+              <div id="agents-settings"></div>
+            </div>
+          </section>
+          <section class="set-pane" data-pane="sound" role="tabpanel" hidden>
+            <div class="set-cols">
+      <div id="audio-section" class="set-card"><h3 class="set-card-h"><i data-icon="speaker" data-size="16"></i> <span data-t="Audio output: choose the sound device and restart audio">Salida de audio: elige el dispositivo de sonido y reinicia el audio</span></h3>
+        <div id="audio-settings"></div>
+      </div>
+      <div id="cap-section" class="set-card"><h3 class="set-card-h"><i data-icon="sliders" data-size="16"></i> <span data-t="Capabilities: bass, beat and chords built locally">Capacidades: bajo, ritmo y acordes en local</span></h3>
+        <div id="cap-settings"></div>
+      </div>
+            </div>
+          </section>
+          <section class="set-pane" data-pane="data" role="tabpanel" hidden>
+            <div class="set-cols">
+              <div class="set-col">
+      <div id="gh-section" class="set-card"><h3 class="set-card-h"><i data-icon="cloud" data-size="16"></i> <span data-t="GitHub: save your songs with version history">GitHub: guarda tus canciones con historial de versiones</span></h3>
         <p class="hint"><span data-th="Each save is a commit in a repository of yours. Create a <b>fine-grained token</b> on GitHub (Settings → Developer settings) with access to that repository and the permission <b>Contents: Read and write</b>. It is stored only in <code>config.json</code>.">Cada guardado es un commit en un repositorio tuyo. Crea un <b>token fine-grained</b> en GitHub (Settings → Developer settings) con acceso a ese repositorio y el permiso <b>Contents: Read and write</b>. Se guarda solo en <code>config.json</code>.</span></p>
         <label><span data-t="Token">Token</span> <input id="gh-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
         <label><span data-t="Repository (user/name)">Repositorio (usuario/nombre)</span> <input id="gh-repo" placeholder="victor/mis-canciones" data-tp="me/my-songs"></label>
@@ -411,64 +483,45 @@
           <button type="button" id="btn-gh-import"><i data-icon="cloud" data-size="14"></i> <span data-t="Upload songs from my computer…">Subir canciones desde mi ordenador…</span></button>
           <span class="hint" data-t="Several .tidal files at once, with the option to delete the local copies.">Varios .tidal a la vez, con la opción de eliminar las copias locales.</span>
         </div>
-      </details>
-      <details id="lmod-section">
-        <summary><i data-icon="cpu" data-size="16"></i> <span data-t="Local model: understands your messages for free">Modelo local: entiende tus mensajes gratis</span></summary>
-        <div id="lmod-settings"></div>
-      </details>
-      <details id="agents-section">
-        <summary><i data-icon="sliders" data-size="16"></i> <span data-t="Agents: one specialist per task (off by default)">Agentes: un especialista por tarea (apagado por defecto)</span></summary>
-        <div id="agents-settings"></div>
-      </details>
-      <details id="cap-section">
-        <summary><i data-icon="sliders" data-size="16"></i> <span data-t="Capabilities: bass, beat and chords built locally">Capacidades: bajo, ritmo y acordes en local</span></summary>
-        <div id="cap-settings"></div>
-      </details>
-      <details id="audio-section">
-        <summary><i data-icon="speaker" data-size="16"></i> <span data-t="Audio output: choose the sound device and restart audio">Salida de audio: elige el dispositivo de sonido y reinicia el audio</span></summary>
-        <div id="audio-settings"></div>
-      </details>
-      <details id="sec-section">
-        <summary><i data-icon="lock" data-size="16"></i> <span data-t="Security: AI guards and automatic scans">Seguridad: defensas de la IA y análisis automático</span></summary>
-        <div id="sec-settings"></div>
-      </details>
-      <details id="dr-section">
-        <summary><i data-icon="cloud" data-size="16"></i> <span data-t="Private data repository: get everything back on another computer">Repositorio privado de datos: recupera todo en otro ordenador</span></summary>
+      </div>
+      <div id="st-section" class="set-card"><h3 class="set-card-h"><i data-icon="disk" data-size="16"></i> <span data-t="Storage: what takes space on your computer">Almacenamiento: qué ocupa sitio en tu ordenador</span></h3>
+        <p class="hint"><span data-t="Choose what to delete by size and by what happens if you delete it. Nothing is deleted on its own.">Elige qué borrar por tamaño y por lo que pasa si lo borras. Nada se borra solo.</span></p>
+        <button type="button" id="btn-storage"><i data-icon="disk" data-size="14"></i> <span data-t="Open the storage panel">Abrir el panel de almacenamiento</span></button>
+      </div>
+              </div>
+              <div class="set-col">
+              </div>
+            </div>
+          </section>
+          <section class="set-pane" data-pane="backup" role="tabpanel" hidden>
+      <div id="dr-section" class="set-card"><h3 class="set-card-h"><i data-icon="cloud" data-size="16"></i> <span data-t="Private data repository: get everything back on another computer">Repositorio privado de datos: recupera todo en otro ordenador</span></h3>
         <div id="dr-settings"></div>
-      </details>
-      <details id="limits-section">
-        <summary><i data-icon="sliders" data-size="16"></i> <span data-t="Limits: every cap of the studio, configurable">Límites: todos los topes del estudio, configurables</span></summary>
-        <h4 class="lm-group" data-t="Tracks: how many your songs can have">Pistas: cuántas puede tener tu canción</h4>
+      </div>
+          </section>
+          <section class="set-pane" data-pane="security" role="tabpanel" hidden>
+      <div id="sec-section" class="set-card"><h3 class="set-card-h"><i data-icon="lock" data-size="16"></i> <span data-t="Security: AI guards and automatic scans">Seguridad: defensas de la IA y análisis automático</span></h3>
+        <div id="sec-settings"></div>
+      </div>
+          </section>
+          <section class="set-pane" data-pane="limits" role="tabpanel" hidden>
+      <div id="limits-section" class="set-card"><h3 class="set-card-h"><i data-icon="sliders" data-size="16"></i> <span data-t="Limits: every cap of the studio, configurable">Límites: todos los topes del estudio, configurables</span></h3>
+        <div id="tracks-home" hidden><div id="tracks-block">
+        
         <label><span data-t="Number of tracks (d1…dN)">Número de pistas (d1…dN)</span>
           <input type="number" id="tracks-count" min="12" max="64" step="1" value="12"></label>
         <p class="hint" data-t="12 is the standard start: d1…d12, enough for every course (the reference drummer uses the last 4). Each track gets its own effects channel in SuperDirt (an «orbit» with its reverb and delay always on), so more tracks use more CPU even when they are silent. 16 is fine on any recent computer; above 32, only if you really need them. Saving restarts the sound (a few seconds).">12 es el arranque estándar: d1…d12, suficiente para todos los cursos (la batería de referencia usa las 4 últimas). Cada pista tiene su propio canal de efectos en SuperDirt (una «orbit» con su reverb y su delay siempre encendidos), así que más pistas gastan más CPU aunque estén calladas. 16 va bien en cualquier ordenador reciente; más de 32, solo si de verdad las necesitas. Al guardar, el sonido se reinicia (unos segundos).</p>
         <p class="hint" id="tracks-cpu"></p>
+        </div></div>
         <div id="limits-settings"></div>
-      </details>
-      <details id="upd-section">
-        <summary><i data-icon="download" data-size="16"></i> <span data-t="Updates: new versions of Tidal Studio">Actualizaciones: versiones nuevas de Tidal Studio</span></summary>
-        <div id="upd-settings"></div>
-      </details>
-      <details id="st-section">
-        <summary><i data-icon="disk" data-size="16"></i> <span data-t="Storage: what takes space on your computer">Almacenamiento: qué ocupa sitio en tu ordenador</span></summary>
-        <p class="hint"><span data-t="Choose what to delete by size and by what happens if you delete it. Nothing is deleted on its own.">Elige qué borrar por tamaño y por lo que pasa si lo borras. Nada se borra solo.</span></p>
-        <button type="button" id="btn-storage"><i data-icon="disk" data-size="14"></i> <span data-t="Open the storage panel">Abrir el panel de almacenamiento</span></button>
-      </details>
-      <div class="row">
-        <button type="button" id="btn-test"><span data-t="Test connection">Probar conexión</span></button>
-        <button type="button" id="btn-diag"><i data-icon="search" data-size="14"></i> <span data-t="Diagnostics">Diagnóstico</span></button>
-        <span id="test-msg" class="hint"></span>
       </div>
-      <div id="diag" hidden>
-        <div class="row">
-          <b data-t="Connection diagnostics">Diagnóstico de la conexión</b>
-          <span id="diag-msg" class="hint"></span>
-          <button type="button" id="btn-diag-models"><span data-t="Test models">Probar modelos</span></button>
-          <button type="button" id="btn-diag-copy"><span data-t="Copy report">Copiar informe</span></button>
+          </section>
+          <section class="set-pane" data-pane="updates" role="tabpanel" hidden>
+      <div id="upd-section" class="set-card"><h3 class="set-card-h"><i data-icon="download" data-size="16"></i> <span data-t="Updates: new versions of Tidal Studio">Actualizaciones: versiones nuevas de Tidal Studio</span></h3>
+        <div id="upd-settings"></div>
+      </div>
+          </section>
+          <p id="set-empty" class="hint" hidden data-t="No setting matches your search.">Ningún ajuste coincide con tu búsqueda.</p>
         </div>
-        <ul id="diag-hints"></ul>
-        <ol id="diag-steps"></ol>
-        <div id="diag-models"></div>
       </div>
       <div class="row end">
         <button value="cancel"><span data-t="Close">Cerrar</span></button>
