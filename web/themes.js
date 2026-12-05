@@ -5,7 +5,7 @@ import { L } from "./i18n.js";
 
 const KEY = "tidal-studio-theme";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const PARTITURA = { id: "partitura", name: "Partitura", dark: false, group: "featured", swatch: ["#f6f1e7", "#fffdf8", "#1f1c17", "#d9482b"], contrast: 15 };
+const PARTITURA = { id: "partitura", name: "Partitura", dark: false, group: "featured", swatch: ["#f6f1e7", "#fffdf8", "#1f1c17", "#d9482b"], radius: 12, pill: "99px", contrast: 15 };
 let list = [PARTITURA];
 
 export const currentTheme = () => { try { return localStorage.getItem(KEY) || "partitura"; } catch { return "partitura"; } };
@@ -34,7 +34,7 @@ export async function renderThemes(el) {
   let cur = currentTheme(), mode = "all", q = "";
   const card = (t) => `<button type="button" class="theme-card ${t.id === cur ? "on" : ""}" data-theme-id="${esc(t.id)}" aria-pressed="${t.id === cur}">
       <span class="theme-prev" style="background:${t.swatch[0]};border-color:${t.swatch[2]}33">
-        <span class="theme-prev-card" style="background:${t.swatch[1]};color:${t.swatch[2]}"><i style="background:${t.swatch[3]}"></i><b>Aa</b></span>
+        <span class="theme-prev-card" style="background:${t.swatch[1]};color:${t.swatch[2]};border-radius:${Math.min(t.radius, 14)}px"><i style="background:${t.swatch[3]};border-radius:${t.pill || "50%"}"></i><b>Aa</b></span>
       </span>
       <span class="theme-name">${esc(t.name)}</span>
       <small>${t.dark ? L("Oscuro", "Dark") : L("Claro", "Light")}</small></button>`;

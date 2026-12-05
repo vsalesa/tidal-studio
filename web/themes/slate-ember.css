@@ -30,6 +30,11 @@
   --mono: "SF Mono", ui-monospace, Menlo, monospace;
   --r: 8px;
   --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
   color-scheme: light;
 }

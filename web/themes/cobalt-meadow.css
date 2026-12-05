@@ -30,6 +30,11 @@
   --mono: Monaco, Menlo, "Ubuntu Mono", ui-monospace, monospace;
   --r: 8px;
   --r-sm: 6px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
   color-scheme: dark;
 }

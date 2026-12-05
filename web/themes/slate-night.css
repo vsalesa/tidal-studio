@@ -30,6 +30,11 @@
   --mono: "Geist Mono", "Matter Mono Regular", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
   --r: 12px;
   --r-sm: 6px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
   color-scheme: dark;
 }
