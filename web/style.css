@@ -2056,7 +2056,7 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-stage.mn-err { border-left-color: #c0392b; }
 
 /* ----- Ajustes con pestañas (ancho, sin scroll general) ----- */
-dialog.set-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(760px, 90vh); padding: 0; display: none; }
+dialog.set-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(840px, 94vh); padding: 0; display: none; }
 dialog.set-dialog[open] { display: flex; }
 #settings-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; padding: 14px 18px 12px; box-sizing: border-box; }
 .set-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
@@ -2097,3 +2097,34 @@ dialog.skills-dlg[open] { display: flex; flex-direction: column; }
 #skills-body .subpane { flex: 1; min-height: 0; overflow-y: auto; }
 .lm-tabs { flex-wrap: wrap; }
 .lm-pane > .lm-group { display: none; }
+
+/* ----- Las tres ventanas de la biblioteca comparten tamaño y barra de pestañas ----- */
+.lib-nav { margin: 4px 0 10px; }
+dialog#library.lb-dialog, dialog#samples, dialog#instlib.il-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(820px, 90vh); max-height: 90vh; box-sizing: border-box; }
+dialog#samples[open] { display: flex; flex-direction: column; }
+#sm-body { flex: 1; min-height: 0; overflow-y: auto; }
+.set-pane[data-pane="data"] .set-col { display: contents; }
+
+/* ----- Sin scroll: listas largas en páginas (pager.js) ----- */
+.pgd.pgd { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; max-height: none; }
+.pg-bar { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.pg-bar button { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 99px; width: 32px; height: 28px; cursor: pointer; font-size: 16px; line-height: 1; }
+.pg-bar button:disabled { opacity: .35; cursor: default; }
+dialog#samples #sm-body, #courses-body, .il-main, #skills-body .subpane { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+dialog#samples #sm-body { flex: 1; }
+.sm-list { max-height: none; overflow: hidden; }
+.il-main { overflow: hidden; }
+.lb-list { overflow: hidden; }
+dialog.courses-dlg[open] { display: flex; flex-direction: column; height: min(900px, 94vh); }
+dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
+#hist-list { max-height: none; overflow: hidden; }
+.il-grid, .sk-grid, .cs-grid { align-content: start; }
+.il-cat { padding: 3px 8px; font-size: 12.5px; }
+.il-cat img, .il-cat .il-thumb { width: 26px; height: 26px; }
+.set-pane[data-pane="ai"] .set-cols { grid-template-columns: minmax(0, 720px); }
+#lmod-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+#lmod-settings > label, #lmod-settings > p { grid-column: 1 / -1; }
+#dr-settings { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 0 18px; align-items: start; }
+#dr-settings > #dr-panel { grid-column: 2; grid-row: 1 / span 6; }
+#dr-settings > :not(#dr-panel) { grid-column: 1; }
+@media (max-width: 860px) { #lmod-settings, #dr-settings { grid-template-columns: 1fr; } #dr-settings > #dr-panel { grid-column: 1; grid-row: auto; } }

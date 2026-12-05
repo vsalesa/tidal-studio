@@ -287,6 +287,11 @@
       <span class="wz-kicker"><i data-icon="library" data-size="16"></i> <span data-t="Sample library">Biblioteca de samples</span></span>
       <button class="icon-btn" data-close title="Cerrar" data-tt="Close"><i data-icon="close" data-size="18"></i></button>
     </div>
+    <nav class="subtabs lib-nav" data-libnav-bar>
+      <button type="button" data-libnav="library" class=""><i data-icon="library" data-size="14"></i> <span data-t="Sounds">Sonidos</span></button>
+      <button type="button" data-libnav="samples" class="on"><i data-icon="upload" data-size="14"></i> <span data-t="Samples & loops">Samples y loops</span></button>
+      <button type="button" data-libnav="instlib" class=""><i data-icon="speaker" data-size="14"></i> <span data-t="Instruments & import">Instrumentos e importar</span></button>
+    </nav>
     <div id="sm-body"></div>
   </dialog>
 
@@ -295,6 +300,11 @@
       <span class="wz-kicker"><i data-icon="speaker" data-size="16"></i> <span data-t="Instrument library">Biblioteca de instrumentos</span></span>
       <button class="icon-btn" data-close title="Cerrar" data-tt="Close"><i data-icon="close" data-size="18"></i></button>
     </div>
+    <nav class="subtabs lib-nav" data-libnav-bar>
+      <button type="button" data-libnav="library" class=""><i data-icon="library" data-size="14"></i> <span data-t="Sounds">Sonidos</span></button>
+      <button type="button" data-libnav="samples" class=""><i data-icon="upload" data-size="14"></i> <span data-t="Samples & loops">Samples y loops</span></button>
+      <button type="button" data-libnav="instlib" class="on"><i data-icon="speaker" data-size="14"></i> <span data-t="Instruments & import">Instrumentos e importar</span></button>
+    </nav>
     <div id="il-body"></div>
   </dialog>
 
@@ -336,9 +346,11 @@
       <div class="set-body">
         <nav class="set-tabs" id="set-tabs" role="tablist" aria-orientation="vertical">
           <button type="button" role="tab" data-tab="ai"><i data-icon="cpu" data-size="16"></i> <span data-t="AI &amp; models">IA y modelos</span></button>
+          <button type="button" role="tab" data-tab="local"><i data-icon="cpu" data-size="16"></i> <span data-t="Local model">Modelo local</span></button>
           <button type="button" role="tab" data-tab="agents"><i data-icon="sliders" data-size="16"></i> <span data-t="Agents">Agentes</span></button>
           <button type="button" role="tab" data-tab="sound"><i data-icon="speaker" data-size="16"></i> <span data-t="Sound">Sonido</span></button>
           <button type="button" role="tab" data-tab="data"><i data-icon="cloud" data-size="16"></i> <span data-t="Data">Datos</span></button>
+          <button type="button" role="tab" data-tab="backup"><i data-icon="cloud" data-size="16"></i> <span data-t="Private backup">Copia privada</span></button>
           <button type="button" role="tab" data-tab="security"><i data-icon="lock" data-size="16"></i> <span data-t="Security">Seguridad</span></button>
           <button type="button" role="tab" data-tab="limits"><i data-icon="sliders" data-size="16"></i> <span data-t="Limits">Límites</span></button>
           <button type="button" role="tab" data-tab="updates"><i data-icon="download" data-size="16"></i> <span data-t="Updates">Actualizaciones</span></button>
@@ -426,12 +438,12 @@
         <div id="diag-models"></div>
       </div>
               </div>
-              <div class="set-col">
+            </div>
+          </section>
+          <section class="set-pane" data-pane="local" role="tabpanel" hidden>
       <div id="lmod-section" class="set-card"><h3 class="set-card-h"><i data-icon="cpu" data-size="16"></i> <span data-t="Local model: understands your messages for free">Modelo local: entiende tus mensajes gratis</span></h3>
         <div id="lmod-settings"></div>
       </div>
-              </div>
-            </div>
           </section>
           <section class="set-pane" data-pane="agents" role="tabpanel" hidden>
             <div class="set-card" id="agents-card"><h3 class="set-card-h"><i data-icon="sliders" data-size="16"></i> <span data-t="Maestro agents">Agentes de Maestro</span></h3>
@@ -478,11 +490,13 @@
       </div>
               </div>
               <div class="set-col">
+              </div>
+            </div>
+          </section>
+          <section class="set-pane" data-pane="backup" role="tabpanel" hidden>
       <div id="dr-section" class="set-card"><h3 class="set-card-h"><i data-icon="cloud" data-size="16"></i> <span data-t="Private data repository: get everything back on another computer">Repositorio privado de datos: recupera todo en otro ordenador</span></h3>
         <div id="dr-settings"></div>
       </div>
-              </div>
-            </div>
           </section>
           <section class="set-pane" data-pane="security" role="tabpanel" hidden>
       <div id="sec-section" class="set-card"><h3 class="set-card-h"><i data-icon="lock" data-size="16"></i> <span data-t="Security: AI guards and automatic scans">Seguridad: defensas de la IA y análisis automático</span></h3>
@@ -491,11 +505,13 @@
           </section>
           <section class="set-pane" data-pane="limits" role="tabpanel" hidden>
       <div id="limits-section" class="set-card"><h3 class="set-card-h"><i data-icon="sliders" data-size="16"></i> <span data-t="Limits: every cap of the studio, configurable">Límites: todos los topes del estudio, configurables</span></h3>
-        <h4 class="lm-group" data-t="Tracks: how many your songs can have">Pistas: cuántas puede tener tu canción</h4>
+        <div id="tracks-home" hidden><div id="tracks-block">
+        
         <label><span data-t="Number of tracks (d1…dN)">Número de pistas (d1…dN)</span>
           <input type="number" id="tracks-count" min="12" max="64" step="1" value="12"></label>
         <p class="hint" data-t="12 is the standard start: d1…d12, enough for every course (the reference drummer uses the last 4). Each track gets its own effects channel in SuperDirt (an «orbit» with its reverb and delay always on), so more tracks use more CPU even when they are silent. 16 is fine on any recent computer; above 32, only if you really need them. Saving restarts the sound (a few seconds).">12 es el arranque estándar: d1…d12, suficiente para todos los cursos (la batería de referencia usa las 4 últimas). Cada pista tiene su propio canal de efectos en SuperDirt (una «orbit» con su reverb y su delay siempre encendidos), así que más pistas gastan más CPU aunque estén calladas. 16 va bien en cualquier ordenador reciente; más de 32, solo si de verdad las necesitas. Al guardar, el sonido se reinicia (unos segundos).</p>
         <p class="hint" id="tracks-cpu"></p>
+        </div></div>
         <div id="limits-settings"></div>
       </div>
           </section>
