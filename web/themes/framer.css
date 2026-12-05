@@ -1,0 +1,47 @@
+/* Tema «Framer» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #090909;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #a6a6a6;
+  --ink-3: #ffffff;
+  --rule: #ffffff;
+  --rule-strong: #0099ff;
+  --accent: #0099ff;
+  --accent-ink: #000000;
+  --accent-soft: #07293f;
+  --teal: #3fb5a5;
+  --teal-soft: #152f2b;
+  --gold: #e0a93a;
+  --gold-soft: #382c14;
+  --plum: #a58ae0;
+  --plum-soft: #2b2538;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #0099ff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #ffffff;
+  --k-fx: #a6a6a6;
+  --serif: "Source Sans 3", "GT Walsheim Framer Medium", "GT Walsheim Medium", "GT Walsheim", -apple-system, "Segoe UI", Inter, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", "Inter Variable", -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "Azeret Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #000000;
+  --btn-bd: #0099ff;
+  --btn-bd-hover: #0099ff;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 0.5px 0 0.5px rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}

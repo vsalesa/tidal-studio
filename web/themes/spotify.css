@@ -1,0 +1,46 @@
+/* Tema «Spotify» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #121212;
+  --card: #181818;
+  --sunk: #0c0c0c;
+  --ink: #ffffff;
+  --ink-2: #fdfdfd;
+  --ink-3: #b3b3b3;
+  --rule: #ffffff;
+  --rule-strong: #4d4d4d;
+  --accent: #1ed760;
+  --accent-ink: #000000;
+  --accent-soft: #194228;
+  --teal: #3fb5a5;
+  --teal-soft: #213b37;
+  --gold: #e0a93a;
+  --gold-soft: #44381f;
+  --plum: #a58ae0;
+  --plum-soft: #373144;
+  --danger: #f3727f;
+  --ok: #1ed760;
+  --k-percusion: #1ed760;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #b3b3b3;
+  --k-fx: #fdfdfd;
+  --serif: "Outfit", SpotifyMixUITitle, CircularSp, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", SpotifyMixUI, CircularSp, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Source Code Pro", Menlo, monospace;
+  --r: 6px;
+  --r-sm: 6px;
+  --r-xs: 3px;
+  --r-pill: 6px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #0c0c0c;
+  --btn-bd: #4d4d4d;
+  --btn-bd-hover: #4d4d4d;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: rgba(0, 0, 0, 0.3) 0px 8px 8px;
+  color-scheme: dark;
+}

@@ -1,0 +1,46 @@
+/* Tema «PlayStation» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #121212;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #ffffff;
+  --ink-3: #cccccc;
+  --rule: #f3f3f3;
+  --rule-strong: #cccccc;
+  --accent: #0070cc;
+  --accent-ink: #ffffff;
+  --accent-soft: #0e273b;
+  --teal: #3fb5a5;
+  --teal-soft: #1c3632;
+  --gold: #e0a93a;
+  --gold-soft: #3f331b;
+  --plum: #a58ae0;
+  --plum-soft: #322c3f;
+  --danger: #c81b3a;
+  --ok: #16a34a;
+  --k-percusion: #0070cc;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #cccccc;
+  --k-fx: #ffffff;
+  --serif: "Roboto", SST, "Playstation SST", Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --sans: "Roboto", SST, "Playstation SST", Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
+  --r: 12px;
+  --r-sm: 6px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #000000;
+  --btn-bd: #cccccc;
+  --btn-bd-hover: #cccccc;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: rgba(0, 0, 0, 0.08) 0 5px 9px 0;
+  color-scheme: dark;
+}

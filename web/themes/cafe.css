@@ -1,0 +1,46 @@
+/* Tema «Cafe» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fffdf8;
+  --card: #fbf6ee;
+  --sunk: #f4f2ed;
+  --ink: #201914;
+  --ink-2: #4c4037;
+  --ink-3: #7a6d63;
+  --rule: #eee4d7;
+  --rule-strong: #ded2c3;
+  --accent: #9b5b32;
+  --accent-ink: #ffffff;
+  --accent-soft: #ecddd0;
+  --teal: #157a6e;
+  --teal-soft: #d6e2da;
+  --gold: #b57c10;
+  --gold-soft: #f0e3cb;
+  --plum: #6b4fa1;
+  --plum-soft: #e4dbe2;
+  --danger: #b33a3a;
+  --ok: #4f8a4f;
+  --k-percusion: #9b5b32;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #7a6d63;
+  --k-fx: #4c4037;
+  --serif: "Lora", Georgia, "Times New Roman", serif, Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Source Code Pro", Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e9e4dd;
+  --btn-bd: transparent;
+  --btn-bd-hover: #ded2c3;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 20px 52px rgba(32, 25, 20, 0.12);
+  color-scheme: light;
+}

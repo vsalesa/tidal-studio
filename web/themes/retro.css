@@ -1,0 +1,46 @@
+/* Tema «Retro» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fffaf0;
+  --card: #fff4cf;
+  --sunk: #f4efe5;
+  --ink: #2a1810;
+  --ink-2: #593625;
+  --ink-3: #8a6652;
+  --rule: #efd0ab;
+  --rule-strong: #d9aa7a;
+  --accent: #d24b1f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f8d9b3;
+  --teal: #157a6e;
+  --teal-soft: #dae0bf;
+  --gold: #b57c10;
+  --gold-soft: #f3e1b0;
+  --plum: #6b4fa1;
+  --plum-soft: #e7dac8;
+  --danger: #b83a2f;
+  --ok: #3d8f4f;
+  --k-percusion: #d24b1f;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #8a6652;
+  --k-fx: #593625;
+  --serif: "IBM Plex Sans", "Courier New", ui-monospace, monospace, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #eee2c0;
+  --btn-bd: transparent;
+  --btn-bd-hover: #d9aa7a;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 6px 6px 0 rgba(42, 24, 16, 0.26);
+  color-scheme: light;
+}

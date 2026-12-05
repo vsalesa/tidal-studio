@@ -1,0 +1,46 @@
+/* Tema «Miro» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fff7c2;
+  --sunk: #f2f2f5;
+  --ink: #050038;
+  --ink-2: #322b6b;
+  --ink-3: #605a8a;
+  --rule: #eeeaff;
+  --rule-strong: #ded9ff;
+  --accent: #997d1c;
+  --accent-ink: #000000;
+  --accent-soft: #fff1aa;
+  --teal: #157a6e;
+  --teal-soft: #dae3b5;
+  --gold: #b57c10;
+  --gold-soft: #f3e3a6;
+  --plum: #6b4fa1;
+  --plum-soft: #e7dcbd;
+  --danger: #d92d20;
+  --ok: #1a7f37;
+  --k-percusion: #997d1c;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #605a8a;
+  --k-fx: #322b6b;
+  --serif: "Geist", Formular, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Space Grotesk", Formular, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 18px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #fff7c2;
+  --btn-bd: #ded9ff;
+  --btn-bd-hover: #ded9ff;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 16px 40px rgba(5, 0, 56, 0.14);
+  color-scheme: light;
+}

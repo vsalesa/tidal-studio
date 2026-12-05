@@ -4,9 +4,8 @@ design-systems/*/tokens.css de open-design (Apache-2.0, ver web/themes/NOTICE.md
 
 Uso:  python3 tools/gen_themes.py /ruta/a/open-design [--out web/themes]
 
-Solo copia VALORES de diseño (colores, radios, tipografías) a las variables de style.css;
-los nombres de las marcas de origen nunca llegan a la interfaz: cada tema recibe un nombre
-neutro. Cada tema pasa una comprobación de contraste (WCAG); si no pasa, se corrige y, si
+Solo copia VALORES de diseño (colores, radios, tipografías) a las variables de style.css; cada tema
+lleva el nombre de su paquete (sin logotipos) y se presenta como no oficial, sin relación con la marca. Cada tema pasa una comprobación de contraste (WCAG); si no pasa, se corrige y, si
 aun así no llega, se descarta. Añadir un tema = tener su tokens.css y volver a ejecutar esto.
 """
 import colorsys, json, os, re, sys, zlib
@@ -171,6 +170,13 @@ def pick_font(stack, role, seed):
     generic = "ui-monospace, monospace" if role == "mono" else ("Georgia, serif" if chosen in SERIF_POOL else "system-ui, sans-serif")
     return f'"{chosen}", {tail}, {generic}' if tail else f'"{chosen}", {generic}'
 
+def pack_name(pack_dir, fallback):
+    """Nombre visible del tema: el del paquete (manifest.json), sin paréntesis («Claude (Anthropic)» → «Claude»)."""
+    try: name = json.load(open(os.path.join(pack_dir, "manifest.json"), encoding="utf-8")).get("name") or ""
+    except (OSError, ValueError): name = ""
+    name = re.sub(r"\s*\([^)]*\)", "", name).strip()
+    return name or fallback.replace("-", " ").title()
+
 def build(t, btn="", bw=1, seed="", bd=False):
     g = lambda k: parse_color(t.get(k, ""))
     bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
@@ -266,8 +272,8 @@ def main(argv):
         res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")), n, button_border(os.path.join(src, n, "DESIGN.md")))
         if not res: skipped.append((n, why)); continue
         css, accent, dark, info = res
-        label = hue_name(accent, dark, used)
-        tid = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+        label = pack_name(os.path.join(src, n), n)        # el nombre del propio paquete, sin logotipos (temas no oficiales)
+        tid = re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
         body = "\n".join(f"  {k}: {v};" for k, v in css.items())
         open(os.path.join(out, tid + ".css"), "w", encoding="utf-8").write(
             f"/* Tema «{label}» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */\n:root {{\n{body}\n}}\n")

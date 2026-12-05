@@ -1,0 +1,47 @@
+/* Tema «Stripe» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f5f6f7;
+  --card: #ffffff;
+  --sunk: #e9ebed;
+  --ink: #061b31;
+  --ink-2: #273951;
+  --ink-3: #64748d;
+  --rule: #e5edf5;
+  --rule-strong: #c0c6cb;
+  --accent: #533afd;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3dfff;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #ea2261;
+  --ok: #12a247;
+  --k-percusion: #533afd;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #64748d;
+  --k-fx: #273951;
+  --serif: "Work Sans", sohne-var, Söhne, Sohne, "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", sohne-var, Söhne, Sohne, "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", SourceCodePro, ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
+  --r: 6px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 6px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e9ebed;
+  --btn-bd: #c0c6cb;
+  --btn-bd-hover: #c0c6cb;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: rgba(50, 50, 93, 0.25)  0px 30px 45px -30px,
+    rgba(0,   0,  0, 0.10)  0px 18px 36px -18px;
+  color-scheme: light;
+}
