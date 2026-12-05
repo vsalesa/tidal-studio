@@ -95,16 +95,21 @@ function learningHTML(st) {
     <button type="button" class="ag-reset-all">${L("Restablecer todo a lo recomendado", "Reset everything to recommended")}</button></div>`;
 }
 
+let stab = "setup";
+const STABS = () => [["setup", L("Red", "Network")], ["roles", L("Roles", "Roles")], ["quality", L("Calidad", "Quality")], ["learn", L("Aprendizaje", "Learning")]];
+
 export function agentsHTML(d) {
   const st = d.settings, lm = d.local_model || {};
-  return `<label class="check"><input type="checkbox" id="ag-enabled" ${st.enabled ? "checked" : ""}> <span><b>${L("Red de agentes", "Agent network")}</b> — ${L("un especialista por tarea, con prompt corto y, si puede, el modelo local gratis", "one specialist per task, short prompt and, when possible, the free local model")}</span></label>
+  const pane = {
+    setup: `<label class="check"><input type="checkbox" id="ag-enabled" ${st.enabled ? "checked" : ""}> <span><b>${L("Red de agentes", "Agent network")}</b> — ${L("un especialista por tarea, con prompt corto y, si puede, el modelo local gratis", "one specialist per task, short prompt and, when possible, the free local model")}</span></label>
     <p class="hint">${L("Apagada, Maestro responde como siempre (un solo prompt). Encendida, un router sin IA elige un especialista para las peticiones claras; Maestro hace de director: planes, dudas y reserva si un especialista falla. Cada petición la atiende un solo camino.", "Off, Maestro answers as always (one prompt). On, a no-AI router picks a specialist for clear requests; Maestro is the director: plans, doubts and fallback if a specialist fails. Each request goes through one path only.")}</p>
     <div class="ag-top"><span class="lmod-dot ${lm.state === "ready" ? "ok" : lm.state === "off" ? "idle" : "warn"}"></span><small>${L("Modelo local", "Local model")}: ${esc(lm.state || "—")} ${lm.enabled ? "" : L("(actívalo en Modelo local para usarlo)", "(turn it on in Local model to use it)")}</small></div>
-    <div class="ag-profiles">${PROF.map((p) => `<button type="button" class="ag-prof ${st.profile === p ? "on" : ""}" data-p="${p}">${esc(name(d.profiles[p]))}</button>`).join("")}<button type="button" class="ag-prof ${st.profile === "custom" ? "on" : ""}" disabled>${L("Personalizado", "Custom")}</button></div>
-    <h4>${L("Departamentos y especialistas", "Departments and specialists")}</h4>${rolesHTML(d)}
-    <h4>${L("Calidad", "Quality")}</h4>${agentsQualityHTML(d)}
-    <h4>${L("Propuestas de reajuste", "Adjustment proposals")}</h4><div id="ag-props">${proposalsHTML(d)}</div>
-    <details class="ag-learn-box"><summary>${L("Aprendizaje: umbrales", "Learning: thresholds")}</summary>${learningHTML(st)}</details>`;
+    <div class="ag-profiles">${PROF.map((p) => `<button type="button" class="ag-prof ${st.profile === p ? "on" : ""}" data-p="${p}">${esc(name(d.profiles[p]))}</button>`).join("")}<button type="button" class="ag-prof ${st.profile === "custom" ? "on" : ""}" disabled>${L("Personalizado", "Custom")}</button></div>`,
+    roles: `<div id="ag-roles">${rolesHTML(d)}</div>`,
+    quality: `${agentsQualityHTML(d)}`,
+    learn: `<h4>${L("Propuestas de reajuste", "Adjustment proposals")}</h4><div id="ag-props">${proposalsHTML(d)}</div><h4>${L("Aprendizaje: umbrales", "Learning: thresholds")}</h4>${learningHTML(st)}`,
+  };
+  return `<nav class="subtabs" role="tablist">${STABS().map(([k, t]) => `<button type="button" role="tab" class="${stab === k ? "on" : ""}" data-stab="${k}">${t}</button>`).join("")}</nav>${pane[stab]}`;
 }
 
 export async function renderAgents(el, api) {
@@ -131,6 +136,7 @@ export async function renderAgents(el, api) {
   el.onclick = async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.stab) { stab = b.dataset.stab; return paint(); }
     try {
       if (b.classList.contains("ag-prof") && b.dataset.p) return save({ profile: b.dataset.p, apply_profile: true });
       if (b.classList.contains("ag-reset")) { d = await api("/api/agents/reset", { role: b.closest(".ag-role").dataset.role }); return paint(); }

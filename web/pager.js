@@ -13,6 +13,7 @@ const TARGETS = [
   ["#chips", ":scope > button"],
   ["#idea-list", ":scope > *"],
   ["#theme-grid", ".theme-card"],
+  ["#ag-roles", ":scope > *"],
 ];
 let busy = false, queued = false;
 

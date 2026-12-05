@@ -2252,3 +2252,8 @@ html[data-theme] :is(b, strong, th, summary, h4, h5, .brand strong) { font-weigh
 html[data-theme] :is(h2, h3) { font-weight: 600; }
 /* Botones cuyo icono es una foto (instrumentos): la imagen ya hace de botón, sin caja ni borde en ningún tema */
 html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { border-color: transparent; background: transparent; }
+/* Agentes: cada pestaña cabe sin scroll; los roles se reparten en páginas */
+.set-pane[data-pane="agents"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+#agents-card, #agents-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+#agents-settings > .subtabs { flex: 0 0 auto; }
+#ag-roles { align-content: start; }
