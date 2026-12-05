@@ -2264,3 +2264,27 @@ html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { bord
 /* La barra superior, el aviso y las pestañas de canciones nunca se encogen: solo el cuerpo se ajusta */
 body > .topbar, body > .upd-banner, body > .doc-tabs { flex: 0 0 auto; }
 .doc-tabs { min-height: 38px; box-sizing: border-box; }
+
+/* Red de seguridad: nada queda inalcanzable. Las filas de las cuadrículas paginadas miden lo que mide su contenido. */
+.il-grid, .sk-grid { grid-auto-rows: max-content; }
+#skills-body .subpane { overflow-y: auto; }
+#sm-body, .il-main { overflow-y: auto; }
+/* Cursos: lista + detalle */
+.cs-intro > p:not(.hint) { display: none; }
+.cs-intro h2 { margin: 0 0 4px; }
+.cs-split { display: flex; gap: 16px; flex: 1; min-height: 0; margin-top: 8px; }
+.cs-list { width: 240px; flex: none; display: flex; flex-direction: column; min-height: 0; }
+.cs-list.pgd { flex: none !important; }
+.cs-list button { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; margin: 0 0 4px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--card); cursor: pointer; font: inherit; }
+.cs-list button i { width: 10px; height: 10px; border-radius: 50%; background: var(--g); }
+.cs-list button small { color: var(--ink-3); }
+.cs-list button.on { border-color: var(--g); box-shadow: 0 0 0 2px color-mix(in srgb, var(--g) 25%, transparent); font-weight: 600; }
+.cs-split .cs-detail { display: block; flex: 1; min-width: 0; overflow-y: auto; max-height: none; margin: 0; }
+.cs-detail .cs-card { display: none; max-width: 620px; }
+.cs-detail .cs-card.sel { display: flex; }
+.cs-split + .cs-foot { margin-top: 6px; }
+.cs-left { width: 240px; flex: none; display: flex; flex-direction: column; min-height: 0; }
+.cs-left .cs-list { width: auto; flex: 1 1 auto !important; }
+/* Conceptos del progreso: una tira de 3 filas con páginas, para no esconder el catálogo */
+#concepts.pgd { flex: none !important; height: 112px; align-content: flex-start; }
+.progress .pg-bar { padding-top: 2px; }
