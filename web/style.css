@@ -2082,6 +2082,26 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .ag-chip { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; opacity: .85; } .ag-chip.sp { background: #1f6f43; color: #fff; } .ag-chip.ma { background: #3b3f6d; color: #fff; }
 .ag-line { margin-top: 6px; } .ag-ask, .ag-note { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .mn-agents { margin: 10px 0; } .mn-agents summary { cursor: pointer; }
+/* 0.35: Monitor en pestañas (sin scroll) + latencia de Maestro */
+.monitor-dlg { max-height: 96vh; overflow: hidden; }
+#monitor-body { display: flex; flex-direction: column; gap: 8px; max-height: calc(96vh - 70px); }
+.mn-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); }
+.mn-tab { border: 1px solid transparent; border-bottom: 0; background: none; padding: 5px 12px; border-radius: var(--r-sm) var(--r-sm) 0 0; cursor: pointer; color: var(--ink-2); font: inherit; }
+.mn-tab.on { background: var(--card); border-color: var(--rule); color: var(--ink); font-weight: 600; }
+.mn-pane { display: none; min-height: 0; }
+.mn-pane.on { display: block; }
+#monitor-body .mn-sum { margin: 0; gap: 4px 14px; font-size: 12.5px; }
+#monitor-body .mn-sum b { font-size: 15px; }
+#monitor-body .mn-list { max-height: 300px; }
+.lt-bar { margin: 0 0 8px; }
+.lt-none { font-size: 12.5px; color: var(--ink-3); }
+.lt-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--sunk); gap: 1px; }
+.lt-track i { display: block; min-width: 3px; }
+.lt-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.lt-leg b { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.lt-tbl td, .lt-tbl th { white-space: nowrap; }
+#monitor-body .mn-svg { max-height: calc(96vh - 300px); width: auto; max-width: 100%; margin: 0 auto; display: block; }
+#monitor-body .mn-answered { margin: 0 0 6px; }
 /* ----- Ajustes con pestañas (ancho, sin scroll general) ----- */
 dialog.set-dialog { width: min(1120px, 96vw); max-width: 96vw; height: min(840px, 94vh); padding: 0; display: none; }
 dialog.set-dialog[open] { display: flex; }
