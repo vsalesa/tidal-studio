@@ -24,7 +24,7 @@ class ThemesTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertGreaterEqual(len(ids), 21)
         self.assertEqual(sorted(ids), sorted(f[:-4] for f in os.listdir(THEMES) if f.endswith(".css")))
-        self.assertNotIn("partitura", ids)   # el de serie vive en style.css
+        self.assertEqual(ids[0], "partitura")   # el de serie, definido como los demás
 
     def test_every_theme_is_complete_and_readable(self):
         for t in self.index["themes"]:
@@ -36,6 +36,12 @@ class ThemesTest(unittest.TestCase):
             self.assertGreaterEqual(g.ratio(ink, card), 4.5, t["id"])
             self.assertGreaterEqual(g.ratio(g.parse_color(v["--accent-ink"]), g.parse_color(v["--accent"])), 3.5, t["id"])
             self.assertEqual(v["color-scheme"].strip(), "dark" if t["dark"] else "light")
+
+    def test_partitura_matches_default_root(self):
+        css = open(os.path.join(ROOT, "web", "style.css"), encoding="utf-8").read()
+        root = css[css.index(":root {"):css.index("}", css.index(":root {"))]
+        base = dict(re.findall(r"(--[\w-]+|color-scheme)\s*:\s*([^;]+);", re.sub(r"/\*.*?\*/", "", root)))
+        self.assertEqual(vars_of(os.path.join(THEMES, "partitura.css")), base)
 
     def test_names_are_neutral(self):
         brands = re.compile(r"apple|raycast|eleven|linear|spotify|cursor|vercel|warp|arc\b|supabase|posthog|notion|stripe|nvidia|tesla|playstation|runway|ollama|x-ai|ferrari|minimax", re.I)

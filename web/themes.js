@@ -36,7 +36,7 @@ async function load() {
   try {
     const r = await fetch("themes/index.json", { cache: "no-cache" });
     const j = await r.json();
-    list = [PARTITURA, ...(j.themes || [])];
+    list = (j.themes || []).some((t) => t.id === "partitura") ? j.themes : [PARTITURA, ...(j.themes || [])];
   } catch { list = [PARTITURA]; }
 }
 

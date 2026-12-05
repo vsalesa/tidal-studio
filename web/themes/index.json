@@ -2,6 +2,24 @@
  "default": "partitura",
  "themes": [
   {
+   "id": "partitura",
+   "name": "Partitura",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f6f1e7",
+    "#fffdf8",
+    "#1f1c17",
+    "#d9482b"
+   ],
+   "contrast": 15.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
    "id": "azure-day",
    "name": "Azure Day",
    "dark": false,

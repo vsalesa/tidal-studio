@@ -183,6 +183,16 @@ def main(argv):
     names = sorted(d for d in os.listdir(src) if os.path.isfile(os.path.join(src, d, "tokens.css")))
     order = [n for n in CURATED if n in names] + [n for n in names if n not in CURATED]
     used = {"Partitura"}; items = []; skipped = []
+    # temas propios del repo (themes-src/<id>/theme.css): se copian tal cual, sin generar; el primero es el de serie
+    own = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "themes-src")
+    for tid in sorted(os.listdir(own)) if os.path.isdir(own) else []:
+        css = open(os.path.join(own, tid, "theme.css"), encoding="utf-8").read()
+        v = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", css))
+        name = tid.capitalize()
+        open(os.path.join(out, tid + ".css"), "w", encoding="utf-8").write(css)
+        items.append({"id": tid, "name": name, "dark": "color-scheme: dark" in css, "group": "featured",
+                      "swatch": [v["--paper"], v["--card"], v["--ink"], v["--accent"]], "contrast": round(ratio(parse_color(v["--ink"]), parse_color(v["--paper"])), 1),
+                      "radius": float(v["--r"].replace("px", "")), "pill": v["--r-pill"], "cap": v["--ico-cap"], "btn": v["--r-btn"], "shape": "soft"})
     for n in order:
         res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")))
         if not res: skipped.append((n, why)); continue
