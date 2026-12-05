@@ -5098,7 +5098,7 @@ function init() {
   $("#btn-engine-start").onclick = async () => { await api("/api/engine/start", {}); refreshStatus(); };
   $("#btn-engine-stop").onclick = async () => { await api("/api/engine/stop", {}); refreshStatus(); };
 
-  initSettingsTabs(); initPager();
+  initSettingsTabs(); initPager(); document.querySelectorAll(".tabs .tab").forEach((b) => { b.title = b.textContent.trim(); });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-libnav]"); if (!b || b.classList.contains("on")) return;
     ["#library", "#samples", "#instlib"].forEach((id) => { const d = $(id); if (d && d.open) d.close(); });
