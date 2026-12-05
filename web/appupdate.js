@@ -205,7 +205,7 @@ export async function openUpdateSettings(check = false) {
   const dlg = document.getElementById("settings");
   const sec = document.getElementById("upd-section");
   if (dlg && !dlg.open) document.getElementById("btn-settings")?.click();
-  if (sec) { sec.open = true; setTimeout(() => sec.scrollIntoView({ block: "nearest" }), 200); }
+  if (sec) import("./settingstabs.js").then((m) => m.showSettingsFor(sec));
   if (check) act("check");
   else refresh();
 }

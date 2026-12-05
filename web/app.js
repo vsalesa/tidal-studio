@@ -34,6 +34,7 @@ import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked
 import { initListen, recordVote, songContext } from "./listen.js";
 import { initMonitor } from "./monitor.js";
 import { initScore, linkPart, unlinkTrack, scoreBadgeHTML, scoreBarHTML, scoreBarAction, adoptScore } from "./score.js";
+import { initSettingsTabs, showSettingsTab, showSettingsFor } from "./settingstabs.js";
 import { fetchHTML, fetchContext, fetchEnabled, setFetchEnabled } from "./fetchcard.js";
 import { planHTML, planContext, planEnabled, setPlanEnabled, newPlan, nextStep as nextPlanStep, planDone, PLAN_START, PLAN_STEPWISE, PLAN_ALL, PLAN_SPLIT, PLAN_CONTINUE, PLAN_RETRY, planBarHTML } from "./plan.js";
 import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js";
@@ -3311,7 +3312,7 @@ function projectPayload() {
 }
 function needGitHub() {
   if (server.github) return false;
-  openSettings().then(() => { $("#gh-section").open = true; $("#gh-msg").textContent = L("Configura GitHub para guardar versiones.", "Set up GitHub to save versions."); });
+  openSettings().then(() => { showSettingsFor($("#gh-section")); $("#gh-msg").textContent = L("Configura GitHub para guardar versiones.", "Set up GitHub to save versions."); });
   return true;
 }
 function openGitHubSave() {
@@ -3752,6 +3753,7 @@ async function openSettings() {
   renderDataRepo($("#dr-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();
+  showSettingsTab((document.querySelector("#set-tabs .on") || {}).dataset?.tab || "ai");
 }
 function toggleProvider() {
   const p = document.querySelector("input[name=provider]:checked").value;
@@ -5086,6 +5088,7 @@ function init() {
   $("#btn-engine-start").onclick = async () => { await api("/api/engine/start", {}); refreshStatus(); };
   $("#btn-engine-stop").onclick = async () => { await api("/api/engine/stop", {}); refreshStatus(); };
 
+  initSettingsTabs();
   $("#btn-settings").onclick = openSettings;
   initListen({ api, getState: () => state, genres: COURSES.map((c) => ({ id: c.id, name: c.name })) });
   initMonitor({ api });
