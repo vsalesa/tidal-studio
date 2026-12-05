@@ -1,0 +1,35 @@
+/* Tema «Azure Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #121212;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #ffffff;
+  --ink-3: #cccccc;
+  --rule: #f3f3f3;
+  --rule-strong: #cccccc;
+  --accent: #0070cc;
+  --accent-ink: #ffffff;
+  --accent-soft: #0e273b;
+  --teal: #3fb5a5;
+  --teal-soft: #1c3632;
+  --gold: #e0a93a;
+  --gold-soft: #3f331b;
+  --plum: #a58ae0;
+  --plum-soft: #322c3f;
+  --danger: #c81b3a;
+  --ok: #16a34a;
+  --k-percusion: #0070cc;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #cccccc;
+  --k-fx: #ffffff;
+  --serif: "SST", "Playstation SST", Arial, Helvetica, sans-serif;
+  --sans: "SST", "Playstation SST", Arial, Helvetica, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 6px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

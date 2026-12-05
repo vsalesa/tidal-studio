@@ -1,0 +1,35 @@
+/* Tema «Emerald Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #001e2b;
+  --card: #1c2d38;
+  --sunk: #00141c;
+  --ink: #ffffff;
+  --ink-2: #e8edeb;
+  --ink-3: #b8c4c2;
+  --rule: #3d4f58;
+  --rule-strong: #3d4f58;
+  --accent: #00ed64;
+  --accent-ink: #001e2b;
+  --accent-soft: #165742;
+  --teal: #3fb5a5;
+  --teal-soft: #244b50;
+  --gold: #e0a93a;
+  --gold-soft: #474838;
+  --plum: #a58ae0;
+  --plum-soft: #3a415d;
+  --danger: #e03c3c;
+  --ok: #16a34a;
+  --k-percusion: #00ed64;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #b8c4c2;
+  --k-fx: #e8edeb;
+  --serif: "MongoDB Value Serif", "Times New Roman", Times, ui-serif, Georgia, serif;
+  --sans: "Euclid Circular A", "Akzidenz-Grotesk Std", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Source Code Pro", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

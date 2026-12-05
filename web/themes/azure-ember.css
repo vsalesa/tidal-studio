@@ -1,0 +1,35 @@
+/* Tema «Azure Ember» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --sunk: #efefef;
+  --ink: #222222;
+  --ink-2: #18181b;
+  --ink-3: #45515e;
+  --rule: #e0e0e0;
+  --rule-strong: #cacaca;
+  --accent: #1456f0;
+  --accent-ink: #ffffff;
+  --accent-soft: #d9e4fd;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #1456f0;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #45515e;
+  --k-fx: #18181b;
+  --serif: "Outfit", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 13px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

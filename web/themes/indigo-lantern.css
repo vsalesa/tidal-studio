@@ -1,0 +1,35 @@
+/* Tema «Indigo Lantern» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f6f6;
+  --card: #ffffff;
+  --sunk: #ececec;
+  --ink: #292827;
+  --ink-2: #292827;
+  --ink-3: #6f6c69;
+  --rule: #dcd7d3;
+  --rule-strong: #dcd7d3;
+  --accent: #8e80b0;
+  --accent-ink: #000000;
+  --accent-soft: #f7f3fe;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #8e80b0;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6f6c69;
+  --k-fx: #292827;
+  --serif: "Super Sans VF", system-ui, -apple-system, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --sans: "Super Sans VF", system-ui, -apple-system, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 8px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

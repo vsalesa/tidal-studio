@@ -1,0 +1,35 @@
+/* Tema «Gold Ember» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fff7c2;
+  --sunk: #f2f2f5;
+  --ink: #050038;
+  --ink-2: #322b6b;
+  --ink-3: #605a8a;
+  --rule: #eeeaff;
+  --rule-strong: #ded9ff;
+  --accent: #997d1c;
+  --accent-ink: #000000;
+  --accent-soft: #fff1aa;
+  --teal: #157a6e;
+  --teal-soft: #dae3b5;
+  --gold: #b57c10;
+  --gold-soft: #f3e3a6;
+  --plum: #6b4fa1;
+  --plum-soft: #e7dcbd;
+  --danger: #d92d20;
+  --ok: #1a7f37;
+  --k-percusion: #997d1c;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #605a8a;
+  --k-fx: #322b6b;
+  --serif: "Formular", Inter, Arial, sans-serif;
+  --sans: "Formular", Inter, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 18px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

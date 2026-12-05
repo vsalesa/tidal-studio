@@ -1,0 +1,35 @@
+/* Tema «Gold Meadow» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f4ef;
+  --sunk: #f3f3f3;
+  --ink: #111111;
+  --ink-2: #3f3f3f;
+  --ink-3: #6f6b63;
+  --rule: #ece6db;
+  --rule-strong: #dfd8ca;
+  --accent: #a68521;
+  --accent-ink: #000000;
+  --accent-soft: #f8eed1;
+  --teal: #157a6e;
+  --teal-soft: #d3e0da;
+  --gold: #b57c10;
+  --gold-soft: #ece1cb;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dae3;
+  --danger: #d92d20;
+  --ok: #198754;
+  --k-percusion: #a68521;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6f6b63;
+  --k-fx: #3f3f3f;
+  --serif: "Renault Group", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Renault Group", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

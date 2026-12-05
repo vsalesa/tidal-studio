@@ -1,0 +1,35 @@
+/* Tema «Azure Quartz» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f6f7f9;
+  --sunk: #f3f4f5;
+  --ink: #172033;
+  --ink-2: #3b4658;
+  --ink-3: #6b7689;
+  --rule: #edf1f6;
+  --rule-strong: #d8dee8;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --accent-soft: #d5dff7;
+  --teal: #157a6e;
+  --teal-soft: #d2e3e3;
+  --gold: #b57c10;
+  --gold-soft: #ece3d4;
+  --plum: #6b4fa1;
+  --plum-soft: #e0dceb;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #2563eb;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b7689;
+  --k-fx: #3b4658;
+  --serif: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

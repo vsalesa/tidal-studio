@@ -1,0 +1,35 @@
+/* Tema «Emerald Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #121212;
+  --card: #181818;
+  --sunk: #0c0c0c;
+  --ink: #ffffff;
+  --ink-2: #fdfdfd;
+  --ink-3: #b3b3b3;
+  --rule: #ffffff;
+  --rule-strong: #4d4d4d;
+  --accent: #1ed760;
+  --accent-ink: #000000;
+  --accent-soft: #194228;
+  --teal: #3fb5a5;
+  --teal-soft: #213b37;
+  --gold: #e0a93a;
+  --gold-soft: #44381f;
+  --plum: #a58ae0;
+  --plum-soft: #373144;
+  --danger: #f3727f;
+  --ok: #1ed760;
+  --k-percusion: #1ed760;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #b3b3b3;
+  --k-fx: #fdfdfd;
+  --serif: "SpotifyMixUITitle", "CircularSp", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "SpotifyMixUI", "CircularSp", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --r: 6px;
+  --r-sm: 6px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

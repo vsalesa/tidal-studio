@@ -1,0 +1,35 @@
+/* Tema «Slate Canyon» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #000000;
+  --sunk: #000000;
+  --ink: #f0f0fa;
+  --ink-2: #f0f0fa;
+  --ink-3: #f0f0fa;
+  --rule: #f0f0fa;
+  --rule-strong: #f0f0fa;
+  --accent: #f0f0fa;
+  --accent-ink: #000000;
+  --accent-soft: #353537;
+  --teal: #3fb5a5;
+  --teal-soft: #0e2824;
+  --gold: #e0a93a;
+  --gold-soft: #31250d;
+  --plum: #a58ae0;
+  --plum-soft: #241e31;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #f0f0fa;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #f0f0fa;
+  --k-fx: #f0f0fa;
+  --serif: "D-DIN-Bold", "D-DIN", "DIN Alternate", "Helvetica Neue", Arial, Verdana, sans-serif;
+  --sans: "D-DIN", "DIN Alternate", "Helvetica Neue", Arial, Verdana, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 4px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

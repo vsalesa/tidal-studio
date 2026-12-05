@@ -1,0 +1,35 @@
+/* Tema «Crimson Delta» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f8f8f7;
+  --sunk: #f3f3f3;
+  --ink: #171717;
+  --ink-2: #3f3f46;
+  --ink-3: #71717a;
+  --rule: #f1f1f2;
+  --rule-strong: #e4e4e7;
+  --accent: #f03e2f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f7dad7;
+  --teal: #157a6e;
+  --teal-soft: #d4e4e1;
+  --gold: #b57c10;
+  --gold-soft: #ede4d2;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dde9;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #f03e2f;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #71717a;
+  --k-fx: #3f3f46;
+  --serif: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --r: 10px;
+  --r-sm: 6px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

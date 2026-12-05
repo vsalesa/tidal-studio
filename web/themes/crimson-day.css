@@ -1,0 +1,35 @@
+/* Tema «Crimson Day» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fdf3ec;
+  --sunk: #f4f4f4;
+  --ink: #1a1a1f;
+  --ink-2: #54545a;
+  --ink-3: #85858c;
+  --rule: #f6f0e8;
+  --rule-strong: #ece5db;
+  --accent: #e65656;
+  --accent-ink: #000000;
+  --accent-soft: #fddbd5;
+  --teal: #157a6e;
+  --teal-soft: #d8e0d8;
+  --gold: #b57c10;
+  --gold-soft: #f1e0c9;
+  --plum: #6b4fa1;
+  --plum-soft: #e6d9e0;
+  --danger: #dc5b5b;
+  --ok: #3a9660;
+  --k-percusion: #e65656;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #85858c;
+  --k-fx: #54545a;
+  --serif: "Argent CF", "Source Serif Pro", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "Berkeley Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

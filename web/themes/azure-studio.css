@@ -1,0 +1,35 @@
+/* Tema «Azure Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f5f4;
+  --card: #ffffff;
+  --sunk: #eae9e8;
+  --ink: #000000;
+  --ink-2: #31302e;
+  --ink-3: #615d59;
+  --rule: #000000;
+  --rule-strong: #000000;
+  --accent: #0075de;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6e9fa;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #19a536;
+  --k-percusion: #0075de;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #615d59;
+  --k-fx: #31302e;
+  --serif: "NotionInter", "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --sans: "NotionInter", "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

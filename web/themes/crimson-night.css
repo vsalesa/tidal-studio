@@ -1,0 +1,35 @@
+/* Tema «Crimson Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #07080a;
+  --card: #101111;
+  --sunk: #050506;
+  --ink: #f9f9f9;
+  --ink-2: #cecece;
+  --ink-3: #9c9c9d;
+  --rule: #ffffff;
+  --rule-strong: #ffffff;
+  --accent: #ff6363;
+  --accent-ink: #000000;
+  --accent-soft: #452323;
+  --teal: #3fb5a5;
+  --teal-soft: #1a3532;
+  --gold: #e0a93a;
+  --gold-soft: #3e321a;
+  --plum: #a58ae0;
+  --plum-soft: #312c3f;
+  --danger: #bc394e;
+  --ok: #2f7d4f;
+  --k-percusion: #ff6363;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9c9c9d;
+  --k-fx: #cecece;
+  --serif: "Inter", "Inter Fallback", "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --sans: "Inter", "Inter Fallback", "SF Pro Text", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: "GeistMono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 6px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

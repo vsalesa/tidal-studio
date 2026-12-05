@@ -1,0 +1,35 @@
+/* Tema «Azure Canyon» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --sunk: #eeeeee;
+  --ink: #000000;
+  --ink-2: #212121;
+  --ink-3: #84848f;
+  --rule: #dcdcdc;
+  --rule-strong: #d9d9dd;
+  --accent: #1863dc;
+  --accent-ink: #ffffff;
+  --accent-soft: #dae6f9;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #ef4444;
+  --ok: #16a34a;
+  --k-percusion: #1863dc;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #84848f;
+  --k-fx: #212121;
+  --serif: "CohereText", "Space Grotesk", Inter, ui-sans-serif, sans-serif;
+  --sans: "Unica77 Cohere Web", Inter, Arial, ui-sans-serif, sans-serif;
+  --mono: "CohereMono", "JetBrains Mono", ui-monospace, monospace;
+  --r: 22px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

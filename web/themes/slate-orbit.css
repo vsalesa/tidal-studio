@@ -1,0 +1,35 @@
+/* Tema «Slate Orbit» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f7f7f7;
+  --card: #ffffff;
+  --sunk: #ebebeb;
+  --ink: #111111;
+  --ink-2: #3a3a3a;
+  --ink-3: #707070;
+  --rule: #eeeeee;
+  --rule-strong: #d9d9d9;
+  --accent: #111111;
+  --accent-ink: #ffffff;
+  --accent-soft: #d9d9d9;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #c53030;
+  --ok: #168a46;
+  --k-percusion: #111111;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #707070;
+  --k-fx: #3a3a3a;
+  --serif: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

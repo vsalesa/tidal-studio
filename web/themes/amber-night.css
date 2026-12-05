@@ -1,0 +1,35 @@
+/* Tema «Amber Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #080706;
+  --card: #151310;
+  --sunk: #050504;
+  --ink: #fff8ea;
+  --ink-2: #d8cdb7;
+  --ink-3: #9f927c;
+  --rule: #282217;
+  --rule-strong: #3a3020;
+  --accent: #c6a15b;
+  --accent-ink: #080706;
+  --accent-soft: #3c3220;
+  --teal: #3fb5a5;
+  --teal-soft: #1e3731;
+  --gold: #e0a93a;
+  --gold-soft: #423419;
+  --plum: #a58ae0;
+  --plum-soft: #352d3e;
+  --danger: #d85a52;
+  --ok: #5fa36a;
+  --k-percusion: #c6a15b;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9f927c;
+  --k-fx: #d8cdb7;
+  --serif: "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Avenir Next", Inter, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 14px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

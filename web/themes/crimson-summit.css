@@ -1,0 +1,35 @@
+/* Tema «Crimson Summit» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f5f5f5;
+  --sunk: #f2f2f2;
+  --ink: #000000;
+  --ink-2: #000000;
+  --ink-3: #000000;
+  --rule: #000000;
+  --rule-strong: #000000;
+  --accent: #ff2442;
+  --accent-ink: #ffffff;
+  --accent-soft: #f7d4d8;
+  --teal: #157a6e;
+  --teal-soft: #d1e1df;
+  --gold: #b57c10;
+  --gold-soft: #ebe2d0;
+  --plum: #6b4fa1;
+  --plum-soft: #dfdae8;
+  --danger: #ff2442;
+  --ok: #029d36;
+  --k-percusion: #ff2442;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #000000;
+  --k-fx: #000000;
+  --serif: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

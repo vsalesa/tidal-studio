@@ -1,0 +1,35 @@
+/* Tema «Amber Delta» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fffdf8;
+  --card: #fbf7f0;
+  --sunk: #f4f2ed;
+  --ink: #1f1a16;
+  --ink-2: #4b4038;
+  --ink-3: #7d7168;
+  --rule: #eee5da;
+  --rule-strong: #ded3c5;
+  --accent: #9a5a2f;
+  --accent-ink: #ffffff;
+  --accent-soft: #ebded1;
+  --teal: #157a6e;
+  --teal-soft: #d6e3db;
+  --gold: #b57c10;
+  --gold-soft: #f0e3cc;
+  --plum: #6b4fa1;
+  --plum-soft: #e4dce3;
+  --danger: #b33a3a;
+  --ok: #4f8a4f;
+  --k-percusion: #9a5a2f;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #7d7168;
+  --k-fx: #4b4038;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Source Serif Pro", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

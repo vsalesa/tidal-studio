@@ -1,0 +1,35 @@
+/* Tema «Amber Breeze» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fffaf0;
+  --card: #faf3df;
+  --sunk: #f4efe5;
+  --ink: #211b12;
+  --ink-2: #504737;
+  --ink-3: #7c7160;
+  --rule: #eee3cd;
+  --rule-strong: #ddd0b4;
+  --accent: #8f5d24;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9dbc1;
+  --teal: #157a6e;
+  --teal-soft: #d5e0cd;
+  --gold: #b57c10;
+  --gold-soft: #efe0be;
+  --plum: #6b4fa1;
+  --plum-soft: #e3d9d5;
+  --danger: #a64036;
+  --ok: #5b8d42;
+  --k-percusion: #8f5d24;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #7c7160;
+  --k-fx: #504737;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

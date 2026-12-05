@@ -1,0 +1,35 @@
+/* Tema «Azure Prism 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f8fafd;
+  --sunk: #f4f4f4;
+  --ink: #202124;
+  --ink-2: #3c4043;
+  --ink-3: #5f6368;
+  --rule: #edf0f2;
+  --rule-strong: #dadce0;
+  --accent: #1a73e8;
+  --accent-ink: #ffffff;
+  --accent-soft: #d4e4fa;
+  --teal: #157a6e;
+  --teal-soft: #d4e6e6;
+  --gold: #b57c10;
+  --gold-soft: #ede6d7;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dfee;
+  --danger: #d93025;
+  --ok: #188038;
+  --k-percusion: #1a73e8;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #5f6368;
+  --k-fx: #3c4043;
+  --serif: "Google Sans", Roboto, Arial, sans-serif;
+  --sans: Roboto, Arial, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --r: 12px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

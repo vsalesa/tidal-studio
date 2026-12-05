@@ -1,0 +1,35 @@
+/* Tema «Emerald Prism» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f2f0eb;
+  --sunk: #f2f2f2;
+  --ink: #000000;
+  --ink-2: #33433d;
+  --ink-3: #000000;
+  --rule: #e7e7e7;
+  --rule-strong: #d6dbde;
+  --accent: #00754a;
+  --accent-ink: #ffffff;
+  --accent-soft: #cbdcd1;
+  --teal: #157a6e;
+  --teal-soft: #cfddd7;
+  --gold: #ab750f;
+  --gold-soft: #e7dcc8;
+  --plum: #6b4fa1;
+  --plum-soft: #dcd6df;
+  --danger: #c82014;
+  --ok: #149343;
+  --k-percusion: #00754a;
+  --k-bajo: #ab750f;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #000000;
+  --k-fx: #33433d;
+  --serif: SoDoSans, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: SoDoSans, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

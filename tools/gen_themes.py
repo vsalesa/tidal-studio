@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Genera los temas de la web (web/themes/*.css + index.json) a partir de las
+design-systems/*/tokens.css de open-design (Apache-2.0, ver web/themes/NOTICE.md).
+
+Uso:  python3 tools/gen_themes.py /ruta/a/open-design [--out web/themes]
+
+Solo copia VALORES de diseño (colores, radios, tipografías) a las variables de style.css;
+los nombres de las marcas de origen nunca llegan a la interfaz: cada tema recibe un nombre
+neutro. Cada tema pasa una comprobación de contraste (WCAG); si no pasa, se corrige y, si
+aun así no llega, se descarta. Añadir un tema = tener su tokens.css y volver a ejecutar esto.
+"""
+import colorsys, json, os, re, sys
+
+CURATED = ["apple", "raycast", "elevenlabs", "linear-app", "spotify", "cursor", "vercel", "warp", "arc",
+           "supabase", "posthog", "notion", "stripe", "nvidia", "tesla", "playstation", "runwayml",
+           "ollama", "x-ai", "ferrari", "minimax"]
+HUES = [(15, "Crimson"), (40, "Amber"), (62, "Gold"), (95, "Lime"), (160, "Emerald"), (185, "Teal"),
+        (205, "Cyan"), (225, "Azure"), (250, "Cobalt"), (275, "Indigo"), (305, "Violet"), (335, "Magenta"), (361, "Rose")]
+NOUNS = ["Harbor", "Studio", "Atlas", "Ember", "Prism", "Meadow", "Quartz", "Lantern", "Orbit", "Delta", "Nova",
+         "Canyon", "Summit", "Echo", "Velvet", "Aurora", "Granite", "Breeze", "Mosaic", "Cedar", "Pulse", "Tundra"]
+
+def parse_color(s):
+    s = s.strip().lower()
+    m = re.fullmatch(r"#([0-9a-f]{3,8})", s)
+    if m:
+        h = m.group(1)
+        if len(h) in (3, 4): h = "".join(c * 2 for c in h)
+        if len(h) in (6, 8): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = re.fullmatch(r"rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)[^)]*\)", s)
+    if m: return tuple(int(x) for x in m.groups())
+    return None
+
+def hexc(c): return "#%02x%02x%02x" % tuple(max(0, min(255, round(v))) for v in c)
+def lum(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= .03928 else (((v / 255 + .055) / 1.055) ** 2.4)
+    return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2])
+def ratio(a, b):
+    x, y = sorted((lum(a), lum(b)), reverse=True); return (x + .05) / (y + .05)
+def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))   # t=0 -> a, t=1 -> b
+
+def read_tokens(path):
+    txt = open(path, encoding="utf-8").read()
+    txt = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
+    m = re.search(r":root\s*\{(.*?)\n\}", txt, flags=re.S)
+    vars_ = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", m.group(1))) if m else {}
+    def res(v, d=0):
+        v = v.strip()
+        m2 = re.fullmatch(r"var\((--[\w-]+)(?:\s*,\s*(.*))?\)", v)
+        if m2 and d < 8: return res(vars_.get(m2.group(1), m2.group(2) or ""), d + 1)
+        return v
+    return {k: res(v) for k, v in vars_.items()}
+
+def px(v, default):
+    m = re.fullmatch(r"([\d.]+)px", (v or "").strip())
+    return float(m.group(1)) if m else default
+
+def fix_against(c, bg, want):
+    """Acerca c al extremo (negro/blanco) que más contraste da hasta llegar a `want`."""
+    end = (0, 0, 0) if lum(bg) > .4 else (255, 255, 255)
+    for i in range(21):
+        k = mix(c, end, i / 20)
+        if ratio(k, bg) >= want: return k
+    return None
+
+def hue_name(rgb, dark, used):
+    h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb))
+    if s < .12: base = "Slate"
+    else:
+        deg = h * 360
+        base = next(n for lim, n in HUES if deg < lim) if deg < 361 else "Rose"
+        if deg >= 345: base = "Crimson"
+    name = f"{base} {'Night' if dark else 'Day'}"
+    i = 0
+    while name in used:
+        name = f"{base} {NOUNS[i % len(NOUNS)]}{'' if i < len(NOUNS) else ' ' + str(i // len(NOUNS) + 1)}"
+        i += 1
+    used.add(name); return name
+
+def build(t):
+    g = lambda k: parse_color(t.get(k, ""))
+    bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
+    if not all((bg, surf, fg, accent)): return None, "faltan colores"
+    fg2 = fg2 or mix(fg, bg, .25); muted = muted or mix(fg, bg, .5); border = border or mix(bg, fg, .15)
+    soft = g("--border-soft") or mix(bg, border, .5)
+    # superficie con alfa (rgba): se compone sobre el fondo; si su polaridad choca con la del texto, se deriva del fondo
+    ma = re.fullmatch(r"rgba\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)[ ,/]+([\d.]+)\s*\)", t.get("--surface", "").strip().lower())
+    if ma: surf = mix(bg, tuple(int(x) for x in ma.groups()[:3]), float(ma.group(4)))
+    dark = lum(fg) > lum(bg)
+    if ratio(fg, surf) < 4.5 and ratio(fg, bg) >= 4.5: surf = mix(bg, fg, .07)
+    paper, card = (bg, surf) if dark else (surf, bg)
+    if ratio(surf, bg) < 1.02 and not dark: paper = mix(bg, fg, .04)       # temas casi planos: marca el fondo
+    sunk = mix(paper, fg, .06 if not dark else .10) if dark else mix(paper, fg, .05)
+    if dark: sunk = mix(paper, (0, 0, 0), .35)
+    fixes = []
+    ink = fg
+    if min(ratio(ink, paper), ratio(ink, card)) < 4.5:
+        k = fix_against(ink, paper, 7); ink = k or ink; fixes.append("ink")
+    if min(ratio(ink, paper), ratio(ink, card)) < 4.5: return None, "texto sin contraste"
+    ink2 = fg2 if min(ratio(fg2, paper), ratio(fg2, card)) >= 4.5 else (fix_against(fg2, paper, 5.5) or ink)
+    ink3 = muted if min(ratio(muted, paper), ratio(muted, card)) >= 3.2 else (fix_against(muted, paper, 3.4) or ink2)
+    acc_ink = g("--accent-on") or ((255, 255, 255) if ratio((255, 255, 255), accent) >= ratio((0, 0, 0), accent) else (0, 0, 0))
+    if ratio(acc_ink, accent) < 3.5:
+        acc_ink = (255, 255, 255) if ratio((255, 255, 255), accent) >= ratio((0, 0, 0), accent) else (0, 0, 0); fixes.append("accent-ink")
+    if ratio(acc_ink, accent) < 3.5: return None, "botón sin contraste"
+    # el acento también se usa como texto/enlace sobre papel: si no se lee, se oscurece/aclara solo ese uso
+    acc_text = accent if ratio(accent, card) >= 3 else (fix_against(accent, card, 3.2) or accent)
+    if acc_text != accent:
+        fixes.append("accent-text")   # --accent es a la vez relleno de botón y color de enlace: la etiqueta se recalcula
+        acc_ink = max(((255, 255, 255), (0, 0, 0), acc_ink), key=lambda c: ratio(c, acc_text))
+    if ratio(acc_ink, acc_text) < 3.5: return None, "botón sin contraste"
+    accent_soft = mix(card, accent, .16 if not dark else .22)
+    rule = soft if ratio(soft, paper) >= 1.08 else mix(paper, fg, .12)
+    rule_strong = border if ratio(border, paper) >= 1.25 else mix(paper, fg, .22)
+    cats = ((21, 122, 110), (201, 138, 18), (107, 79, 161)) if not dark else ((63, 181, 165), (224, 169, 58), (165, 138, 224))
+    cats = [c if ratio(c, card) >= 3 else (fix_against(c, card, 3.2) or c) for c in cats]
+    r = max(2, min(px(t.get("--radius-md"), 12), 22)); rs = max(0, min(px(t.get("--radius-sm"), 8), r))
+    ok = g("--success") or (47, 125, 79); danger = g("--danger") or (180, 35, 58)
+    ok = ok if ratio(ok, card) >= 3 else (fix_against(ok, card, 3.2) or ok)
+    danger = danger if ratio(danger, card) >= 3 else (fix_against(danger, card, 3.2) or danger)
+    tone = lambda c: hexc(mix(card, c, .16 if not dark else .22))
+    fam = lambda k, dflt: (t.get(k) or dflt).replace("\n", " ").strip()
+    sans = fam("--font-body", "system-ui, sans-serif"); serif = fam("--font-display", sans); mono = fam("--font-mono", "ui-monospace, monospace")
+    sh = "0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)"
+    css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
+           "--ink-3": hexc(ink3), "--rule": hexc(rule), "--rule-strong": hexc(rule_strong), "--accent": hexc(acc_text),
+           "--accent-ink": hexc(acc_ink), "--accent-soft": hexc(accent_soft),
+           "--teal": hexc(cats[0]), "--teal-soft": tone(cats[0]), "--gold": hexc(cats[1]), "--gold-soft": tone(cats[1]),
+           "--plum": hexc(cats[2]), "--plum-soft": tone(cats[2]), "--danger": hexc(danger), "--ok": hexc(ok),
+           "--k-percusion": hexc(acc_text), "--k-bajo": hexc(cats[1]), "--k-armonia": hexc(cats[2]), "--k-melodia": hexc(cats[0]),
+           "--k-textura": hexc(ink3), "--k-fx": hexc(ink2),
+           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--shadow": sh,
+           "color-scheme": "dark" if dark else "light"}
+    info = {"dark": dark, "swatch": [hexc(paper), hexc(card), hexc(ink), hexc(acc_text)], "radius": r, "fixes": fixes,
+            "contrast": round(min(ratio(ink, paper), ratio(ink, card)), 1)}
+    return (css, accent, dark, info), None
+
+def main(argv):
+    if len(argv) < 2: sys.exit(__doc__)
+    src = os.path.join(argv[1], "design-systems")
+    out = argv[argv.index("--out") + 1] if "--out" in argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "themes")
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        if f.endswith(".css") or f == "index.json": os.remove(os.path.join(out, f))
+    names = sorted(d for d in os.listdir(src) if os.path.isfile(os.path.join(src, d, "tokens.css")))
+    order = [n for n in CURATED if n in names] + [n for n in names if n not in CURATED]
+    used = {"Partitura"}; items = []; skipped = []
+    for n in order:
+        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")))
+        if not res: skipped.append((n, why)); continue
+        css, accent, dark, info = res
+        label = hue_name(accent, dark, used)
+        tid = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+        body = "\n".join(f"  {k}: {v};" for k, v in css.items())
+        open(os.path.join(out, tid + ".css"), "w", encoding="utf-8").write(
+            f"/* Tema «{label}» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */\n:root {{\n{body}\n}}\n")
+        items.append({"id": tid, "name": label, "dark": dark, "group": "featured" if n in CURATED else "more",
+                      "swatch": info["swatch"], "contrast": info["contrast"], "radius": info["radius"]})
+    json.dump({"default": "partitura", "themes": items}, open(os.path.join(out, "index.json"), "w"), indent=1)
+    print(f"{len(items)} temas generados, {len(skipped)} descartados: {skipped}")
+
+if __name__ == "__main__":
+    main(sys.argv)

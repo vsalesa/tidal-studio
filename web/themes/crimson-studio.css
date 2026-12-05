@@ -1,0 +1,35 @@
+/* Tema «Crimson Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f6f6;
+  --card: #ffffff;
+  --sunk: #ececec;
+  --ink: #222222;
+  --ink-2: #3f3f3f;
+  --ink-3: #6a6a6a;
+  --rule: #ebebeb;
+  --rule-strong: #dddddd;
+  --accent: #ff385c;
+  --accent-ink: #ffffff;
+  --accent-soft: #ffdfe5;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #c13515;
+  --ok: #008a05;
+  --k-percusion: #ff385c;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6a6a6a;
+  --k-fx: #3f3f3f;
+  --serif: "Airbnb Cereal VF", "Airbnb Cereal App", Circular,     -apple-system, system-ui, "Helvetica Neue", Roboto, sans-serif;
+  --sans: "Airbnb Cereal VF", "Airbnb Cereal App", Circular,     -apple-system, system-ui, "Helvetica Neue", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco,     Consolas, monospace;
+  --r: 14px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

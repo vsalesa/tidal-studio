@@ -1,0 +1,35 @@
+/* Tema «Amber Aurora» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fff0c2;
+  --card: #fffaeb;
+  --sunk: #f4e6ba;
+  --ink: #1f1f1f;
+  --ink-2: #1f1f1f;
+  --ink-3: #3d3d3d;
+  --rule: #f0e8c8;
+  --rule-strong: #cec29e;
+  --accent: #fa520f;
+  --accent-ink: #000000;
+  --accent-soft: #fedfc8;
+  --teal: #157a6e;
+  --teal-soft: #dae6d7;
+  --gold: #b57c10;
+  --gold-soft: #f3e6c8;
+  --plum: #6b4fa1;
+  --plum-soft: #e7dfdf;
+  --danger: #dc2626;
+  --ok: #17a34a;
+  --k-percusion: #fa520f;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #3d3d3d;
+  --k-fx: #1f1f1f;
+  --serif: Arial, ui-sans-serif, system-ui, sans-serif;
+  --sans: Arial, ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --r: 2px;
+  --r-sm: 2px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

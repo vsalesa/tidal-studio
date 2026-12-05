@@ -1,0 +1,35 @@
+/* Tema «Azure Harbor 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #15181e;
+  --card: #0d0e12;
+  --sunk: #0e1014;
+  --ink: #efeff1;
+  --ink-2: #d5d7db;
+  --ink-3: #b2b6bd;
+  --rule: #b2b6bd;
+  --rule-strong: #b2b6bd;
+  --accent: #1060ff;
+  --accent-ink: #ffffff;
+  --accent-soft: #0e2046;
+  --teal: #3fb5a5;
+  --teal-soft: #183332;
+  --gold: #e0a93a;
+  --gold-soft: #3b301b;
+  --plum: #a58ae0;
+  --plum-soft: #2e293f;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #1060ff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #b2b6bd;
+  --k-fx: #d5d7db;
+  --serif: "HashiCorp Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 8px;
+  --r-sm: 5px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

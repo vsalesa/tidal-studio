@@ -1,0 +1,35 @@
+/* Tema «Amber Mosaic» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #faf8f4;
+  --sunk: #f4f4f4;
+  --ink: #1c1b19;
+  --ink-2: #4b4740;
+  --ink-3: #746d63;
+  --rule: #eee7dc;
+  --rule-strong: #ded6c9;
+  --accent: #a06a3b;
+  --accent-ink: #ffffff;
+  --accent-soft: #ece1d6;
+  --teal: #157a6e;
+  --teal-soft: #d5e4df;
+  --gold: #b57c10;
+  --gold-soft: #efe4d0;
+  --plum: #6b4fa1;
+  --plum-soft: #e3dde7;
+  --danger: #b84a4a;
+  --ok: #3f8f5f;
+  --k-percusion: #a06a3b;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #746d63;
+  --k-fx: #4b4740;
+  --serif: "Canela", Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

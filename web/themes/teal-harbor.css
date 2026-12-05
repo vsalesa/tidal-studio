@@ -1,0 +1,35 @@
+/* Tema «Teal Harbor» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f6f8fb;
+  --sunk: #f3f3f4;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --rule: #edf2f7;
+  --rule-strong: #dbe4ee;
+  --accent: #009395;
+  --accent-ink: #000000;
+  --accent-soft: #cfeaed;
+  --teal: #157a6e;
+  --teal-soft: #d2e4e4;
+  --gold: #b57c10;
+  --gold-soft: #ece4d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e0dded;
+  --danger: #e11d48;
+  --ok: #1b9e4b;
+  --k-percusion: #009395;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #64748b;
+  --k-fx: #334155;
+  --serif: "CiscoSansTT", Inter, Arial, sans-serif;
+  --sans: "CiscoSansTT", Inter, Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 18px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

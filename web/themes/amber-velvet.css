@@ -1,0 +1,35 @@
+/* Tema «Amber Velvet» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fcfbfa;
+  --card: #f3f0ee;
+  --sunk: #f0efee;
+  --ink: #141413;
+  --ink-2: #262627;
+  --ink-3: #696969;
+  --rule: #e7e1dc;
+  --rule-strong: #d1cdc7;
+  --accent: #cf4500;
+  --accent-ink: #ffffff;
+  --accent-soft: #edd5c8;
+  --teal: #157a6e;
+  --teal-soft: #cfddda;
+  --gold: #ab750f;
+  --gold-soft: #e7dcca;
+  --plum: #6b4fa1;
+  --plum-soft: #ddd6e2;
+  --danger: #eb001b;
+  --ok: #2e7d32;
+  --k-percusion: #cf4500;
+  --k-bajo: #ab750f;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #696969;
+  --k-fx: #262627;
+  --serif: "MarkForMC", "Sofia Sans", Arial, sans-serif;
+  --sans: "MarkForMC", "Sofia Sans", Arial, sans-serif;
+  --mono: "MarkOffcForMC", ui-monospace, Menlo, monospace;
+  --r: 22px;
+  --r-sm: 20px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

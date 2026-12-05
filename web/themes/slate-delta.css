@@ -1,0 +1,35 @@
+/* Tema «Slate Delta» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f5f5f5;
+  --card: #ffffff;
+  --sunk: #eaeaea;
+  --ink: #111111;
+  --ink-2: #111111;
+  --ink-3: #707072;
+  --rule: #e5e5e5;
+  --rule-strong: #cacacb;
+  --accent: #111111;
+  --accent-ink: #ffffff;
+  --accent-soft: #d9d9d9;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #d30005;
+  --ok: #007d48;
+  --k-percusion: #111111;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #707072;
+  --k-fx: #111111;
+  --serif: "Nike Futura ND", "Helvetica Now Display Medium", "Helvetica Now Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "Helvetica Now Text Medium", "Helvetica Now Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 20px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

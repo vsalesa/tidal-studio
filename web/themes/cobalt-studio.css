@@ -1,0 +1,35 @@
+/* Tema «Cobalt Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #313338;
+  --card: #2b2d31;
+  --sunk: #202124;
+  --ink: #dbdee1;
+  --ink-2: #f2f3f5;
+  --ink-3: #949ba4;
+  --rule: #3f4147;
+  --rule-strong: #ffffff;
+  --accent: #606df3;
+  --accent-ink: #000000;
+  --accent-soft: #35395b;
+  --teal: #3fb5a5;
+  --teal-soft: #2f4b4b;
+  --gold: #e0a93a;
+  --gold-soft: #534833;
+  --plum: #a58ae0;
+  --plum-soft: #464158;
+  --danger: #f23f43;
+  --ok: #23a55a;
+  --k-percusion: #606df3;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #949ba4;
+  --k-fx: #f2f3f5;
+  --serif: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "gg mono", Consolas, "Andale Mono", "Courier New", Courier, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

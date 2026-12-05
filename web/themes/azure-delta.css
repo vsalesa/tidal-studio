@@ -1,0 +1,35 @@
+/* Tema «Azure Delta» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f8fa;
+  --sunk: #f3f3f4;
+  --ink: #111827;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --rule: #edf1f6;
+  --rule-strong: #d7dee8;
+  --accent: #0066b1;
+  --accent-ink: #ffffff;
+  --accent-soft: #cfe1ee;
+  --teal: #157a6e;
+  --teal-soft: #d3e4e4;
+  --gold: #b57c10;
+  --gold-soft: #ece4d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e1ddec;
+  --danger: #e4002b;
+  --ok: #16a34a;
+  --k-percusion: #0066b1;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #64748b;
+  --k-fx: #334155;
+  --serif: "BMWTypeNext", "Helvetica Neue", Arial, sans-serif;
+  --sans: "BMWTypeNext", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

@@ -1,0 +1,35 @@
+/* Tema «Cobalt Prism» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f8fc;
+  --sunk: #f3f3f4;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #6b7280;
+  --rule: #eef1f7;
+  --rule-strong: #dfe3ed;
+  --accent: #4f46e5;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcdcf8;
+  --teal: #157a6e;
+  --teal-soft: #d3e4e5;
+  --gold: #b57c10;
+  --gold-soft: #ece4d6;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dded;
+  --danger: #ef4444;
+  --ok: #0e9d6e;
+  --k-percusion: #4f46e5;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b7280;
+  --k-fx: #374151;
+  --serif: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

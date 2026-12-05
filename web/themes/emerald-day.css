@@ -1,0 +1,35 @@
+/* Tema «Emerald Day» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fbf7ef;
+  --sunk: #f4f4f4;
+  --ink: #1f2a24;
+  --ink-2: #435147;
+  --ink-3: #788276;
+  --rule: #edf1ea;
+  --rule-strong: #dbe3d7;
+  --accent: #2f8f46;
+  --accent-ink: #ffffff;
+  --accent-soft: #dae6d4;
+  --teal: #157a6e;
+  --teal-soft: #d6e3da;
+  --gold: #b57c10;
+  --gold-soft: #f0e3cb;
+  --plum: #6b4fa1;
+  --plum-soft: #e4dce3;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #2f8f46;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #788276;
+  --k-fx: #435147;
+  --serif: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 18px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

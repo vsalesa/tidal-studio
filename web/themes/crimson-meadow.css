@@ -1,0 +1,35 @@
+/* Tema «Crimson Meadow» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f6f3;
+  --card: #ffffff;
+  --sunk: #ebebe9;
+  --ink: #211922;
+  --ink-2: #000000;
+  --ink-3: #62625b;
+  --rule: #e0e0d9;
+  --rule-strong: #c8c8c1;
+  --accent: #e60023;
+  --accent-ink: #000000;
+  --accent-soft: #fbd6dc;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #9e0a0a;
+  --ok: #103c25;
+  --k-percusion: #e60023;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #62625b;
+  --k-fx: #000000;
+  --serif: "Pin Sans", -apple-system, system-ui, "Segoe UI", Roboto, "Oxygen-Sans",     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", Ubuntu, Cantarell,     "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica,     "ヒラギノ角ゴ Pro W3", メイリオ, Meiryo, "ＭＳ Ｐゴシック", Arial,     sans-serif;
+  --sans: "Pin Sans", -apple-system, system-ui, "Segoe UI", Roboto, "Oxygen-Sans",     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", Ubuntu, Cantarell,     "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica,     "ヒラギノ角ゴ Pro W3", メイリオ, Meiryo, "ＭＳ Ｐゴシック", Arial,     sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco,     Consolas, monospace;
+  --r: 16px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}
