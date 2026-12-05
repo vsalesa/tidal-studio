@@ -1,0 +1,46 @@
+/* Tema «Azure Tundra» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fbfdff;
+  --card: #eef6ff;
+  --sunk: #eff2f5;
+  --ink: #102033;
+  --ink-2: #34465f;
+  --ink-3: #60708a;
+  --rule: #dee2e7;
+  --rule-strong: #c7ccd2;
+  --accent: #4b85f2;
+  --accent-ink: #000000;
+  --accent-soft: #d5e5ff;
+  --teal: #157a6e;
+  --teal-soft: #cbe2e8;
+  --gold: #b57c10;
+  --gold-soft: #e5e3d9;
+  --plum: #6b4fa1;
+  --plum-soft: #d9dbf0;
+  --danger: #ef4444;
+  --ok: #1b9e4b;
+  --k-percusion: #4b85f2;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #60708a;
+  --k-fx: #34465f;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Source Code Pro", Menlo, monospace;
+  --r: 22px;
+  --r-sm: 16px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #dce5ef;
+  --btn-bd: transparent;
+  --btn-bd-hover: #c7ccd2;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 80px rgba(79, 140, 255, 0.18);
+  color-scheme: light;
+}

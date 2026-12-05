@@ -1,0 +1,46 @@
+/* Tema «Emerald Orbit» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #e8ebe6;
+  --card: #ffffff;
+  --sunk: #dde0db;
+  --ink: #0e0f0c;
+  --ink-2: #0e0f0c;
+  --ink-3: #797978;
+  --rule: #0e0f0c;
+  --rule-strong: #0e0f0c;
+  --accent: #679749;
+  --accent-ink: #000000;
+  --accent-soft: #f0fbe8;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #d03238;
+  --ok: #054d28;
+  --k-percusion: #679749;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #797978;
+  --k-fx: #0e0f0c;
+  --serif: "Fraunces", "Wise Sans", Inter, ui-sans-serif, system-ui, sans-serif, Georgia, serif;
+  --sans: "Inter", Helvetica, Arial, ui-sans-serif, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
+  --r: 22px;
+  --r-sm: 16px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #dde0db;
+  --btn-bd: transparent;
+  --btn-bd-hover: #0e0f0c;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 0 0 1px rgba(14, 15, 12, 0.12), 0 2px 8px rgba(14, 15, 12, 0.04);
+  color-scheme: light;
+}

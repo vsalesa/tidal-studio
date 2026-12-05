@@ -1,0 +1,46 @@
+/* Tema «Indigo Harbor» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fbf8ff;
+  --sunk: #f4f3f5;
+  --ink: #1f1730;
+  --ink-2: #4d425f;
+  --ink-3: #776b88;
+  --rule: #efe8f7;
+  --rule-strong: #ded4ee;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7dafc;
+  --teal: #157a6e;
+  --teal-soft: #d6e4e8;
+  --gold: #b57c10;
+  --gold-soft: #f0e4d9;
+  --plum: #6b4fa1;
+  --plum-soft: #e4ddf0;
+  --danger: #ef4444;
+  --ok: #16a34a;
+  --k-percusion: #7c3aed;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #776b88;
+  --k-fx: #4d425f;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e9e6ee;
+  --btn-bd: transparent;
+  --btn-bd-hover: #ded4ee;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 22px 58px rgba(87, 49, 139, 0.13);
+  color-scheme: light;
+}

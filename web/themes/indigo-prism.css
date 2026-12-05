@@ -1,0 +1,46 @@
+/* Tema «Indigo Prism» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fbf9ff;
+  --sunk: #f4f4f4;
+  --ink: #1d1b2a;
+  --ink-2: #4f4863;
+  --ink-3: #786f8f;
+  --rule: #eee9f8;
+  --rule-strong: #ded7f0;
+  --accent: #6d4aff;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4ddff;
+  --teal: #157a6e;
+  --teal-soft: #d6e5e8;
+  --gold: #b57c10;
+  --gold-soft: #f0e5d9;
+  --plum: #6b4fa1;
+  --plum-soft: #e4def0;
+  --danger: #e5484d;
+  --ok: #22a06b;
+  --k-percusion: #6d4aff;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #786f8f;
+  --k-fx: #4f4863;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #f4f4f4;
+  --btn-bd: transparent;
+  --btn-bd-hover: #ded7f0;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 20px 48px rgba(45, 36, 85, 0.12);
+  color-scheme: light;
+}
