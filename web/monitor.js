@@ -1,6 +1,7 @@
 // Monitor RAG (Maestro v2, release 0.14): la arquitectura por capas dibujada como un diagrama en vivo.
 // Cada petición al chat ilumina su recorrido: qué capa respondió, cuánto tardó cada una, aciertos, tokens y caché.
 // Debajo, los límites del enrutador (tokens, tiempo, opciones, capas activas) para ajustarlos sin tocar config.json.
+import { agentsQualityHTML } from "./agents.js";
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
 import { SAFE_STATS } from "./safe.js";
@@ -41,9 +42,9 @@ export async function openMonitor() {
   await refresh(true);
 }
 
-let hist = null, histTick = 0, histSel = null;
+let hist = null, histTick = 0, histSel = null, agentData = null;
 async function refresh(first = false) {
-  if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } }
+  if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } try { agentData = await api("/api/agents"); } catch { /* sin agentes */ } }
   try { data = await api("/api/monitor"); } catch { data = data || { layers: [], requests: [], summary: {} }; }
   const reqs = data.requests || [];
   if (!sel || !reqs.find((r) => r.id === sel)) sel = reqs.length ? reqs[reqs.length - 1].id : null;
@@ -115,6 +116,7 @@ function paint() {
   const keepForm = box.querySelector("#mn-limits");
   const formOpen = keepForm && keepForm.closest("details")?.open;
   const histOpen = box.querySelector(".mn-hist")?.open;
+  const agOpen = box.querySelector(".mn-agents")?.open;
   box.innerHTML = `
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
@@ -147,6 +149,7 @@ function paint() {
     </div>
     ${req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) : ""}
     ${histHTML(histOpen)}
+    <details class="mn-agents" ${agOpen ? "open" : ""}><summary>${icon("sliders", 14)} ${L("Agentes: calidad por rol y motor", "Agents: quality per role and engine")} ${agentData && agentData.settings && agentData.settings.enabled ? `<b class="ok">${L("encendida", "on")}</b>` : `<small>${L("apagada", "off")}</small>`}</summary>${agentsQualityHTML(agentData)}</details>
     <details class="mn-limits-box" ${formOpen ? "open" : ""}>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">

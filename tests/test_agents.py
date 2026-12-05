@@ -48,7 +48,8 @@ class RouterTest(unittest.TestCase):
 
     def test_role_can_be_disabled(self):
         cfg = {"agents": {"enabled": True, "roles": {"eq_volumen_reverb": {"enabled": False}}}}
-        self.assertEqual(agents.route("sube el volumen del bombo", SESS, cfg)["who"], "maestro")
+        d = agents.route("sube el volumen del bombo", SESS, cfg)
+        self.assertEqual((d["who"], d["reason"]), ("maestro", "role_off"))   # no lo hace otro rol por él
 
     def test_profiles_and_overrides(self):
         self.assertEqual(agents.role_engines({"agents": {"profile": "quality"}}, "bombo_caja"), ["maestro"])
@@ -151,6 +152,26 @@ class QualityTest(unittest.TestCase):
         self.assertTrue(a["complaint"])
         self.assertTrue(a["ask"])
         self.assertEqual(len(a["candidates"]), 2)
+
+    def test_complaint_without_subject_blames_the_last_answer(self):
+        self._event("bombo_caja", ["d1"], [])
+        a = self.q.attribute("no me gusta", SESS, self.cfg)
+        self.assertTrue(a["complaint"])
+        self.assertEqual(a["best"]["role"], "bombo_caja")
+        self.assertFalse(a["ask"])
+        self._event("percusion_bajo", ["d2"], [])
+        self.assertTrue(self.q.attribute("no me gusta", SESS, self.cfg)["ask"])   # dos roles distintos: chip
+
+    def test_same_role_twice_is_not_a_doubt(self):
+        self._event("eq_volumen_reverb", ["d1"], ["gain"])
+        self._event("eq_volumen_reverb", ["d2"], ["gain"])
+        a = self.q.attribute("el bajo suena demasiado flojo", SESS, self.cfg)
+        self.assertFalse(a["ask"])
+        self.assertEqual(a["best"]["role"], "eq_volumen_reverb")
+
+    def test_english_complaint(self):
+        self._event("eq_volumen_reverb", ["d3"], ["room"])
+        self.assertTrue(self.q.attribute("too much reverb on the chords", SESS, self.cfg)["complaint"])
 
     def test_praise_and_neutral_are_not_complaints(self):
         self._event("bombo_caja", ["d1"], [])

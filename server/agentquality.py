@@ -32,9 +32,14 @@ CREATE INDEX IF NOT EXISTS feedback_role ON feedback(role, engine, ts);
 """
 
 COMPLAINT_WORDS = ["no me gusta", "suena mal", "esta mal", "mal ", "no suena", "no encaja", "muy fuerte", "muy flojo", "demasiado", "sucio", "feo",
-                   "horrible", "no es lo que", "no queria", "deshaz", "error", "roto", "no funciona", "confuso", "sobra", "no pega", "fatal",
+                   "horrible", "apagado", "falta ", "too much", "too many", "no es lo que", "no queria", "deshaz", "error", "roto", "no funciona", "confuso", "sobra", "no pega", "fatal",
                    "too loud", "too quiet", "sounds bad", "i don't like", "wrong", "muddy", "broken"]
 PRAISE_WORDS = ["me gusta", "perfecto", "genial", "queda bien", "suena bien", "me encanta", "bien asi", "great", "nice", "perfect", "love it"]
+
+# palabras de queja → parámetros de Tidal que las provocan (para ver quién tocó eso)
+PARAM_WORDS = {"eco": {"room", "delay", "delaytime", "delayfeedback", "size", "sz"}, "reverb": {"room", "size", "sz"}, "fuerte": {"gain", "shape"}, "flojo": {"gain"},
+               "volumen": {"gain"}, "brillo": {"lpf", "hpf", "cutoff"}, "sucio": {"room", "crush", "coarse", "shape", "lpf"}, "turbio": {"room", "lpf", "crush"},
+               "distors": {"shape", "crush", "coarse"}, "loud": {"gain"}, "muddy": {"room", "lpf", "lpf"}, "echo": {"room", "delay"}}
 
 WEEK = 7 * 86400
 
@@ -117,32 +122,40 @@ class Store:
         if not complaint:
             out["praise"] = any(w in t for w in PRAISE_WORDS)
             return out
-        names = {x.get("id"): agents._norm(x.get("name")) for x in ((session or {}).get("tracks") or []) if isinstance(x, dict)}
+        names = {x.get("id"): [n for n in (agents._norm(x.get("name")), agents._norm(x.get("kind"))) if n] for x in ((session or {}).get("tracks") or []) if isinstance(x, dict)}
         vocab = self._vocab()
         scored = []
         for i, ev in enumerate(self.recent_events(window)):
             sc = 0.0
             for tid in ev["tracks"]:
-                nm = names.get(tid) or ""
-                if nm and nm in t:
-                    sc += 2.0
-                elif tid and tid in t.split():
+                if any(nm in t for nm in names.get(tid) or []) or (tid and tid in t.split()):
                     sc += 2.0
             sp = agents.SPECIALISTS.get(ev["role"])
             if sp:
-                sc += 1.5 * sum(1 for w in sp["words"] if w in t)
-            sc += sum(1 for p in ev["params"] if p.lower() in t)
+                sc += 1.5 * agents._hits(t, sp["words"])
+            sc += sum(1 for p in ev["params"] if p.lower() in t or any(w in t for w, ps in PARAM_WORDS.items() if p.lower() in ps))
             sc += 0.8 * sum(1 for w in t.split() if (w, ev["role"]) in vocab)
             sc += max(0.0, 0.6 - 0.1 * i)     # lo más reciente pesa un poco más
             scored.append((sc, ev))
         scored.sort(key=lambda x: -x[0])
-        if not scored or scored[0][0] <= 0.6:
+        if not scored:
             return out
-        best, second = scored[0][0], (scored[1][0] if len(scored) > 1 else 0.0)
-        conf = round(best / (best + second + 0.5), 2)
-        out.update(best=scored[0][1], confidence=conf, candidates=[e for _s, e in scored[:3]])
+        if scored[0][0] <= 1.2:    # no dice sobre qué es: la última respuesta (si solo hay una) o un chip entre las últimas
+            last = [e for _s, e in sorted(scored, key=lambda x: -x[1]["ts"])][:3]
+            roles = {e["role"] for e in last}
+            out.update(best=last[0], confidence=0.6, candidates=last, ask=len(roles) > 1)
+            return out
+        # lo que importa es QUÉ ROL fue: varios cambios del mismo rol no son una duda
+        by_role = {}
+        for sc, ev in scored:
+            if ev["role"] not in by_role:
+                by_role[ev["role"]] = (sc, ev)
+        ranked = sorted(by_role.values(), key=lambda x: -x[0])
+        best, second = ranked[0][0], (ranked[1][0] if len(ranked) > 1 else 0.0)
+        conf = round(best / (best + second + 0.25), 2)
+        out.update(best=ranked[0][1], confidence=conf, candidates=[e for _s, e in ranked[:3]])
         thr = agents.settings(cfg)["learning"]["attribution_confidence"]
-        out["ask"] = conf < thr and len(scored) > 1
+        out["ask"] = conf < thr and len(ranked) > 1
         return out
 
     def confirm_attribution(self, text, event_id):
@@ -190,6 +203,20 @@ class Store:
                 s["undo"] += 1
             elif kind in ("complaint", "rating1", "rating2"):
                 s["complaint"] += 1
+        cmp_ = {}
+        with self.lock:
+            rows = self.db.execute("SELECT e.net, COUNT(DISTINCT e.id), SUM(COALESCE(e.tokens_in,0)), SUM(COALESCE(e.tokens_out,0)), SUM(COALESCE(e.free_tokens,0)), "
+                                   "SUM(e.escalated) FROM events e WHERE e.ts>=? GROUP BY e.net", (since,)).fetchall()
+            fbs = self.db.execute("SELECT e.net, f.kind, COUNT(*) FROM feedback f JOIN events e ON e.id=f.event_id WHERE f.ts>=? GROUP BY e.net, f.kind", (since,)).fetchall()
+        for net, n, tin, tout, free, esc in rows:
+            cmp_["on" if net else "off"] = {"n": n, "tokens_in": tin or 0, "tokens_out": tout or 0, "free_tokens": free or 0, "escalated": esc or 0,
+                                            "tokens_per_answer": round(((tin or 0) + (tout or 0)) / n) if n else None, "accept": 0, "undo": 0, "complaint": 0}
+        for net, kind, c in fbs:
+            slotc = cmp_.get("on" if net else "off")
+            if slotc is not None:
+                k = "accept" if kind in ("accept", "praise", "rating4", "rating5") else "undo" if kind == "undo" else "complaint" if kind in ("complaint", "rating1", "rating2") else None
+                if k:
+                    slotc[k] += c
         router_stats = {"specialist": sum(1 for e in ev if e[4] == "specialist"), "maestro": sum(1 for e in ev if e[4] != "specialist"),
                         "escalated": sum(int(e[5] or 0) for e in ev)}
         out = []
@@ -204,7 +231,7 @@ class Store:
                 s["status"] = self._light(s, cfg)
                 out.append(s)
         out.sort(key=lambda x: (x["role"], x["engine"]))
-        return {"days": days, "window": win, "router": router_stats, "roles": out}
+        return {"days": days, "window": win, "router": router_stats, "compare": cmp_, "roles": out}
 
     @staticmethod
     def _light(s, cfg):

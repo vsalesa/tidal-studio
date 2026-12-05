@@ -34,29 +34,29 @@ SPECIALISTS = {
     "bombo_caja": {
         "dept": "ritmo", "es": "Bombo, caja y hi-hat", "en": "Kick, snare & hi-hat",
         "kinds": ["percusion", "drums", "bateria"], "tracks": ["bombo", "kick", "caja", "snare", "hat", "hihat", "bateria", "drum"],
-        "words": ["bombo", "kick", "caja", "snare", "hi-hat", "hihat", "hat", "platillo", "bateria", "drum", "groove", "clap", "palmas"],
+        "words": ["bombo", "kick", "caja", "snare", "hi-hat", "hihat", "hat", "platillo", "bateria", "drum", "groove", "clap", "palmas", "cymbal", "beat pattern"],
         "engines": ["local", "haiku", "maestro"],
         "know": "Sonidos que existen: bd, sn, hh, hh27, cp, ho (hi-hat abierto; «oh» NO existe), lt, mt, ht, cr, rm, 808bd, 808sd, 808hc, 808oh, 808cy, clubkick, techno, house. "
                 "Patrones: s \"bd*4\", s \"~ cp ~ cp\", s \"hh*8\" # gain (range 0.8 1 sine); ~ silencio, [ ] subdividir, * repetir, ? aleatorio.",
     },
     "percusion_bajo": {
         "dept": "ritmo", "es": "Percusión latina y bajo", "en": "Latin percussion & bass",
-        "kinds": ["percusion", "bajo", "bass"], "tracks": ["perc", "conga", "bongo", "clave", "tabla", "shaker", "bajo", "bass", "sub"],
-        "words": ["percusion", "conga", "bongo", "clave", "timbal", "tabla", "shaker", "cascabel", "guiro", "bajo", "bass", "sub", "tumbao", "contrabajo"],
+        "kinds": ["percusion", "bajo", "bass"], "tracks": ["perc", "conga", "bongo", "clave", "tabla", "shaker", "bajo", "bass"],
+        "words": ["percusion", "percussion", "conga", "bongo", "clave", "timbal", "tabla", "shaker", "cascabel", "guiro", "bajo", "bass", "tumbao", "contrabajo"],
         "engines": ["haiku", "maestro"],
         "know": "Sonidos: perc, tabla, bass, bass1, bass3, jvbass, bassdm, 808bd; bajo con n y s \"bass3\" # lpf 800. Ritmos latinos: usa mask, off 0.25, every N (...), \"<a b>\" para alternar por ciclo.",
     },
     "acordes_melodia": {
         "dept": "armonia", "es": "Acordes y melodía", "en": "Chords & melody",
         "kinds": ["armonia", "melodia", "acordes", "chords", "melody", "lead", "pad"], "tracks": ["acorde", "chord", "melod", "lead", "pad", "piano", "arp"],
-        "words": ["acorde", "acordes", "melodia", "nota", "notas", "escala", "tonalidad", "armonia", "progresion", "arpegio", "arp", "mayor", "menor", "octava", "piano", "lead"],
+        "words": ["acorde", "acordes", "chord", "melodia", "melody", "nota", "notas", "notes", "escala", "scale", "tonalidad", "key of", "armonia", "harmony", "progresion", "progression", "arpegio", "arpeggio", "arp", "mayor", "menor", "major", "minor", "octava", "octave", "piano", "lead"],
         "engines": ["maestro"],
         "know": "Notas: n \"c a f e\", n \"0 .. 7\", n (scale \"minor\" \"0 2 4 7\"), acordes n \"c'maj e'min7\", arp \"updown\". Sube una octava con |+ n 12. Sintes: superpiano, supersaw, superpwm, superchip, sawtooth, square, triangle, sine.",
     },
     "sintesis_samples": {
         "dept": "sonido", "es": "Síntesis y samples", "en": "Synthesis & samples",
         "kinds": ["textura", "sonido", "synth", "samples"], "tracks": ["textura", "synth", "sample", "fx"],
-        "words": ["sintetizador", "sinte", "synth", "sample", "samples", "timbre", "sonido", "instrumento", "textura", "suena como", "cambia el sonido"],
+        "words": ["sintetizador", "sinte", "synth", "sample", "samples", "timbre", "sonido", "sound of", "instrumento", "instrument", "textura", "texture", "suena como", "cambia el sonido", "change the sound"],
         "engines": ["haiku", "maestro"],
         "know": "Samples de Dirt-Samples: bd, sn, hh, cp, drum, house, techno, jazz, breaks125, amencutup, perc, tabla, bass, pad, padlong, arpy, pluck, gtr. "
                 "Sintes de SuperDirt: superpiano, supersaw, superpwm, supersquare, superhammond, superchip, supergong, superfm, superhoover, supermandolin.",
@@ -64,8 +64,8 @@ SPECIALISTS = {
     "eq_volumen_reverb": {
         "dept": "mezcla", "es": "EQ, volumen y reverb", "en": "EQ, volume & reverb",
         "kinds": [], "tracks": [],   # ve todas las pistas: la mezcla las toca todas
-        "words": ["volumen", "gain", "fuerte", "flojo", "bajalo", "subelo", "mas alto", "mas bajo", "eq", "ecualiz", "reverb", "eco", "delay", "room", "brillo", "grave", "agudo",
-                  "panoramica", "pan", "lpf", "hpf", "filtro", "distors", "crush", "espacio", "sucio", "limpio"],
+        "words": ["volumen", "volume", "gain", "fuerte", "flojo", "louder", "quieter", "bajalo", "subelo", "mas alto", "mas bajo", "eq", "ecualiz", "reverb", "eco", "echo", "delay", "room", "brillo", "brighter", "grave", "agudo",
+                  "panoramica", "pan ", "lpf", "hpf", "filtro", "filter", "distors", "crush", "espacio", "sucio", "limpio", "muddy"],
         "engines": ["local", "haiku", "maestro"],
         "know": "Efectos válidos: # gain (0.8-1.2), # room, # size, # delay, # delaytime, # delayfeedback, # lpf, # hpf, # resonance, # crush, # coarse, # shape, # pan, # speed, # legato. "
                 "Negativos SIEMPRE entre paréntesis: # speed (-1). No uses # orbit. Cambia solo parámetros: no reescribas el patrón ni los sonidos.",
@@ -73,17 +73,18 @@ SPECIALISTS = {
     "transiciones": {
         "dept": "estructura", "es": "Transiciones y drops", "en": "Transitions & drops",
         "kinds": [], "tracks": [],
-        "words": ["transicion", "drop", "build", "subida", "caida", "intro", "final", "estribillo", "estructura", "seccion", "compas", "energia", "break", "silencio", "crescendo"],
+        "words": ["transicion", "transition", "drop", "build", "subida", "caida", "intro", "final", "estribillo", "chorus", "estructura", "structure", "seccion", "section", "compas", "bar ", "break", "silencio", "crescendo"],
         "engines": ["maestro"],
         "know": "Estructura con mask \"<f!12 t!4>\" (suena solo en los compases marcados con t), whenmod 8 6 (...), every N (...), degradeBy 0.3, rev, jux rev, chop, striate.",
     },
 }
 
-MODIFIERS = {"mezcla", "estructura"}   # actúan sobre las pistas que nombras; los demás departamentos son «el instrumento»
+MODIFIERS = {"mezcla", "estructura", "sonido"}   # actúan sobre las pistas que nombras (volumen, sonido, estructura); los demás departamentos son «el instrumento»
 
 # Peticiones que NO se delegan: las atiende el Maestro (director general)
-BIG_WORDS = ["cancion", "composicion", "hazme", "crea una", "crear una", "empecemos", "desde cero", "nuevo proyecto", "plan ", "proyecto", "estilo ", "tipo jazz", "tipo salsa"]
-TEACH_WORDS = ["que es", "que significa", "por que", "explica", "ensena", "como funciona", "no entiendo", "aprender", "ayudame", "ideas", "sugier", "recomiend", "que me", "que puedo"]
+BIG_WORDS = ["cancion", "song", "composicion", "composition", "hazme", "make me", "crea una", "crear una", "create a", "empecemos", "let's start", "desde cero", "from scratch", "nuevo proyecto", "new project", "plan ", "proyecto", "estilo ", "style ", "tipo jazz", "tipo salsa", "like jazz", "like salsa"]
+TEACH_WORDS = ["que es", "que significa", "por que", "explica", "ensena", "como funciona", "no entiendo", "aprender", "ayudame", "ideas", "sugier", "recomiend", "que me", "que puedo",
+              "what is", "what does", "why ", "explain", "teach", "how does", "i don't understand", "learn", "suggest", "recommend", "help me"]
 
 # ------------------------------------------------------------------ configuración (recomendada + cambios del usuario)
 ENGINE_IDS = ("local", "haiku", "sonnet", "opus", "maestro")
@@ -173,11 +174,12 @@ def _norm(text):
 
 
 def _hits(text, words):
-    n = 0
-    for w in words:
-        if w in text:
-            n += 1
-    return n
+    """Palabras distintas encontradas: «acorde» y «acordes» cuentan una sola vez (la más larga manda)."""
+    found = []
+    for w in sorted(words, key=len, reverse=True):
+        if w in text and not any(w in f for f in found):
+            found.append(w)
+    return len(found)
 
 
 def route(text, session, cfg):
@@ -198,8 +200,6 @@ def route(text, session, cfg):
     tracks = [x for x in ((session or {}).get("tracks") or []) if isinstance(x, dict)]
     scores = {}
     for sid, sp in SPECIALISTS.items():
-        if not s["roles"][sid]["enabled"]:
-            continue
         w = _hits(t, sp["words"]) * (1.5 if sp["dept"] in MODIFIERS else 1.0)   # «sube el volumen del bombo» es mezcla, no batería
         sc = w
         if w:   # nombrar una pista que este especialista conoce («el bombo») solo desempata
@@ -213,6 +213,8 @@ def route(text, session, cfg):
         return {"who": "maestro", "reason": "no_match", "confidence": 0.0, "scores": {}}
     ranked = sorted(scores.items(), key=lambda kv: -kv[1])
     best, top = ranked[0]
+    if not s["roles"][best]["enabled"]:   # lo apagaste: no lo hace otro rol por él, lo atiende Maestro
+        return {"who": "maestro", "reason": "role_off", "confidence": 1.0, "scores": scores}
     rivals = [v for sid, v in ranked[1:] if not (SPECIALISTS[best]["dept"] in MODIFIERS and SPECIALISTS[sid]["dept"] not in MODIFIERS)]
     second = rivals[0] if rivals else 0.0
     conf = round(top / (top + second + 0.25), 2)

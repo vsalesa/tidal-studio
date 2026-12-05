@@ -62,6 +62,9 @@ class ChatTest(unittest.TestCase):
         cls.srv.shutdown()
 
     def setUp(self):
+        for t in ("events", "feedback", "proposals", "vocab"):   # cada prueba parte de un registro limpio
+            app.AGENTS.db.execute(f"DELETE FROM {t}")
+        app.AGENTS.db.commit()
         CALLS.clear()
         REPLIES.clear()
         self.cfg({"enabled": False})

@@ -39,6 +39,7 @@ import { planHTML, planContext, planEnabled, setPlanEnabled, newPlan, nextStep a
 import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js";
 import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
+import { renderAgents, agentChipHTML } from "./agents.js";
 import { renderCapabilities } from "./capabilities.js";
 import { renderSecurity } from "./security.js";
 import { renderDataRepo } from "./datarepo.js";
@@ -699,7 +700,18 @@ function toastSoft(text) {
   el.textContent = text; el.hidden = false;
   clearTimeout(toastSoft.t); toastSoft.t = setTimeout(() => { el.hidden = true; }, 2200);
 }
-const doUndo = () => restoreSong(histUndo(state), L("Deshecho", "Undone"));
+const doUndo = () => {
+  const m = [...state.chat].reverse().find((x) => x.role === "assistant" && x.agente && x.agente.id);   // 0.35: deshacer cuenta como fallo del agente que lo hizo
+  if (m && !m.agente.undone) { m.agente.undone = true; api("/api/agents/feedback", { event_id: m.agente.id, kind: "undo" }).catch(() => {}); }
+  return restoreSong(histUndo(state), L("Deshecho", "Undone"));
+};
+function agentsLineHTML(m) {
+  const ask = (m.agentes_pregunta || []).length ? `<div class="ag-ask"><small>${L("¿A qué te refieres?", "Which one do you mean?")}</small> ${m.agentes_pregunta.map((c) => `<button type="button" data-ag-confirm="${esc(c.id)}" data-ag-text="${esc(m.agentes_texto || "")}">${esc(c.role)} · ${esc((c.tracks || []).join(", "))}</button>`).join(" ")}</div>` : "";
+  const pr = m.agentes_propuesta, note = pr && pr.status === "pending"
+    ? `<div class="ag-note">${L("Propuesta", "Proposal")}: <b>${esc(pr.role)}</b> ${esc(pr.from)} → ${esc(pr.to)} <small>${esc(pr.reason)}</small> <button type="button" data-ag-prop="${esc(pr.id)}" data-act="approve">${L("Aprobar", "Approve")}</button> <button type="button" data-ag-prop="${esc(pr.id)}" data-act="dismiss">${L("Descartar", "Dismiss")}</button></div>`
+    : pr ? `<div class="ag-note"><small>${L("Cambié el motor de", "I changed the engine of")} ${esc(pr.role)}: ${esc(pr.from)} → ${esc(pr.to)}. ${L("Puedes volver atrás en Ajustes → Agentes.", "You can undo it in Settings → Agents.")}</small></div>` : "";
+  return `<div class="ag-line">${agentChipHTML(m.agente)}</div>${ask}${note}`;
+}
 const doRedo = () => restoreSong(histRedo(state), L("Rehecho", "Redone"));
 function openHistory() {
   const dlg = $("#history");
@@ -1777,6 +1789,7 @@ function renderChat() {
       `<a href="${esc(a.href)}" target="_blank" rel="noopener">${icon("link", 14)} ${esc(a.label)}</a>`).join("")}</div>`);
     if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", safe(controlsHTML(m.controles, state, mi)));
     if (m.skills) el.insertAdjacentHTML("beforeend", skillsLineHTML(m.skills));
+    if (m.agente || m.agentes_pregunta || m.agentes_propuesta) el.insertAdjacentHTML("beforeend", agentsLineHTML(m));
     if (m.trace && m.trace.events && m.trace.events.length) el.insertAdjacentHTML("beforeend", traceHTML(m.trace));
     box.appendChild(el);
   });
@@ -2058,7 +2071,7 @@ async function askLLM(opts = {}) {
       plan = newPlan(r.plan, opts.request || lastRealRequest());
     }
     const options = plan ? [PLAN_START(), PLAN_STEPWISE(), PLAN_ALL()] : opts.planStep ? [] : (r.opciones || []);
-    say(r.mensaje || "…", options, { ...(plan ? { plan } : {}), ...(opts.planTag ? { planTag: opts.planTag } : {}), ...(r.variantes && r.variantes.length ? { variantes: r.variantes } : {}), ...(r.descargas && r.descargas.length ? { descargas: r.descargas } : {}), ...(r.instrumentos && r.instrumentos.length ? { instrumentos: r.instrumentos } : {}), explicacion: r.explicacion, reto: r.reto, changes: summary, diff, ...(controles.length ? { controles } : {}), ...(r.skills ? { skills: { ...r.skills, ...(r.command ? { command: r.command } : {}) } } : {}), ...(keepTrace(r.trace || lastTrace) ? { trace: keepTrace(r.trace || lastTrace) } : {}) });
+    say(r.mensaje || "…", options, { ...(plan ? { plan } : {}), ...(opts.planTag ? { planTag: opts.planTag } : {}), ...(r.variantes && r.variantes.length ? { variantes: r.variantes } : {}), ...(r.descargas && r.descargas.length ? { descargas: r.descargas } : {}), ...(r.instrumentos && r.instrumentos.length ? { instrumentos: r.instrumentos } : {}), explicacion: r.explicacion, reto: r.reto, changes: summary, diff, ...(controles.length ? { controles } : {}), ...(r.skills ? { skills: { ...r.skills, ...(r.command ? { command: r.command } : {}) } } : {}), ...(r.agente ? { agente: r.agente } : {}), ...(r.agentes_pregunta ? { agentes_pregunta: r.agentes_pregunta, agentes_texto: lastUser } : {}), ...(r.agentes_propuesta ? { agentes_propuesta: r.agentes_propuesta } : {}), ...(r.agentes_atribuido ? { agentes_atribuido: r.agentes_atribuido } : {}), ...(keepTrace(r.trace || lastTrace) ? { trace: keepTrace(r.trace || lastTrace) } : {}) });
     renderIdeas();
     return { ok: true, r };
   } catch (e) {
@@ -3746,6 +3759,7 @@ async function openSettings() {
   $("#tracks-count").value = c.tracks?.count || maxTracks(); tracksCpuHint();
   renderLimits($("#limits-settings"), api);
   renderLocalModel($("#lmod-settings"), api);
+  renderAgents($("#agents-settings"), api);
   renderCapabilities($("#cap-settings"), api);
   renderSecurity($("#sec-settings"), api);
   renderAudioSettings($("#audio-settings"));
@@ -5136,6 +5150,11 @@ function init() {
   $("#chat").addEventListener("click", (e) => { const b = e.target.closest("[data-skill],[data-plugin]"); if (b) openSkills(b.dataset.skill || b.dataset.plugin); });
   // Instrumento grande que Maestro quiere usar: se abre en la biblioteca para descargarlo
   $("#chat").addEventListener("click", (e) => { const b = e.target.closest("[data-instlib]"); if (b) openInstLib({ id: b.dataset.instlib }); });
+  $("#chat").addEventListener("click", async (e) => {   // 0.35: «¿te refieres a…?» y propuestas de la red de agentes
+    const c = e.target.closest("[data-ag-confirm]"), p = e.target.closest("[data-ag-prop]");
+    if (c) { c.disabled = true; try { await api("/api/agents/attribute", { event_id: c.dataset.agConfirm, text: c.dataset.agText }); c.closest(".ag-ask").innerHTML = `<small>${L("Anotado, gracias.", "Noted, thanks.")}</small>`; } catch { c.disabled = false; } }
+    if (p) { p.disabled = true; try { await api("/api/agents/proposal", { id: p.dataset.agProp, action: p.dataset.act }); p.closest(".ag-note").innerHTML = `<small>${L("Hecho. Puedes verlo en Ajustes → Agentes.", "Done. See it in Settings → Agents.")}</small>`; } catch { p.disabled = false; } }
+  });
   wireSkills();
   refreshSkillCount();
   wireInstrument();

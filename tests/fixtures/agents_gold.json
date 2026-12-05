@@ -1,0 +1,238 @@
+[
+ {
+  "text": "baja el volumen del bombo",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "sube el volumen del bajo",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "ponle más reverb a los acordes",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "quita el eco de la melodía",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "el bajo suena muy fuerte",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "más brillo en los hi-hats",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "pon un filtro paso bajo en el pad",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "panoramica a la izquierda para el shaker",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "less reverb on the kick",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "make the bass louder",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "lower the volume of the snare",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "add some delay to the lead",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "text": "cambia el patrón del bombo, quiero otro groove",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "añade una caja en los tiempos 2 y 4",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "quiero un hi-hat más rápido",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "pon palmas en el contratiempo",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "change the kick pattern",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "add a snare roll",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "más platillos",
+  "expect": "bombo_caja"
+ },
+ {
+  "text": "añade congas",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "quiero una clave de son",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "cambia el bajo a un tumbao",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "añade un bajo más sincopado",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "add bongos",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "a simpler bass line",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "pon un shaker constante",
+  "expect": "percusion_bajo"
+ },
+ {
+  "text": "cambia los acordes a menor",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "una melodía más sencilla",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "sube la melodía una octava",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "usa la escala pentatónica",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "quiero un arpegio en el piano",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "change the chords to minor",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "play the melody an octave higher",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "otra progresión de acordes",
+  "expect": "acordes_melodia"
+ },
+ {
+  "text": "cambia el sonido del lead a un sinte más suave",
+  "expect": "sintesis_samples"
+ },
+ {
+  "text": "usa otro sample de caja",
+  "expect": "sintesis_samples"
+ },
+ {
+  "text": "quiero otro instrumento para la textura",
+  "expect": "sintesis_samples"
+ },
+ {
+  "text": "change the sound of the pad",
+  "expect": "sintesis_samples"
+ },
+ {
+  "text": "añade una subida antes del estribillo",
+  "expect": "transiciones"
+ },
+ {
+  "text": "quiero un drop en el compás 9",
+  "expect": "transiciones"
+ },
+ {
+  "text": "haz una transición suave",
+  "expect": "transiciones"
+ },
+ {
+  "text": "add a build before the chorus",
+  "expect": "transiciones"
+ },
+ {
+  "text": "un silencio antes del final",
+  "expect": "transiciones"
+ },
+ {
+  "text": "hazme una canción de salsa",
+  "expect": "maestro"
+ },
+ {
+  "text": "crea una canción de lofi desde cero",
+  "expect": "maestro"
+ },
+ {
+  "text": "empecemos un nuevo proyecto",
+  "expect": "maestro"
+ },
+ {
+  "text": "make me a techno track",
+  "expect": "maestro"
+ },
+ {
+  "text": "quiero algo tipo jazz",
+  "expect": "maestro"
+ },
+ {
+  "text": "qué es una reverb",
+  "expect": "maestro"
+ },
+ {
+  "text": "por qué suena mal esto",
+  "expect": "maestro"
+ },
+ {
+  "text": "explícame el groove",
+  "expect": "maestro"
+ },
+ {
+  "text": "what does lpf do",
+  "expect": "maestro"
+ },
+ {
+  "text": "teach me about chords",
+  "expect": "maestro"
+ },
+ {
+  "text": "dame ideas para mejorar la canción",
+  "expect": "maestro"
+ },
+ {
+  "text": "hazlo más bailable",
+  "expect": "maestro"
+ },
+ {
+  "text": "hmm",
+  "expect": "maestro"
+ },
+ {
+  "text": "no sé qué hacer ahora",
+  "expect": "maestro"
+ },
+ {
+  "text": "sube el volumen del bombo y cambia los acordes y la melodía",
+  "expect": "maestro"
+ },
+ {
+  "text": "más energía",
+  "expect": "maestro"
+ }
+]
