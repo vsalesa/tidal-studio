@@ -91,7 +91,24 @@ def button_style(design_md):
     if sq >= 2 and sq > pos: return "square"
     return ""
 
-def build(t, btn=""):
+def border_width(design_md):
+    """Grosor de borde que usa el paquete en su DESIGN.md (p. ej. «2px solid»): 1px por defecto, 2px si domina."""
+    try: txt = open(design_md, encoding="utf-8").read()
+    except OSError: return 1
+    ws = [float(w) for w in re.findall(r"(\d(?:\.\d)?)px solid", txt)]
+    thick = sum(1 for w in ws if w >= 2); thin = sum(1 for w in ws if w <= 1)
+    return 2 if thick >= 3 and thick > thin else 1
+
+def shadow_of(t):
+    """--elev-raised del paquete, con sus var() sustituidas; si no se puede leer, None."""
+    v = t.get("--elev-raised", "").strip()
+    if not v: return None
+    if v == "none": return "none"
+    for _ in range(4): v = re.sub(r"var\((--[\w-]+)\)", lambda m: t.get(m.group(1), "\0"), v)
+    if "var(" in v or "color-mix" in v or len(v) > 200: return None
+    return v
+
+def build(t, btn="", bw=1):
     g = lambda k: parse_color(t.get(k, ""))
     bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
     if not all((bg, surf, fg, accent)): return None, "faltan colores"
@@ -141,7 +158,7 @@ def build(t, btn=""):
     elif r <= 10: xs, pill, w, cap, join = min(rs, 3), (r if pill_src < 100 or r <= 8 else 99), 1.65, "butt", "miter"
     else:         xs, pill, w, cap, join = min(rs, 6), (99 if pill_src >= 100 else max(r, pill_src)), 2 if r >= 16 else 1.75, "round", "round"
     r_btn = {"pill": "99px", "square": "0px"}.get(btn, "var(--r-sm)")
-    sh = "0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)"
+    sh = shadow_of(t) or ("0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)")
     css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
            "--ink-3": hexc(ink3), "--rule": hexc(rule), "--rule-strong": hexc(rule_strong), "--accent": hexc(acc_text),
            "--accent-ink": hexc(acc_ink), "--accent-soft": hexc(accent_soft),
@@ -149,7 +166,7 @@ def build(t, btn=""):
            "--plum": hexc(cats[2]), "--plum-soft": tone(cats[2]), "--danger": hexc(danger), "--ok": hexc(ok),
            "--k-percusion": hexc(acc_text), "--k-bajo": hexc(cats[1]), "--k-armonia": hexc(cats[2]), "--k-melodia": hexc(cats[0]),
            "--k-textura": hexc(ink3), "--k-fx": hexc(ink2),
-           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px", "--r-btn": r_btn,
+           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px", "--r-btn": r_btn, "--bw": f"{bw}px",
            "--ico-w": f"{w:g}px", "--ico-cap": cap, "--ico-join": join, "--shadow": sh,
            "color-scheme": "dark" if dark else "light"}
     info = {"dark": dark, "swatch": [hexc(paper), hexc(card), hexc(ink), hexc(acc_text)], "radius": r, "fixes": fixes,
@@ -167,7 +184,7 @@ def main(argv):
     order = [n for n in CURATED if n in names] + [n for n in names if n not in CURATED]
     used = {"Partitura"}; items = []; skipped = []
     for n in order:
-        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")))
+        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")))
         if not res: skipped.append((n, why)); continue
         css, accent, dark, info = res
         label = hue_name(accent, dark, used)

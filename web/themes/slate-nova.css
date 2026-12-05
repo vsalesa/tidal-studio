@@ -33,6 +33,7 @@
   --r-xs: 3px;
   --r-pill: 8px;
   --r-btn: var(--r-sm);
+  --bw: 1px;
   --ico-w: 1.65px;
   --ico-cap: butt;
   --ico-join: miter;

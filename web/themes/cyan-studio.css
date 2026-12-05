@@ -33,9 +33,11 @@
   --r-xs: 6px;
   --r-pill: 99px;
   --r-btn: 99px;
+  --bw: 1px;
   --ico-w: 1.75px;
   --ico-cap: round;
   --ico-join: round;
-  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  --shadow: 0 0.5px 0 0.5px rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.25);
   color-scheme: dark;
 }
