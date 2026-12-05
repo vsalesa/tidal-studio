@@ -1,0 +1,49 @@
+/* Tema «Notion» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f5f4;
+  --card: #ffffff;
+  --sunk: #eae9e8;
+  --ink: #000000;
+  --ink-2: #31302e;
+  --ink-3: #615d59;
+  --rule: #000000;
+  --rule-strong: #000000;
+  --accent: #0075de;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6e9fa;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #19a536;
+  --k-percusion: #0075de;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #615d59;
+  --k-fx: #31302e;
+  --serif: "Inter", NotionInter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", NotionInter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #eae9e8;
+  --btn-bd: #000000;
+  --btn-bd-hover: #000000;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: rgba(0, 0, 0, 0.04) 0px 4px 18px,
+    rgba(0, 0, 0, 0.027) 0px 2px 7.85px,
+    rgba(0, 0, 0, 0.02) 0px 0.8px 2.93px,
+    rgba(0, 0, 0, 0.01) 0px 0.175px 1.04px;
+  color-scheme: light;
+}

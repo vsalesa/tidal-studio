@@ -1,0 +1,47 @@
+/* Tema «Linear» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #08090a;
+  --card: #191a1b;
+  --sunk: #050606;
+  --ink: #f7f8f8;
+  --ink-2: #d0d6e0;
+  --ink-3: #8a8f98;
+  --rule: #ffffff;
+  --rule-strong: #ffffff;
+  --accent: #5e6ad2;
+  --accent-ink: #ffffff;
+  --accent-soft: #282c43;
+  --teal: #3fb5a5;
+  --teal-soft: #213c39;
+  --gold: #e0a93a;
+  --gold-soft: #453922;
+  --plum: #a58ae0;
+  --plum-soft: #383346;
+  --danger: #dc2626;
+  --ok: #27a644;
+  --k-percusion: #5e6ad2;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #8a8f98;
+  --k-fx: #d0d6e0;
+  --serif: "Inter", "Inter Variable", "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", "Inter Variable", "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", "Berkeley Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 6px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #050606;
+  --btn-bd: #ffffff;
+  --btn-bd-hover: #ffffff;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px,
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  color-scheme: dark;
+}

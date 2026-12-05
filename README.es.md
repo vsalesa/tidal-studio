@@ -756,7 +756,7 @@ modelo y una prueba real, te dice cómo arreglar lo que falla, y **Probar modelo
 botones, bordes, sombras, trazo de los iconos) mientras la estructura, la barra superior, los iconos de música y las
 fotos de instrumentos se quedan exactamente igual. **Partitura** es el de serie. Doce temas **angulares** usan esquinas
 rectas e iconos angulares. Hay filtros de claros y oscuros y un buscador; la elección se recuerda. Los temas se generan
-a partir de tokens de sistemas de diseño (Apache-2.0, ver `web/themes/NOTICE.md`) con `tools/gen_themes.py`, cada uno con
+a partir de tokens de sistemas de diseño (Apache-2.0, ver `web/themes/NOTICE.md`) con `tools/gen_themes.py`; cada uno lleva el nombre de su sistema (Apple, Spotify, Linear…) y sin logotipos: **son temas no oficiales, sin relación con esas marcas**. Cada uno tiene
 el contraste del texto comprobado, y las fuentes van incluidas (licencias libres), así que todo funciona sin conexión.
 
 | Ajustes › Aspecto | Un tema angular |

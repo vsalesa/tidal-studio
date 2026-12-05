@@ -1,0 +1,48 @@
+/* Tema «Resend» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #000000;
+  --sunk: #000000;
+  --ink: #f0f0f0;
+  --ink-2: #a1a4a5;
+  --ink-3: #646464;
+  --rule: #d9edfe;
+  --rule-strong: #d6ebfd;
+  --accent: #ff801f;
+  --accent-ink: #000000;
+  --accent-soft: #381c07;
+  --teal: #3fb5a5;
+  --teal-soft: #0e2824;
+  --gold: #e0a93a;
+  --gold-soft: #31250d;
+  --plum: #a58ae0;
+  --plum-soft: #241e31;
+  --danger: #ff2047;
+  --ok: #11ff99;
+  --k-percusion: #ff801f;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #646464;
+  --k-fx: #a1a4a5;
+  --serif: "Source Sans 3", "ABC Favorit", Inter, -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "Commit Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #000000;
+  --btn-bd: #d6ebfd;
+  --btn-bd-hover: #d6ebfd;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 0 0 1px rgba(176, 199, 217, 0.145),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 1px 2px -1px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}

@@ -1,0 +1,46 @@
+/* Tema «SpaceX» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #000000;
+  --sunk: #000000;
+  --ink: #f0f0fa;
+  --ink-2: #f0f0fa;
+  --ink-3: #f0f0fa;
+  --rule: #f0f0fa;
+  --rule-strong: #f0f0fa;
+  --accent: #f0f0fa;
+  --accent-ink: #000000;
+  --accent-soft: #353537;
+  --teal: #3fb5a5;
+  --teal-soft: #0e2824;
+  --gold: #e0a93a;
+  --gold-soft: #31250d;
+  --plum: #a58ae0;
+  --plum-soft: #241e31;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #f0f0fa;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #f0f0fa;
+  --k-fx: #f0f0fa;
+  --serif: "Manrope", D-DIN-Bold, D-DIN, "DIN Alternate", "Helvetica Neue", Arial, Verdana, sans-serif, system-ui, sans-serif;
+  --sans: "Source Sans 3", D-DIN, "DIN Alternate", "Helvetica Neue", Arial, Verdana, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  --r: 4px;
+  --r-sm: 4px;
+  --r-xs: 0px;
+  --r-pill: 4px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #000000;
+  --btn-bd: #f0f0fa;
+  --btn-bd-hover: #f0f0fa;
+  --bw: 1px;
+  --ico-w: 1.5px;
+  --ico-cap: square;
+  --ico-join: miter;
+  --shadow: none;
+  color-scheme: dark;
+}

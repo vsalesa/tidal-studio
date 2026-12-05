@@ -1,0 +1,46 @@
+/* Tema «kami» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #faf9f5;
+  --card: #f5f4ed;
+  --sunk: #eeeeea;
+  --ink: #141413;
+  --ink-2: #3d3d3a;
+  --ink-3: #504e49;
+  --rule: #e5e3d8;
+  --rule-strong: #c7c7c3;
+  --accent: #1b365d;
+  --accent-ink: #faf9f5;
+  --accent-soft: #d2d6d6;
+  --teal: #157a6e;
+  --teal-soft: #d1e0d9;
+  --gold: #b57c10;
+  --gold-soft: #ebe1ca;
+  --plum: #6b4fa1;
+  --plum-soft: #dfdae1;
+  --danger: #8a3a30;
+  --ok: #4a6b3a;
+  --k-percusion: #1b365d;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #504e49;
+  --k-fx: #3d3d3a;
+  --serif: "Fraunces", Charter, Georgia, Palatino, "Times New Roman", serif, Georgia, serif;
+  --sans: "Outfit", Charter, Georgia, Palatino, "Times New Roman", serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Fira Code", Consolas, Monaco, TsangerJinKai02, "Source Han Serif SC", monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #eeeeea;
+  --btn-bd: #c7c7c3;
+  --btn-bd-hover: #c7c7c3;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}

@@ -734,7 +734,7 @@ a text summary with keys masked. Details in [Setting up the AI](#setting-up-the-
 borders, shadows, icon stroke) while the layout, the top bar, the music icons and the instrument photos stay exactly
 the same. **Partitura** is the default. Twelve **angular** themes use square corners and angular icons. Light and dark
 filters and a search box help you find one; the choice is remembered. Themes are generated from design-system tokens
-(Apache-2.0, see `web/themes/NOTICE.md`) with `tools/gen_themes.py`, each one checked for readable text contrast, and
+(Apache-2.0, see `web/themes/NOTICE.md`) with `tools/gen_themes.py`, each one named after its design system (Apple, Spotify, Linear…) and without logos: **they are unofficial themes, not affiliated with those brands**. Each one is checked for readable text contrast, and
 the fonts are bundled (free licences), so it all works offline.
 
 | Settings › Look | An angular theme |

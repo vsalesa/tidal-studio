@@ -1,0 +1,46 @@
+/* Tema «Hugging Face» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fafafa;
+  --sunk: #f3f3f3;
+  --ink: #0d1117;
+  --ink-2: #374151;
+  --ink-3: #6b7280;
+  --rule: #f3f4f6;
+  --rule-strong: #cacbcc;
+  --accent: #a68814;
+  --accent-ink: #000000;
+  --accent-soft: #fbf4d7;
+  --teal: #157a6e;
+  --teal-soft: #d5e6e4;
+  --gold: #b57c10;
+  --gold-soft: #efe6d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e3dfec;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #a68814;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b7280;
+  --k-fx: #374151;
+  --serif: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, system-ui, sans-serif;
+  --sans: "Source Sans 3", "Source Sans Pro", Inter, system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, ui-monospace, monospace;
+  --r: 6px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 6px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #f3f3f3;
+  --btn-bd: transparent;
+  --btn-bd-hover: #cacbcc;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

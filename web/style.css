@@ -2250,8 +2250,9 @@ html[data-theme] .rec-btn:not(.on), html[data-theme] .outline-danger { backgroun
 /* Negrita solo donde aporta algo: títulos algo más ligeros y el resto en peso medio */
 html[data-theme] :is(b, strong, th, summary, h4, h5, .brand strong) { font-weight: 550; }
 html[data-theme] :is(h2, h3) { font-weight: 600; }
-/* Botones cuyo icono es una foto (instrumentos): la imagen ya hace de botón, sin caja ni borde en ningún tema */
-html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { border-color: transparent; background: transparent; }
+/* Componentes e instrumentos (la imagen o el icono ya hacen de botón): sin borde en ningún tema; al pasar el ratón, una leve sombra del color principal del tema */
+html[data-theme] :is(.comp, .inst-card, .il-card):not(.on):not(.sel) { border-color: transparent; background: transparent; }
+html[data-theme] :is(.comp, .inst-card, .il-card):hover { border-color: transparent; background: var(--card); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 24%, transparent); }
 .mn-pgbar { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); margin: 2px 0 4px; }
 .mn-pgbar button { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 6px; padding: 0 9px; cursor: pointer; }
 .mn-pgbar button:disabled { opacity: .35; cursor: default; }
@@ -2261,3 +2262,6 @@ html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { bord
 #agents-card, #agents-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 #agents-settings > .subtabs { flex: 0 0 auto; }
 #ag-roles { align-content: start; }
+/* La barra superior, el aviso y las pestañas de canciones nunca se encogen: solo el cuerpo se ajusta */
+body > .topbar, body > .upd-banner, body > .doc-tabs { flex: 0 0 auto; }
+.doc-tabs { min-height: 38px; box-sizing: border-box; }
