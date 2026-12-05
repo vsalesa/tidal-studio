@@ -12,6 +12,7 @@ const TARGETS = [
   ["#tracks", ":scope > *"],
   ["#chips", ":scope > button"],
   ["#idea-list", ":scope > *"],
+  ["#theme-grid", ".theme-card"],
 ];
 let busy = false, queued = false;
 
@@ -69,5 +70,5 @@ export function initPager() {
   window.addEventListener("resize", schedule);
   // al abrir una ventana su contenido ya está pintado pero sin medir
   document.addEventListener("toggle", schedule, true);
-  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true });
+  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ["open", "hidden"], subtree: true });
 }

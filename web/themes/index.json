@@ -1,0 +1,2741 @@
+{
+ "default": "partitura",
+ "themes": [
+  {
+   "id": "partitura",
+   "name": "Partitura",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f6f1e7",
+    "#fffdf8",
+    "#1f1c17",
+    "#d9482b"
+   ],
+   "contrast": 15.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-day",
+   "name": "Azure Day",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f5f5f7",
+    "#ffffff",
+    "#1d1d1f",
+    "#0071e3"
+   ],
+   "contrast": 15.5,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-night",
+   "name": "Crimson Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#07080a",
+    "#101111",
+    "#f9f9f9",
+    "#ff6363"
+   ],
+   "contrast": 18.0,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-day",
+   "name": "Slate Day",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#000000",
+    "#000000"
+   ],
+   "contrast": 19.3,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-night",
+   "name": "Cobalt Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#08090a",
+    "#191a1b",
+    "#f7f8f8",
+    "#5e6ad2"
+   ],
+   "contrast": 16.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-night",
+   "name": "Emerald Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#121212",
+    "#181818",
+    "#ffffff",
+    "#1ed760"
+   ],
+   "contrast": 17.8,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-day",
+   "name": "Amber Day",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#e6e5e0",
+    "#f2f1ed",
+    "#26251e",
+    "#f54e00"
+   ],
+   "contrast": 12.2,
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-harbor",
+   "name": "Azure Harbor",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#171717",
+    "#0070f3"
+   ],
+   "contrast": 16.5,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-night",
+   "name": "Slate Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#161412",
+    "#1f1d1b",
+    "#faf9f6",
+    "#727271"
+   ],
+   "contrast": 16.0,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-day",
+   "name": "Crimson Day",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#ffffff",
+    "#fdf3ec",
+    "#1a1a1f",
+    "#e65656"
+   ],
+   "contrast": 15.9,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-harbor",
+   "name": "Emerald Harbor",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#171717",
+    "#1c1c1c",
+    "#fafafa",
+    "#3ecf8e"
+   ],
+   "contrast": 16.3,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-harbor",
+   "name": "Amber Harbor",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#eeefe9",
+    "#fdfdf8",
+    "#4d4f46",
+    "#f54e00"
+   ],
+   "contrast": 7.2,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-studio",
+   "name": "Azure Studio",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f6f5f4",
+    "#ffffff",
+    "#000000",
+    "#0075de"
+   ],
+   "contrast": 19.3,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-day",
+   "name": "Cobalt Day",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f5f6f7",
+    "#ffffff",
+    "#061b31",
+    "#533afd"
+   ],
+   "contrast": 16.0,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "lime-night",
+   "name": "Lime Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#000000",
+    "#1a1a1a",
+    "#ffffff",
+    "#76b900"
+   ],
+   "contrast": 17.4,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "azure-atlas",
+   "name": "Azure Atlas",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#f4f4f4",
+    "#ffffff",
+    "#171a20",
+    "#3e6ae1"
+   ],
+   "contrast": 15.8,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-night",
+   "name": "Azure Night",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#000000",
+    "#121212",
+    "#ffffff",
+    "#0070cc"
+   ],
+   "contrast": 18.8,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-harbor",
+   "name": "Slate Harbor",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#000000",
+    "#1a1a1a",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "contrast": 17.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-studio",
+   "name": "Slate Studio",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#fafafa",
+    "#ffffff",
+    "#000000",
+    "#000000"
+   ],
+   "contrast": 20.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-atlas",
+   "name": "Slate Atlas",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#1f2228",
+    "#26292e",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "contrast": 14.6,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "0px",
+   "shape": "angular"
+  },
+  {
+   "id": "crimson-harbor",
+   "name": "Crimson Harbor",
+   "dark": true,
+   "group": "featured",
+   "swatch": [
+    "#0b0b0b",
+    "#171717",
+    "#fffaf0",
+    "#dc0000"
+   ],
+   "contrast": 17.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-ember",
+   "name": "Azure Ember",
+   "dark": false,
+   "group": "featured",
+   "swatch": [
+    "#fafafa",
+    "#ffffff",
+    "#222222",
+    "#1456f0"
+   ],
+   "contrast": 15.2,
+   "radius": 13.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-prism",
+   "name": "Azure Prism",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#0b1020",
+    "#131b2f",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 16.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-studio",
+   "name": "Crimson Studio",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#222222",
+    "#ff385c"
+   ],
+   "contrast": 14.7,
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-meadow",
+   "name": "Azure Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#181d26",
+    "#1b61c9"
+   ],
+   "contrast": 15.6,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-atlas",
+   "name": "Crimson Atlas",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f8fa",
+    "#ffffff",
+    "#1f1f1f",
+    "#d32029"
+   ],
+   "contrast": 15.5,
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-quartz",
+   "name": "Azure Quartz",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f6f7f9",
+    "#172033",
+    "#2563eb"
+   ],
+   "contrast": 15.2,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-studio",
+   "name": "Amber Studio",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-ember",
+   "name": "Slate Ember",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 17.6,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-lantern",
+   "name": "Azure Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-day",
+   "name": "Gold Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#1e2026",
+    "#a88208"
+   ],
+   "contrast": 15.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-orbit",
+   "name": "Azure Orbit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#262626",
+    "#1c69d4"
+   ],
+   "contrast": 13.9,
+   "radius": 12,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "0px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-delta",
+   "name": "Azure Delta",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f7f8fa",
+    "#111827",
+    "#0066b1"
+   ],
+   "contrast": 16.7,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "0px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-prism",
+   "name": "Slate Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 17.6,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-harbor",
+   "name": "Gold Harbor",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f1e8",
+    "#000000",
+    "#8c8332"
+   ],
+   "contrast": 18.6,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "azure-nova",
+   "name": "Azure Nova",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#07111f",
+    "#101d2f",
+    "#f7fbff",
+    "#4971a5"
+   ],
+   "contrast": 16.3,
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-atlas",
+   "name": "Amber Atlas",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cyan-day",
+   "name": "Cyan Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#242424",
+    "#0091f2"
+   ],
+   "contrast": 14.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-day",
+   "name": "Indigo Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f4f5f7",
+    "#ffffff",
+    "#0e1318",
+    "#7d2ae8"
+   ],
+   "contrast": 17.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cyan-night",
+   "name": "Cyan Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#0f1720",
+    "#1b2530",
+    "#ffffff",
+    "#049fd9"
+   ],
+   "contrast": 15.5,
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-ember",
+   "name": "Amber Ember",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#faf9f5",
+    "#f5f4ed",
+    "#141413",
+    "#c96442"
+   ],
+   "contrast": 16.7,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-prism",
+   "name": "Amber Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fff8f1",
+    "#f7eee6",
+    "#2b211c",
+    "#b46a46"
+   ],
+   "contrast": 13.7,
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-meadow",
+   "name": "Amber Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fff8f1",
+    "#f7eee6",
+    "#2b211c",
+    "#b46a46"
+   ],
+   "contrast": 13.7,
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-meadow",
+   "name": "Slate Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 17.6,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-night",
+   "name": "Gold Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#141414",
+    "#ffffff",
+    "#faff69"
+   ],
+   "contrast": 18.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-canyon",
+   "name": "Azure Canyon",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fafafa",
+    "#ffffff",
+    "#000000",
+    "#1863dc"
+   ],
+   "contrast": 20.1,
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-summit",
+   "name": "Azure Summit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#eef0f3",
+    "#ffffff",
+    "#0a0b0d",
+    "#0052ff"
+   ],
+   "contrast": 17.2,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-quartz",
+   "name": "Amber Quartz",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-harbor",
+   "name": "Cobalt Harbor",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b14",
+    "#121626",
+    "#f8fafc",
+    "#6d5dfc"
+   ],
+   "contrast": 17.2,
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-echo",
+   "name": "Azure Echo",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-velvet",
+   "name": "Azure Velvet",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-night",
+   "name": "Indigo Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#070711",
+    "#111126",
+    "#f8f7ff",
+    "#c084fc"
+   ],
+   "contrast": 17.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-lantern",
+   "name": "Amber Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cyan-harbor",
+   "name": "Cyan Harbor",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f4f7fb",
+    "#111827",
+    "#0c8cc6"
+   ],
+   "contrast": 16.5,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-aurora",
+   "name": "Azure Aurora",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fafafa",
+    "#111111",
+    "#2f6feb"
+   ],
+   "contrast": 18.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-studio",
+   "name": "Cobalt Studio",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#313338",
+    "#2b2d31",
+    "#dbdee1",
+    "#606df3"
+   ],
+   "contrast": 9.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-ember",
+   "name": "Crimson Ember",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#fff4cf",
+    "#2a1810",
+    "#d24b1f"
+   ],
+   "contrast": 15.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-orbit",
+   "name": "Amber Orbit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-granite",
+   "name": "Azure Granite",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b12",
+    "#121722",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 17.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "lime-day",
+   "name": "Lime Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ffffff",
+    "#3c3c3c",
+    "#46a302"
+   ],
+   "contrast": 10.3,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-delta",
+   "name": "Amber Delta",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf7f0",
+    "#1f1a16",
+    "#9a5a2f"
+   ],
+   "contrast": 16.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-nova",
+   "name": "Amber Nova",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-canyon",
+   "name": "Amber Canyon",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-breeze",
+   "name": "Azure Breeze",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f8fafc",
+    "#0f172a",
+    "#1d4ed8"
+   ],
+   "contrast": 17.1,
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-atlas",
+   "name": "Cobalt Atlas",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f7f9",
+    "#ffffff",
+    "#0b0d12",
+    "#000020"
+   ],
+   "contrast": 18.1,
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-harbor",
+   "name": "Indigo Harbor",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fbf8ff",
+    "#1f1730",
+    "#7c3aed"
+   ],
+   "contrast": 16.3,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-studio",
+   "name": "Indigo Studio",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#070711",
+    "#111126",
+    "#f8f7ff",
+    "#c084fc"
+   ],
+   "contrast": 17.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-quartz",
+   "name": "Slate Quartz",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#000000",
+    "#000000"
+   ],
+   "contrast": 19.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-mosaic",
+   "name": "Azure Mosaic",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cyan-studio",
+   "name": "Cyan Studio",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#090909",
+    "#ffffff",
+    "#0099ff"
+   ],
+   "contrast": 19.9,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-summit",
+   "name": "Amber Summit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-cedar",
+   "name": "Azure Cedar",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b12",
+    "#121722",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 17.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-pulse",
+   "name": "Azure Pulse",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f8fa",
+    "#ffffff",
+    "#1f2328",
+    "#0969da"
+   ],
+   "contrast": 14.8,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-tundra",
+   "name": "Azure Tundra",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fbfdff",
+    "#eef6ff",
+    "#102033",
+    "#4b85f2"
+   ],
+   "contrast": 15.1,
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-atlas",
+   "name": "Indigo Atlas",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f7f3ff",
+    "#191225",
+    "#7c3aed"
+   ],
+   "contrast": 16.6,
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-harbor-2",
+   "name": "Azure Harbor 2",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#15181e",
+    "#0d0e12",
+    "#efeff1",
+    "#1060ff"
+   ],
+   "contrast": 15.5,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-studio-2",
+   "name": "Azure Studio 2",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b12",
+    "#121722",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 17.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-studio",
+   "name": "Gold Studio",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fafafa",
+    "#0d1117",
+    "#a68814"
+   ],
+   "contrast": 18.1,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-atlas-2",
+   "name": "Azure Atlas 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f4f4f4",
+    "#ffffff",
+    "#161616",
+    "#0f62fe"
+   ],
+   "contrast": 16.5,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "0px",
+   "shape": "angular"
+  },
+  {
+   "id": "amber-echo",
+   "name": "Amber Echo",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#faf9f6",
+    "#111111",
+    "#ff5600"
+   ],
+   "contrast": 17.9,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "0px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-ember-2",
+   "name": "Azure Ember 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#faf9f5",
+    "#f5f4ed",
+    "#141413",
+    "#1b365d"
+   ],
+   "contrast": 16.7,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-ember",
+   "name": "Indigo Ember",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#0b1020",
+    "#121a33",
+    "#f8fafc",
+    "#7f46f6"
+   ],
+   "contrast": 16.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-atlas",
+   "name": "Gold Atlas",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#050505",
+    "#141414",
+    "#f8f4e6",
+    "#d4af37"
+   ],
+   "contrast": 16.7,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "0px",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-day",
+   "name": "Emerald Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fbf7ef",
+    "#1f2a24",
+    "#2f8f46"
+   ],
+   "contrast": 13.9,
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-prism",
+   "name": "Indigo Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fbf9ff",
+    "#1d1b2a",
+    "#6d4aff"
+   ],
+   "contrast": 16.2,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-ember",
+   "name": "Cobalt Ember",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f8",
+    "#ffffff",
+    "#1f1f23",
+    "#625df5"
+   ],
+   "contrast": 15.3,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "rose-day",
+   "name": "Rose Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#eeebe5",
+    "#f7f4ed",
+    "#1c1c1c",
+    "#e6457f"
+   ],
+   "contrast": 14.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-night",
+   "name": "Amber Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#080706",
+    "#151310",
+    "#fff8ea",
+    "#c6a15b"
+   ],
+   "contrast": 17.5,
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-velvet",
+   "name": "Amber Velvet",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fcfbfa",
+    "#f3f0ee",
+    "#141413",
+    "#cf4500"
+   ],
+   "contrast": 16.2,
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-prism-2",
+   "name": "Azure Prism 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f8fafd",
+    "#202124",
+    "#1a73e8"
+   ],
+   "contrast": 15.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-meadow-2",
+   "name": "Azure Meadow 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f8fa",
+    "#ffffff",
+    "#1c2b33",
+    "#0064e0"
+   ],
+   "contrast": 13.7,
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-lantern",
+   "name": "Slate Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fafafa",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 18.1,
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "emerald-studio",
+   "name": "Emerald Studio",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#0d0d0d",
+    "#119e6b"
+   ],
+   "contrast": 17.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-ember",
+   "name": "Gold Ember",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff7c2",
+    "#050038",
+    "#997d1c"
+   ],
+   "contrast": 18.2,
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-quartz-2",
+   "name": "Azure Quartz 2",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b12",
+    "#121722",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 17.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-aurora",
+   "name": "Amber Aurora",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fff0c2",
+    "#fffaeb",
+    "#1f1f1f",
+    "#fa520f"
+   ],
+   "contrast": 14.5,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "cobalt-prism",
+   "name": "Cobalt Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f7f8fc",
+    "#111827",
+    "#4f46e5"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-atlas",
+   "name": "Emerald Atlas",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#001e2b",
+    "#1c2d38",
+    "#ffffff",
+    "#00ed64"
+   ],
+   "contrast": 14.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-orbit",
+   "name": "Slate Orbit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 17.6,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-prism",
+   "name": "Crimson Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#fff4cf",
+    "#2a1810",
+    "#d24b1f"
+   ],
+   "contrast": 15.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-meadow",
+   "name": "Indigo Meadow",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#070711",
+    "#111126",
+    "#f8f7ff",
+    "#c084fc"
+   ],
+   "contrast": 17.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-granite",
+   "name": "Amber Granite",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fff8f1",
+    "#f7eee6",
+    "#2b211c",
+    "#b46a46"
+   ],
+   "contrast": 13.7,
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-delta",
+   "name": "Slate Delta",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#111111",
+    "#111111"
+   ],
+   "contrast": 17.3,
+   "radius": 20.0,
+   "pill": "30px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "teal-day",
+   "name": "Teal Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#0d0d0d",
+    "#10a37f"
+   ],
+   "contrast": 17.8,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-lantern-2",
+   "name": "Azure Lantern 2",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#201d1d",
+    "#302c2c",
+    "#fdfcfc",
+    "#007aff"
+   ],
+   "contrast": 13.5,
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-prism",
+   "name": "Gold Prism",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#050505",
+    "#101014",
+    "#fff7d6",
+    "#ffcc00"
+   ],
+   "contrast": 17.7,
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-breeze",
+   "name": "Amber Breeze",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#faf3df",
+    "#211b12",
+    "#8f5d24"
+   ],
+   "contrast": 15.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-quartz",
+   "name": "Indigo Quartz",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#0f0f10",
+    "#19191a",
+    "#f0f0f0",
+    "#a855f7"
+   ],
+   "contrast": 15.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-orbit-2",
+   "name": "Azure Orbit 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-meadow",
+   "name": "Crimson Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f3",
+    "#ffffff",
+    "#211922",
+    "#e60023"
+   ],
+   "contrast": 15.8,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-mosaic",
+   "name": "Amber Mosaic",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#faf8f4",
+    "#1c1b19",
+    "#a06a3b"
+   ],
+   "contrast": 16.2,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-delta-2",
+   "name": "Azure Delta 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-quartz",
+   "name": "Crimson Quartz",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#0b0b0b",
+    "#c1121f"
+   ],
+   "contrast": 18.2,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "amber-cedar",
+   "name": "Amber Cedar",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "gold-meadow",
+   "name": "Gold Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f7f4ef",
+    "#111111",
+    "#a68521"
+   ],
+   "contrast": 17.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "0px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-lantern",
+   "name": "Crimson Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f8f8f8",
+    "#ffffff",
+    "#202020",
+    "#ea2804"
+   ],
+   "contrast": 15.3,
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-pulse",
+   "name": "Amber Pulse",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#000000",
+    "#f0f0f0",
+    "#ff801f"
+   ],
+   "contrast": 18.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-orbit",
+   "name": "Crimson Orbit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#fff4cf",
+    "#2a1810",
+    "#d24b1f"
+   ],
+   "contrast": 15.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-nova-2",
+   "name": "Azure Nova 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f7f8fb",
+    "#111827",
+    "#0666eb"
+   ],
+   "contrast": 16.7,
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-delta",
+   "name": "Crimson Delta",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f8f8f7",
+    "#171717",
+    "#f03e2f"
+   ],
+   "contrast": 16.9,
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-meadow",
+   "name": "Cobalt Meadow",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#1f1633",
+    "#150f23",
+    "#ffffff",
+    "#6a5fc1"
+   ],
+   "contrast": 17.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-nova",
+   "name": "Slate Nova",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f6f6",
+    "#ffffff",
+    "#111827",
+    "#000000"
+   ],
+   "contrast": 16.4,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-ember",
+   "name": "Emerald Ember",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#02090a",
+    "#ffffff",
+    "#36f4a4"
+   ],
+   "contrast": 20.1,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-canyon-2",
+   "name": "Azure Canyon 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f8ff",
+    "#101828",
+    "#2563eb"
+   ],
+   "contrast": 16.7,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-tundra",
+   "name": "Amber Tundra",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fff8f1",
+    "#f7eee6",
+    "#2b211c",
+    "#b46a46"
+   ],
+   "contrast": 13.7,
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "violet-day",
+   "name": "Violet Day",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f8f8f8",
+    "#ffffff",
+    "#1d1c1d",
+    "#4a154b"
+   ],
+   "contrast": 16.0,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-summit-2",
+   "name": "Azure Summit 2",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#090b12",
+    "#121722",
+    "#f8fafc",
+    "#60a5fa"
+   ],
+   "contrast": 17.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-canyon",
+   "name": "Slate Canyon",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#000000",
+    "#f0f0fa",
+    "#f0f0fa"
+   ],
+   "contrast": 18.5,
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "amber-harbor-2",
+   "name": "Amber Harbor 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#faf3df",
+    "#211b12",
+    "#8f5d24"
+   ],
+   "contrast": 15.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-prism",
+   "name": "Emerald Prism",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f2f0eb",
+    "#000000",
+    "#00754a"
+   ],
+   "contrast": 18.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-studio-2",
+   "name": "Amber Studio 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "indigo-lantern",
+   "name": "Indigo Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f6f6f6",
+    "#ffffff",
+    "#292827",
+    "#8e80b0"
+   ],
+   "contrast": 13.7,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "teal-night",
+   "name": "Teal Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#050816",
+    "#10162a",
+    "#f8fafc",
+    "#00f0f0"
+   ],
+   "contrast": 17.2,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "magenta-night",
+   "name": "Magenta Night",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#050505",
+    "#111111",
+    "#ffffff",
+    "#ff00a8"
+   ],
+   "contrast": 18.9,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "cobalt-quartz",
+   "name": "Cobalt Quartz",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#000000",
+    "#010120"
+   ],
+   "contrast": 19.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-atlas-2",
+   "name": "Amber Atlas 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fafafa",
+    "#27272a",
+    "#f25600"
+   ],
+   "contrast": 14.3,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "0px",
+   "shape": "angular"
+  },
+  {
+   "id": "indigo-orbit",
+   "name": "Indigo Orbit",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#070711",
+    "#111126",
+    "#f8f7ff",
+    "#c084fc"
+   ],
+   "contrast": 17.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "cyan-atlas",
+   "name": "Cyan Atlas",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#070b12",
+    "#101826",
+    "#f8fafc",
+    "#38bdf8"
+   ],
+   "contrast": 17.0,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "slate-summit",
+   "name": "Slate Summit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#000000",
+    "#000000"
+   ],
+   "contrast": 19.2,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-meadow",
+   "name": "Emerald Meadow",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f3faf4",
+    "#15261a",
+    "#1f8f46"
+   ],
+   "contrast": 14.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-ember-2",
+   "name": "Amber Ember 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff8d7",
+    "#1d1836",
+    "#e66000"
+   ],
+   "contrast": 15.9,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-prism-2",
+   "name": "Amber Prism 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffaf0",
+    "#faf3df",
+    "#211b12",
+    "#8f5d24"
+   ],
+   "contrast": 15.4,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-nova",
+   "name": "Crimson Nova",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f4f4f4",
+    "#ffffff",
+    "#1f1f1f",
+    "#e60000"
+   ],
+   "contrast": 15.0,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "emerald-quartz",
+   "name": "Emerald Quartz",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#07110c",
+    "#101c16",
+    "#f4fff8",
+    "#7cff6b"
+   ],
+   "contrast": 17.1,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-meadow-2",
+   "name": "Amber Meadow 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#fffdf8",
+    "#fbf6ee",
+    "#201914",
+    "#9b5b32"
+   ],
+   "contrast": 16.1,
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "teal-harbor",
+   "name": "Teal Harbor",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f6f8fb",
+    "#0f172a",
+    "#009395"
+   ],
+   "contrast": 16.8,
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "azure-echo-2",
+   "name": "Azure Echo 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f5f5f5",
+    "#ffffff",
+    "#080808",
+    "#146ef5"
+   ],
+   "contrast": 18.4,
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square",
+   "btn": "var(--r-sm)",
+   "shape": "angular"
+  },
+  {
+   "id": "emerald-lantern",
+   "name": "Emerald Lantern",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f7f7f7",
+    "#ededed",
+    "#1a1a1a",
+    "#059148"
+   ],
+   "contrast": 14.9,
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt",
+   "btn": "var(--r-sm)",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-canyon",
+   "name": "Crimson Canyon",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#f2f2f2",
+    "#ffffff",
+    "#000000",
+    "#e10600"
+   ],
+   "contrast": 18.8,
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square",
+   "btn": "0px",
+   "shape": "angular"
+  },
+  {
+   "id": "emerald-orbit",
+   "name": "Emerald Orbit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#e8ebe6",
+    "#ffffff",
+    "#0e0f0c",
+    "#679749"
+   ],
+   "contrast": 16.0,
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "crimson-summit",
+   "name": "Crimson Summit",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#f5f5f5",
+    "#000000",
+    "#ff2442"
+   ],
+   "contrast": 19.3,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  },
+  {
+   "id": "amber-quartz-2",
+   "name": "Amber Quartz 2",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#fff7ed",
+    "#2d2a26",
+    "#ff4f00"
+   ],
+   "contrast": 13.4,
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round",
+   "btn": "99px",
+   "shape": "soft"
+  }
+ ]
+}

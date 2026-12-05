@@ -1,0 +1,46 @@
+/* Tema «Crimson Quartz» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f6f6;
+  --card: #ffffff;
+  --sunk: #eaeaea;
+  --ink: #0b0b0b;
+  --ink-2: #333333;
+  --ink-3: #666666;
+  --rule: #ececec;
+  --rule-strong: #d6d6d6;
+  --accent: #c1121f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f5d9db;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #b00020;
+  --ok: #0f8a3b;
+  --k-percusion: #c1121f;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #666666;
+  --k-fx: #333333;
+  --serif: "Source Serif 4", "Franklin Gothic", Arial, sans-serif, Georgia, serif;
+  --sans: "Lora", Georgia, "Times New Roman", serif, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 2px;
+  --r-sm: 0px;
+  --r-xs: 0px;
+  --r-pill: 2px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #eaeaea;
+  --btn-bd: transparent;
+  --btn-bd-hover: #d6d6d6;
+  --bw: 1px;
+  --ico-w: 1.5px;
+  --ico-cap: square;
+  --ico-join: miter;
+  --shadow: 0 16px 42px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}

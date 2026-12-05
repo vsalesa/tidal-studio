@@ -1,0 +1,27 @@
+/* Tema «Partitura» (el de serie) · definido como los demás. Debe coincidir con :root de style.css (lo comprueba tests/test_themes.py). */
+:root {
+  --paper: #f6f1e7;
+  --card: #fffdf8;
+  --sunk: #efe8da;
+  --ink: #1f1c17;
+  --ink-2: #5d564a;
+  --ink-3: #8f8676;
+  --rule: #ddd3c1;
+  --rule-strong: #c9bca5;
+  --accent: #d9482b;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe3db;
+  --teal: #157a6e;  --teal-soft: #dcefeb;
+  --gold: #c98a12;  --gold-soft: #f8ecd2;
+  --plum: #6b4fa1;  --plum-soft: #ebe5f5;
+  --danger: #b4233a;
+  --ok: #2f7d4f;
+  --k-percusion: #d9482b; --k-bajo: #c98a12; --k-armonia: #6b4fa1; --k-melodia: #157a6e; --k-textura: #8f8676; --k-fx: #5d564a;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 12px; --r-sm: 8px; --r-xs: 5px; --r-pill: 99px; --r-btn: var(--r-sm); --bw: 1px;
+  --ico-w: 1.75px; --ico-cap: round; --ico-join: round;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(60, 40, 10, .25);
+  color-scheme: light;
+}

@@ -1,0 +1,46 @@
+/* Tema «Azure Lantern 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #201d1d;
+  --card: #302c2c;
+  --sunk: #151313;
+  --ink: #fdfcfc;
+  --ink-2: #c8c6c4;
+  --ink-3: #9a9898;
+  --rule: #302c2c;
+  --rule-strong: #464343;
+  --accent: #007aff;
+  --accent-ink: #ffffff;
+  --accent-soft: #253d5a;
+  --teal: #3fb5a5;
+  --teal-soft: #334a47;
+  --gold: #e0a93a;
+  --gold-soft: #57482f;
+  --plum: #a58ae0;
+  --plum-soft: #4a4154;
+  --danger: #ff3b30;
+  --ok: #30d158;
+  --k-percusion: #007aff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9a9898;
+  --k-fx: #c8c6c4;
+  --serif: "IBM Plex Sans", "Berkeley Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace, system-ui, sans-serif;
+  --sans: "Rubik", "Berkeley Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace, system-ui, sans-serif;
+  --mono: "Source Code Pro", "Berkeley Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace, ui-monospace, monospace;
+  --r: 6px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 6px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #151313;
+  --btn-bd: #464343;
+  --btn-bd-hover: #464343;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 0 0 2px #464343;
+  color-scheme: dark;
+}

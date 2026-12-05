@@ -1,0 +1,46 @@
+/* Tema «Cobalt Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f7f9;
+  --card: #ffffff;
+  --sunk: #eaebed;
+  --ink: #0b0d12;
+  --ink-2: #353945;
+  --ink-3: #6b7280;
+  --rule: #dadbdd;
+  --rule-strong: #c2c4c6;
+  --accent: #000020;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6d6db;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #e5484d;
+  --ok: #00a36c;
+  --k-percusion: #000020;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b7280;
+  --k-fx: #353945;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #eaebed;
+  --btn-bd: #c2c4c6;
+  --btn-bd-hover: #c2c4c6;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 18px 48px rgba(0, 0, 32, 0.12);
+  color-scheme: light;
+}
