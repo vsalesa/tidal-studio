@@ -210,6 +210,9 @@ def build(t, btn="", bw=1, seed=""):
     if r <= 4:   xs, pill, w, cap, join = 0, r, 1.5, "square", "miter"            # angular
     elif r <= 10: xs, pill, w, cap, join = min(rs, 3), (r if pill_src < 100 or r <= 8 else 99), 1.65, "butt", "miter"
     else:         xs, pill, w, cap, join = min(rs, 6), (99 if pill_src >= 100 else max(r, pill_src)), 2 if r >= 16 else 1.75, "round", "round"
+    # botón: relleno visible → sin borde; el borde solo si el relleno no se distingue del fondo donde está (la tarjeta)
+    btn_bg = sunk if ratio(sunk, card) >= 1.05 else card
+    need_bd = ratio(btn_bg, card) < 1.05
     r_btn = {"pill": "99px", "square": "0px"}.get(btn, "var(--r-sm)")
     sh = shadow_of(t) or ("0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)")
     css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
@@ -219,7 +222,7 @@ def build(t, btn="", bw=1, seed=""):
            "--plum": hexc(cats[2]), "--plum-soft": tone(cats[2]), "--danger": hexc(danger), "--ok": hexc(ok),
            "--k-percusion": hexc(acc_text), "--k-bajo": hexc(cats[1]), "--k-armonia": hexc(cats[2]), "--k-melodia": hexc(cats[0]),
            "--k-textura": hexc(ink3), "--k-fx": hexc(ink2),
-           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px", "--r-btn": r_btn, "--bw": f"{bw}px",
+           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px", "--r-btn": r_btn, "--btn-fw": "500", "--btn-bg": hexc(btn_bg), "--btn-bd": hexc(rule_strong) if need_bd else "transparent", "--btn-bd-hover": hexc(rule_strong), "--bw": f"{bw}px",
            "--ico-w": f"{w:g}px", "--ico-cap": cap, "--ico-join": join, "--shadow": sh,
            "color-scheme": "dark" if dark else "light"}
     info = {"dark": dark, "swatch": [hexc(paper), hexc(card), hexc(ink), hexc(acc_text)], "radius": r, "fixes": fixes,

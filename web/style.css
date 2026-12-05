@@ -34,12 +34,12 @@ h2, h3 { font-family: var(--serif); font-weight: 650; letter-spacing: -.01em; }
 code { font-family: var(--mono); font-size: .92em; background: var(--sunk); padding: 1px 5px; border-radius: var(--r-xs); }
 .hint { color: var(--ink-3); font-size: 12.5px; font-weight: 400; font-family: var(--sans); }
 
-button { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: var(--bw) solid var(--rule-strong);
+button { display: inline-flex; align-items: center; gap: 6px; background: var(--btn-bg, var(--card)); border: var(--bw) solid var(--btn-bd, var(--rule-strong));
   border-radius: var(--r-btn); padding: 6px 12px; cursor: pointer; transition: border-color .15s, background .15s, transform .05s; }
-button:hover { border-color: var(--ink-2); }
+button:hover { border-color: var(--btn-bd-hover, var(--ink-2)); }
 button:active { transform: translateY(1px); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-button.primary:hover { background: #c23c21; }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 button.outline-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
 button.icon-btn { background: none; border: none; padding: 6px; color: var(--ink-2); }
 button.icon-only { padding: 8px 10px; }
@@ -2147,3 +2147,14 @@ dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
 .set-pane[data-pane="look"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
 #look-section, #theme-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 #theme-settings .theme-grid { align-content: start; }
+
+/* Botones en los temas: peso moderado y borde solo cuando hace falta (el relleno ya marca el borde del botón) */
+html[data-theme] button { font-weight: var(--btn-fw, 500); }
+html[data-theme] button.primary { border-color: transparent; }
+html[data-theme] .file-btn, html[data-theme] .course-btn, html[data-theme] .midi-btn, html[data-theme] .rec-btn, html[data-theme] .outline-danger { border-color: transparent; }
+html[data-theme] .file-btn, html[data-theme] .course-btn { background: var(--btn-bg, var(--sunk)); }
+html[data-theme] .midi-btn { background: var(--teal-soft); }
+html[data-theme] .rec-btn, html[data-theme] .outline-danger { background: color-mix(in srgb, var(--danger) 13%, var(--card)); }
+/* Negrita solo donde aporta algo: títulos algo más ligeros y el resto en peso medio */
+html[data-theme] :is(b, strong, th, summary, h4, h5, .brand strong) { font-weight: 550; }
+html[data-theme] :is(h2, h3) { font-weight: 600; }

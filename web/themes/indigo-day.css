@@ -33,6 +33,10 @@
   --r-xs: 6px;
   --r-pill: 99px;
   --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e8eaec;
+  --btn-bd: transparent;
+  --btn-bd-hover: #c1c3c6;
   --bw: 1px;
   --ico-w: 1.75px;
   --ico-cap: round;
