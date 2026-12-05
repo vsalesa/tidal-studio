@@ -1,0 +1,46 @@
+/* Tema «Indigo Ember» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #0b1020;
+  --card: #121a33;
+  --sunk: #070a15;
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --ink-3: #8b95aa;
+  --rule: #1b2740;
+  --rule-strong: #26314f;
+  --accent: #7f46f6;
+  --accent-ink: #ffffff;
+  --accent-soft: #271f5e;
+  --teal: #3fb5a5;
+  --teal-soft: #1c3c4c;
+  --gold: #e0a93a;
+  --gold-soft: #3f3935;
+  --plum: #a58ae0;
+  --plum-soft: #323359;
+  --danger: #ff4d6d;
+  --ok: #00c853;
+  --k-percusion: #7f46f6;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #8b95aa;
+  --k-fx: #cbd5e1;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #070a15;
+  --btn-bd: transparent;
+  --btn-bd-hover: #26314f;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+}

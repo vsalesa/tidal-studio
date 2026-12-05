@@ -1,0 +1,46 @@
+/* Tema «Azure Orbit 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f5f8ff;
+  --sunk: #f3f3f4;
+  --ink: #101828;
+  --ink-2: #344054;
+  --ink-3: #667085;
+  --rule: #edf2f8;
+  --rule-strong: #d7e0ef;
+  --accent: #2563eb;
+  --accent-ink: #ffffff;
+  --accent-soft: #d4e0fc;
+  --teal: #157a6e;
+  --teal-soft: #d1e4e8;
+  --gold: #b57c10;
+  --gold-soft: #ebe4d9;
+  --plum: #6b4fa1;
+  --plum-soft: #dfddf0;
+  --danger: #ef4444;
+  --ok: #16a34a;
+  --k-percusion: #2563eb;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #667085;
+  --k-fx: #344054;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e3e6ee;
+  --btn-bd: transparent;
+  --btn-bd-hover: #d7e0ef;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 20px 52px rgba(16, 24, 40, 0.11);
+  color-scheme: light;
+}

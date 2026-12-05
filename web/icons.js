@@ -79,8 +79,24 @@ const P = {
   arrow: `<path d="M5 12h14M13 6l6 6-6 6"/>`,
 };
 
+// Variante angular (temas de esquinas rectas): mismos conceptos, líneas rectas y facetas en vez de curvas.
+// Solo se sustituyen los iconos que llevan curvas; el resto ya es recto y sirve tal cual.
+const ANG = {
+  logo: `<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M4 12l2.6-4 2.6 8 2.6-8 2.6 8 2.6-8 1.6 4"/>`,
+  percusion: `<path d="M12 3.5l8 2.3v2L12 10 4 7.8v-2z"/><path d="M4 7.8v8.4l8 2.3 8-2.3V7.8"/><path d="M4 12l3 1.8M20 12l-3 1.8M9.5 15.5l2.5-2 2.5 2"/><path d="M15 3l4-1.5M9 3L5 1.5"/>`,
+  armonia: `<rect x="3" y="4" width="18" height="16" rx="0"/><path d="M8 4v10M12 4v10M16 4v10"/><path d="M8 14v6M12 14v6M16 14v6" opacity=".45"/>`,
+  melodia: `<path d="M9 18V5l11-2v12"/><path d="M4 16h5v4H4zM15 13h5v4h-5z"/><path d="M9 9l11-2"/>`,
+  settings: `<path d="M12 8.5l3.5 1.5 1.5 3.5-1.5 3.5L12 18.5 8.5 17 7 13.5 8.5 10z"/><path d="M12 2v3.5M12 18.5V22M4.9 4.9l2.4 2.4M16.7 16.7l2.4 2.4M2 12h3.5M18.5 12H22M4.9 19.1l2.4-2.4M16.7 7.3l2.4-2.4"/>`,
+  folder: `<path d="M3 5h6l2 2.5h10V20H3z"/>`,
+  search: `<path d="M5 5h11v11H5z"/><path d="M16 16l4.5 4.5"/>`,
+  cloud: `<path d="M5 18l-1.5-5 4-3.5 3-4.5 5 2 2.5 4.5 3 1.5-1.5 5z"/><path d="M12 15.5v-5M9.8 12.6L12 10.4l2.2 2.2"/>`,
+  speaker: `<path d="M5 2.5h14v19H5z"/><path d="M12 11l3.5 3.5-3.5 3.5-3.5-3.5z"/><path d="M10.7 7h2.6"/>`,
+  maestro: `<path d="M9 3.5l3.5 3.5L9 10.5 5.5 7z"/><path d="M2.5 21l1.5-6.5h8.5"/><path d="M14 13l7.5-7.5"/><circle cx="14" cy="13" r="1.2" fill="currentColor"/><path d="M17 17.5l1 1 3-3"/>`,
+  memory: `<path d="M12 4l-6 1.5-2 5 2 5 6 3.5zM12 4l6 1.5 2 5-2 5-6 3.5"/><path d="M12 9h2.5M12 13.5h3.5" opacity=".45"/>`,
+};
+
 export function icon(name, size = 18, cls = "") {
-  const d = P[name] || P.fx;
+  const d = (document.documentElement.dataset.shape === "angular" && ANG[name]) || P[name] || P.fx;
   return `<svg class="ico ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 }
 

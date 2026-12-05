@@ -1,0 +1,46 @@
+/* Tema «Cobalt Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #313338;
+  --card: #2b2d31;
+  --sunk: #202124;
+  --ink: #dbdee1;
+  --ink-2: #f2f3f5;
+  --ink-3: #949ba4;
+  --rule: #3f4147;
+  --rule-strong: #ffffff;
+  --accent: #606df3;
+  --accent-ink: #000000;
+  --accent-soft: #35395b;
+  --teal: #3fb5a5;
+  --teal-soft: #2f4b4b;
+  --gold: #e0a93a;
+  --gold-soft: #534833;
+  --plum: #a58ae0;
+  --plum-soft: #464158;
+  --danger: #f23f43;
+  --ok: #23a55a;
+  --k-percusion: #606df3;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #949ba4;
+  --k-fx: #f2f3f5;
+  --serif: "Rubik", "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Source Sans 3", "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "gg mono", Consolas, "Andale Mono", "Courier New", Courier, monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #202124;
+  --btn-bd: transparent;
+  --btn-bd-hover: #ffffff;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px, 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
