@@ -10,7 +10,7 @@ async function seed() {
 const scenes = {
   async loops(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang, { bpm: 95 }) });
-    await page.click('#btn-samples'); await page.waitForTimeout(800); await page.click('[data-a="add-samples"]'); await page.waitForTimeout(800);
+    await page.click('#btn-samples'); await page.waitForTimeout(800); await page.click('[data-libnav="samples"]'); await page.waitForTimeout(800);
     await page.click('#sm-body .np-tabs [data-tab="loops"]'); await page.waitForTimeout(1500);
     await shot(page, T(lang, 'loops-cargador', 'loops-loader'), lang);
     await page.locator('[data-lp="toggle"]').first().click(); await page.waitForTimeout(900);

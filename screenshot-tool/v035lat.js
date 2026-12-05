@@ -18,19 +18,22 @@ const latency = [
   { provider: 'Claude', version: '0.35.0', requests: 18, no_data: 0, ttft_p50: 1000, ttft_p95: 2300, first_text_p50: 6800, first_text_p95: 12100, tok_s_p50: 62, tok_s_p5: 38, total_p50: 12200, total_p95: 21400 },
   { provider: 'Claude', version: '0.34.11', requests: 24, no_data: 24, ttft_p50: null, ttft_p95: null, first_text_p50: null, first_text_p95: null, tok_s_p50: null, tok_s_p5: null, total_p50: 13800, total_p95: 25100 },
   { provider: 'local', version: '0.35.0', requests: 41, no_data: 0, ttft_p50: 90, ttft_p95: 240, first_text_p50: null, first_text_p95: null, tok_s_p50: 118, tok_s_p5: 71, total_p50: 380, total_p95: 910 }];
+const goodput = { slo_start_ms: 5000, slo_finish_ms: 30000, requests: 83, on_time: 74, pct: 89.2, days_of_data: 9, provisional: true, provisional_days: 14,
+  providers: [{ provider: 'Claude', n: 42, on_time: 35, cancelled: 3, no_ttft: 0, pct: 83.3 }, { provider: 'local', n: 41, on_time: 39, cancelled: 0, no_ttft: 0, pct: 95.1 }],
+  daily: [92, 88, 95, 80, 85, 90, 78, 91, 96].map((p, i) => ({ day: '2026-11-' + (20 + i), n: 9, on_time: Math.round(9 * p / 100), cancelled: 0, no_ttft: 0, pct: p })) };
 const recent = [1, 2, 3, 4].map((i) => ({ id: 'h' + i, t: Date.now() / 1000 - i * 90, text: ['un bajo funky', 'quita el hi-hat', 'sube el tempo', 'más reverb'][i - 1], answered_by: i % 2 ? 'llm' : 'rules', total_ms: 9000 / i, tokens_in: 2900, tokens_out: 400, cached: 2000, version: '0.35.0', by_layer: {} }));
 (async () => {
   const lang = (process.env.LANGS || 'en');
   const [w, h] = (process.env.SIZE || '1440x900').split('x').map(Number);
   const b = await chromium.launch();
   const { page } = await open(b, { lang, state: sunday(lang), viewport: { width: w, height: h },
-    routes: { '/api/monitor': () => monitor(lang), '/api/ledger': () => ({ baseline: [{ version: '0.35.0', requests: 59, without_llm: 41, share_without_llm: 0.69, tokens_per_llm_request: 3300, tokens_cached: 36000, ms_p50: 380, ms_p95: 21400, local_ms_p95: 12 }], recent, latency, savings: { days: [], total: {} } }) } });
+    routes: { '/api/monitor': () => monitor(lang), '/api/ledger': () => ({ baseline: [{ version: '0.35.0', requests: 59, without_llm: 41, share_without_llm: 0.69, tokens_per_llm_request: 3300, tokens_cached: 36000, ms_p50: 380, ms_p95: 21400, local_ms_p95: 12 }], recent, latency, goodput, savings: { days: [], total: {} } }) } });
   await page.click('#btn-monitor'); await page.waitForSelector('#monitor[open]'); await page.waitForTimeout(1800);
   for (const [tab, en, es] of [['layers', 'monitor-layers', 'monitor-capas'], ['latency', 'monitor-latency', 'monitor-latencia'], ['hist', 'monitor-history', 'monitor-historico'], ['trace', 'monitor-trace-tab', 'monitor-rastro'], ['limits', 'monitor-limits', 'monitor-limites']]) {
     await page.click(`[data-mtab="${tab}"]`); await page.waitForTimeout(300);
     const over = await page.evaluate(() => { const d = document.querySelector('#monitor'), bd = document.querySelector('#monitor-body'); return { dlg: d.scrollHeight - d.clientHeight, body: bd.scrollHeight - bd.clientHeight, win: document.documentElement.scrollHeight - innerHeight }; });
     console.log(tab, JSON.stringify(over));
-    if (!process.env.SIZE) await shot(page, T(lang, es, en), lang);
+    if (!process.env.SIZE) await shot(page, T(lang, es, en), lang); else if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-' + tab + '.png' });
   }
   await b.close();
 })();
