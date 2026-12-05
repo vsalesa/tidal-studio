@@ -120,6 +120,11 @@ def build(t):
     tone = lambda c: hexc(mix(card, c, .16 if not dark else .22))
     fam = lambda k, dflt: (t.get(k) or dflt).replace("\n", " ").strip()
     sans = fam("--font-body", "system-ui, sans-serif"); serif = fam("--font-display", sans); mono = fam("--font-mono", "ui-monospace, monospace")
+    # forma: esquinas y trazo de iconos según la geometría real del paquete (0 = recto de verdad)
+    pill_src = px(t.get("--radius-pill"), 9999)
+    if r <= 4:   xs, pill, w, cap, join = 0, r, 1.5, "square", "miter"            # angular
+    elif r <= 10: xs, pill, w, cap, join = min(rs, 3), (r if pill_src < 100 or r <= 8 else 99), 1.65, "butt", "miter"
+    else:         xs, pill, w, cap, join = min(rs, 6), (99 if pill_src >= 100 else max(r, pill_src)), 2 if r >= 16 else 1.75, "round", "round"
     sh = "0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)"
     css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
            "--ink-3": hexc(ink3), "--rule": hexc(rule), "--rule-strong": hexc(rule_strong), "--accent": hexc(acc_text),
@@ -128,7 +133,8 @@ def build(t):
            "--plum": hexc(cats[2]), "--plum-soft": tone(cats[2]), "--danger": hexc(danger), "--ok": hexc(ok),
            "--k-percusion": hexc(acc_text), "--k-bajo": hexc(cats[1]), "--k-armonia": hexc(cats[2]), "--k-melodia": hexc(cats[0]),
            "--k-textura": hexc(ink3), "--k-fx": hexc(ink2),
-           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--shadow": sh,
+           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px",
+           "--ico-w": f"{w:g}px", "--ico-cap": cap, "--ico-join": join, "--shadow": sh,
            "color-scheme": "dark" if dark else "light"}
     info = {"dark": dark, "swatch": [hexc(paper), hexc(card), hexc(ink), hexc(acc_text)], "radius": r, "fixes": fixes,
             "contrast": round(min(ratio(ink, paper), ratio(ink, card)), 1)}
@@ -154,7 +160,7 @@ def main(argv):
         open(os.path.join(out, tid + ".css"), "w", encoding="utf-8").write(
             f"/* Tema «{label}» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */\n:root {{\n{body}\n}}\n")
         items.append({"id": tid, "name": label, "dark": dark, "group": "featured" if n in CURATED else "more",
-                      "swatch": info["swatch"], "contrast": info["contrast"], "radius": info["radius"]})
+                      "swatch": info["swatch"], "contrast": info["contrast"], "radius": info["radius"], "pill": css["--r-pill"], "cap": css["--ico-cap"]})
     json.dump({"default": "partitura", "themes": items}, open(os.path.join(out, "index.json"), "w"), indent=1)
     print(f"{len(items)} temas generados, {len(skipped)} descartados: {skipped}")
 

@@ -13,7 +13,9 @@
     "#0071e3"
    ],
    "contrast": 15.5,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-night",
@@ -27,7 +29,9 @@
     "#ff6363"
    ],
    "contrast": 18.0,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-day",
@@ -41,7 +45,9 @@
     "#000000"
    ],
    "contrast": 19.3,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cobalt-night",
@@ -55,7 +61,9 @@
     "#5e6ad2"
    ],
    "contrast": 16.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "emerald-night",
@@ -69,7 +77,9 @@
     "#1ed760"
    ],
    "contrast": 17.8,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "amber-day",
@@ -83,7 +93,9 @@
     "#f54e00"
    ],
    "contrast": 12.2,
-   "radius": 10.0
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt"
   },
   {
    "id": "azure-harbor",
@@ -97,7 +109,9 @@
     "#0070f3"
    ],
    "contrast": 16.5,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-night",
@@ -111,7 +125,9 @@
     "#727271"
    ],
    "contrast": 16.0,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-day",
@@ -125,7 +141,9 @@
     "#e65656"
    ],
    "contrast": 15.9,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "emerald-harbor",
@@ -139,7 +157,9 @@
     "#3ecf8e"
    ],
    "contrast": 16.3,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "amber-harbor",
@@ -153,7 +173,9 @@
     "#f54e00"
    ],
    "contrast": 7.2,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "azure-studio",
@@ -167,7 +189,9 @@
     "#0075de"
    ],
    "contrast": 19.3,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "cobalt-day",
@@ -181,7 +205,9 @@
     "#533afd"
    ],
    "contrast": 16.0,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "lime-night",
@@ -195,7 +221,9 @@
     "#76b900"
    ],
    "contrast": 17.4,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "azure-atlas",
@@ -209,7 +237,9 @@
     "#3e6ae1"
    ],
    "contrast": 15.8,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-night",
@@ -223,7 +253,9 @@
     "#0070cc"
    ],
    "contrast": 18.8,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-harbor",
@@ -237,7 +269,9 @@
     "#ffffff"
    ],
    "contrast": 17.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-studio",
@@ -251,7 +285,9 @@
     "#000000"
    ],
    "contrast": 20.1,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-atlas",
@@ -265,7 +301,9 @@
     "#ffffff"
    ],
    "contrast": 14.6,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "crimson-harbor",
@@ -279,7 +317,9 @@
     "#dc0000"
    ],
    "contrast": 17.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-ember",
@@ -293,7 +333,9 @@
     "#1456f0"
    ],
    "contrast": 15.2,
-   "radius": 13.0
+   "radius": 13.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-prism",
@@ -307,7 +349,9 @@
     "#60a5fa"
    ],
    "contrast": 16.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-studio",
@@ -321,7 +365,9 @@
     "#ff385c"
    ],
    "contrast": 14.7,
-   "radius": 14.0
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-meadow",
@@ -335,7 +381,9 @@
     "#1b61c9"
    ],
    "contrast": 15.6,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-atlas",
@@ -349,7 +397,9 @@
     "#d32029"
    ],
    "contrast": 15.5,
-   "radius": 10.0
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt"
   },
   {
    "id": "azure-quartz",
@@ -363,7 +413,9 @@
     "#2563eb"
    ],
    "contrast": 15.2,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-studio",
@@ -377,7 +429,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-ember",
@@ -391,7 +445,9 @@
     "#111111"
    ],
    "contrast": 17.6,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-lantern",
@@ -405,7 +461,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "gold-day",
@@ -419,7 +477,9 @@
     "#a88208"
    ],
    "contrast": 15.1,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-orbit",
@@ -433,7 +493,9 @@
     "#1c69d4"
    ],
    "contrast": 13.9,
-   "radius": 12
+   "radius": 12,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-delta",
@@ -447,7 +509,9 @@
     "#0066b1"
    ],
    "contrast": 16.7,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-prism",
@@ -461,7 +525,9 @@
     "#111111"
    ],
    "contrast": 17.6,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "gold-harbor",
@@ -475,7 +541,9 @@
     "#8c8332"
    ],
    "contrast": 18.6,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "azure-nova",
@@ -489,7 +557,9 @@
     "#4971a5"
    ],
    "contrast": 16.3,
-   "radius": 14.0
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-atlas",
@@ -503,7 +573,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cyan-day",
@@ -517,7 +589,9 @@
     "#0091f2"
    ],
    "contrast": 14.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-day",
@@ -531,7 +605,9 @@
     "#7d2ae8"
    ],
    "contrast": 17.1,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cyan-night",
@@ -545,7 +621,9 @@
     "#049fd9"
    ],
    "contrast": 15.5,
-   "radius": 20.0
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-ember",
@@ -559,7 +637,9 @@
     "#c96442"
    ],
    "contrast": 16.7,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-prism",
@@ -573,7 +653,9 @@
     "#b46a46"
    ],
    "contrast": 13.7,
-   "radius": 22.0
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-meadow",
@@ -587,7 +669,9 @@
     "#b46a46"
    ],
    "contrast": 13.7,
-   "radius": 22.0
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-meadow",
@@ -601,7 +685,9 @@
     "#111111"
    ],
    "contrast": 17.6,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "gold-night",
@@ -615,7 +701,9 @@
     "#faff69"
    ],
    "contrast": 18.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-canyon",
@@ -629,7 +717,9 @@
     "#1863dc"
    ],
    "contrast": 20.1,
-   "radius": 22.0
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-summit",
@@ -643,7 +733,9 @@
     "#0052ff"
    ],
    "contrast": 17.2,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-quartz",
@@ -657,7 +749,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cobalt-harbor",
@@ -671,7 +765,9 @@
     "#6d5dfc"
    ],
    "contrast": 17.2,
-   "radius": 14.0
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-echo",
@@ -685,7 +781,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-velvet",
@@ -699,7 +797,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-night",
@@ -713,7 +813,9 @@
     "#c084fc"
    ],
    "contrast": 17.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-lantern",
@@ -727,7 +829,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cyan-harbor",
@@ -741,7 +845,9 @@
     "#0c8cc6"
    ],
    "contrast": 16.5,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-aurora",
@@ -755,7 +861,9 @@
     "#2f6feb"
    ],
    "contrast": 18.1,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cobalt-studio",
@@ -769,7 +877,9 @@
     "#606df3"
    ],
    "contrast": 9.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "crimson-ember",
@@ -783,7 +893,9 @@
     "#d24b1f"
    ],
    "contrast": 15.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "amber-orbit",
@@ -797,7 +909,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-granite",
@@ -811,7 +925,9 @@
     "#60a5fa"
    ],
    "contrast": 17.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "lime-day",
@@ -825,7 +941,9 @@
     "#46a302"
    ],
    "contrast": 10.3,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-delta",
@@ -839,7 +957,9 @@
     "#9a5a2f"
    ],
    "contrast": 16.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "amber-nova",
@@ -853,7 +973,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-canyon",
@@ -867,7 +989,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-breeze",
@@ -881,7 +1005,9 @@
     "#1d4ed8"
    ],
    "contrast": 17.1,
-   "radius": 10.0
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt"
   },
   {
    "id": "cobalt-atlas",
@@ -895,7 +1021,9 @@
     "#000020"
    ],
    "contrast": 18.1,
-   "radius": 14.0
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-harbor",
@@ -909,7 +1037,9 @@
     "#7c3aed"
    ],
    "contrast": 16.3,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-studio",
@@ -923,7 +1053,9 @@
     "#c084fc"
    ],
    "contrast": 17.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-quartz",
@@ -937,7 +1069,9 @@
     "#000000"
    ],
    "contrast": 19.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-mosaic",
@@ -951,7 +1085,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cyan-studio",
@@ -965,7 +1101,9 @@
     "#0099ff"
    ],
    "contrast": 19.9,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-summit",
@@ -979,7 +1117,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-cedar",
@@ -993,7 +1133,9 @@
     "#60a5fa"
    ],
    "contrast": 17.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-pulse",
@@ -1007,7 +1149,9 @@
     "#0969da"
    ],
    "contrast": 14.8,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "azure-tundra",
@@ -1021,7 +1165,9 @@
     "#4b85f2"
    ],
    "contrast": 15.1,
-   "radius": 22
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-atlas",
@@ -1035,7 +1181,9 @@
     "#7c3aed"
    ],
    "contrast": 16.6,
-   "radius": 20.0
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-harbor-2",
@@ -1049,7 +1197,9 @@
     "#1060ff"
    ],
    "contrast": 15.5,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-studio-2",
@@ -1063,7 +1213,9 @@
     "#60a5fa"
    ],
    "contrast": 17.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "gold-studio",
@@ -1077,7 +1229,9 @@
     "#a68814"
    ],
    "contrast": 18.1,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "azure-atlas-2",
@@ -1091,7 +1245,9 @@
     "#0f62fe"
    ],
    "contrast": 16.5,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "amber-echo",
@@ -1105,7 +1261,9 @@
     "#ff5600"
    ],
    "contrast": 17.9,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "azure-ember-2",
@@ -1119,7 +1277,9 @@
     "#1b365d"
    ],
    "contrast": 16.7,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "indigo-ember",
@@ -1133,7 +1293,9 @@
     "#7f46f6"
    ],
    "contrast": 16.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "gold-atlas",
@@ -1147,7 +1309,9 @@
     "#d4af37"
    ],
    "contrast": 16.7,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "emerald-day",
@@ -1161,7 +1325,9 @@
     "#2f8f46"
    ],
    "contrast": 13.9,
-   "radius": 18.0
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-prism",
@@ -1175,7 +1341,9 @@
     "#6d4aff"
    ],
    "contrast": 16.2,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cobalt-ember",
@@ -1189,7 +1357,9 @@
     "#625df5"
    ],
    "contrast": 15.3,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "rose-day",
@@ -1203,7 +1373,9 @@
     "#e6457f"
    ],
    "contrast": 14.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-night",
@@ -1217,7 +1389,9 @@
     "#c6a15b"
    ],
    "contrast": 17.5,
-   "radius": 14.0
+   "radius": 14.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-velvet",
@@ -1231,7 +1405,9 @@
     "#cf4500"
    ],
    "contrast": 16.2,
-   "radius": 22
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-prism-2",
@@ -1245,7 +1421,9 @@
     "#1a73e8"
    ],
    "contrast": 15.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-meadow-2",
@@ -1259,7 +1437,9 @@
     "#0064e0"
    ],
    "contrast": 13.7,
-   "radius": 20.0
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-lantern",
@@ -1273,7 +1453,9 @@
     "#111111"
    ],
    "contrast": 18.1,
-   "radius": 4.0
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square"
   },
   {
    "id": "emerald-studio",
@@ -1287,7 +1469,9 @@
     "#119e6b"
    ],
    "contrast": 17.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "gold-ember",
@@ -1301,7 +1485,9 @@
     "#997d1c"
    ],
    "contrast": 18.2,
-   "radius": 18.0
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-quartz-2",
@@ -1315,7 +1501,9 @@
     "#60a5fa"
    ],
    "contrast": 17.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-aurora",
@@ -1329,7 +1517,9 @@
     "#fa520f"
    ],
    "contrast": 14.5,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "cobalt-prism",
@@ -1343,7 +1533,9 @@
     "#4f46e5"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "emerald-atlas",
@@ -1357,7 +1549,9 @@
     "#00ed64"
    ],
    "contrast": 14.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-orbit",
@@ -1371,7 +1565,9 @@
     "#111111"
    ],
    "contrast": 17.6,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "crimson-prism",
@@ -1385,7 +1581,9 @@
     "#d24b1f"
    ],
    "contrast": 15.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "indigo-meadow",
@@ -1399,7 +1597,9 @@
     "#c084fc"
    ],
    "contrast": 17.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-granite",
@@ -1413,7 +1613,9 @@
     "#b46a46"
    ],
    "contrast": 13.7,
-   "radius": 22.0
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-delta",
@@ -1427,7 +1629,9 @@
     "#111111"
    ],
    "contrast": 17.3,
-   "radius": 20.0
+   "radius": 20.0,
+   "pill": "30px",
+   "cap": "round"
   },
   {
    "id": "teal-day",
@@ -1441,7 +1645,9 @@
     "#10a37f"
    ],
    "contrast": 17.8,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-lantern-2",
@@ -1455,7 +1661,9 @@
     "#007aff"
    ],
    "contrast": 13.5,
-   "radius": 6.0
+   "radius": 6.0,
+   "pill": "6px",
+   "cap": "butt"
   },
   {
    "id": "gold-prism",
@@ -1469,7 +1677,9 @@
     "#ffcc00"
    ],
    "contrast": 17.7,
-   "radius": 18.0
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-breeze",
@@ -1483,7 +1693,9 @@
     "#8f5d24"
    ],
    "contrast": 15.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-quartz",
@@ -1497,7 +1709,9 @@
     "#a855f7"
    ],
    "contrast": 15.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-orbit-2",
@@ -1511,7 +1725,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-meadow",
@@ -1525,7 +1741,9 @@
     "#e60023"
    ],
    "contrast": 15.8,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-mosaic",
@@ -1539,7 +1757,9 @@
     "#a06a3b"
    ],
    "contrast": 16.2,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-delta-2",
@@ -1553,7 +1773,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-quartz",
@@ -1567,7 +1789,9 @@
     "#c1121f"
    ],
    "contrast": 18.2,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "amber-cedar",
@@ -1581,7 +1805,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "gold-meadow",
@@ -1595,7 +1821,9 @@
     "#a68521"
    ],
    "contrast": 17.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "crimson-lantern",
@@ -1609,7 +1837,9 @@
     "#ea2804"
    ],
    "contrast": 15.3,
-   "radius": 22
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-pulse",
@@ -1623,7 +1853,9 @@
     "#ff801f"
    ],
    "contrast": 18.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "crimson-orbit",
@@ -1637,7 +1869,9 @@
     "#d24b1f"
    ],
    "contrast": 15.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-nova-2",
@@ -1651,7 +1885,9 @@
     "#0666eb"
    ],
    "contrast": 16.7,
-   "radius": 20.0
+   "radius": 20.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-delta",
@@ -1665,7 +1901,9 @@
     "#f03e2f"
    ],
    "contrast": 16.9,
-   "radius": 10.0
+   "radius": 10.0,
+   "pill": "99px",
+   "cap": "butt"
   },
   {
    "id": "cobalt-meadow",
@@ -1679,7 +1917,9 @@
     "#6a5fc1"
    ],
    "contrast": 17.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-nova",
@@ -1693,7 +1933,9 @@
     "#000000"
    ],
    "contrast": 16.4,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "emerald-ember",
@@ -1707,7 +1949,9 @@
     "#36f4a4"
    ],
    "contrast": 20.1,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-canyon-2",
@@ -1721,7 +1965,9 @@
     "#2563eb"
    ],
    "contrast": 16.7,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-tundra",
@@ -1735,7 +1981,9 @@
     "#b46a46"
    ],
    "contrast": 13.7,
-   "radius": 22.0
+   "radius": 22.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "violet-day",
@@ -1749,7 +1997,9 @@
     "#4a154b"
    ],
    "contrast": 16.0,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "azure-summit-2",
@@ -1763,7 +2013,9 @@
     "#60a5fa"
    ],
    "contrast": 17.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "slate-canyon",
@@ -1777,7 +2029,9 @@
     "#f0f0fa"
    ],
    "contrast": 18.5,
-   "radius": 4.0
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square"
   },
   {
    "id": "amber-harbor-2",
@@ -1791,7 +2045,9 @@
     "#8f5d24"
    ],
    "contrast": 15.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "emerald-prism",
@@ -1805,7 +2061,9 @@
     "#00754a"
    ],
    "contrast": 18.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-studio-2",
@@ -1819,7 +2077,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "indigo-lantern",
@@ -1833,7 +2093,9 @@
     "#8e80b0"
    ],
    "contrast": 13.7,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "teal-night",
@@ -1847,7 +2109,9 @@
     "#00f0f0"
    ],
    "contrast": 17.2,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "magenta-night",
@@ -1861,7 +2125,9 @@
     "#ff00a8"
    ],
    "contrast": 18.9,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "cobalt-quartz",
@@ -1875,7 +2141,9 @@
     "#010120"
    ],
    "contrast": 19.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "amber-atlas-2",
@@ -1889,7 +2157,9 @@
     "#f25600"
    ],
    "contrast": 14.3,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "indigo-orbit",
@@ -1903,7 +2173,9 @@
     "#c084fc"
    ],
    "contrast": 17.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "cyan-atlas",
@@ -1917,7 +2189,9 @@
     "#38bdf8"
    ],
    "contrast": 17.0,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "slate-summit",
@@ -1931,7 +2205,9 @@
     "#000000"
    ],
    "contrast": 19.2,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "emerald-meadow",
@@ -1945,7 +2221,9 @@
     "#1f8f46"
    ],
    "contrast": 14.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-ember-2",
@@ -1959,7 +2237,9 @@
     "#e66000"
    ],
    "contrast": 15.9,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-prism-2",
@@ -1973,7 +2253,9 @@
     "#8f5d24"
    ],
    "contrast": 15.4,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-nova",
@@ -1987,7 +2269,9 @@
     "#e60000"
    ],
    "contrast": 15.0,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "emerald-quartz",
@@ -2001,7 +2285,9 @@
     "#7cff6b"
    ],
    "contrast": 17.1,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-meadow-2",
@@ -2015,7 +2301,9 @@
     "#9b5b32"
    ],
    "contrast": 16.1,
-   "radius": 16.0
+   "radius": 16.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "teal-harbor",
@@ -2029,7 +2317,9 @@
     "#009395"
    ],
    "contrast": 16.8,
-   "radius": 18.0
+   "radius": 18.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "azure-echo-2",
@@ -2043,7 +2333,9 @@
     "#146ef5"
    ],
    "contrast": 18.4,
-   "radius": 4.0
+   "radius": 4.0,
+   "pill": "4px",
+   "cap": "square"
   },
   {
    "id": "emerald-lantern",
@@ -2057,7 +2349,9 @@
     "#059148"
    ],
    "contrast": 14.9,
-   "radius": 8.0
+   "radius": 8.0,
+   "pill": "8px",
+   "cap": "butt"
   },
   {
    "id": "crimson-canyon",
@@ -2071,7 +2365,9 @@
     "#e10600"
    ],
    "contrast": 18.8,
-   "radius": 2
+   "radius": 2,
+   "pill": "2px",
+   "cap": "square"
   },
   {
    "id": "emerald-orbit",
@@ -2085,7 +2381,9 @@
     "#679749"
    ],
    "contrast": 16.0,
-   "radius": 22
+   "radius": 22,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "crimson-summit",
@@ -2099,7 +2397,9 @@
     "#ff2442"
    ],
    "contrast": 19.3,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   },
   {
    "id": "amber-quartz-2",
@@ -2113,7 +2413,9 @@
     "#ff4f00"
    ],
    "contrast": 13.4,
-   "radius": 12.0
+   "radius": 12.0,
+   "pill": "99px",
+   "cap": "round"
   }
  ]
 }

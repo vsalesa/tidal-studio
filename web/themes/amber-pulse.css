@@ -30,6 +30,11 @@
   --mono: "Commit Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
   --r: 8px;
   --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
   color-scheme: dark;
 }

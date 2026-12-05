@@ -30,6 +30,11 @@
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --r: 2px;
   --r-sm: 0px;
+  --r-xs: 0px;
+  --r-pill: 2px;
+  --ico-w: 1.5px;
+  --ico-cap: square;
+  --ico-join: miter;
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
   color-scheme: light;
 }
