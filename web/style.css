@@ -2151,10 +2151,10 @@ dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
 /* Botones en los temas: peso moderado y borde solo cuando hace falta (el relleno ya marca el borde del botón) */
 html[data-theme] button { font-weight: var(--btn-fw, 500); }
 html[data-theme] button.primary { border-color: transparent; }
-html[data-theme] .file-btn, html[data-theme] .course-btn, html[data-theme] .midi-btn, html[data-theme] .rec-btn, html[data-theme] .outline-danger { border-color: transparent; }
+html[data-theme] .file-btn, html[data-theme] .course-btn, html[data-theme] .midi-btn, html[data-theme] .rec-btn:not(.on), html[data-theme] .outline-danger { border-color: transparent; }
 html[data-theme] .file-btn, html[data-theme] .course-btn { background: var(--btn-bg, var(--sunk)); }
 html[data-theme] .midi-btn { background: var(--teal-soft); }
-html[data-theme] .rec-btn, html[data-theme] .outline-danger { background: color-mix(in srgb, var(--danger) 13%, var(--card)); }
+html[data-theme] .rec-btn:not(.on), html[data-theme] .outline-danger { background: color-mix(in srgb, var(--danger) 13%, var(--card)); }
 /* Negrita solo donde aporta algo: títulos algo más ligeros y el resto en peso medio */
 html[data-theme] :is(b, strong, th, summary, h4, h5, .brand strong) { font-weight: 550; }
 html[data-theme] :is(h2, h3) { font-weight: 600; }
