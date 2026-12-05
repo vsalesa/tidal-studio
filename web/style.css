@@ -2149,6 +2149,38 @@ dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
 #dr-settings > #dr-panel { grid-column: 2; grid-row: 1 / span 6; }
 #dr-settings > :not(#dr-panel) { grid-column: 1; }
 @media (max-width: 860px) { #lmod-settings, #dr-settings { grid-template-columns: 1fr; } #dr-settings > #dr-panel { grid-column: 1; grid-row: auto; } }
+
+/* ----- Pantalla principal sin scroll: todo cabe en la ventana, lo largo va en páginas ----- */
+html, body { overflow: hidden; }
+body { display: flex; flex-direction: column; height: 100vh; }
+.layout { flex: 1 1 auto; min-height: 0; height: auto; }
+.pgd[data-tall="1"] { overflow-y: auto !important; }
+.panel.catalog { display: flex; flex-direction: column; overflow: hidden; }
+.catalog .lpane.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.panel.center { overflow: hidden; }
+.center .tabpane.active { flex: 1; min-height: 0; overflow: auto; }
+.center #tab-tracks.active { overflow: hidden; }
+#chips.pgd { flex: 0 0 auto !important; height: 80px; margin: 6px 0 0; align-content: flex-start; }
+.assistant #chips + .pg-bar { padding-bottom: 4px; }
+@media (max-width: 1560px) {
+  .tabs { flex-wrap: nowrap; }
+  .tab { padding: 8px 9px; }
+  .tab:not(.active) > span { display: none; }
+}
+@media (max-height: 880px) {
+  .catalog .lpane > .hint, .catalog .lpane > p.hint { display: none; }
+  .progress { padding: 8px 12px; margin-bottom: 8px; }
+  .left-tabs { margin: 8px 0 8px; }
+  #style-filter { margin-bottom: 6px; }
+  #ideas .flavors { display: none; }
+  #chips.pgd { height: 44px; }
+  #ideas { margin-top: 6px; padding-top: 6px; }
+  #chat { min-height: 90px; }
+}
+.track .head { flex-wrap: wrap; }
+#tracks.pgd { padding: 4px 6px 4px 4px; box-sizing: border-box; }
+#idea-list.pgd { flex: 0 0 auto !important; height: 176px; max-height: none; margin-top: 6px; }
+#ideas .pg-bar { padding-top: 2px; }
 /* ===== Temas (0.35): rejilla del selector en Ajustes → Aspecto ===== */
 .theme-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 12px; }
 .theme-bar .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--r-sm); overflow: hidden; }
