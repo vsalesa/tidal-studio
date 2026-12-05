@@ -2261,3 +2261,6 @@ html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { bord
 #agents-card, #agents-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 #agents-settings > .subtabs { flex: 0 0 auto; }
 #ag-roles { align-content: start; }
+/* La barra superior, el aviso y las pestañas de canciones nunca se encogen: solo el cuerpo se ajusta */
+body > .topbar, body > .upd-banner, body > .doc-tabs { flex: 0 0 auto; }
+.doc-tabs { min-height: 38px; box-sizing: border-box; }
