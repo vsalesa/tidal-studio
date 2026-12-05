@@ -7,7 +7,7 @@ en vivo con un profesor de IA ("Maestro") que te acompaña en cada paso, aunque 
 
 **Web: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (presentación, capturas y cómo instalarlo; pulsa ES para verla en español).
 
-**Última versión: 0.34.0** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
+**Última versión: 0.35.1** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/es/estudio.png)
 
@@ -750,17 +750,34 @@ modelo y una prueba real, te dice cómo arreglar lo que falla, y **Probar modelo
 |---|---|
 | ![Detección de Claude](docs/screenshots/es/deteccion-claude.png) | ![Diagnóstico](docs/screenshots/es/diagnostico.png) |
 
+### Temas: 152 looks, la misma app
+
+**Ajustes › Aspecto** tiene 152 temas. Elige uno y toda la app cambia de look (colores, tipografía, esquinas, forma de los
+botones, bordes, sombras, trazo de los iconos) mientras la estructura, la barra superior, los iconos de música y las
+fotos de instrumentos se quedan exactamente igual. **Partitura** es el de serie. Doce temas **angulares** usan esquinas
+rectas e iconos angulares. Hay filtros de claros y oscuros y un buscador; la elección se recuerda. Los temas se generan
+a partir de tokens de sistemas de diseño (Apache-2.0, ver `web/themes/NOTICE.md`) con `tools/gen_themes.py`, cada uno con
+el contraste del texto comprobado, y las fuentes van incluidas (licencias libres), así que todo funciona sin conexión.
+
+| Ajustes › Aspecto | Un tema angular |
+|---|---|
+| ![Selector de temas](docs/screenshots/es/temas-selector.png) | ![Tema angular](docs/screenshots/es/tema-angular.png) |
+
+| Un tema oscuro | Un tema redondo |
+|---|---|
+| ![Tema oscuro](docs/screenshots/es/tema-oscuro.png) | ![Tema redondo](docs/screenshots/es/tema-redondo.png) |
+
 ### Una app de verdad en tu ordenador
 
 Tidal Studio se instala como **app nativa** con todo dentro (TidalCycles, SuperCollider, los sonidos, Python): se abre en
 su propia ventana, sin Terminal, arranca el motor de sonido en segundo plano y lo para al cerrarla. Descarga el
-instalador para tu sistema (versión 0.34.0; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
+instalador para tu sistema (versión 0.35.1; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | Sistema | Descarga | Después |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.34.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.34.0/TidalStudio-0.34.0-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.34.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.34.0/TidalStudio-0.34.0-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.34.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.34.0/tidal-studio_0.34.0_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.35.1-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/TidalStudio-0.35.1-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.35.1-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/TidalStudio-0.35.1-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.35.1_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/tidal-studio_0.35.1_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
 
 ### Tidal Studio se actualiza solo
 
@@ -1262,7 +1279,8 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.34.10** | **Arreglo del bucle de reinicios del audio.** «Reconectar audio» ya no mata un arranque en curso (hacía que el audio se reiniciara sin parar); el panel de audio muestra «arrancando» y desactiva sus botones mientras arranca; la lista de salidas sobrevive a los reinicios y también se lee de macOS. |
 | **0.34.11** | **El modelo local usa tu GPU y muestra su velocidad real.** El motor se elige según el sistema (Metal en Apple Silicon; la versión Vulkan para GPU NVIDIA/AMD/Intel en Windows y Linux x64/arm64; CPU en el resto, con alternativa) y toda la red va a la GPU. Ajustes → Modelo local de Maestro muestra el dispositivo real y la velocidad según los tiempos del propio llama-server (tok/s al escribir y al leer el prompt). |
 | **0.35.0** | **La latencia de Maestro, medida.** Tiempo hasta la primera señal de vida (TTFT) y velocidad de escritura por petición para todo proveedor con streaming (Claude Code, Anthropic, compatibles con OpenAI, modelo local); sin streaming = «sin dato», nunca 0. El Monitor pasa a pestañas sin scroll (Capas · Rastro · Latencia · Histórico · Límites) con una barra por petición (espera · razonando · escribiendo) y p50/p95 por proveedor y versión. ![Latencia en el Monitor](docs/screenshots/es/monitor-latencia.png) |
-| **0.36.0** | **Ajustes en 10 pestañas, Biblioteca en 3 pestañas, listas paginadas, Skills en pestañas y Límites en subpestañas, sin scroll. Red de agentes (apagada por defecto).** Un router sin IA manda las peticiones claras a especialistas con prompts cortos y su propio motor (primero el modelo local gratis, luego Claude Haiku/Sonnet o tu modelo), con cinco directores por reglas y Maestro como director general y reserva. Tú dices lo que falla y Maestro averigua quién fue; los fallos repetidos se convierten en propuestas de cambiar un motor. Ajustes → Agentes (check, perfiles, motores por rol, umbrales de aprendizaje, gráficas de calidad) y una tarjeta de calidad en el Monitor. |
+| **0.35.1** | **Temas.** 152 looks en Ajustes › Aspecto (colores, tipografía, esquinas, forma de botones, bordes, trazo de iconos) con la misma estructura, barra superior, iconos de música y fotos de instrumentos; Partitura sigue de serie. Generados desde tokens de sistemas de diseño, con contraste comprobado y fuentes libres incluidas que funcionan sin conexión. También se anuncia aquí: Ajustes, biblioteca y skills en pestañas con buscador y sin scroll (PR #143). |
+| **0.36.0** | **Ajustes en 10 pestañas, Biblioteca en 3 pestañas, listas paginadas, Skills en pestañas y Límites en subpestañas, sin scroll, y la pantalla principal sin scroll (catálogo, pistas e ideas paginados). Red de agentes (apagada por defecto).** Un router sin IA manda las peticiones claras a especialistas con prompts cortos y su propio motor (primero el modelo local gratis, luego Claude Haiku/Sonnet o tu modelo), con cinco directores por reglas y Maestro como director general y reserva. Tú dices lo que falla y Maestro averigua quién fue; los fallos repetidos se convierten en propuestas de cambiar un motor. Ajustes → Agentes (check, perfiles, motores por rol, umbrales de aprendizaje, gráficas de calidad) y una tarjeta de calidad en el Monitor. |
 | **0.25.2** | Arreglos: con más de 12 pistas en Ajustes → Límites → Pistas, Maestro, el asistente, las recetas de estilo y los enlaces compartidos ya también las usan (se quedaban en d12), y el resaltado en directo de la vista Código sigue alineado con el código al hacer scroll (también en la app de Mac). |
 | **0.25.1** | [Cuántas pistas](#cuántas-pistas-12-de-serie-hasta-32): el número de pistas es un ajuste (Ajustes → Límites → Pistas, 12 de serie, hasta 64); el arranque de TidalCycles y las orbits de SuperDirt se generan a partir de él, con lo que cuesta en CPU cada pista de más. [Todos los límites, configurables](#todos-los-límites-configurables): los otros 30 topes (contexto de Maestro, tamaños de archivo, sonido, canciones, deshacer) en Ajustes → Límites, con su valor de serie y restablecer. |
 | **0.25.0** | [Tus datos, a salvo en cada actualización](#tus-datos-a-salvo-en-cada-actualización): tus canciones, memoria y ajustes viven en su propia carpeta fuera del programa, una copia comprobada antes de cada actualización con **Restaurar** en Ajustes → Almacenamiento, y cada canción también en archivo para recuperar «Mis proyectos» si la ventana los pierde. |

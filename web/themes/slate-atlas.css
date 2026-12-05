@@ -1,0 +1,46 @@
+/* Tema «Slate Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #1f2228;
+  --card: #26292e;
+  --sunk: #14161a;
+  --ink: #ffffff;
+  --ink-2: #ffffff;
+  --ink-3: #ffffff;
+  --rule: #ffffff;
+  --rule-strong: #ffffff;
+  --accent: #ffffff;
+  --accent-ink: #1f2228;
+  --accent-soft: #56585c;
+  --teal: #3fb5a5;
+  --teal-soft: #2b4849;
+  --gold: #e0a93a;
+  --gold-soft: #4f4531;
+  --plum: #a58ae0;
+  --plum-soft: #423e56;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #ffffff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #ffffff;
+  --k-fx: #ffffff;
+  --serif: "Geist Mono", GeistMono, ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace, system-ui, sans-serif;
+  --sans: "Roboto", universalSans, "universalSans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", GeistMono, ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace, ui-monospace, monospace;
+  --r: 2px;
+  --r-sm: 0px;
+  --r-xs: 0px;
+  --r-pill: 2px;
+  --r-btn: 0px;
+  --btn-fw: 500;
+  --btn-bg: #14161a;
+  --btn-bd: #ffffff;
+  --btn-bd-hover: #ffffff;
+  --bw: 1px;
+  --ico-w: 1.5px;
+  --ico-cap: square;
+  --ico-join: miter;
+  --shadow: none;
+  color-scheme: dark;
+}

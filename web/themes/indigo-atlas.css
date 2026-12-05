@@ -1,0 +1,46 @@
+/* Tema «Indigo Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f3ff;
+  --sunk: #f4f3f4;
+  --ink: #191225;
+  --ink-2: #443856;
+  --ink-3: #746985;
+  --rule: #eee6fb;
+  --rule-strong: #ddd2f2;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3d5fc;
+  --teal: #157a6e;
+  --teal-soft: #d3e0e8;
+  --gold: #b57c10;
+  --gold-soft: #ece0d9;
+  --plum: #6b4fa1;
+  --plum-soft: #e1d9f0;
+  --danger: #ef4444;
+  --ok: #0d9467;
+  --k-percusion: #7c3aed;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #746985;
+  --k-fx: #443856;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 20px;
+  --r-sm: 12px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #e5e1ee;
+  --btn-bd: transparent;
+  --btn-bd-hover: #ddd2f2;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 72px rgba(124, 58, 237, 0.20);
+  color-scheme: light;
+}

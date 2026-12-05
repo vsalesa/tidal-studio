@@ -1,0 +1,46 @@
+/* Tema «Cobalt Harbor» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #090b14;
+  --card: #121626;
+  --sunk: #06070d;
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
+  --rule: #1d2638;
+  --rule-strong: #27324a;
+  --accent: #6d5dfc;
+  --accent-ink: #ffffff;
+  --accent-soft: #262655;
+  --teal: #3fb5a5;
+  --teal-soft: #1c3942;
+  --gold: #e0a93a;
+  --gold-soft: #3f362a;
+  --plum: #a58ae0;
+  --plum-soft: #32304f;
+  --danger: #fb7185;
+  --ok: #22c55e;
+  --k-percusion: #6d5dfc;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #94a3b8;
+  --k-fx: #cbd5e1;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 14px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #06070d;
+  --btn-bd: #27324a;
+  --btn-bd-hover: #27324a;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 22px 60px rgba(0, 0, 0, 0.36);
+  color-scheme: dark;
+}

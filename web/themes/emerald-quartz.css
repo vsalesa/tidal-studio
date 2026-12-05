@@ -1,0 +1,46 @@
+/* Tema «Emerald Quartz» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #07110c;
+  --card: #101c16;
+  --sunk: #050b08;
+  --ink: #f4fff8;
+  --ink-2: #c8dfd0;
+  --ink-3: #8ba493;
+  --rule: #1a3024;
+  --rule-strong: #254132;
+  --accent: #7cff6b;
+  --accent-ink: #07110c;
+  --accent-soft: #284e29;
+  --teal: #3fb5a5;
+  --teal-soft: #1a3e35;
+  --gold: #e0a93a;
+  --gold-soft: #3e3b1e;
+  --plum: #a58ae0;
+  --plum-soft: #313442;
+  --danger: #fb7185;
+  --ok: #52e875;
+  --k-percusion: #7cff6b;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #8ba493;
+  --k-fx: #c8dfd0;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #050b08;
+  --btn-bd: #254132;
+  --btn-bd-hover: #254132;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+}

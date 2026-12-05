@@ -1,0 +1,46 @@
+/* Tema «Amber Canyon» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fff8d7;
+  --sunk: #f4f3f5;
+  --ink: #1d1836;
+  --ink-2: #4c426c;
+  --ink-3: #796f91;
+  --rule: #f5eccd;
+  --rule-strong: #eadfba;
+  --accent: #e66000;
+  --accent-ink: #000000;
+  --accent-soft: #ffe1b5;
+  --teal: #157a6e;
+  --teal-soft: #dae4c6;
+  --gold: #b57c10;
+  --gold-soft: #f3e4b7;
+  --plum: #6b4fa1;
+  --plum-soft: #e7ddce;
+  --danger: #e5484d;
+  --ok: #2e9d57;
+  --k-percusion: #e66000;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #796f91;
+  --k-fx: #4c426c;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #ede6ca;
+  --btn-bd: transparent;
+  --btn-bd-hover: #eadfba;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 18px 44px rgba(29, 24, 54, 0.14);
+  color-scheme: light;
+}

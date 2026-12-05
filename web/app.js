@@ -35,6 +35,7 @@ import { initListen, recordVote, songContext } from "./listen.js";
 import { initMonitor } from "./monitor.js";
 import { initScore, linkPart, unlinkTrack, scoreBadgeHTML, scoreBarHTML, scoreBarAction, adoptScore } from "./score.js";
 import { initPager } from "./pager.js";
+import { renderThemes } from "./themes.js";
 import { initSettingsTabs, showSettingsTab, showSettingsFor } from "./settingstabs.js";
 import { fetchHTML, fetchContext, fetchEnabled, setFetchEnabled } from "./fetchcard.js";
 import { planHTML, planContext, planEnabled, setPlanEnabled, newPlan, nextStep as nextPlanStep, planDone, PLAN_START, PLAN_STEPWISE, PLAN_ALL, PLAN_SPLIT, PLAN_CONTINUE, PLAN_RETRY, planBarHTML } from "./plan.js";
@@ -3760,6 +3761,7 @@ async function openSettings() {
   $("#gh-msg").textContent = ""; $("#btn-gh-create").hidden = true;
   $("#tracks-count").value = c.tracks?.count || maxTracks(); tracksCpuHint();
   renderLimits($("#limits-settings"), api);
+  renderThemes($("#theme-settings"));
   renderLocalModel($("#lmod-settings"), api);
   renderAgents($("#agents-settings"), api);
   renderCapabilities($("#cap-settings"), api);
@@ -5110,7 +5112,7 @@ function init() {
   $("#btn-engine-start").onclick = async () => { await api("/api/engine/start", {}); refreshStatus(); };
   $("#btn-engine-stop").onclick = async () => { await api("/api/engine/stop", {}); refreshStatus(); };
 
-  initSettingsTabs(); initPager();
+  initSettingsTabs(); initPager(); document.querySelectorAll(".tabs .tab").forEach((b) => { b.title = b.textContent.trim(); });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-libnav]"); if (!b || b.classList.contains("on")) return;
     ["#library", "#samples", "#instlib"].forEach((id) => { const d = $(id); if (d && d.open) d.close(); });
