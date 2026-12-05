@@ -27,7 +27,7 @@
   --k-fx: #d8ceb0;
   --serif: "Figtree", Lamborghini, Eurostile, Arial, sans-serif, system-ui, sans-serif;
   --sans: "Inter", Arial, sans-serif, system-ui, sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
   --r: 6px;
   --r-sm: 2px;
   --r-xs: 2px;

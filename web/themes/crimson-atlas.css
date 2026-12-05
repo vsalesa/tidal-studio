@@ -27,7 +27,7 @@
   --k-fx: #4b5563;
   --serif: "IBM Plex Sans", "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif, system-ui, sans-serif;
   --sans: "Rubik", "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif, system-ui, sans-serif;
-  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, monospace;
   --r: 10px;
   --r-sm: 6px;
   --r-xs: 3px;

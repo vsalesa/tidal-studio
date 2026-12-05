@@ -27,7 +27,7 @@
   --k-fx: #3a3a3a;
   --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
   --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
-  --mono: "Source Code Pro", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Source Code Pro", Menlo, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

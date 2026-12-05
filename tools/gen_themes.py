@@ -132,6 +132,14 @@ def pick_font(stack, role, seed):
     elegida de forma estable), y detrás la pila original como respaldo."""
     names = [n.strip().strip("'\"") for n in re.split(r",(?![^(]*\))", stack) if n.strip()]
     first = next((n for n in names if n.lower() not in ("var",)), "")
+    # Pilas del sistema (SF Pro en Apple, Segoe en Windows…): se respetan primero, con una libre empaquetada como respaldo
+    f0 = first.lower()
+    if role != "mono" and f0 in ("sf pro text", "sf pro display", "sf pro icons", "-apple-system", "blinkmacsystemfont", "system-ui", "sf pro rounded"):
+        lead = "ui-rounded, -apple-system" if f0 == "sf pro rounded" else "-apple-system, BlinkMacSystemFont"
+        fallback = "Figtree" if f0 == "sf pro rounded" else "Inter"
+        return f'{lead}, "SF Pro Text", "{fallback}", system-ui, "Segoe UI", sans-serif'
+    if role == "mono" and f0 in ("sf mono", "sfmono-regular", "ui-monospace"):
+        return f'ui-monospace, "SF Mono", SFMono-Regular, "{MONO_POOL[zlib.crc32((seed + role).encode()) % len(MONO_POOL)]}", Menlo, monospace'
     chosen = None
     for n in names:
         if n.lower() in ALIAS: chosen = ALIAS[n.lower()]; break

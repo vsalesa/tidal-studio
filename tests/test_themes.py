@@ -48,7 +48,7 @@ class ThemesTest(unittest.TestCase):
         have = set(re.findall(r'font-family: "([^"]+)"', fonts))
         for f in re.findall(r'url\("([^"]+)"\)', fonts):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "web", "fonts", f)), f)
-        generic = {"system-ui", "ui-monospace", "monospace"}
+        generic = {"system-ui", "ui-monospace", "monospace", "-apple-system", "ui-rounded"}
         for t in self.index["themes"]:
             v = vars_of(os.path.join(THEMES, t["id"] + ".css"))
             for k in ("--sans", "--serif", "--mono"):

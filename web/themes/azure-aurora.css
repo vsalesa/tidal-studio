@@ -27,7 +27,7 @@
   --k-fx: #111111;
   --serif: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
   --sans: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "JetBrains Mono", monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;

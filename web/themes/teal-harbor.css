@@ -27,7 +27,7 @@
   --k-fx: #334155;
   --serif: "Work Sans", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
   --sans: "Geist", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, monospace;
   --r: 18px;
   --r-sm: 12px;
   --r-xs: 6px;

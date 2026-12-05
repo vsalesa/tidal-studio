@@ -27,7 +27,7 @@
   --k-fx: #ffffff;
   --serif: "IBM Plex Sans", NeueHaasGrotesk, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
   --sans: "Inter", "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
   --r: 8px;
   --r-sm: 8px;
   --r-xs: 3px;

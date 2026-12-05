@@ -27,7 +27,7 @@
   --k-fx: #a7a7a7;
   --serif: "Work Sans", NVIDIA-EMEA, Arial, Helvetica, sans-serif, system-ui, sans-serif;
   --sans: "IBM Plex Sans", NVIDIA-EMEA, Arial, Helvetica, sans-serif, system-ui, sans-serif;
-  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
   --r: 2px;
   --r-sm: 2px;
   --r-xs: 0px;

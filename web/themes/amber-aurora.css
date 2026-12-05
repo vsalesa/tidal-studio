@@ -27,7 +27,7 @@
   --k-fx: #1f1f1f;
   --serif: "Playfair Display", Arial, ui-sans-serif, system-ui, sans-serif, Georgia, serif;
   --sans: "Inter", Arial, ui-sans-serif, system-ui, sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, monospace;
   --r: 2px;
   --r-sm: 2px;
   --r-xs: 0px;

@@ -27,7 +27,7 @@
   --k-fx: #d6ccff;
   --serif: "Fraunces", Georgia, "Times New Roman", serif, Georgia, serif;
   --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
-  --mono: "Roboto Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
   --r: 16px;
   --r-sm: 10px;
   --r-xs: 6px;

@@ -27,7 +27,7 @@
   --k-fx: #d6e0ee;
   --serif: "Source Serif 4", "Bugatti Display", Didot, Georgia, serif, Georgia, serif;
   --sans: "Inter", "Avenir Next", Arial, sans-serif, system-ui, sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
   --r: 14px;
   --r-sm: 8px;
   --r-xs: 6px;
