@@ -120,6 +120,8 @@ export function knowledgeBoxHTML(kn) {
     </div>`;
 }
 
+export let skillsTab = "";
+export function setSkillsTab(t) { skillsTab = t; }
 export function skillsDialogHTML(list, opts = {}) {
   const counts = useCounts();
   const focus = opts.focus || "";
@@ -159,6 +161,8 @@ export function skillsDialogHTML(list, opts = {}) {
     </article>`;
   };
   const own = list.filter((s) => s.origin !== "plugin");
+  const focusInPlugin = plugins.some((p) => p.name === focus) || list.some((s) => s.name === focus && s.origin === "plugin");
+  const tab = opts.tab || skillsTab || (focusInPlugin ? "plugins" : "skills");
   const cards = own.map(card).join("");
   const pluginBlocks = plugins.map((p) => {
     const sk = list.filter((s) => s.plugin === p.name).sort((a, b) => (b.route ? 1 : 0) - (a.route ? 1 : 0));
@@ -171,10 +175,15 @@ export function skillsDialogHTML(list, opts = {}) {
       <p>${L("Una skill es un SKILL.md con conocimiento experto (el mismo formato que las Agent Skills de Claude). En cada mensaje Maestro ve la lista; de las que encajan con lo que pides solo manda las secciones que vienen al caso (con el contexto y las excepciones de las que dependen), y debajo de cada respuesta ves cuáles se cargaron y cuáles usó de verdad.",
         "A skill is a SKILL.md with expert knowledge (the same format as Claude's Agent Skills). With every message Maestro sees the list; from the ones that match your request it sends only the sections that apply (with the context and exceptions they depend on), and under each answer you see which were loaded and which it actually used.")}</p>
     </div>
-    ${knowledgeBoxHTML(kn)}
-    <h3 class="sk-h">${icon("skill", 15)} ${L("Skills", "Skills")}</h3>
+    <nav class="subtabs" role="tablist">
+      <button type="button" role="tab" data-sktab="skills" class="${tab === "skills" ? "on" : ""}">${icon("skill", 14)} ${L("Skills", "Skills")} <small>${own.length}</small></button>
+      <button type="button" role="tab" data-sktab="plugins" class="${tab === "plugins" ? "on" : ""}">${icon("plugin", 14)} ${L("Plugins", "Plugins")} <small>${plugins.length}</small></button>
+      ${knowledgeBoxHTML(kn) ? `<button type="button" role="tab" data-sktab="index" class="${tab === "index" ? "on" : ""}">${icon("history", 14)} ${L("Índice", "Index")}</button>` : ""}
+    </nav>
+    <section class="subpane" data-skpane="skills" ${tab === "skills" ? "" : "hidden"}>
     <div class="sk-grid">${cards || `<p class="hint">${L("No hay skills instaladas.", "No skills installed.")}</p>`}</div>
-    <h3 class="sk-h">${icon("plugin", 15)} ${L("Plugins", "Plugins")}</h3>
+    </section>
+    <section class="subpane" data-skpane="plugins" ${tab === "plugins" ? "" : "hidden"}>
     <p class="hint pl-intro">${L("Un plugin es un paquete de Claude Code (.claude-plugin/plugin.json) que puede traer muchas skills y comandos. Maestro usa sus skills como las demás y sus comandos los escribes en el chat (/nombre). Se instalan solo en tu ordenador.",
       "A plugin is a Claude Code package (.claude-plugin/plugin.json) that can bring many skills and commands. Maestro uses its skills like any other and you type its commands in the chat (/name). They're installed only on your computer.")}</p>
     ${opts.defaultState === "installing" ? `<p class="hint">${L("Descargando el plugin de composición musical que viene por defecto…", "Downloading the default music composition plugin…")}</p>` : ""}
@@ -186,7 +195,9 @@ export function skillsDialogHTML(list, opts = {}) {
       <p class="hint">${L(`Pega el enlace de un repositorio de plugin o marketplace (https://github.com/usuario/repo) o el de la carpeta de una skill (…/tree/main/skills/nombre). También puedes copiar carpetas en ${esc(opts.folder || "my-skills/")} o ${esc(opts.pluginFolder || "my-plugins/")}. Antes de instalar, mira su licencia y su contenido: Maestro solo sigue sus consejos de música y de Tidal.`,
         `Paste the link to a plugin or marketplace repository (https://github.com/user/repo) or to a skill folder (…/tree/main/skills/name). You can also copy folders into ${esc(opts.folder || "my-skills/")} or ${esc(opts.pluginFolder || "my-plugins/")}. Before installing, check its license and content: Maestro only follows its music and Tidal advice.`)}</p>
       <div class="pl-choose-slot"></div>
-    </form>`;
+    </form>
+    </section>
+    ${knowledgeBoxHTML(kn) ? `<section class="subpane" data-skpane="index" ${tab === "index" ? "" : "hidden"}>${knowledgeBoxHTML(kn)}</section>` : ""}`;
 }
 
 // «Cómo lo he decidido»: cada decisión musical con la skill que consultó Maestro y la regla que aplicó
