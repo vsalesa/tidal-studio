@@ -91,6 +91,18 @@ def button_style(design_md):
     if sq >= 2 and sq > pos: return "square"
     return ""
 
+def button_border(design_md):
+    """¿El sistema de diseño EXIGE borde en sus botones? Solo si su DESIGN.md lo dice en varias líneas sobre botones
+    (outlined/bordered/«1px solid»…) y no lo niega. Si no, los botones secundarios se distinguen por el relleno."""
+    try: lines = open(design_md, encoding="utf-8").read().lower().splitlines()
+    except OSError: return False
+    yes = no = 0
+    for l in lines:
+        if not re.search(r"button|btn|cta", l): continue
+        if re.search(r"(no|without|never|avoid|borderless)\W+(\w+\W+){0,2}(border|outline)|borderless", l): no += 1
+        elif re.search(r"border|outline|ghost|stroke|\dpx solid", l): yes += 1
+    return yes >= 2 and yes > no
+
 def border_width(design_md):
     """Grosor de borde que usa el paquete en su DESIGN.md (p. ej. «2px solid»): 1px por defecto, 2px si domina."""
     try: txt = open(design_md, encoding="utf-8").read()
@@ -159,7 +171,7 @@ def pick_font(stack, role, seed):
     generic = "ui-monospace, monospace" if role == "mono" else ("Georgia, serif" if chosen in SERIF_POOL else "system-ui, sans-serif")
     return f'"{chosen}", {tail}, {generic}' if tail else f'"{chosen}", {generic}'
 
-def build(t, btn="", bw=1, seed=""):
+def build(t, btn="", bw=1, seed="", bd=False):
     g = lambda k: parse_color(t.get(k, ""))
     bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
     if not all((bg, surf, fg, accent)): return None, "faltan colores"
@@ -212,7 +224,8 @@ def build(t, btn="", bw=1, seed=""):
     else:         xs, pill, w, cap, join = min(rs, 6), (99 if pill_src >= 100 else max(r, pill_src)), 2 if r >= 16 else 1.75, "round", "round"
     # botón: relleno visible → sin borde; el borde solo si el relleno no se distingue del fondo donde está (la tarjeta)
     btn_bg = sunk if ratio(sunk, card) >= 1.05 else card
-    need_bd = ratio(btn_bg, card) < 1.05
+    need_bd = bd          # solo si el propio sistema de diseño lo exige
+    if not need_bd and ratio(btn_bg, card) < 1.05: btn_bg = mix(card, fg, .08)   # sin borde, el relleno tiene que verse
     r_btn = {"pill": "99px", "square": "0px"}.get(btn, "var(--r-sm)")
     sh = shadow_of(t) or ("0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)")
     css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
@@ -250,7 +263,7 @@ def main(argv):
                       "swatch": [v["--paper"], v["--card"], v["--ink"], v["--accent"]], "contrast": round(ratio(parse_color(v["--ink"]), parse_color(v["--paper"])), 1),
                       "radius": float(v["--r"].replace("px", "")), "pill": v["--r-pill"], "cap": v["--ico-cap"], "btn": v["--r-btn"], "shape": "soft"})
     for n in order:
-        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")), n)
+        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")), n, button_border(os.path.join(src, n, "DESIGN.md")))
         if not res: skipped.append((n, why)); continue
         css, accent, dark, info = res
         label = hue_name(accent, dark, used)
