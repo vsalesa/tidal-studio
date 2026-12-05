@@ -30,9 +30,17 @@ Spanish version: [MODEL_ROUTING.es.md](MODEL_ROUTING.es.md).
 4. Start at Sonnet or Opus right away when the task touches 5 or more files.
 5. Never raise effort to compensate for missing facts. Explore first with Graphify.
 
-## Split by difficulty
+## Subtasks at several levels
 
-Even one request can mix easy and hard parts. Split it into subtasks, each with its own model and effort: lookups and docs on Haiku `low`, code on Sonnet `medium`, design or hard debugging on Opus `high`. In Claude Code, run subtasks as subagents with the `model` parameter, in parallel when they are independent.
+A request can be split again, and each subtask again, down to two levels below the request (request -> task -> subtask). Each leaf gets its own row above.
+
+1. Split only when parts are independent and differ in difficulty. A part that touches one file or one step is done directly: briefing a subagent costs more than the work.
+2. Parts that edit the same file run in sequence, never in parallel.
+3. A subtask at the last level does not split again.
+4. Every subtask states its output: what to return and a size limit (for example, "up to 10 file paths").
+5. The parent integrates the results with Sonnet `medium`, or Haiku `low` when it only concatenates them.
+6. A failing subtask escalates alone, by the escalation rules. Sibling subtasks are not redone.
+7. In Claude Code, subtasks run as subagents with the `model` parameter, in parallel only when independent.
 
 ## Token savers
 

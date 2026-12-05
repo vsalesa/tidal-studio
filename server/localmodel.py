@@ -11,6 +11,7 @@ llamada a Claude. Reglas del diseño:
 import atexit
 import json
 import os
+import platform
 import socket
 import subprocess
 import sys
@@ -30,11 +31,28 @@ _EXE = "llama-server.exe" if sys.platform.startswith("win") else "llama-server"
 
 def find_binary():
     env = (os.environ.get("TIDAL_LLAMA_SERVER") or "").strip()
-    for p in ([env] if env else []) + [os.path.join(paths.ROOT, "bin", _EXE), os.path.join(paths.ROOT, "models", _EXE),
-                                       os.path.join(paths.MODELS, "engine", _EXE)]:
+    # el motor bajado por la app (puede ser la versión GPU) va antes que el CPU incluido en el instalador
+    for p in ([env] if env else []) + [os.path.join(paths.MODELS, "engine", _EXE), os.path.join(paths.ROOT, "bin", _EXE),
+                                       os.path.join(paths.ROOT, "models", _EXE)]:
         if p and os.path.isfile(p):
             return p
     return ""
+
+
+def engine_backend():
+    """metal · vulkan · cpu: qué motor está en uso (lo anota el instalador junto al motor; el incluido es Metal en Mac ARM, CPU en el resto)."""
+    b = find_binary()
+    if not b:
+        return ""
+    try:
+        if os.path.dirname(b) == os.path.join(paths.MODELS, "engine"):
+            with open(os.path.join(os.path.dirname(b), "backend.txt")) as f:
+                v = f.read().strip()
+            if v in ("metal", "vulkan", "cpu"):
+                return v
+    except OSError:
+        pass
+    return "metal" if (sys.platform == "darwin" and platform.machine().lower() in ("arm64", "aarch64")) else "cpu"
 
 
 def find_model(model_id):
@@ -71,6 +89,9 @@ class Runtime:
         self.stats = {"calls": 0, "ok": 0, "errors": 0, "timeouts": 0}
         self.last_used = 0.0
         self.device = ""
+        self._gpu_name = ""
+        self.prompt_tok_s = None    # lectura del prompt (timings de llama-server)
+        self.gen_tok_s = None       # escritura de la respuesta
         self.last_usage = (0, 0)    # tokens del último chat (gratis: corre en tu equipo)
         self._timer = None
         atexit.register(self.stop)
@@ -88,16 +109,31 @@ class Runtime:
             state = "stopped"
         size = os.path.getsize(model) // (1024 * 1024) if model else None
         return {"enabled": st["enabled"], "state": state, "model_id": st["model_id"], "model_mb": size, "binary": bool(binary),
-                "model_found": bool(model), "device": self.device or ("Metal" if sys.platform == "darwin" else "CPU"),
-                "load_ms": self.load_ms, "last_ms": self.last_ms, "tokens_per_s": self.tok_per_s, "error": self.error or None,
+                "model_found": bool(model), "device": self._device(), "backend": engine_backend(),
+                "load_ms": self.load_ms, "last_ms": self.last_ms, "tokens_per_s": self.tok_per_s, "prompt_tokens_per_s": self.prompt_tok_s, "gen_tokens_per_s": self.gen_tok_s, "error": self.error or None,
                 "stats": dict(self.stats), "idle_unload_s": IDLE_UNLOAD}
+
+    def _device(self):
+        """El dispositivo REAL del motor instalado: Metal, Vulkan (con el nombre de la GPU) o CPU."""
+        b = engine_backend()
+        if b == "metal":
+            return "Metal"
+        if b == "vulkan":
+            if not self._gpu_name:
+                try:
+                    import localsetup
+                    self._gpu_name = localsetup.detect_hardware().get("gpu_name") or ""
+                except Exception:  # noqa: BLE001
+                    self._gpu_name = ""
+            return "Vulkan" + (f" · {self._gpu_name}" if self._gpu_name else "")
+        return "CPU"
 
     # ------------------------------------------------------------ ciclo de vida
     def _cmd(self, binary, model):
         threads = max(1, (os.cpu_count() or 2) // 2)
         cmd = [binary, "-m", model, "--host", "127.0.0.1", "--port", str(self.port), "-c", str(int(CTX)), "-t", str(threads), "--no-webui"]
-        if sys.platform == "darwin":
-            cmd += ["-ngl", "99"]    # Metal: toda la red en la GPU del Mac
+        if engine_backend() in ("metal", "vulkan"):
+            cmd += ["-ngl", "99"]    # toda la red en la GPU: Metal (Mac), Vulkan (NVIDIA/AMD/Intel en Windows y Linux)
         return cmd
 
     def start(self, cfg, wait=True):
@@ -207,8 +243,14 @@ class Runtime:
         ms = int((time.time() - t0) * 1000)
         self.last_used = time.time()
         self.last_ms = ms
+        tm = data.get("timings") or {}
         toks = (data.get("usage") or {}).get("completion_tokens")
-        if toks and ms:
+        if tm.get("predicted_per_second"):    # velocidad real de llama-server, sin contar la lectura del prompt
+            self.gen_tok_s = round(float(tm["predicted_per_second"]), 1)
+            self.tok_per_s = self.gen_tok_s
+            if tm.get("prompt_per_second"):
+                self.prompt_tok_s = round(float(tm["prompt_per_second"]), 1)
+        elif toks and ms:
             self.tok_per_s = round(1000 * toks / ms, 1)
         self.stats["ok"] += 1
         u = data.get("usage") or {}
