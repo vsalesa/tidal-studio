@@ -1,0 +1,35 @@
+/* Tema «Azure Meadow» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f6f6f6;
+  --card: #ffffff;
+  --sunk: #ebebec;
+  --ink: #181d26;
+  --ink-2: #333333;
+  --ink-3: #040e20;
+  --rule: #dbdcdd;
+  --rule-strong: #c5c6c8;
+  --accent: #1b61c9;
+  --accent-ink: #ffffff;
+  --accent-soft: #dbe6f6;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #006400;
+  --k-percusion: #1b61c9;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #040e20;
+  --k-fx: #333333;
+  --serif: "Haas Groot Disp", Haas, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --sans: Haas, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 16px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

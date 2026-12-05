@@ -1,0 +1,35 @@
+/* Tema «Lime Day» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f7f7f7;
+  --card: #ffffff;
+  --sunk: #eeeeee;
+  --ink: #3c3c3c;
+  --ink-2: #3c3c3c;
+  --ink-3: #777777;
+  --rule: #e5e5e5;
+  --rule-strong: #cecece;
+  --accent: #46a302;
+  --accent-ink: #000000;
+  --accent-soft: #e4f7d7;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #ff4b4b;
+  --ok: #46a302;
+  --k-percusion: #46a302;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #777777;
+  --k-fx: #3c3c3c;
+  --serif: "Feather Bold", "DIN Round Pro", "Helvetica Neue", sans-serif;
+  --sans: "Mona Sans", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --r: 16px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

@@ -1,0 +1,35 @@
+/* Tema «Lime Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #1a1a1a;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #a7a7a7;
+  --ink-3: #757575;
+  --rule: #2a2a2a;
+  --rule-strong: #5e5e5e;
+  --accent: #76b900;
+  --accent-ink: #000000;
+  --accent-soft: #2e3d14;
+  --teal: #3fb5a5;
+  --teal-soft: #223c39;
+  --gold: #e0a93a;
+  --gold-soft: #463921;
+  --plum: #a58ae0;
+  --plum-soft: #393346;
+  --danger: #e52020;
+  --ok: #3f8500;
+  --k-percusion: #76b900;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #757575;
+  --k-fx: #a7a7a7;
+  --serif: "NVIDIA-EMEA", Arial, Helvetica, sans-serif;
+  --sans: "NVIDIA-EMEA", Arial, Helvetica, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --r: 2px;
+  --r-sm: 2px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

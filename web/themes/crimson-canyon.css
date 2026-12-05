@@ -1,0 +1,35 @@
+/* Tema «Crimson Canyon» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f2f2f2;
+  --card: #ffffff;
+  --sunk: #e6e6e6;
+  --ink: #000000;
+  --ink-2: #333333;
+  --ink-3: #666666;
+  --rule: #e8e8e8;
+  --rule-strong: #d0d0d0;
+  --accent: #e10600;
+  --accent-ink: #ffffff;
+  --accent-soft: #fad7d6;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #c40000;
+  --ok: #0f8a3b;
+  --k-percusion: #e10600;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #666666;
+  --k-fx: #333333;
+  --serif: "Druk Wide", "Arial Black", Impact, sans-serif;
+  --sans: "Exchange", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 2px;
+  --r-sm: 0px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

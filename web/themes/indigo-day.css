@@ -1,0 +1,35 @@
+/* Tema «Indigo Day» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f4f5f7;
+  --card: #ffffff;
+  --sunk: #e8eaec;
+  --ink: #0e1318;
+  --ink-2: #3c4043;
+  --ink-3: #5f6368;
+  --rule: #e1e3e6;
+  --rule-strong: #c1c3c6;
+  --accent: #7d2ae8;
+  --accent-ink: #ffffff;
+  --accent-soft: #eaddfb;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #ff5757;
+  --ok: #009c7e;
+  --k-percusion: #7d2ae8;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #5f6368;
+  --k-fx: #3c4043;
+  --serif: "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif;
+  --sans: "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

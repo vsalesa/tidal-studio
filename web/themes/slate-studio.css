@@ -1,0 +1,35 @@
+/* Tema «Slate Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fafafa;
+  --card: #ffffff;
+  --sunk: #eeeeee;
+  --ink: #000000;
+  --ink-2: #262626;
+  --ink-3: #737373;
+  --rule: #e5e5e5;
+  --rule-strong: #c3c3c3;
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6d6d6;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #000000;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #737373;
+  --k-fx: #262626;
+  --serif: "SF Pro Rounded", system-ui, -apple-system, system-ui;
+  --sans: ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --r: 12px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

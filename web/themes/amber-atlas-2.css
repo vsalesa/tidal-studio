@@ -1,0 +1,35 @@
+/* Tema «Amber Atlas 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fafafa;
+  --sunk: #f4f4f4;
+  --ink: #27272a;
+  --ink-2: #52525b;
+  --ink-3: #71717a;
+  --rule: #d4d4d8;
+  --rule-strong: #969696;
+  --accent: #f25600;
+  --accent-ink: #000000;
+  --accent-soft: #fbe0d2;
+  --teal: #157a6e;
+  --teal-soft: #d5e6e4;
+  --gold: #b57c10;
+  --gold-soft: #efe6d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e3dfec;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #f25600;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #71717a;
+  --k-fx: #52525b;
+  --serif: 'Geist Sans', 'Geist', system-ui, -apple-system, sans-serif;
+  --sans: 'Geist Sans', 'Geist', system-ui, -apple-system, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r: 2px;
+  --r-sm: 0px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

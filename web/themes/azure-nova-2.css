@@ -1,0 +1,35 @@
+/* Tema «Azure Nova 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f8fb;
+  --sunk: #f3f3f4;
+  --ink: #111827;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --rule: #edf2f7;
+  --rule-strong: #dbe3ef;
+  --accent: #0666eb;
+  --accent-ink: #ffffff;
+  --accent-soft: #d0e1f8;
+  --teal: #157a6e;
+  --teal-soft: #d3e4e4;
+  --gold: #b57c10;
+  --gold-soft: #ece4d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dded;
+  --danger: #ef4444;
+  --ok: #16a34a;
+  --k-percusion: #0666eb;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #64748b;
+  --k-fx: #334155;
+  --serif: "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 20px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

@@ -1,0 +1,35 @@
+/* Tema «Crimson Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f7f8fa;
+  --card: #ffffff;
+  --sunk: #ecedef;
+  --ink: #1f1f1f;
+  --ink-2: #4b5563;
+  --ink-3: #697386;
+  --rule: #dddee0;
+  --rule-strong: #d9dce3;
+  --accent: #d32029;
+  --accent-ink: #ffffff;
+  --accent-soft: #f8dbdd;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #cf1322;
+  --ok: #22a06b;
+  --k-percusion: #d32029;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #697386;
+  --k-fx: #4b5563;
+  --serif: "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif;
+  --sans: "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 10px;
+  --r-sm: 6px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

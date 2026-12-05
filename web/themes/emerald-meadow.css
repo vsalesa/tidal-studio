@@ -1,0 +1,35 @@
+/* Tema «Emerald Meadow» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f3faf4;
+  --sunk: #f3f4f4;
+  --ink: #15261a;
+  --ink-2: #38513e;
+  --ink-3: #6b7d70;
+  --rule: #edf3ee;
+  --rule-strong: #d4e3d7;
+  --accent: #1f8f46;
+  --accent-ink: #ffffff;
+  --accent-soft: #d1e9d8;
+  --teal: #157a6e;
+  --teal-soft: #cfe6df;
+  --gold: #b57c10;
+  --gold-soft: #e9e6d0;
+  --plum: #6b4fa1;
+  --plum-soft: #dddfe7;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #1f8f46;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b7d70;
+  --k-fx: #38513e;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

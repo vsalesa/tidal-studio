@@ -1,0 +1,35 @@
+/* Tema «Amber Quartz 2» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fff7ed;
+  --sunk: #f4f4f4;
+  --ink: #2d2a26;
+  --ink-2: #574f45;
+  --ink-3: #7c6f64;
+  --rule: #f4eadf;
+  --rule-strong: #eadfd3;
+  --accent: #ff4f00;
+  --accent-ink: #000000;
+  --accent-soft: #ffdcc7;
+  --teal: #157a6e;
+  --teal-soft: #dae3d9;
+  --gold: #b57c10;
+  --gold-soft: #f3e3ca;
+  --plum: #6b4fa1;
+  --plum-soft: #e7dce1;
+  --danger: #dc2626;
+  --ok: #15803d;
+  --k-percusion: #ff4f00;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #7c6f64;
+  --k-fx: #574f45;
+  --serif: "Degular", Inter, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

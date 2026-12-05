@@ -1,0 +1,35 @@
+/* Tema «Indigo Atlas» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f7f3ff;
+  --sunk: #f4f3f4;
+  --ink: #191225;
+  --ink-2: #443856;
+  --ink-3: #746985;
+  --rule: #eee6fb;
+  --rule-strong: #ddd2f2;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3d5fc;
+  --teal: #157a6e;
+  --teal-soft: #d3e0e8;
+  --gold: #b57c10;
+  --gold-soft: #ece0d9;
+  --plum: #6b4fa1;
+  --plum-soft: #e1d9f0;
+  --danger: #ef4444;
+  --ok: #0d9467;
+  --k-percusion: #7c3aed;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #746985;
+  --k-fx: #443856;
+  --serif: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --r: 20px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

@@ -1,0 +1,35 @@
+/* Tema «Indigo Meadow» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #070711;
+  --card: #111126;
+  --sunk: #05050b;
+  --ink: #f8f7ff;
+  --ink-2: #d6ccff;
+  --ink-3: #9d8ad4;
+  --rule: #241c42;
+  --rule-strong: #34265e;
+  --accent: #c084fc;
+  --accent-ink: #13051f;
+  --accent-soft: #382a55;
+  --teal: #3fb5a5;
+  --teal-soft: #1b3542;
+  --gold: #e0a93a;
+  --gold-soft: #3f322a;
+  --plum: #a58ae0;
+  --plum-soft: #322c4f;
+  --danger: #ff4d8d;
+  --ok: #39ff88;
+  --k-percusion: #c084fc;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9d8ad4;
+  --k-fx: #d6ccff;
+  --serif: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

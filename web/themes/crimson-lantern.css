@@ -1,0 +1,35 @@
+/* Tema «Crimson Lantern» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f8f8f8;
+  --card: #ffffff;
+  --sunk: #ededed;
+  --ink: #202020;
+  --ink-2: #4e4e4e;
+  --ink-3: #646464;
+  --rule: #e5e5e5;
+  --rule-strong: #202020;
+  --accent: #ea2804;
+  --accent-ink: #ffffff;
+  --accent-soft: #fcddd7;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #dc2626;
+  --ok: #2b9a66;
+  --k-percusion: #ea2804;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #646464;
+  --k-fx: #4e4e4e;
+  --serif: "rb-freigeist-neue", ui-sans-serif, system-ui, sans-serif;
+  --sans: "basier-square", ui-sans-serif, system-ui, sans-serif;
+  --mono: "jetbrains-mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r: 22px;
+  --r-sm: 22px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

@@ -1,0 +1,35 @@
+/* Tema «Magenta Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #050505;
+  --card: #111111;
+  --sunk: #030303;
+  --ink: #ffffff;
+  --ink-2: #e5e7eb;
+  --ink-3: #9ca3af;
+  --rule: #1d1d1d;
+  --rule-strong: #2b2b2b;
+  --accent: #ff00a8;
+  --accent-ink: #ffffff;
+  --accent-soft: #450d32;
+  --teal: #3fb5a5;
+  --teal-soft: #1b3532;
+  --gold: #e0a93a;
+  --gold-soft: #3f321a;
+  --plum: #a58ae0;
+  --plum-soft: #322c3f;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --k-percusion: #ff00a8;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9ca3af;
+  --k-fx: #e5e7eb;
+  --serif: "PolySans", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

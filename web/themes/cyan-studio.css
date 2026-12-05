@@ -1,0 +1,35 @@
+/* Tema «Cyan Studio» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #090909;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #a6a6a6;
+  --ink-3: #ffffff;
+  --rule: #ffffff;
+  --rule-strong: #0099ff;
+  --accent: #0099ff;
+  --accent-ink: #000000;
+  --accent-soft: #07293f;
+  --teal: #3fb5a5;
+  --teal-soft: #152f2b;
+  --gold: #e0a93a;
+  --gold-soft: #382c14;
+  --plum: #a58ae0;
+  --plum-soft: #2b2538;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #0099ff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #ffffff;
+  --k-fx: #a6a6a6;
+  --serif: "GT Walsheim Framer Medium", "GT Walsheim Medium", "GT Walsheim", -apple-system, "Segoe UI", Inter, sans-serif;
+  --sans: "Inter Variable", "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "Azeret Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

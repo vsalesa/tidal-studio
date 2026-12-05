@@ -1,0 +1,35 @@
+/* Tema «Cyan Night» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #0f1720;
+  --card: #1b2530;
+  --sunk: #0a0f15;
+  --ink: #ffffff;
+  --ink-2: #e8ebf1;
+  --ink-3: #9e9ea2;
+  --rule: #e8ebf1;
+  --rule-strong: #58585b;
+  --accent: #049fd9;
+  --accent-ink: #001923;
+  --accent-soft: #164055;
+  --teal: #3fb5a5;
+  --teal-soft: #23454a;
+  --gold: #e0a93a;
+  --gold-soft: #464232;
+  --plum: #a58ae0;
+  --plum-soft: #393b57;
+  --danger: #d43645;
+  --ok: #6cc04a;
+  --k-percusion: #049fd9;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9e9ea2;
+  --k-fx: #e8ebf1;
+  --serif: "CiscoSansTT", Inter, Arial, sans-serif;
+  --sans: "CiscoSansTT", Inter, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 20px;
+  --r-sm: 12px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

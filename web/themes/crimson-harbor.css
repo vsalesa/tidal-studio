@@ -1,0 +1,35 @@
+/* Tema «Crimson Harbor» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #0b0b0b;
+  --card: #171717;
+  --sunk: #070707;
+  --ink: #fffaf0;
+  --ink-2: #e8dcc8;
+  --ink-3: #a89f91;
+  --rule: #241f1b;
+  --rule-strong: #342a24;
+  --accent: #dc0000;
+  --accent-ink: #ffffff;
+  --accent-soft: #421212;
+  --teal: #3fb5a5;
+  --teal-soft: #203a36;
+  --gold: #e0a93a;
+  --gold-soft: #43371f;
+  --plum: #a58ae0;
+  --plum-soft: #363043;
+  --danger: #ff3b30;
+  --ok: #0f9d58;
+  --k-percusion: #dc0000;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #a89f91;
+  --k-fx: #e8dcc8;
+  --serif: "Ferrari Sans", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Ferrari Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}

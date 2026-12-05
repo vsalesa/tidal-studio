@@ -1,0 +1,35 @@
+/* Tema «Slate Harbor» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #000000;
+  --card: #1a1a1a;
+  --sunk: #000000;
+  --ink: #ffffff;
+  --ink-2: #e9ecf2;
+  --ink-3: #767d88;
+  --rule: #1a1a1a;
+  --rule-strong: #27272a;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --accent-soft: #4c4c4c;
+  --teal: #3fb5a5;
+  --teal-soft: #223c39;
+  --gold: #e0a93a;
+  --gold-soft: #463921;
+  --plum: #a58ae0;
+  --plum-soft: #393346;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #ffffff;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #767d88;
+  --k-fx: #e9ecf2;
+  --serif: "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
