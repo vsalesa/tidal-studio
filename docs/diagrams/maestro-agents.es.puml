@@ -1,0 +1,53 @@
+@startuml
+!include style.iuml
+title <size:20><b>Red de agentes: quién responde a cada petición</b></size>
+top to bottom direction
+
+actor "Tú" as you
+rectangle "<b>Router</b>\nreglas + BM25 · 0 tokens" as R #fbe3db
+rectangle "<b>Maestro (director general)</b>\nplanes · dudas · reserva\ntu modelo configurado" as M #ebe5f5
+
+package "Directores (reglas, sin IA)" {
+  rectangle "Ritmo" as D1
+  rectangle "Armonía y melodía" as D2
+  rectangle "Sonido" as D3
+  rectangle "Mezcla y espacio" as D4
+  rectangle "Estructura y energía" as D5
+}
+package "Especialistas (prompt corto, motor propio)" {
+  rectangle "Bombo, caja y hi-hat\n[local > Haiku]" as S1 #dcefeb
+  rectangle "Percusión latina y bajo\n[Haiku > Maestro]" as S2 #dcefeb
+  rectangle "Acordes y melodía\n[Maestro]" as S3 #dcefeb
+  rectangle "Síntesis y samples\n[Haiku > Maestro]" as S4 #dcefeb
+  rectangle "EQ, volumen y reverb\n[local > Haiku]" as S5 #dcefeb
+  rectangle "Transiciones y drops\n[Maestro]" as S6 #dcefeb
+}
+database "Estado de la canción\n(solo las pistas que ve cada rol)" as S
+database "Registro de calidad\naceptadas · deshechas · quejas" as Q #f8ecd2
+
+you --> R : petición
+R --> M : grande · enseñanza · duda
+R --> D1 : clara
+R --> D2 : clara
+R --> D3 : clara
+R --> D4 : clara
+R --> D5 : clara
+M --> D1 : paso del plan
+M --> D2 : paso del plan
+M --> D4 : paso del plan
+D1 --> S1
+D1 --> S2
+D2 --> S3
+D3 --> S4
+D4 --> S5
+D5 --> S6
+S1 --> S
+S2 --> S
+S3 --> S
+S4 --> S
+S5 --> S
+S6 --> S
+S5 ..> Q : quién hizo qué
+you ..> Q : "el bajo suena sucio"\n→ ¿quién fue?
+note right of S1 : el motor falla, JSON inválido o\n«necesita contexto»: un reintento con\nel siguiente motor, si no Maestro\n(2 llamadas como mucho)
+@enduml

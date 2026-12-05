@@ -2056,6 +2056,33 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .mn-stage.mn-skip { border-left-color: #c98a00; }
 .mn-stage.mn-err { border-left-color: #c0392b; }
 
+/* 0.35 · Red de agentes */
+.ag-top { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.ag-profiles { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+.ag-prof { padding: 5px 12px; border-radius: 16px; border: 1px solid var(--line, #3a3a44); background: transparent; color: inherit; cursor: pointer; }
+.ag-prof.on { background: var(--accent, #58a6ff); color: #fff; border-color: transparent; }
+.ag-dept h4 { margin: 12px 0 4px; } .ag-dept h4 small { opacity: .6; font-weight: normal; margin-left: 6px; }
+.ag-role { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 6px 8px; border: 1px solid var(--line, #3a3a44); border-radius: 8px; margin: 4px 0; }
+.ag-role > label.check { flex: 1 1 190px; } .ag-role > .ag-bar { flex: 0 1 120px; }
+.ag-role.off { opacity: .55; } .ag-role small.warn { flex: 1 1 100%; color: #d29922; }
+.ag-eng { display: grid; flex: 1 1 140px; font-size: 12px; opacity: .95; gap: 2px; } .ag-eng select { width: 100%; }
+.ag-reset, .ag-reset-all { cursor: pointer; }
+.ag-light { width: 10px; height: 10px; border-radius: 50%; background: #777; display: inline-block; }
+.ag-light.green { background: #3fb950; } .ag-light.amber { background: #d29922; } .ag-light.red { background: #f85149; }
+.ag-bar { display: flex; height: 8px; min-width: 90px; border-radius: 4px; overflow: hidden; background: var(--line, #d8d4c8); }
+.ag-bar i.ok { background: #3fb950; } .ag-bar i.warn { background: #d29922; } .ag-bar i.bad { background: #f85149; }
+.ag-split { display: flex; border-radius: 6px; overflow: hidden; margin: 6px 0; font-size: 12px; }
+.ag-seg { padding: 4px 8px; text-align: center; white-space: nowrap; } .ag-seg.sp { background: #1f6f43; color: #fff; } .ag-seg.ma { background: #3b3f6d; color: #fff; } .ag-seg.none { background: #2a2a33; }
+.ag-cmps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.ag-cmp { border: 1px solid var(--line, #3a3a44); border-radius: 8px; padding: 8px; display: grid; gap: 2px; font-size: 13px; } .ag-cmp.on { border-color: #1f6f43; }
+.ag-quality { overflow-x: auto; } .ag-qhead, .ag-qrow { min-width: 560px; display: grid; grid-template-columns: 14px minmax(140px, 1.3fr) minmax(110px, 1fr) minmax(100px, 1fr) 64px 56px 40px 64px; gap: 8px; align-items: center; padding: 3px 4px; font-size: 13px; }
+.ag-qhead { opacity: .65; font-size: 12px; } .ag-num { text-align: right; } .ag-num.warn { color: #d29922; }
+.ag-prop { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line, #3a3a44); border-radius: 8px; padding: 8px; margin: 4px 0; }
+.ag-prop.pending { border-color: #d29922; } .ag-prop > div { flex: 1; }
+.ag-learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; } .ag-learn label { display: grid; gap: 4px; }
+.ag-chip { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; opacity: .85; } .ag-chip.sp { background: #1f6f43; color: #fff; } .ag-chip.ma { background: #3b3f6d; color: #fff; }
+.ag-line { margin-top: 6px; } .ag-ask, .ag-note { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mn-agents { margin: 10px 0; } .mn-agents summary { cursor: pointer; }
 /* 0.35: Monitor en pestañas (sin scroll) + latencia de Maestro */
 .monitor-dlg { max-height: 96vh; overflow: hidden; }
 #monitor-body { display: flex; flex-direction: column; gap: 8px; max-height: calc(96vh - 70px); }
@@ -2225,3 +2252,8 @@ html[data-theme] :is(b, strong, th, summary, h4, h5, .brand strong) { font-weigh
 html[data-theme] :is(h2, h3) { font-weight: 600; }
 /* Botones cuyo icono es una foto (instrumentos): la imagen ya hace de botón, sin caja ni borde en ningún tema */
 html[data-theme] :is(.inst-card, .il-card):not(:hover):not(.on):not(.sel) { border-color: transparent; background: transparent; }
+/* Agentes: cada pestaña cabe sin scroll; los roles se reparten en páginas */
+.set-pane[data-pane="agents"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+#agents-card, #agents-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+#agents-settings > .subtabs { flex: 0 0 auto; }
+#ag-roles { align-content: start; }

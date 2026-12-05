@@ -65,6 +65,8 @@ import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
 import guard  # noqa: E402
+import agents  # noqa: E402
+import agentquality  # noqa: E402
 import localmodel  # noqa: E402
 import localsetup  # noqa: E402
 import capabilities  # noqa: E402
@@ -129,6 +131,8 @@ DEFAULT_CONFIG = {
         # "" = el de tu Claude Code. Si tu versión de claude no tiene --effort, se ignora.
         "effort": "low",
     },
+    # 0.35: red de agentes (apagada por defecto; lo recomendado vive en agents.py y aquí solo se guarda lo que cambias)
+    "agents": {"enabled": False, "profile": "balanced"},
     "github": {
         "token": "",
         "repo": "",                # "usuario/repositorio"
@@ -397,6 +401,25 @@ def fetch_samples(cfg, reply, sess, tr):
 _REC_TIMER = None
 
 
+def agents_public(cfg):
+    """Estado de la red de agentes para Ajustes → Agentes y el Monitor: configuración, catálogo, calidad y propuestas."""
+    st = agents.settings(cfg)
+    lm = localmodel.RUNTIME.status(cfg)
+    roles = []
+    for sid, sp in agents.SPECIALISTS.items():
+        roles.append({"id": sid, "dept": sp["dept"], "es": sp["es"], "en": sp["en"], "enabled": st["roles"][sid]["enabled"],
+                      "engines": agents.role_engines(cfg, sid), "recommended": sp["engines"], "max_tokens": st["roles"][sid]["max_tokens"]})
+    return {"settings": st, "roles": roles, "engine_ids": list(agents.ENGINE_IDS),
+            "departments": {k: {"es": v["es"], "en": v["en"], "specialists": v["specialists"]} for k, v in agents.DEPARTMENTS.items()},
+            "profiles": {k: {"es": v["es"], "en": v["en"]} for k, v in agents.PROFILES.items()},
+            "local_model": {"enabled": lm["enabled"], "state": lm["state"], "model_id": lm["model_id"]},
+            "quality": AGENTS.quality(cfg) if AGENTS else None, "proposals": AGENTS.proposals(limit=30) if AGENTS else []}
+
+
+class AgentFallback(Exception):
+    """El especialista no pudo atender la petición: la atiende el Maestro (director general)."""
+
+
 class Trace:
     def __init__(self, tid, lang):
         import time as _t
@@ -522,6 +545,11 @@ try:
 except Exception as _e:  # noqa: BLE001
     print(f"[ledger] {_e}")
     LEDGER = None
+try:
+    AGENTS = agentquality.Store(paths.AGENTS_DB)
+except Exception as _e:  # noqa: BLE001
+    print(f"[agents] {_e}")
+    AGENTS = None
 MONITOR = router.Monitor(on_done=LEDGER.record if LEDGER else None)
 # 0.16: medidas de sonido, elecciones y recetas (maestro-data/sounds.db). Los packs comprados se marcan «solo local».
 try:
@@ -943,7 +971,55 @@ class Handler(SimpleHTTPRequestHandler):
         return self._json({"error": en if lang == "en" and en else es}, status)
 
     def _chat(self, cfg, rcfg, req, data, msgs, sess):
+        """Maestro con IA. Con la red de agentes encendida el router decide quién atiende: un especialista (prompt corto, su motor)
+        o el Maestro de siempre (director general y reserva). Un solo camino por petición, nunca los dos a la vez."""
+        last = next((str(m.get("content", "")) for m in reversed(msgs) if isinstance(m, dict) and m.get("role") == "user"), "")
+        decision, extras = self._agent_route(cfg, sess, last)
+        try:
+            return self._chat_run(cfg, rcfg, req, data, msgs, sess, decision, extras, None)
+        except AgentFallback as e:   # el especialista no pudo (motor, JSON, contexto): lo atiende Maestro, una sola vez
+            return self._chat_run(cfg, rcfg, req, data, msgs, sess, {"who": "maestro", "reason": "fallback", "confidence": 0.0, "scores": {}},
+                                  extras, (decision.get("specialist"), str(e)))
+
+    def _agent_route(self, cfg, sess, last):
+        """Router sin IA + atribución de quejas. Devuelve (decisión, extras para la respuesta)."""
+        extras = {}
+        decision = agents.route(last, sess, cfg)
+        if not AGENTS or not agents.enabled(cfg) or sess.get("plan_paso"):
+            return decision, extras
+        try:
+            att = AGENTS.attribute(last, sess, cfg)
+            if att["complaint"] and att["best"]:
+                if att["ask"]:   # no está claro quién fue: un chip de una pulsación
+                    extras["agentes_pregunta"] = [{"id": c["id"], "role": c["role"], "text": c["text"], "tracks": c["tracks"]} for c in att["candidates"]]
+                else:
+                    prop = AGENTS.feedback(att["best"]["id"], "complaint", last, cfg)
+                    extras["agentes_atribuido"] = {"id": att["best"]["id"], "role": att["best"]["role"], "engine": att["best"]["engine"], "confidence": att["confidence"]}
+                    if att["best"]["role"] in agents.SPECIALISTS and decision["who"] != "specialist" and agents.settings(cfg)["roles"][att["best"]["role"]]["enabled"]:
+                        sid = att["best"]["role"]   # lo arregla quien lo hizo
+                        decision = {"who": "specialist", "reason": "attributed", "confidence": att["confidence"], "dept": agents.SPECIALISTS[sid]["dept"],
+                                    "specialist": sid, "scores": {}, "engines": agents.role_engines(cfg, sid), "tracks": agents.director_tracks(sid, last, sess)}
+                    if prop:
+                        extras["agentes_propuesta"] = self._agent_handle_proposal(cfg, prop)
+            else:
+                AGENTS.accept_previous(cfg)
+        except Exception as e:  # noqa: BLE001  la red nunca rompe el chat
+            print(f"[agents] {e}")
+        return decision, extras
+
+    def _agent_handle_proposal(self, cfg, prop):
+        """En modo «auto» se aplica y se avisa; en «propose» queda en la bandeja de Agentes."""
+        if prop.get("auto") and AGENTS:
+            AGENTS.resolve(prop["id"], "approved")
+            save_config(agentquality.apply_engine_change(load_config(), prop["role"], prop["to"]))
+            return {**prop, "status": "approved"}
+        return {**prop, "status": "pending"}
+
+    def _chat_run(self, cfg, rcfg, req, data, msgs, sess, decision, extras, fallback):
         """Maestro con IA: capas 2-6 del enrutador (índice, biblioteca, skills, LLM, validación)."""
+        spec = decision.get("who") == "specialist"
+        call = chat_completion
+        schema_ok = True
         command = None
         last_user = next((m for m in reversed(msgs) if isinstance(m, dict) and m.get("role") == "user"), None)
         if last_user and str(last_user.get("content", "")).lstrip().startswith("/"):
@@ -952,6 +1028,8 @@ class Handler(SimpleHTTPRequestHandler):
             if command:
                 msgs = [dict(m, content=expanded) if m is last_user else m for m in msgs]
         tr = Trace(str(data.get("trace") or "")[:64], data.get("lang"))
+        if fallback:
+            tr.add("step", tr.L(f"El especialista «{fallback[0]}» no pudo ({fallback[1]}): lo atiende Maestro", f"Specialist «{fallback[0]}» couldn't ({fallback[1]}): Maestro takes over"))
         mc0 = dict(mcache.STATS)   # 0.27: aciertos de la caché de búsquedas web durante esta petición
         tracks = [t for t in sess.get("tracks") or [] if isinstance(t, dict)]
         sess["max_opciones"] = rcfg["max_candidates"]
@@ -1047,11 +1125,36 @@ class Handler(SimpleHTTPRequestHandler):
             tr.add("step", tr.L(f"Plan «{ps.get('titulo', '')}» · paso {int(ps.get('i') or 0) + 1} de {len(ps['pasos'])}",
                                 f"Plan «{ps.get('titulo', '')}» · step {int(ps.get('i') or 0) + 1} of {len(ps['pasos'])}"))
         system, messages = build_messages(msgs, sess)
+        if spec:   # red de agentes: prompt corto, solo las pistas de su director y el motor (o motores) del especialista
+            sp = agents.SPECIALISTS[decision["specialist"]]
+            _s, messages = build_messages(msgs[-4:], agents.role_session(sess, decision))
+            system = agents.role_system(decision)
+            call = agents.make_caller(cfg, decision, chat_completion,
+                                      lambda c_, sy_, m_, mt_: agents.local_chat(c_, sy_, m_, mt_, localmodel.RUNTIME),
+                                      on_switch=lambda a_, b_, r_: tr.add("step", tr.L(f"Motor «{a_}» falló ({r_}): pruebo «{b_}»", f"Engine «{a_}» failed ({r_}): trying «{b_}»")))
+            tr.add("step", tr.L(f"Lo atiende {sp['es']} ({agents.DEPARTMENTS[sp['dept']]['es']}) con «{decision['engines'][0]}»",
+                                f"{sp['en']} ({agents.DEPARTMENTS[sp['dept']]['en']}) handles it with «{decision['engines'][0]}»"))
+        elif agents.enabled(cfg):
+            tr.add("step", tr.L(f"Lo atiende Maestro ({decision.get('reason')})", f"Maestro handles it ({decision.get('reason')})"))
+
+        def _call(cfg_, system_, messages_, max_tokens=1500, on_event=None):
+            """chat_completion, o el motor del especialista. Un fallo del especialista pasa el turno a Maestro (salvo cancelar)."""
+            if not spec:
+                return chat_completion(cfg_, system_, messages_, max_tokens=max_tokens, on_event=on_event)
+            try:
+                out = call(cfg_, system_, messages_, max_tokens=max_tokens, on_event=on_event)
+            except LLMCancelled:
+                raise
+            except (LLMError, RuntimeError, OSError) as e_:
+                raise AgentFallback(str(e_)[:80])
+            if call.state["used"] and call.state["used"][-1] == "local":   # gratis: va a su capa, no al gasto de IA
+                req.add_tokens("local_model", *localmodel.RUNTIME.last_usage)
+            return out
         # En los pasos de un plan, las skills se eligen con la petición original: son las mismas en cada paso,
         # así el prompt no cambia y el proveedor lo reutiliza de su caché (más rápido y sin repetir trabajo)
         skill_query = str(ps.get("peticion") or last) if ps else last
         req.begin("skills")
-        if rcfg["layers"]["skills"]:
+        if rcfg["layers"]["skills"] and not spec:   # el especialista ya lleva su vocabulario en el prompt: sin skills
             stext, sk = skills_text(cfg, skill_query, sess)
             whole = sk[2] if sk else 0
             km = sk[3] if sk else {}
@@ -1098,7 +1201,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             try:
                 auto_tokens = 1800 if ps else (3500 if variants_on(sess) or plan_on(sess) else 1800)
-                raw = chat_completion(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
+                raw = _call(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
                                       on_event=_ev if tr.id else None)
                 u = llmmod.take_usage()
                 req.add_usage("llm", u)
@@ -1118,12 +1221,12 @@ class Handler(SimpleHTTPRequestHandler):
             req.begin("schema")
             errs, repaired = check_reply(raw)
             tries = 0
-            while errs and tries < 2 and not tr.cancel.is_set():
+            while errs and tries < (0 if spec else 2) and not tr.cancel.is_set():
                 tries += 1
                 tr.add("step", tr.L(f"Formato inválido ({'; '.join(errs[:2])}): se lo pido corregido a la IA ({tries}/2)",
                                     f"Invalid format ({'; '.join(errs[:2])}): asking the AI to fix it ({tries}/2)"))
                 try:
-                    raw2 = chat_completion(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
+                    raw2 = _call(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
                                                                     {"role": "user", "content": repair_prompt(errs)}],
                                            max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
@@ -1132,6 +1235,13 @@ class Handler(SimpleHTTPRequestHandler):
                     break
                 raw = raw2
                 errs, repaired = check_reply(raw)
+            if spec and errs and not tr.cancel.is_set():   # JSON inválido: un solo reintento con el siguiente motor; si no, Maestro
+                if call.escalate("JSON inválido"):
+                    raw = _call(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
+                    errs, repaired = check_reply(raw)
+                if errs:
+                    schema_ok = False
+                    raise AgentFallback("JSON inválido")
             req.end("schema", "error" if errs else "pass",
                     retries=tries, repaired=bool(repaired) or None, errors=errs[:3] or None,
                     note=("texto plano (sin JSON)" if errs else f"corregido con {tries} reintento(s)" if tries else "reparado sin reintento" if repaired else "JSON válido"))
@@ -1145,7 +1255,7 @@ class Handler(SimpleHTTPRequestHandler):
                     stext += extra_text
                     system = [system[0], stext]
                     req.end("skills", "pass", chars=len(stext), extra=len(got))
-                    raw = chat_completion(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
+                    raw = _call(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
                                           on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
                     req.add_usage("llm", u)
@@ -1159,6 +1269,8 @@ class Handler(SimpleHTTPRequestHandler):
                         cur["asked"] = cur.get("asked", []) + [sec]
             tr.add("step", tr.L("Respuesta recibida: aplico los cambios", "Answer received: applying the changes"))
             reply = parse_reply(raw)
+            if spec and agents.needs_context(_extract_json(raw)):
+                raise AgentFallback("pide más contexto")
             # Etapa 2 (realidad): parámetros inventados / código roto → se repite una vez con la IA; rangos y enlaces se arreglan solos
             req.begin("reality")
             r_issues, r_tries = ([] if reply.get("raw") else reality.find_issues(reply)), 0
@@ -1167,7 +1279,7 @@ class Handler(SimpleHTTPRequestHandler):
                 tr.add("step", tr.L(f"Datos dudosos ({'; '.join(r_issues[:2])}): se lo pido corregido a la IA",
                                     f"Doubtful data ({'; '.join(r_issues[:2])}): asking the AI to fix it"))
                 try:
-                    raw2 = chat_completion(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
+                    raw2 = _call(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
                                                                     {"role": "user", "content": reality.retry_prompt(r_issues)}],
                                            max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
@@ -1233,9 +1345,94 @@ class Handler(SimpleHTTPRequestHandler):
         if sess.get("_noted"):
             reply["memoria_nueva"] = sess["_noted"]
         apply_style_saves(reply, sess, data.get("lang") == "en")
-        return self._json({**reply, "skills": skills_report(sk, raw), "monitor": req.id,
+        agent_info = self._agent_record(cfg, decision, call if spec else None, req, last, reply, sess, schema_ok)
+        return self._json({**reply, **extras, **({"agente": agent_info} if agent_info else {}), "skills": skills_report(sk, raw), "monitor": req.id,
                            **({"command": command} if command else {}),
                            **({"trace": tr.public()} if tr.id else {})})
+
+    def _agents_post(self, path, data):
+        """/api/agents/config · /feedback · /attribute · /proposal · /reset (0.35)."""
+        cfg = load_config()
+        if path == "/api/agents/config":
+            cur = dict(cfg.get("agents") or {})
+            for k in ("enabled", "profile", "min_confidence"):
+                if k in data:
+                    cur[k] = data[k]
+            if isinstance(data.get("learning"), dict):
+                cur["learning"] = {**(cur.get("learning") or {}), **data["learning"]}
+            if isinstance(data.get("roles"), dict):
+                roles = dict(cur.get("roles") or {})
+                for sid, r in data["roles"].items():
+                    if sid in agents.SPECIALISTS and isinstance(r, dict):
+                        roles[sid] = {**(roles.get(sid) or {}), **{k: r[k] for k in ("enabled", "engines", "max_tokens") if k in r}}
+                cur["roles"] = roles
+            if data.get("apply_profile"):   # un perfil de un clic reemplaza los cambios por rol
+                cur["roles"] = {sid: {k: v for k, v in r.items() if k != "engines"} for sid, r in (cur.get("roles") or {}).items()}
+            eff = agents.settings({"agents": cur})   # valida y recorta; se guarda solo lo que se aparta de lo recomendado
+            keep = {}
+            for sid, r in eff["roles"].items():
+                if r["engines"] or not r["enabled"] or r["max_tokens"]:
+                    keep[sid] = {"enabled": r["enabled"], **({"engines": r["engines"]} if r["engines"] else {}),
+                                 **({"max_tokens": r["max_tokens"]} if r["max_tokens"] else {})}
+            cfg["agents"] = {"enabled": eff["enabled"], "profile": eff["profile"], "min_confidence": eff["min_confidence"],
+                             "learning": eff["learning"], "roles": keep}
+            save_config(cfg)
+            return self._json(agents_public(cfg))
+        if path == "/api/agents/reset":
+            sid = str(data.get("role") or "")
+            cur = dict(cfg.get("agents") or {})
+            if sid in agents.SPECIALISTS:
+                roles = dict(cur.get("roles") or {})
+                roles.pop(sid, None)
+                cur["roles"] = roles
+            else:
+                cur = {"enabled": bool(cur.get("enabled")), "profile": "balanced"}
+            cfg["agents"] = cur
+            save_config(cfg)
+            return self._json(agents_public(cfg))
+        if not AGENTS:
+            return self._json({"error": "Sin disco escribible"}, 503)
+        if path == "/api/agents/feedback":
+            prop = AGENTS.feedback(str(data.get("event_id") or ""), str(data.get("kind") or ""), str(data.get("text") or ""), cfg)
+            return self._json({"ok": True, "proposal": self._agent_handle_proposal(cfg, prop) if prop else None})
+        if path == "/api/agents/attribute":   # el alumno pulsó el chip «¿te refieres a…?»
+            eid, text = str(data.get("event_id") or ""), str(data.get("text") or "")
+            AGENTS.confirm_attribution(text, eid)
+            prop = AGENTS.feedback(eid, "complaint", text, cfg)
+            return self._json({"ok": True, "proposal": self._agent_handle_proposal(cfg, prop) if prop else None})
+        if path == "/api/agents/proposal":
+            act = str(data.get("action") or "")
+            res = AGENTS.resolve(str(data.get("id") or ""), {"approve": "approved", "dismiss": "dismissed", "revert": "reverted"}.get(act, ""))
+            if not res:
+                return self._json({"error": "Propuesta no encontrada"}, 404)
+            if act == "approve":
+                cfg = agentquality.apply_engine_change(cfg, res["role"], res["to"])
+                save_config(cfg)
+            elif act == "revert":
+                cfg = agentquality.apply_engine_change(cfg, res["role"], res["from"])
+                save_config(cfg)
+            return self._json(agents_public(load_config()))
+        return self._json({"error": "Ruta no encontrada"}, 404)
+
+    def _agent_record(self, cfg, decision, caller, req, text, reply, sess, schema_ok):
+        """Una fila por respuesta (quién la dio y con qué motor): base del monitor de calidad y de la atribución."""
+        if not AGENTS:
+            return None
+        try:
+            prov = agents.provenance(decision, caller, reply.get("cambios"), sess)
+            lyr = req.layers.get("llm") or {}
+            loc = req.layers.get("local_model") or {}
+            eid = AGENTS.record(req.id, decision, caller, prov, text=text, tokens=(lyr.get("tokens_in"), lyr.get("tokens_out")), schema_ok=schema_ok,
+                                ms=int((time.time() - req.t0) * 1000), free_tokens=(loc.get("tokens_in") or 0) + (loc.get("tokens_out") or 0), net=agents.enabled(cfg))
+            if not eid or not agents.enabled(cfg):
+                return None
+            state = getattr(caller, "state", {}) if caller else {}
+            used = (state.get("used") or ["maestro"])[-1]
+            return {"id": eid, "who": decision.get("who"), "role": decision.get("specialist") or "maestro", "dept": decision.get("dept") or "maestro",
+                    "engine": used, "escalated": bool(state.get("escalated")), "reason": decision.get("reason"), "tracks": [r["track"] for r in prov]}
+        except Exception as e:  # noqa: BLE001
+            print(f"[agents] {e}")
+            return None
 
     def _score(self, path, data):
         """Partitura (release 0.15): MusicXML de ida y vuelta y traducción entre partitura y Tidal."""
@@ -1717,6 +1914,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(public_config(load_config()))
             if path == "/api/localmodel":
                 return self._json(localmodel.RUNTIME.status(load_config()))
+            if path == "/api/agents":
+                return self._json(agents_public(load_config()))
             if path == "/api/datarepo":
                 return self._json(datarepo_status())
             if path == "/api/security":
@@ -1992,6 +2191,8 @@ class Handler(SimpleHTTPRequestHandler):
                         _datarepo["check"] = r.get("check") or _datarepo["check"]
                         _datarepo["last_restore"] = {k: v for k, v in r.items() if k != "check"} | {"ts": time.time()}
                 return self._json(datarepo_status(load_config()))
+            if path.startswith("/api/agents"):
+                return self._agents_post(path, data)
             if path == "/api/localmodel/install":
                 return self._json(localsetup.start_install())
             if path == "/api/localmodel/cancel":
