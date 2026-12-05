@@ -32,7 +32,7 @@ export function latencyBarHTML(layers) {
 
 export function latencyTableHTML(rows) {
   if (!rows || !rows.length) return `<p class="hint">${L("Aún no hay llamadas a la IA guardadas. Cuando Maestro use una, aquí verás su latencia por proveedor y versión.", "No saved AI calls yet. Once Maestro uses one, you'll see its latency per provider and version here.")}</p>`;
-  return `<table class="mn-tbl lt-tbl"><thead><tr><th>${L("Proveedor", "Provider")}</th><th>${L("Versión", "Version")}</th><th>${L("Llamadas", "Calls")}</th>
+  return `<table class="mn-tbl mn-pg lt-tbl"><thead><tr><th>${L("Proveedor", "Provider")}</th><th>${L("Versión", "Version")}</th><th>${L("Llamadas", "Calls")}</th>
     <th title="${L("Tiempo hasta la primera señal de vida (razonamiento o texto)", "Time until the first sign of life (reasoning or text)")}">TTFT p50</th><th>TTFT p95</th>
     <th title="${L("Tiempo hasta el primer texto de la respuesta", "Time until the first answer text")}">${L("1.er texto p50", "1st text p50")}</th><th>${L("Velocidad p50", "Speed p50")}</th><th>${L("Velocidad p5 (la peor)", "Speed p5 (worst)")}</th><th>${L("Total p50", "Total p50")}</th><th>${L("Total p95", "Total p95")}</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(r.provider)}</td><td>${esc(r.version)}</td><td>${r.requests}${r.no_data ? ` <small title="${L("Sin streaming: sin dato de TTFT", "No streaming: no TTFT data")}">(${r.no_data} ${L("sin dato", "no data")})</small>` : ""}</td>

@@ -53,7 +53,7 @@ async function refresh(first = false) {
   if ($("#monitor").open) timer = setTimeout(refresh, 1500);
 }
 
-const fmtMs = (ms) => (ms == null ? "" : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
+const fmtMs = (ms) => (ms == null ? "" : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
 
 function diagramSVG(req) {
   const layers = data.layers || [];
@@ -165,6 +165,40 @@ function paint() {
         <div class="row end"><span class="hint mn-saved"></span><button class="primary" type="submit">${L("Guardar límites", "Save limits")}</button></div>
       </form>
     </details>`)}`;
+  fitTables(box);
+}
+
+// Sin scroll: las tablas largas (latencia, histórico) se reparten en páginas ‹ 1 / 3 › con las filas que caben en la ventana.
+const pgState = {};
+function fitTables(box) {
+  const tabs = [...box.querySelectorAll(".mn-pane.on table.mn-pg")];
+  const over = () => box.scrollHeight > box.clientHeight + 1;
+  tabs.forEach((t, ti) => {
+    const key = (t.closest(".mn-pane").dataset.pane) + ":" + ti;
+    const rows = [...t.tBodies[0].rows];
+    t.nextElementSibling?.classList.contains("mn-pgbar") && t.nextElementSibling.remove();
+    if (!rows.length) return;
+    const st = pgState[key] || (pgState[key] = { p: 0 });
+    rows.forEach((r) => { r.hidden = false; });
+    const ph = document.createElement("div"); ph.className = "mn-pgbar"; ph.innerHTML = "<span>1 / 1</span>"; ph.style.visibility = "hidden"; t.after(ph);   // reserva su alto al medir
+  });
+  // de la última tabla a la primera: se le quitan filas hasta que la ventana deja de desbordar
+  for (let ti = tabs.length - 1; ti >= 0 && over(); ti--) {
+    const t = tabs[ti], rows = [...t.tBodies[0].rows]; if (!rows.length) continue;
+    let size = rows.length;
+    while (size > 1 && over()) { size--; rows.forEach((r, i) => { r.hidden = i >= size; }); }
+    const key = t.closest(".mn-pane").dataset.pane + ":" + ti, st = pgState[key];
+    const n = Math.ceil(rows.length / size); st.size = size; st.p = Math.min(st.p, n - 1);
+    const draw = () => {
+      rows.forEach((r, i) => { r.hidden = i < st.p * size || i >= (st.p + 1) * size; });
+      let bar = t.nextElementSibling; if (!bar || !bar.classList.contains("mn-pgbar")) { bar = document.createElement("div"); bar.className = "mn-pgbar"; t.after(bar); }
+      bar.style.visibility = "";
+      bar.innerHTML = `<button type="button" ${st.p === 0 ? "disabled" : ""} data-mpg="-1">‹</button><span>${st.p + 1} / ${n}</span><button type="button" ${st.p >= n - 1 ? "disabled" : ""} data-mpg="1">›</button>`;
+      bar.onclick = (e) => { const b = e.target.closest("[data-mpg]"); if (b) { st.p = Math.max(0, Math.min(n - 1, st.p + +b.dataset.mpg)); draw(); } };
+    };
+    draw();
+  }
+  tabs.forEach((t) => { const b = t.nextElementSibling; if (b && b.classList.contains("mn-pgbar") && !b.onclick) b.remove(); });
 }
 
 const RULES = { "my-songs": ["Lista de tus canciones", "List of your songs"], "songs-with-sound": ["Canciones que usan un sonido", "Songs that use a sound"],
@@ -345,9 +379,9 @@ function histHTML(open) {
   if (!base.length && !rec.length) return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary><p class="hint">${L("Aún no hay peticiones guardadas.", "No saved requests yet.")}</p></details>`;
   const n = (v) => (v == null ? "—" : v);
   return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
-    <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
+    <table class="mn-tbl mn-pg"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
     ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${b.without_llm || 0}</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
-    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th title="${L("Primera señal de vida · velocidad de escritura (— = sin dato)", "First sign of life · writing speed (— = no data)")}">TTFT · tok/s</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
+    <table class="mn-tbl mn-pg"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th title="${L("Primera señal de vida · velocidad de escritura (— = sin dato)", "First sign of life · writing speed (— = no data)")}">TTFT · tok/s</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
     ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${r.ttft_ms == null ? "—" : fmtMs(r.ttft_ms)}${r.gen_ms && r.gen_out ? ` · ${Math.round(1000 * r.gen_out / r.gen_ms)}` : ""}</td>${TOK_LAYERS().map((x) => `<td class="mn-tl">${tokCell((r.by_layer || {})[x.k])}</td>`).join("")}<td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>
     <p class="hint"><span class="mn-tl-loc">~12</span> ${L("= tokens resueltos o recortados en local, sin llamada (estimado)", "= tokens handled or trimmed locally, no call (estimate)")} · <span class="mn-tl-sent">12</span> ${L("= tokens enviados en una llamada al LLM (~ si es estimado)", "= tokens sent in an LLM call (~ if estimated)")}</p>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
