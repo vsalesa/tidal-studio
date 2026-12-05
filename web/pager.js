@@ -7,6 +7,11 @@ const TARGETS = [
   [".sk-grid", ".sk-card"],
   [".cs-grid", ".cs-card"],
   ["#hist-list", ":scope > li"],
+  ["#catalog", ":scope > *"],
+  ["#palette", ":scope > *"],
+  ["#tracks", ":scope > *"],
+  ["#chips", ":scope > button"],
+  ["#idea-list", ":scope > *"],
 ];
 let busy = false, queued = false;
 
@@ -43,6 +48,8 @@ function layout(c, itemSel) {
     if (it.offsetTop + it.offsetHeight - top0 > avail && i > start) { pages.push([start, i]); start = i; top0 = it.offsetTop; }
   });
   pages.push([start, items.length]);
+  // un elemento más alto que la página no se corta: esa página tendrá su propio scroll
+  c.dataset.tall = pages.some(([a, z]) => z - a === 1 && items[a].offsetHeight > avail + 2) ? "1" : "";
   const old = c._pg;
   c._pg = { items, pages, p: old ? Math.min(old.p, pages.length - 1) : 0 };
   go(c, c._pg.p);
