@@ -146,7 +146,8 @@ class LocksPromptTest(unittest.TestCase):
         llm.take_usage()
         llm.note_usage({"prompt_tokens": 7, "completion_tokens": 3})
         llm.note_usage({"input_tokens": 5, "output_tokens": 1})
-        self.assertEqual(llm.take_usage(), {"in": 12, "out": 4, "cached": 0})
+        u = llm.take_usage()
+        self.assertEqual((u["in"], u["out"], u["cached"], u["ttft_ms"]), (12, 4, 0, None))
 
 
 if __name__ == "__main__":
