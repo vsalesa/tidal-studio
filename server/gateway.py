@@ -66,6 +66,10 @@ def validate(raw):
     return {"speech_act": d["speech_act"], "intents": out, "abstain": bool(d.get("abstain"))}
 
 
+_TEMPO_WORD = re.compile(r"\b(?:tempo|bpm|velocidad|speed|pulso)\b", re.I)
+_REMOVE_WORD = re.compile(r"\b(?:qu[ií]t\w*|elimin\w*|borr\w*|saca\w*|remove|delete|drop)\b", re.I)
+
+
 def _norm(s):
     return re.sub(r"\s+", " ", str(s or "").lower()).strip()
 
@@ -90,13 +94,26 @@ def accept(contract, text, session, min_conf):
     a = it["args"]
     if it["type"] == "set_tempo":
         try:
-            if not 40 <= float(a.get("bpm")) <= 220:
-                return None, "tempo fuera de rango"
+            bpm = float(a.get("bpm"))
         except (TypeError, ValueError):
             return None, "falta el tempo"
+        if not 40 <= bpm <= 220:
+            return None, "tempo fuera de rango"
+        # 0.36.1: un modelo pequeño con esquema JSON estricto rellena bpm (casi siempre 120) aunque no lo pidas. Solo se
+        # actúa si el número está escrito en tu mensaje y el mensaje habla de tempo; si no, decide Maestro.
+        if not re.search(rf"(?<!\d){int(round(bpm))}(?!\d)", text):
+            return None, "el tempo no está escrito en el mensaje"
+        if not _TEMPO_WORD.search(text):
+            return None, "el mensaje no habla de tempo"
     else:
-        if not re.match(r"^[a-z]\d{1,2}$", str(a.get("track") or "").lower()):
+        tid = str(a.get("track") or "").lower()
+        if not re.match(r"^[a-z]\d{1,2}$", tid):
             return None, "pista no válida"
+        num = tid[1:]
+        if not (re.search(rf"\b{tid}\b", text, re.I) or re.search(rf"\b(?:pista|track)\s{{0,3}}{num}\b", text, re.I)):
+            return None, "la pista no está en el mensaje"
+        if not _REMOVE_WORD.search(text):
+            return None, "el mensaje no pide quitar nada"
     return it, ""
 
 

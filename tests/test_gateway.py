@@ -46,6 +46,20 @@ class ValidateTest(unittest.TestCase):
         self.assertIn("única", gateway.accept(gateway.validate(two), "a 90", SESS, 0.8)[1])
         far = self.good(intents=[dict(self.good()["intents"][0], args={"bpm": 900})])
         self.assertIn("rango", gateway.accept(gateway.validate(far), "a 90", SESS, 0.8)[1])
+        guess = gateway.validate(self.good(intents=[{"type": "set_tempo", "args": {"bpm": 120}, "evidence": "tempo", "confidence": 0.95}]))
+        self.assertIn("no está escrito", gateway.accept(guess, "sube el tempo", SESS, 0.8)[1])   # 120 inventado
+        self.assertIn("tempo", gateway.accept(c, "a 90 de golpe", SESS, 0.8)[1])        # 90 sin hablar de tempo
+        rm = self.good(intents=[{"type": "remove_track", "args": {"track": "d1"}, "evidence": "quítame la d1", "confidence": 0.9}])
+        self.assertEqual(gateway.accept(gateway.validate(rm), "quítame la d1", SESS, 0.8)[1], "")
+
+
+class PromptExampleTest(unittest.TestCase):
+    def test_examples_do_not_teach_bpm_120(self):
+        """0.36.1: los ejemplos del prompt llevaban "bpm": 120 en "cambios" y Maestro lo copiaba en cada respuesta."""
+        import assistant
+        for p in (assistant.SYSTEM_PROMPT, assistant.VARIANTS_PROMPT):
+            self.assertNotIn('"bpm": 120', p)
+        self.assertIn('"bpm" SOLO si', assistant.SYSTEM_PROMPT)
 
 
 class RuntimeTest(unittest.TestCase):
@@ -136,6 +150,20 @@ class ResolveTest(unittest.TestCase):
 
     def test_model_off_returns_none(self):
         self.assertIsNone(gateway.resolve("hazme un bajo más funky", SESS, {}, "es"))
+
+    def test_hallucinated_tempo_is_rejected(self):
+        """0.36.1: el modelo local devolvía set_tempo 120 para casi cualquier petición («Tempo set to 120 BPM»)."""
+        for text, ev in (("hazme un bajo más funky", "hazme"), ("add a jazzy piano", "add"), ("sube el tempo un poco", "sube el tempo")):
+            os.environ["FAKE_REPLY"] = json.dumps({"speech_act": "command", "abstain": False, "intents": [
+                {"type": "set_tempo", "args": {"bpm": 120}, "evidence": ev, "confidence": 0.95}]})
+            r = gateway.resolve(text, SESS, self.cfg, "en")
+            self.assertIsInstance(r, dict, text)          # no responde «Tempo set to 120»: sigue hacia Claude
+            self.assertFalse(r["trace"]["accepted"])
+
+    def test_hallucinated_remove_is_rejected(self):
+        os.environ["FAKE_REPLY"] = json.dumps({"speech_act": "command", "abstain": False, "intents": [
+            {"type": "remove_track", "args": {"track": "d1"}, "evidence": "bombo", "confidence": 0.95}]})
+        self.assertIsInstance(gateway.resolve("el bombo suena genial", SESS, self.cfg, "es"), dict)
 
     def test_garbage_from_model_is_rejected(self):
         os.environ["FAKE_REPLY"] = "not json at all"
