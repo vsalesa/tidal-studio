@@ -14,14 +14,15 @@ function monitor(lang) {
     llm('c', E('baja el volumen del hi-hat', 'lower the hi-hat volume'), 30, 800, 2100, 4600, 210)];
   return { layers: LAYERS, requests: reqs, summary: { requests: 3, without_llm: 0, tokens: 1570 }, router: { local_answers: true, layers: { index: true, library: true, skills: true, loops: true }, max_tokens: 0, max_candidates: 4, index_hits: 3, confidence: 0.8 }, ai_timeout: 300, skills_mode: 'smart', index: { songs: 9, fts: true } };
 }
-const latency = [
+const latency0 = [
   { provider: 'Claude', version: '0.35.0', requests: 18, no_data: 0, ttft_p50: 1000, ttft_p95: 2300, first_text_p50: 6800, first_text_p95: 12100, tok_s_p50: 62, tok_s_p5: 38, total_p50: 12200, total_p95: 21400 },
   { provider: 'Claude', version: '0.34.11', requests: 24, no_data: 24, ttft_p50: null, ttft_p95: null, first_text_p50: null, first_text_p95: null, tok_s_p50: null, tok_s_p5: null, total_p50: 13800, total_p95: 25100 },
   { provider: 'local', version: '0.35.0', requests: 41, no_data: 0, ttft_p50: 90, ttft_p95: 240, first_text_p50: null, first_text_p95: null, tok_s_p50: 118, tok_s_p5: 71, total_p50: 380, total_p95: 910 }];
+const latency = [...latency0, ...[1,2,3,4,5,6].map((k) => ({ ...latency0[0], version: '0.34.' + k, provider: 'OpenAI' }))];
 const goodput = { slo_start_ms: 5000, slo_finish_ms: 30000, requests: 83, on_time: 74, pct: 89.2, days_of_data: 9, provisional: true, provisional_days: 14,
   providers: [{ provider: 'Claude', n: 42, on_time: 35, cancelled: 3, no_ttft: 0, pct: 83.3 }, { provider: 'local', n: 41, on_time: 39, cancelled: 0, no_ttft: 0, pct: 95.1 }],
   daily: [92, 88, 95, 80, 85, 90, 78, 91, 96].map((p, i) => ({ day: '2026-11-' + (20 + i), n: 9, on_time: Math.round(9 * p / 100), cancelled: 0, no_ttft: 0, pct: p })) };
-const recent = [1, 2, 3, 4].map((i) => ({ id: 'h' + i, t: Date.now() / 1000 - i * 90, text: ['un bajo funky', 'quita el hi-hat', 'sube el tempo', 'más reverb'][i - 1], answered_by: i % 2 ? 'llm' : 'rules', total_ms: 9000 / i, tokens_in: 2900, tokens_out: 400, cached: 2000, version: '0.35.0', by_layer: {} }));
+const recent = Array.from({ length: 30 }, (_, k) => k + 1).map((i) => ({ id: 'h' + i, t: Date.now() / 1000 - i * 90, text: ['un bajo funky', 'quita el hi-hat', 'sube el tempo', 'más reverb'][(i - 1) % 4], answered_by: i % 2 ? 'llm' : 'rules', total_ms: 9000 / i, tokens_in: 2900, tokens_out: 400, cached: 2000, version: '0.35.0', by_layer: {} }));
 (async () => {
   const lang = (process.env.LANGS || 'en');
   const [w, h] = (process.env.SIZE || '1440x900').split('x').map(Number);
