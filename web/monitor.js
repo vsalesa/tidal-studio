@@ -5,7 +5,7 @@ import { agentsQualityHTML } from "./agents.js";
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
 import { SAFE_STATS } from "./safe.js";
-import { latencyBarHTML, latencyTableHTML } from "./latency.js";
+import { latencyBarHTML, latencyTableHTML, goodputHTML } from "./latency.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -147,7 +147,7 @@ function paint() {
     </div>
     `)}
     ${pane("trace", stagesHTML(req) + (req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) || `<p class="hint">${L("Esta petición no tiene rastro (no pasó por la IA ni por las capas).", "This request has no trace (it did not go through the AI or the layers).")}</p>` : `<p class="hint">${L("Escribe algo a Maestro para ver su rastro.", "Write something to Maestro to see its trace.")}</p>`))}
-    ${pane("latency", `<h4>${L("Esta petición", "This request")}</h4>${latencyBarHTML(req && req.layers)}<h4>${L("Por proveedor y versión", "By provider and version")}</h4>${latencyTableHTML(hist && hist.latency)}`)}
+    ${pane("latency", `${goodputHTML(hist && hist.goodput)}<h4>${L("Esta petición", "This request")}</h4>${latencyBarHTML(req && req.layers)}<h4>${L("Por proveedor y versión", "By provider and version")}</h4>${latencyTableHTML(hist && hist.latency)}`)}
     ${pane("hist", `${savingsHTML(sm.savings, hist && hist.savings)}${histHTML(true)}`)}
     ${pane("agents", `${agentsQualityHTML(agentData)}`)}
     ${pane("limits", `<details class="mn-limits-box" open>

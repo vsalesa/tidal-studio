@@ -52,5 +52,36 @@ class Timing(unittest.TestCase):
         self.assertEqual(row["tok_s_p50"], 50.0)
 
 
+class Goodput(unittest.TestCase):
+    def _led(self):
+        led = ledger.Ledger(os.path.join(tempfile.mkdtemp(), "e.db"), "9.9")
+        return led
+
+    def _add(self, led, total, ttft, status="hit", cancelled=False):
+        mon = router.Monitor(on_done=led.record)
+        r = mon.start("x")
+        r.begin("llm")
+        r.add_usage("llm", {"in": 1, "out": 1, "cached": 0, "ttft_ms": ttft, "gen_ms": 100 if ttft else 0, "gen_out": 5})
+        if cancelled:
+            r.detail("llm", cancelled=True)
+        r.end("llm", status, note="Claude", ms=total)
+        r.t0 -= total / 1000.0
+        r.finish()
+
+    def test_on_time_needs_both_targets_and_cancel_is_late(self):
+        led = self._led()
+        a, b = ledger.SLO_START_MS, ledger.SLO_FINISH_MS
+        self._add(led, b - 1000, a - 100)             # a tiempo
+        self._add(led, b - 1000, a + 1000)            # inicio tarde
+        self._add(led, b + 5000, a - 100)             # final tarde
+        self._add(led, 1000, a - 100, cancelled=True)  # cancelada
+        self._add(led, b - 1000, None)                # sin streaming: solo cuenta el final
+        g = led.goodput()
+        self.assertEqual((g["requests"], g["on_time"]), (5, 2))
+        self.assertEqual(g["providers"][0]["cancelled"], 1)
+        self.assertEqual(g["providers"][0]["no_ttft"], 1)
+        self.assertTrue(g["provisional"])
+
+
 if __name__ == "__main__":
     unittest.main()
