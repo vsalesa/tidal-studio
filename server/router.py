@@ -354,6 +354,17 @@ class Request:
             if cached:
                 cur["cached"] = cur.get("cached", 0) + int(cached)
 
+    def add_usage(self, layer, u):
+        """Tokens + tiempos de una llamada (llm.take_usage()). Sin streaming no hay tiempos: se quedan sin dato, nunca 0."""
+        self.add_tokens(layer, u.get("in"), u.get("out"), u.get("cached"))
+        with self.mon.lock:
+            cur = self.layers[layer]
+            if u.get("ttft_ms") is not None and cur.get("ttft_ms") is None:
+                cur["ttft_ms"], cur["first_text_ms"] = u["ttft_ms"], u.get("first_text_ms")
+            if u.get("gen_ms"):
+                cur["gen_ms"] = cur.get("gen_ms", 0) + int(u["gen_ms"])
+                cur["gen_out"] = cur.get("gen_out", 0) + int(u.get("gen_out") or 0)
+
     def finish(self):
         for layer in list(self._open):
             self.end(layer, "error")

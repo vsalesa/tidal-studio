@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -86,17 +87,58 @@ def note_usage(usage):
             if v:
                 return v
         return 0
-    cur = getattr(_usage, "v", None) or {"in": 0, "out": 0, "cached": 0}
+    cur = getattr(_usage, "v", None) or _blank()
     cur["in"] += num("input_tokens", "prompt_tokens")
     cur["out"] += num("output_tokens", "completion_tokens")
     _usage.v = cur
 
 
+def _blank():
+    # ttft_ms / first_text_ms = None → no medido (llamada sin streaming): nunca un 0 inventado
+    return {"in": 0, "out": 0, "cached": 0, "ttft_ms": None, "first_text_ms": None, "gen_ms": 0, "gen_out": 0}
+
+
 def take_usage():
-    """Tokens contados en este hilo desde la última llamada ({"in", "out", "cached"}), y pone el contador a cero."""
-    cur = getattr(_usage, "v", None) or {"in": 0, "out": 0, "cached": 0}
+    """Tokens y tiempos contados en este hilo desde la última llamada ({"in", "out", "cached", "ttft_ms", "first_text_ms",
+    "gen_ms", "gen_out"}), y pone el contador a cero. ttft_ms = primera señal de vida (primer razonamiento o texto);
+    first_text_ms = primer texto de la respuesta; gen_out/gen_ms = tokens y milisegundos de escritura (tok/s = gen_out/gen_ms)."""
+    cur = getattr(_usage, "v", None) or _blank()
     _usage.v = None
     return cur
+
+
+def mark_first(text=False):
+    """Los analizadores de streaming lo llaman con cada trozo recibido: la primera vez fija el TTFT de la llamada en curso."""
+    c = getattr(_usage, "call", None)
+    if c is None:
+        return
+    now = time.time()
+    if c["first"] is None:
+        c["first"] = now
+    if text and c["text"] is None:
+        c["text"] = now
+
+
+def _call_begin():
+    cur = getattr(_usage, "v", None)
+    _usage.call = {"t0": time.time(), "first": None, "text": None, "out0": (cur or {}).get("out", 0)}
+
+
+def _call_end(ok):
+    c, _usage.call = getattr(_usage, "call", None), None
+    if not c or c["first"] is None:       # sin streaming: no hay dato (no se inventa)
+        return
+    cur = getattr(_usage, "v", None)
+    if cur is None:
+        cur = _usage.v = _blank()
+    if cur.get("ttft_ms") is None:
+        cur["ttft_ms"] = int((c["first"] - c["t0"]) * 1000)
+        if c["text"] is not None:
+            cur["first_text_ms"] = int((c["text"] - c["t0"]) * 1000)
+    out, ms = cur["out"] - c["out0"], int((time.time() - c["first"]) * 1000)
+    if ok and out > 0 and ms > 0:
+        cur["gen_out"] += out
+        cur["gen_ms"] += ms
 
 
 def _cache_note(usage, on_event):
@@ -215,8 +257,11 @@ def _openai_stream(url, headers, body, on_event, timeout):
                 for ch in ev.get("choices") or []:
                     d = ch.get("delta") or {}
                     if d.get("content"):
+                        mark_first(True)
                         text.append(d["content"])
                     why = d.get("reasoning_content") or d.get("reasoning")
+                    if isinstance(why, str) and why:
+                        mark_first()
                     if on_event and isinstance(why, str) and why:
                         on_event("thinking", why)
     except urllib.error.HTTPError as e:
@@ -312,10 +357,13 @@ def _anthropic_stream(headers, body, on_event, timeout=180):
                     d = ev.get("delta") or {}
                     b = blocks.setdefault(ev.get("index", 0), {"type": "text", "text": "", "thinking": ""})
                     if d.get("type") == "text_delta":
+                        if d.get("text"):
+                            mark_first(True)
                         b["text"] += d.get("text", "")
                     elif d.get("type") == "thinking_delta":
                         b["thinking"] += d.get("thinking", "")
                         if d.get("thinking"):
+                            mark_first()
                             on_event("thinking", d["thinking"])
                 elif t == "message_delta":
                     stop = (ev.get("delta") or {}).get("stop_reason") or stop
@@ -503,7 +551,10 @@ def _cli_event(line, on_event):
     if d.get("type") == "stream_event":
         ev = d.get("event") or {}
         delta = ev.get("delta") or {}
+        if ev.get("type") == "content_block_delta" and delta.get("type") == "text_delta" and delta.get("text"):
+            mark_first(True)
         if ev.get("type") == "content_block_delta" and delta.get("type") == "thinking_delta" and delta.get("thinking"):
+            mark_first()
             on_event("thinking", delta["thinking"])
     elif d.get("type") == "system" and d.get("subtype") == "init":
         on_event("step", f"Claude Code · {d.get('model') or ''}".strip(" ·"))
@@ -689,12 +740,20 @@ def chat_completion(cfg, system, messages, max_tokens=1500, on_event=None):
     mientras responde, para enseñarlo en el chat."""
     p = cfg["provider"]
     _check_cancel()
+    _call_begin()
+    ok = False
     try:
-        if p == "claudecode":
-            return _claudecode(cfg, system, messages, max_tokens, on_event)
-        if p == "anthropic":
-            return _anthropic(cfg, system, messages, max_tokens, on_event)
-        return _openai(cfg, system, messages, max_tokens, on_event)
+        try:
+            if p == "claudecode":
+                r = _claudecode(cfg, system, messages, max_tokens, on_event)
+            elif p == "anthropic":
+                r = _anthropic(cfg, system, messages, max_tokens, on_event)
+            else:
+                r = _openai(cfg, system, messages, max_tokens, on_event)
+            ok = True
+            return r
+        finally:
+            _call_end(ok)
     except LLMError as e:
         if p != "claudecode":  # claude_run ya lo ha apuntado con más detalle
             log(f"{p} ({(cfg.get(p) or {}).get('model', '')}) -> {e}")

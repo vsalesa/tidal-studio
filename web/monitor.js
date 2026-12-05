@@ -4,10 +4,11 @@
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
 import { SAFE_STATS } from "./safe.js";
+import { latencyBarHTML, latencyTableHTML } from "./latency.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-let api = null, data = null, sel = null, selLayer = null, timer = null;
+let api = null, data = null, sel = null, selLayer = null, timer = null, mtab = "layers";
 
 const STATUS = {
   hit: () => L("respondió", "answered"), pass: () => L("consultada", "checked"), skip: () => L("no hizo falta", "not needed"),
@@ -112,10 +113,10 @@ function paint() {
   const ly = rc.layers || {};
   const det = selLayer && req ? req.layers[selLayer] : null;
   const box = $("#monitor-body");
-  const keepForm = box.querySelector("#mn-limits");
-  const formOpen = keepForm && keepForm.closest("details")?.open;
-  const histOpen = box.querySelector(".mn-hist")?.open;
+  const TABS = [["layers", L("Capas", "Layers")], ["trace", L("Rastro", "Trace")], ["latency", L("Latencia", "Latency")], ["hist", L("Histórico", "History")], ["limits", L("Límites", "Limits")]];
+  const pane = (k, html) => `<section class="mn-pane${mtab === k ? " on" : ""}" data-pane="${k}">${html}</section>`;
   box.innerHTML = `
+    <nav class="mn-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" class="mn-tab${mtab === k ? " on" : ""}" data-mtab="${k}">${t}</button>`).join("")}</nav>
     <div class="mn-sum">
       <span><b>${sm.requests || 0}</b> ${L("peticiones", "requests")}</span>
       ${sm.savings ? `<span title="${L("Tokens que NO se enviaron al LLM entre los que se habrían enviado: skills recortadas y respuestas locales. Estimación (~)", "Tokens NOT sent to the LLM out of those that would have been sent: trimmed skills and local answers. Estimate (~)")}"><b>~${Math.round(sm.savings.share * 100)}%</b> ${L("ahorro total del LLM", "total LLM savings")}</span>` : ""}
@@ -127,9 +128,7 @@ function paint() {
       ${data.knowledge && data.knowledge.available ? `<span><b>${data.knowledge.sections || 0}</b> ${L("secciones de skills indexadas", "skill sections indexed")} (${L("gen.", "gen.")} ${data.knowledge.generation || 0})</span>` : ""}
       ${data.index ? `<span><b>${data.index.songs}</b> ${L("canciones en el índice", "songs in the index")}${data.index.fts ? " (FTS5)" : ""}</span>` : ""}
     </div>
-    ${answeredBarHTML(reqs)}
-    ${stagesHTML(req)}
-    ${savingsHTML(sm.savings, hist && hist.savings)}
+    ${pane("layers", `${latencyBarHTML(req && req.layers)}${answeredBarHTML(reqs)}
     <div class="mn-main">
       <div class="mn-list">
         <h4>${L("Últimas peticiones", "Latest requests")}</h4>
@@ -145,9 +144,11 @@ function paint() {
           ${det ? `<details class="mn-raw"><summary>JSON</summary><pre>${esc(JSON.stringify(det, null, 1))}</pre></details>` : ""}` : `<p class="hint">${L("Pulsa una capa para ver qué hace y el detalle de esta petición.", "Click a layer to see what it does and this request's detail.")}</p>`}</div>
       </div>
     </div>
-    ${req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) : ""}
-    ${histHTML(histOpen)}
-    <details class="mn-limits-box" ${formOpen ? "open" : ""}>
+    `)}
+    ${pane("trace", stagesHTML(req) + (req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) || `<p class="hint">${L("Esta petición no tiene rastro (no pasó por la IA ni por las capas).", "This request has no trace (it did not go through the AI or the layers).")}</p>` : `<p class="hint">${L("Escribe algo a Maestro para ver su rastro.", "Write something to Maestro to see its trace.")}</p>`))}
+    ${pane("latency", `<h4>${L("Esta petición", "This request")}</h4>${latencyBarHTML(req && req.layers)}<h4>${L("Por proveedor y versión", "By provider and version")}</h4>${latencyTableHTML(hist && hist.latency)}`)}
+    ${pane("hist", `${savingsHTML(sm.savings, hist && hist.savings)}${histHTML(true)}`)}
+    ${pane("limits", `<details class="mn-limits-box" open>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">
         <label class="check"><input type="checkbox" name="local_answers" ${rc.local_answers ? "checked" : ""}> ${L("Responder sin IA lo que se pueda (capa 1)", "Answer without AI whatever possible (layer 1)")}</label>
@@ -163,7 +164,7 @@ function paint() {
         <label>${L("Segundos sin respuesta antes de cortar la IA", "Seconds without output before cutting the AI")} <input type="number" name="ai_timeout" min="30" max="1800" step="10" value="${data.ai_timeout || 300}"></label>
         <div class="row end"><span class="hint mn-saved"></span><button class="primary" type="submit">${L("Guardar límites", "Save limits")}</button></div>
       </form>
-    </details>`;
+    </details>`)}`;
 }
 
 const RULES = { "my-songs": ["Lista de tus canciones", "List of your songs"], "songs-with-sound": ["Canciones que usan un sonido", "Songs that use a sound"],
@@ -346,12 +347,14 @@ function histHTML(open) {
   return `<details class="mn-hist" ${open ? "open" : ""}><summary>${L("Histórico (registro de tokens)", "History (token ledger)")}</summary>
     <table class="mn-tbl"><thead><tr><th>${L("Versión", "Version")}</th><th>${L("Peticiones", "Requests")}</th><th>${L("Sin IA", "Without AI")}</th><th>${L("Tokens por respuesta con IA", "Tokens per AI answer")}</th><th>${L("En caché", "Cached")}</th><th>p50</th><th>p95</th><th title="${L("Todo menos la IA (analizador, índices, FTS5). Objetivo: menos de 50 ms", "Everything but the AI (parser, indexes, FTS5). Target: under 50 ms")}">${L("p95 local", "local p95")}</th></tr></thead><tbody>
     ${base.map((b) => `<tr><td>${esc(b.version || "?")}</td><td>${b.requests}</td><td>${b.without_llm || 0}</td><td>${n(b.tokens_per_llm_request)}</td><td>${n(b.tokens_cached)}</td><td>${fmtMs(b.ms_p50) || "—"}</td><td>${fmtMs(b.ms_p95) || "—"}</td><td>${fmtMs(b.local_ms_p95) || "—"}</td></tr>`).join("")}</tbody></table>
-    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
-    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td>${TOK_LAYERS().map((x) => `<td class="mn-tl">${tokCell((r.by_layer || {})[x.k])}</td>`).join("")}<td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>
+    <table class="mn-tbl"><thead><tr><th>${L("Petición", "Request")}</th><th>${L("Capa", "Layer")}</th><th>${L("Tiempo", "Time")}</th><th>${L("Tokens (entrada→salida)", "Tokens (in→out)")}</th><th>${L("Caché", "Cached")}</th><th title="${L("Primera señal de vida · velocidad de escritura (— = sin dato)", "First sign of life · writing speed (— = no data)")}">TTFT · tok/s</th>${TOK_LAYERS().map((x) => `<th title="${esc(x.tip)}">${esc(x.t)}</th>`).join("")}<th>${L("Versión", "Version")}</th></tr></thead><tbody>
+    ${rec.map((r) => `<tr class="mn-hrow" data-hist="${esc(r.id)}" title="${L("Pulsa para ver el rastro de esta petición", "Click to see this request's trace")}"><td>${esc(r.text || "…")}</td><td>${esc(r.answered_by || "—")}</td><td>${fmtMs(r.total_ms) || "—"}</td><td>${r.tokens_in == null ? "—" : `${r.tokens_in}→${r.tokens_out || 0}`}</td><td>${n(r.cached)}</td><td>${r.ttft_ms == null ? "—" : fmtMs(r.ttft_ms)}${r.gen_ms && r.gen_out ? ` · ${Math.round(1000 * r.gen_out / r.gen_ms)}` : ""}</td>${TOK_LAYERS().map((x) => `<td class="mn-tl">${tokCell((r.by_layer || {})[x.k])}</td>`).join("")}<td>${esc(r.version || "")}</td></tr>`).join("")}</tbody></table>
     <p class="hint"><span class="mn-tl-loc">~12</span> ${L("= tokens resueltos o recortados en local, sin llamada (estimado)", "= tokens handled or trimmed locally, no call (estimate)")} · <span class="mn-tl-sent">12</span> ${L("= tokens enviados en una llamada al LLM (~ si es estimado)", "= tokens sent in an LLM call (~ if estimated)")}</p>${histSel && histSel.steps ? stepsHTML(histSel.steps, `${L("Rastro", "Trace")}: ${esc(histSel.text || "")}`, "hist") || `<p class="hint">${L("Esta petición no guardó rastro (es de una versión anterior).", "This request has no saved trace (older version).")}</p>` : ""}</details>`;
 }
 
 async function onClick(e) {
+  const mt = e.target.closest("[data-mtab]");
+  if (mt) { mtab = mt.dataset.mtab; return paint(); }
   const sb = e.target.closest("[data-step]");
   if (sb) { const [sc, k] = sb.dataset.step.split(":"); flowSel[sc].step = k; flowSel[sc].sec = null; return paint(); }
   const sr = e.target.closest("[data-sec]");
