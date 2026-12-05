@@ -27,7 +27,7 @@ import { COURSES, courseById, courseFor, courseSounds, finalTracks, maskArr, cou
 const curCourse = () => (state.course ? courseFor(state.course.id, state.course.variant) : null);
 // El primer sonido de una pista: s "x" / # s "x" (sin el «:n»)
 const soundOf = (code) => { const m = /(?:^|[\s(#$])(?:s|sound)\s+"\[?\s*([A-Za-z][\w.]*)/.exec(code || ""); return m ? m[1] : ""; };
-import { skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
+import { setSkillsTab, skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
 import { md, safe } from "./safe.js";
 import { variantsHTML, variantsContext, variantsEnabled, setVariantsEnabled, LETTERS, blindStart, BLIND, recentOptions } from "./variants.js";
 import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked } from "./locks.js";
@@ -4458,6 +4458,7 @@ async function openSkills(focus = "") {
   let kn = null;
   try { [r, kn] = await Promise.all([api("/api/skills"), api("/api/knowledge").catch(() => null)]); } catch (e) { toast(e.message); }
   skillList = r.skills || [];
+  if (focus) setSkillsTab("");
   $("#skills-body").innerHTML = skillsDialogHTML(skillList, { knowledge: kn, focus, folder: r.folder, plugins: r.plugins || [], pluginFolder: r.plugin_folder, defaultState: r.default_plugins, updates: r.plugin_updates, autoUpdate: r.plugins_auto_update });
   if (!$("#skills").open) $("#skills").showModal();
   const f = focus && ($(`#skills-body .sk-card[data-name="${CSS.escape(focus)}"]`) || $(`#skills-body .pl-card[data-plugin="${CSS.escape(focus)}"]`));
@@ -4466,6 +4467,12 @@ async function openSkills(focus = "") {
 }
 function wireSkills() {
   const body = $("#skills-body");
+  body.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sktab]"); if (!b) return;
+    setSkillsTab(b.dataset.sktab);
+    body.querySelectorAll("[data-sktab]").forEach((x) => x.classList.toggle("on", x === b));
+    body.querySelectorAll("[data-skpane]").forEach((x) => { x.hidden = x.dataset.skpane !== b.dataset.sktab; });
+  });
   body.addEventListener("change", async (e) => {
     const card = e.target.closest(".sk-card, .pl-updates"); const a = e.target.dataset.a;
     if (!card || !a) return;

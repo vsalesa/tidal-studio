@@ -2083,3 +2083,17 @@ dialog.set-dialog[open] { display: flex; }
   .set-tabs { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 8px; }
   .set-cols { grid-template-columns: 1fr; }
 }
+
+/* ----- Pestañas dentro de ventanas (Skills…) ----- */
+.subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin: 10px 0 12px; }
+.subtabs button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 7px 14px; cursor: pointer; font: inherit; color: var(--ink-2); }
+.subtabs button:hover { background: var(--accent-soft); }
+.subtabs button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.subtabs small { opacity: .7; }
+.subpane[hidden] { display: none; }
+dialog.skills-dlg { width: min(1040px, 96vw); height: min(860px, 92vh); }
+dialog.skills-dlg[open] { display: flex; flex-direction: column; }
+#skills-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#skills-body .subpane { flex: 1; min-height: 0; overflow-y: auto; }
+.lm-tabs { flex-wrap: wrap; }
+.lm-pane > .lm-group { display: none; }
