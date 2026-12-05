@@ -7,7 +7,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.35.1** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.35.2** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -735,13 +735,13 @@ the fonts are bundled (free licences), so it all works offline.
 
 Tidal Studio installs as a **native app** with everything inside (TidalCycles, SuperCollider, the sounds, Python): it
 opens in its own window with no Terminal, starts the sound engine in the background and stops it when you close it.
-Download the installer for your system (version 0.35.1; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
+Download the installer for your system (version 0.35.2; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | System | Download | Then |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.35.1-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/TidalStudio-0.35.1-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.35.1-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/TidalStudio-0.35.1-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.35.1_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.1/tidal-studio_0.35.1_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.35.2-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.2/TidalStudio-0.35.2-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.35.2-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.2/TidalStudio-0.35.2-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.35.2_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.35.2/tidal-studio_0.35.2_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
 
 ### Tidal Studio updates itself
 
@@ -1226,6 +1226,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.34.11** | **The local model uses your GPU and shows its real speed.** The engine is chosen per system (Metal on Apple Silicon; the Vulkan build for NVIDIA/AMD/Intel GPUs on Windows and Linux x64/arm64; CPU otherwise, with fallback) and all layers go to the GPU. Settings → Maestro local model shows the real device and the speed from llama-server's own timings (writing and prompt-reading tok/s). |
 | **0.35.0** | **Maestro's latency, measured.** Time to first sign of life (TTFT) and writing speed per request for every streaming provider (Claude Code, Anthropic, OpenAI-compatible, local model); no streaming = «no data», never 0. The Monitor is now in tabs without scrolling (Layers · Trace · Latency · History · Limits) with a per-request bar (wait · reasoning · writing) and p50/p95 per provider and version. ![Monitor latency](docs/screenshots/monitor-latency.png) |
 | **0.35.1** | **Themes.** 152 looks in Settings › Look (colors, typeface, corners, button shape, borders, icon stroke) with the same layout, top bar, music icons and instrument photos; Partitura stays the default. Generated from design-system tokens, contrast-checked, with bundled free fonts that work offline. Also announced here: Settings, library and skills in tabs with search and no scrolling (PR #143). |
+| **0.35.2** | **Goodput: how many Maestro answers arrive on time.** New card in Monitor → Latency with the % of AI requests on time (first sign of life within the start target AND the whole answer within the finish target; cancelled = not on time), per provider and per day. Both targets are editable in Settings → Limits (provisional until 2 weeks of data). ![Goodput in the Monitor](docs/screenshots/monitor-latency.png) |
 | **0.25.2** | Fixes: with more than 12 tracks set in Settings → Limits → Tracks, Maestro, the wizard, style recipes and shared links can now use them too (they were still stopping at d12), and the live highlighting in the Code view stays aligned with the code when you scroll (also in the Mac app). |
 | **0.25.1** | [How many tracks](#how-many-tracks-12-by-default-up-to-32): the number of tracks is a setting (Settings → Limits → Tracks, 12 by default, up to 64); the TidalCycles boot file and the SuperDirt orbits are generated from it, with what each extra track costs in CPU. [Every limit, configurable](#every-limit-configurable): the other 30 caps (Maestro context, file sizes, sound, songs, undo) in Settings → Limits, with their defaults and reset. |
 | **0.25.0** | [Your data, safe across updates](#your-data-safe-across-updates): your songs, memory and settings live in their own folder outside the program, a verified backup before every update with **Restore** in Settings → Storage, and every song also saved as files that bring «My projects» back if the window loses them. |

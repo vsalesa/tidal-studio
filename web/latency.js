@@ -39,3 +39,19 @@ export function latencyTableHTML(rows) {
     <td>${ms(r.ttft_p50)}</td><td>${ms(r.ttft_p95)}</td><td>${ms(r.first_text_p50)}</td><td>${tps(r.tok_s_p50)}</td><td>${tps(r.tok_s_p5)}</td><td>${ms(r.total_p50)}</td><td>${ms(r.total_p95)}</td></tr>`).join("")}</tbody></table>
     <p class="hint">${L("TTFT = primera señal de vida (razonamiento o texto). Maestro razona antes de escribir, por eso se mide también el primer texto. Llamadas sin streaming = «sin dato».", "TTFT = first sign of life (reasoning or text). Maestro reasons before writing, so the first text is measured too. Calls without streaming = “no data”.")}</p>`;
 }
+
+// 0.35.1 Goodput: % de peticiones con IA A TIEMPO (primera señal de vida dentro del objetivo de inicio Y respuesta completa dentro del de final).
+// Cancelada, con error o sin respuesta = no a tiempo. Los objetivos se cambian en Ajustes → Límites.
+export function goodputHTML(g) {
+  if (!g || !g.requests) return `<div class="gp-card gp-empty"><b>${L("Goodput", "Goodput")}</b> · ${L("aún no hay peticiones con IA guardadas.", "no saved AI requests yet.")}</div>`;
+  const day = g.daily || [];
+  const bars = day.slice(-30).map((d) => `<i style="height:${Math.max(4, d.pct || 0)}%" class="${d.pct >= 90 ? "ok" : d.pct >= 70 ? "mid" : "bad"}" title="${esc(d.day)}: ${d.pct}% (${d.on_time}/${d.n})${d.cancelled ? ` · ${d.cancelled} ${L("canceladas", "cancelled")}` : ""}"></i>`).join("");
+  const col = g.pct >= 90 ? "ok" : g.pct >= 70 ? "mid" : "bad";
+  return `<div class="gp-card">
+    <div class="gp-main"><span class="gp-pct ${col}">${g.pct}%</span><span class="gp-sub">${L("a tiempo", "on time")}<br><small>${g.on_time}/${g.requests} ${L("peticiones con IA", "AI requests")}</small></span></div>
+    <div class="gp-mid"><div class="gp-slo"><b>${L("Objetivo de inicio", "Start target")}</b> ${ms(g.slo_start_ms)} · <b>${L("de final", "finish target")}</b> ${ms(g.slo_finish_ms)}
+      ${g.provisional ? `<span class="gp-prov" title="${L(`Valores provisionales hasta tener ${g.provisional_days} días de datos (hay ${g.days_of_data}). Cámbialos en Ajustes → Límites.`, `Provisional values until ${g.provisional_days} days of data (you have ${g.days_of_data}). Change them in Settings → Limits.`)}">${L("provisional", "provisional")}</span>` : ""}</div>
+      ${(g.providers || []).map((p) => `<div class="gp-row"><span>${esc(p.provider)}</span><div class="gp-track"><i class="${p.pct >= 90 ? "ok" : p.pct >= 70 ? "mid" : "bad"}" style="width:${p.pct || 0}%"></i></div><strong>${p.pct}%</strong><small>${p.on_time}/${p.n}${p.cancelled ? ` · ${p.cancelled} ${L("canc.", "canc.")}` : ""}</small></div>`).join("")}</div>
+    <div class="gp-days" title="${L("Goodput por día (últimos 30 días)", "Goodput per day (last 30 days)")}">${bars}</div></div>
+    <p class="hint">${L("A tiempo = primera señal de vida dentro del objetivo de inicio Y respuesta completa dentro del de final. Cancelada o con error = no a tiempo. Sin streaming no hay inicio medido: solo se exige el final.", "On time = first sign of life within the start target AND the whole answer within the finish target. Cancelled or errored = not on time. Without streaming there is no measured start: only the finish is required.")}</p>`;
+}

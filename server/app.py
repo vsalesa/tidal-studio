@@ -1109,8 +1109,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({"error": str(e), "timeout": True, "plan_paso": bool(ps),
                                    "seconds": tr.public()["seconds"]}, 504)
             except LLMCancelled:
+                req.detail("llm", cancelled=True)    # 0.35.1: cancelada = no a tiempo (goodput)
                 return self._json({"error": "Cancelado", "cancelled": True}, 409)
             if tr.cancel.is_set():  # canceló justo cuando llegaba la respuesta: no se descarga nada
+                req.detail("llm", cancelled=True)
                 return self._json({"error": "Cancelado", "cancelled": True}, 409)
             # Capa de esquema: valida el JSON; si falla, reparación indulgente y, si hace falta, se le pide a la IA que lo corrija
             req.begin("schema")
@@ -1880,7 +1882,7 @@ class Handler(SimpleHTTPRequestHandler):
                     n = int(q.get("limit", ["100"])[0])
                 except ValueError:
                     n = 100
-                return self._json({"version": APP_VERSION, "baseline": LEDGER.baseline(), "latency": LEDGER.latency(),
+                return self._json({"version": APP_VERSION, "baseline": LEDGER.baseline(), "latency": LEDGER.latency(), "goodput": LEDGER.goodput(),
                                    "recent": LEDGER.recent(n, (q.get("version") or [None])[0]),
                                    "savings": LEDGER.savings_daily()})
             if path == "/api/monitor":
