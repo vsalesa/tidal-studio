@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #9e9ea2;
   --k-fx: #e8ebf1;
-  --serif: "CiscoSansTT", Inter, Arial, sans-serif;
-  --sans: "CiscoSansTT", Inter, Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --serif: "Figtree", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Manrope", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 20px;
   --r-sm: 12px;
   --r-xs: 6px;

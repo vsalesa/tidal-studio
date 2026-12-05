@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #cccccc;
   --k-fx: #ffffff;
-  --serif: "SST", "Playstation SST", Arial, Helvetica, sans-serif;
-  --sans: "SST", "Playstation SST", Arial, Helvetica, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Roboto", SST, "Playstation SST", Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --sans: "Roboto", SST, "Playstation SST", Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 6px;
   --r-xs: 6px;

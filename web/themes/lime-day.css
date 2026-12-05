@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #777777;
   --k-fx: #3c3c3c;
-  --serif: "Feather Bold", "DIN Round Pro", "Helvetica Neue", sans-serif;
-  --sans: "Mona Sans", "Helvetica Neue", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --serif: "Space Grotesk", "Feather Bold", "DIN Round Pro", "Helvetica Neue", sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", "Mona Sans", "Helvetica Neue", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 16px;
   --r-sm: 12px;
   --r-xs: 6px;

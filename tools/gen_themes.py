@@ -9,7 +9,7 @@ los nombres de las marcas de origen nunca llegan a la interfaz: cada tema recibe
 neutro. Cada tema pasa una comprobación de contraste (WCAG); si no pasa, se corrige y, si
 aun así no llega, se descarta. Añadir un tema = tener su tokens.css y volver a ejecutar esto.
 """
-import colorsys, json, os, re, sys
+import colorsys, json, os, re, sys, zlib
 
 CURATED = ["apple", "raycast", "elevenlabs", "linear-app", "spotify", "cursor", "vercel", "warp", "arc",
            "supabase", "posthog", "notion", "stripe", "nvidia", "tesla", "playstation", "runwayml",
@@ -108,7 +108,50 @@ def shadow_of(t):
     if "var(" in v or "color-mix" in v or len(v) > 200: return None
     return v
 
-def build(t, btn="", bw=1):
+# ---- Tipografía: solo se usan familias empaquetadas en web/fonts (OFL). Las propietarias se asignan a una equivalente libre.
+BUNDLED = ["Inter", "Fraunces", "JetBrains Mono", "Geist", "Geist Mono", "IBM Plex Sans", "DM Sans", "Space Grotesk", "Manrope", "Outfit",
+           "Figtree", "Work Sans", "Rubik", "Roboto", "Source Sans 3", "Source Serif 4", "Lora", "Playfair Display", "IBM Plex Mono",
+           "Roboto Mono", "Source Code Pro", "Press Start 2P"]
+ALIAS = {"inter": "Inter", "inter variable": "Inter", "notioninter": "Inter", "geist": "Geist", "geist sans": "Geist", "geist mono": "Geist Mono",
+         "geistmono": "Geist Mono", "ibm plex sans": "IBM Plex Sans", "ibm plex mono": "IBM Plex Mono", "jetbrains mono": "JetBrains Mono",
+         "jetbrains-mono": "JetBrains Mono", "roboto": "Roboto", "roboto mono": "Roboto Mono", "source code pro": "Source Code Pro",
+         "sourcecodepro": "Source Code Pro", "source sans pro": "Source Sans 3", "source sans 3": "Source Sans 3", "source serif pro": "Source Serif 4",
+         "source serif 4": "Source Serif 4", "rubik": "Rubik", "outfit": "Outfit", "press start 2p": "Press Start 2P", "fraunces": "Fraunces",
+         "dm sans": "DM Sans", "space grotesk": "Space Grotesk", "manrope": "Manrope", "figtree": "Figtree", "work sans": "Work Sans",
+         "lora": "Lora", "playfair display": "Playfair Display"}
+SANS_POOL = ["DM Sans", "Manrope", "Figtree", "Work Sans", "Space Grotesk", "IBM Plex Sans", "Geist", "Source Sans 3", "Outfit", "Rubik", "Roboto"]
+SERIF_POOL = ["Fraunces", "Source Serif 4", "Playfair Display", "Lora"]
+MONO_POOL = ["JetBrains Mono", "Geist Mono", "IBM Plex Mono", "Roboto Mono", "Source Code Pro"]
+SERIF_HINT = re.compile(r"serif(?! *pro)|georgia|signifier|jjannon|waldenburg|freigeist|garamond|times|didot|playfair|lora", re.I)
+GENERIC = {"system-ui", "-apple-system", "ui-sans-serif", "ui-monospace", "ui-serif", "sans-serif", "serif", "monospace", "arial", "helvetica",
+           "helvetica neue", "segoe ui", "blinkmacsystemfont", "sf pro text", "sf pro display", "sf pro rounded", "sf pro icons", "arial black",
+           "courier new", "monaco", "menlo", "consolas", "sf mono", "sfmono-regular", "georgia", "times new roman", "avenir next", "pingfang sc"}
+
+def pick_font(stack, role, seed):
+    """Devuelve la pila CSS: una familia empaquetada primero (la del paquete si es libre; si es propietaria, una equivalente
+    elegida de forma estable), y detrás la pila original como respaldo."""
+    names = [n.strip().strip("'\"") for n in re.split(r",(?![^(]*\))", stack) if n.strip()]
+    first = next((n for n in names if n.lower() not in ("var",)), "")
+    chosen = None
+    for n in names:
+        if n.lower() in ALIAS: chosen = ALIAS[n.lower()]; break
+        if n.lower() not in GENERIC and not n.lower().startswith(("system", "ui-")): break      # propietaria: se sustituye
+        if role == "mono" and n.lower() in ("sf mono", "sfmono-regular"): break                 # SF Mono: solo en Mac, se sustituye
+        if n.lower() in ("system-ui", "-apple-system", "ui-sans-serif", "ui-monospace", "sans-serif", "serif", "monospace"): break
+    if not chosen:
+        k = zlib.crc32((seed + role).encode())
+        if role == "mono": pool = MONO_POOL
+        elif role == "display" and SERIF_HINT.search(" ".join(names[:3])): pool = SERIF_POOL
+        elif role == "body" and SERIF_HINT.search(names[0] if names else "") : pool = SERIF_POOL
+        elif first.lower() in ("-apple-system", "system-ui", "arial", "helvetica", "helvetica neue", "ui-sans-serif", "segoe ui", "sf pro text", "sf pro display"):
+            pool = ["Inter"]
+        else: pool = SANS_POOL
+        chosen = pool[k % len(pool)]
+    tail = ", ".join(f'"{n}"' if " " in n and not n.startswith(("'", '"')) else n for n in names if n != chosen)
+    generic = "ui-monospace, monospace" if role == "mono" else ("Georgia, serif" if chosen in SERIF_POOL else "system-ui, sans-serif")
+    return f'"{chosen}", {tail}, {generic}' if tail else f'"{chosen}", {generic}'
+
+def build(t, btn="", bw=1, seed=""):
     g = lambda k: parse_color(t.get(k, ""))
     bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
     if not all((bg, surf, fg, accent)): return None, "faltan colores"
@@ -151,7 +194,9 @@ def build(t, btn="", bw=1):
     danger = danger if ratio(danger, card) >= 3 else (fix_against(danger, card, 3.2) or danger)
     tone = lambda c: hexc(mix(card, c, .16 if not dark else .22))
     fam = lambda k, dflt: (t.get(k) or dflt).replace("\n", " ").strip()
-    sans = fam("--font-body", "system-ui, sans-serif"); serif = fam("--font-display", sans); mono = fam("--font-mono", "ui-monospace, monospace")
+    sans = pick_font(fam("--font-body", "system-ui, sans-serif"), "body", seed)
+    serif = pick_font(fam("--font-display", fam("--font-body", "system-ui, sans-serif")), "display", seed)
+    mono = pick_font(fam("--font-mono", "ui-monospace, monospace"), "mono", seed)
     # forma: esquinas y trazo de iconos según la geometría real del paquete (0 = recto de verdad)
     pill_src = px(t.get("--radius-pill"), 9999)
     if r <= 4:   xs, pill, w, cap, join = 0, r, 1.5, "square", "miter"            # angular
@@ -194,7 +239,7 @@ def main(argv):
                       "swatch": [v["--paper"], v["--card"], v["--ink"], v["--accent"]], "contrast": round(ratio(parse_color(v["--ink"]), parse_color(v["--paper"])), 1),
                       "radius": float(v["--r"].replace("px", "")), "pill": v["--r-pill"], "cap": v["--ico-cap"], "btn": v["--r-btn"], "shape": "soft"})
     for n in order:
-        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")))
+        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")), border_width(os.path.join(src, n, "DESIGN.md")), n)
         if not res: skipped.append((n, why)); continue
         css, accent, dark, info = res
         label = hue_name(accent, dark, used)

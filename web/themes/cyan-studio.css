@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #ffffff;
   --k-fx: #a6a6a6;
-  --serif: "GT Walsheim Framer Medium", "GT Walsheim Medium", "GT Walsheim", -apple-system, "Segoe UI", Inter, sans-serif;
-  --sans: "Inter Variable", "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
-  --mono: "Azeret Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --serif: "Source Sans 3", "GT Walsheim Framer Medium", "GT Walsheim Medium", "GT Walsheim", -apple-system, "Segoe UI", Inter, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", "Inter Variable", -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "Azeret Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;

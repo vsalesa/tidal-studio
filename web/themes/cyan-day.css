@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #898989;
   --k-fx: #111111;
-  --serif: "Cal Sans", "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
-  --sans: "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
-  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "DM Sans", "Cal Sans", Inter, -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;

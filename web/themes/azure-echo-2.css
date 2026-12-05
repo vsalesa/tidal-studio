@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #5a5a5a;
   --k-fx: #363636;
-  --serif: "WF Visual Sans Variable", "Inter", Arial, system-ui, sans-serif;
-  --sans: "WF Visual Sans Variable", "Inter", Arial, system-ui, sans-serif;
-  --mono: "Inconsolata", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Outfit", "WF Visual Sans Variable", Inter, Arial, system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", "WF Visual Sans Variable", Inter, Arial, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", Inconsolata, ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 4px;
   --r-sm: 4px;
   --r-xs: 0px;

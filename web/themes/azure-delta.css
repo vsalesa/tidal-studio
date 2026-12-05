@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #64748b;
   --k-fx: #334155;
-  --serif: "BMWTypeNext", "Helvetica Neue", Arial, sans-serif;
-  --sans: "BMWTypeNext", "Helvetica Neue", Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "DM Sans", BMWTypeNext, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", BMWTypeNext, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

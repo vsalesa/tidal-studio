@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #949ba4;
   --k-fx: #f2f3f5;
-  --serif: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: "gg mono", Consolas, "Andale Mono", "Courier New", Courier, monospace;
+  --serif: "Rubik", "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Source Sans 3", "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "gg mono", Consolas, "Andale Mono", "Courier New", Courier, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

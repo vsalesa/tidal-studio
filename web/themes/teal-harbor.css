@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #64748b;
   --k-fx: #334155;
-  --serif: "CiscoSansTT", Inter, Arial, sans-serif;
-  --sans: "CiscoSansTT", Inter, Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Work Sans", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", CiscoSansTT, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 18px;
   --r-sm: 12px;
   --r-xs: 6px;

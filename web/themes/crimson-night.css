@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #9c9c9d;
   --k-fx: #cecece;
-  --serif: "Inter", "Inter Fallback", "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-  --sans: "Inter", "Inter Fallback", "SF Pro Text", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: "GeistMono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Inter", "Inter Fallback", "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", "Inter Fallback", "SF Pro Text", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", GeistMono, ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 6px;
   --r-xs: 6px;

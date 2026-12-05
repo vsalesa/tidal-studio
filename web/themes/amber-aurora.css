@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #3d3d3d;
   --k-fx: #1f1f1f;
-  --serif: Arial, ui-sans-serif, system-ui, sans-serif;
-  --sans: Arial, ui-sans-serif, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --serif: "Playfair Display", Arial, ui-sans-serif, system-ui, sans-serif, Georgia, serif;
+  --sans: "Inter", Arial, ui-sans-serif, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 2px;
   --r-sm: 2px;
   --r-xs: 0px;

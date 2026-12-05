@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #26251e;
   --k-fx: #26251e;
-  --serif: "CursorGothic", "CursorGothic Fallback", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "jjannon", "Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --mono: "berkeleyMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --serif: "Geist", CursorGothic, "CursorGothic Fallback", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Playfair Display", jjannon, "Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif, Georgia, serif;
+  --mono: "Geist Mono", berkeleyMono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace, ui-monospace, monospace;
   --r: 10px;
   --r-sm: 8px;
   --r-xs: 3px;

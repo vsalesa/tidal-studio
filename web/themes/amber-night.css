@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #9f927c;
   --k-fx: #d8cdb7;
-  --serif: "Didot", "Bodoni 72", Georgia, serif;
-  --sans: "Avenir Next", Inter, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Fraunces", Didot, "Bodoni 72", Georgia, serif, Georgia, serif;
+  --sans: "Inter", "Avenir Next", sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 14px;
   --r-sm: 8px;
   --r-xs: 6px;

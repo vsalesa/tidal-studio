@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #707070;
   --k-fx: #3a3a3a;
-  --serif: "IBM Plex Mono", ui-monospace, monospace;
-  --sans: "IBM Plex Mono", ui-monospace, monospace;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: "IBM Plex Mono", ui-monospace, monospace, system-ui, sans-serif;
+  --sans: "IBM Plex Mono", ui-monospace, monospace, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

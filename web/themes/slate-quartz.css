@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #000000;
   --k-fx: #000000;
-  --serif: "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
-  --sans: "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
-  --mono: "figmaMono", "figmaMono Fallback", "SF Mono", Menlo, ui-monospace, monospace;
+  --serif: "Work Sans", figmaSans, "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", figmaSans, "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", figmaMono, "figmaMono Fallback", "SF Mono", Menlo, ui-monospace, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 8px;
   --r-xs: 3px;

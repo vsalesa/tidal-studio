@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #605a8a;
   --k-fx: #322b6b;
-  --serif: "Formular", Inter, Arial, sans-serif;
-  --sans: "Formular", Inter, Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --serif: "Geist", Formular, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Space Grotesk", Formular, Inter, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 18px;
   --r-sm: 10px;
   --r-xs: 6px;

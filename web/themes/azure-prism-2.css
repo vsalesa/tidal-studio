@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #5f6368;
   --k-fx: #3c4043;
-  --serif: "Google Sans", Roboto, Arial, sans-serif;
-  --sans: Roboto, Arial, sans-serif;
-  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --serif: "Work Sans", "Google Sans", Roboto, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Roboto", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 4px;
   --r-xs: 4px;

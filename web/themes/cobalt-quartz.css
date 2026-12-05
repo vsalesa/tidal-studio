@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #666666;
   --k-fx: #000000;
-  --serif: "The Future", Arial, ui-sans-serif, sans-serif;
-  --sans: "The Future", Arial, ui-sans-serif, sans-serif;
-  --mono: "PP Neue Montreal Mono", Georgia, ui-monospace, monospace;
+  --serif: "Lora", "The Future", Arial, ui-sans-serif, sans-serif, Georgia, serif;
+  --sans: "DM Sans", "The Future", Arial, ui-sans-serif, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "PP Neue Montreal Mono", Georgia, ui-monospace, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

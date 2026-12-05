@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #64748d;
   --k-fx: #273951;
-  --serif: "sohne-var", "Söhne", "Sohne",     "SF Pro Display", -apple-system, BlinkMacSystemFont,     system-ui, "Helvetica Neue", Arial, sans-serif;
-  --sans: "sohne-var", "Söhne", "Sohne",     "SF Pro Display", -apple-system, BlinkMacSystemFont,     system-ui, "Helvetica Neue", Arial, sans-serif;
-  --mono: "SourceCodePro", "Source Code Pro",     ui-monospace, "SF Mono", "JetBrains Mono",     Menlo, Monaco, Consolas, monospace;
+  --serif: "Work Sans", sohne-var, Söhne, Sohne, "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "DM Sans", sohne-var, Söhne, Sohne, "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", SourceCodePro, ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 6px;
   --r-sm: 4px;
   --r-xs: 3px;

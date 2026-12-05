@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #6b6b6b;
   --k-fx: #111111;
-  --serif: "Inter", -apple-system, system-ui, sans-serif;
-  --sans: "Inter", -apple-system, system-ui, sans-serif;
-  --mono: ui-monospace, "JetBrains Mono", monospace;
+  --serif: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "JetBrains Mono", monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;

@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #666666;
   --k-fx: #333333;
-  --serif: "Franklin Gothic", Arial, sans-serif;
-  --sans: Georgia, "Times New Roman", serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --serif: "Source Serif 4", "Franklin Gothic", Arial, sans-serif, Georgia, serif;
+  --sans: "Lora", Georgia, "Times New Roman", serif, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 2px;
   --r-sm: 0px;
   --r-xs: 0px;

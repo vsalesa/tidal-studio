@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #707072;
   --k-fx: #111111;
-  --serif: "Nike Futura ND", "Helvetica Now Display Medium", "Helvetica Now Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "Helvetica Now Text Medium", "Helvetica Now Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Roboto", "Nike Futura ND", "Helvetica Now Display Medium", "Helvetica Now Display", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", "Helvetica Now Text Medium", "Helvetica Now Text", "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 20px;
   --r-sm: 8px;
   --r-xs: 6px;

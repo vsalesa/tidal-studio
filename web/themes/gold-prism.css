@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #b9a85d;
   --k-fx: #f6e79c;
-  --serif: "Press Start 2P", "Arial Black", system-ui, sans-serif;
-  --sans: "Inter", system-ui, sans-serif;
-  --mono: "Press Start 2P", ui-monospace, monospace;
+  --serif: "Press Start 2P", "Arial Black", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Press Start 2P", ui-monospace, monospace, ui-monospace, monospace;
   --r: 18px;
   --r-sm: 10px;
   --r-xs: 6px;

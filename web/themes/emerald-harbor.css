@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #898989;
   --k-fx: #b4b4b4;
-  --serif: "Circular", "custom-font", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "Circular", "custom-font", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: "Source Code Pro", "Office Code Pro", Menlo, Monaco, Consolas, monospace;
+  --serif: "Outfit", Circular, custom-font, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Space Grotesk", Circular, custom-font, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", "Office Code Pro", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 6px;
   --r-xs: 3px;

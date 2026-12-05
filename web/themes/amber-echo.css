@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #7b7b78;
   --k-fx: #111111;
-  --serif: "Saans", "Saans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --sans: "Saans", "Saans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --mono: "SaansMono", "SaansMono Fallback", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --serif: "Lora", Saans, "Saans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif, Georgia, serif;
+  --sans: "Figtree", Saans, "Saans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", SaansMono, "SaansMono Fallback", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 6px;
   --r-sm: 4px;
   --r-xs: 3px;

@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #6f6f6f;
   --k-fx: #525252;
-  --serif: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  --serif: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace, ui-monospace, monospace;
   --r: 2px;
   --r-sm: 0px;
   --r-xs: 0px;

@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #777169;
   --k-fx: #4e4e4e;
-  --serif: "Waldenburg", "Waldenburg Fallback", system-ui, sans-serif;
-  --sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
-  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --serif: "Source Serif 4", Waldenburg, "Waldenburg Fallback", system-ui, sans-serif, Georgia, serif;
+  --sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 16px;
   --r-sm: 8px;
   --r-xs: 6px;

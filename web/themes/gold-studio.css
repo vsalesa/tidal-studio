@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #6b7280;
   --k-fx: #374151;
-  --serif: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: "Source Sans Pro", Inter, system-ui, -apple-system, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, system-ui, sans-serif;
+  --sans: "Source Sans 3", "Source Sans Pro", Inter, system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 6px;
   --r-sm: 4px;
   --r-xs: 3px;

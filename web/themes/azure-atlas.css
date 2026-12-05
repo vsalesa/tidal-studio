@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #5c5e62;
   --k-fx: #393c41;
-  --serif: "Universal Sans Display", -apple-system, Arial, sans-serif;
-  --sans: "Universal Sans Text", -apple-system, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Rubik", "Universal Sans Display", -apple-system, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Figtree", "Universal Sans Text", -apple-system, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 4px;
   --r-xs: 4px;

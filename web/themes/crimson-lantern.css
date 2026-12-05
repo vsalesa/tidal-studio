@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #646464;
   --k-fx: #4e4e4e;
-  --serif: "rb-freigeist-neue", ui-sans-serif, system-ui, sans-serif;
-  --sans: "basier-square", ui-sans-serif, system-ui, sans-serif;
-  --mono: "jetbrains-mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif: "Playfair Display", rb-freigeist-neue, ui-sans-serif, system-ui, sans-serif, Georgia, serif;
+  --sans: "Outfit", basier-square, ui-sans-serif, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", jetbrains-mono, ui-monospace, SFMono-Regular, Menlo, monospace, ui-monospace, monospace;
   --r: 22px;
   --r-sm: 22px;
   --r-xs: 6px;

@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #9d96b3;
   --k-fx: #e5e7eb;
-  --serif: "Dammit Sans", "Rubik", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --sans: "Rubik", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono: Monaco, Menlo, "Ubuntu Mono", ui-monospace, monospace;
+  --serif: "Work Sans", "Dammit Sans", Rubik, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Rubik", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", Monaco, Menlo, "Ubuntu Mono", ui-monospace, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 6px;
   --r-xs: 3px;

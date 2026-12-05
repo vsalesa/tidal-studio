@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #697386;
   --k-fx: #4b5563;
-  --serif: "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif;
-  --sans: "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "IBM Plex Sans", "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Rubik", "Ant Sans", "Alibaba PuHuiTi", Inter, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 10px;
   --r-sm: 6px;
   --r-xs: 3px;

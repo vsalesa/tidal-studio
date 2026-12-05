@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #8a6652;
   --k-fx: #593625;
-  --serif: Arial Black, Impact, sans-serif;
-  --sans: Inter, system-ui, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Lora", "Arial Black", Impact, sans-serif, Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

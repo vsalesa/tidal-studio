@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #ffffff;
   --k-fx: #ffffff;
-  --serif: "GeistMono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
-  --sans: "universalSans", "universalSans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "GeistMono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  --serif: "Geist Mono", GeistMono, ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace, system-ui, sans-serif;
+  --sans: "Roboto", universalSans, "universalSans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", GeistMono, ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace, ui-monospace, monospace;
   --r: 2px;
   --r-sm: 0px;
   --r-xs: 0px;

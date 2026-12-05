@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #6f6b63;
   --k-fx: #3f3f3f;
-  --serif: "Renault Group", "Helvetica Neue", Arial, sans-serif;
-  --sans: "Renault Group", "Helvetica Neue", Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Space Grotesk", "Renault Group", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Manrope", "Renault Group", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

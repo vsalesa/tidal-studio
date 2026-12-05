@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #71717a;
   --k-fx: #3f3f46;
-  --serif: "Inter", system-ui, sans-serif;
-  --sans: "Inter", system-ui, sans-serif;
-  --mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 10px;
   --r-sm: 6px;
   --r-xs: 3px;

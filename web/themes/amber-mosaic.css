@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #746d63;
   --k-fx: #4b4740;
-  --serif: "Canela", Georgia, serif;
-  --sans: Inter, system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --serif: "Source Serif 4", Canela, Georgia, serif, Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 16px;
   --r-sm: 10px;
   --r-xs: 6px;

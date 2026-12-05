@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #9b927d;
   --k-fx: #d8ceb0;
-  --serif: "Lamborghini", "Eurostile", Arial, sans-serif;
-  --sans: "Inter", Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Figtree", Lamborghini, Eurostile, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 6px;
   --r-sm: 2px;
   --r-xs: 2px;

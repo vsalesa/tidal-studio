@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #757575;
   --k-fx: #a7a7a7;
-  --serif: "NVIDIA-EMEA", Arial, Helvetica, sans-serif;
-  --sans: "NVIDIA-EMEA", Arial, Helvetica, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --serif: "Work Sans", NVIDIA-EMEA, Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --sans: "IBM Plex Sans", NVIDIA-EMEA, Arial, Helvetica, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 2px;
   --r-sm: 2px;
   --r-xs: 0px;

@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #6f7375;
   --k-fx: #4a4d4e;
-  --serif: "Vodafone", "Vodafone Rg", Arial, sans-serif;
-  --sans: "Vodafone", "Vodafone Rg", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --serif: "Rubik", Vodafone, "Vodafone Rg", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Source Sans 3", Vodafone, "Vodafone Rg", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", ui-monospace, "SF Mono", Menlo, monospace, ui-monospace, monospace;
   --r: 16px;
   --r-sm: 8px;
   --r-xs: 6px;

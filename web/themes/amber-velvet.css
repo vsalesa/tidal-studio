@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #696969;
   --k-fx: #262627;
-  --serif: "MarkForMC", "Sofia Sans", Arial, sans-serif;
-  --sans: "MarkForMC", "Sofia Sans", Arial, sans-serif;
-  --mono: "MarkOffcForMC", ui-monospace, Menlo, monospace;
+  --serif: "Source Sans 3", MarkForMC, "Sofia Sans", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "IBM Plex Sans", MarkForMC, "Sofia Sans", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", MarkOffcForMC, ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 22px;
   --r-sm: 20px;
   --r-xs: 6px;

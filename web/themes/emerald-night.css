@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #b3b3b3;
   --k-fx: #fdfdfd;
-  --serif: "SpotifyMixUITitle", "CircularSp", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "SpotifyMixUI", "CircularSp", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --serif: "Outfit", SpotifyMixUITitle, CircularSp, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", SpotifyMixUI, CircularSp, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 6px;
   --r-sm: 6px;
   --r-xs: 3px;

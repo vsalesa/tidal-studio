@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #666666;
   --k-fx: #4d4d4d;
-  --serif: "Geist", "Geist Sans", -apple-system, "Segoe UI", Arial, sans-serif;
-  --sans: "Geist", "Geist Sans", -apple-system, "Segoe UI", Arial, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  --serif: "Geist", "Geist Sans", -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", "Geist Sans", -apple-system, "Segoe UI", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 6px;
   --r-xs: 3px;

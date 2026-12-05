@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #737373;
   --k-fx: #262626;
-  --serif: "SF Pro Rounded", system-ui, -apple-system, system-ui;
-  --sans: ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --serif: "Figtree", "SF Pro Rounded", system-ui, -apple-system, system-ui, system-ui, sans-serif;
+  --sans: "Source Serif 4", ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 12px;
   --r-xs: 6px;

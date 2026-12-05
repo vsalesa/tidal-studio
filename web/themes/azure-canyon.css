@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #84848f;
   --k-fx: #212121;
-  --serif: "CohereText", "Space Grotesk", Inter, ui-sans-serif, sans-serif;
-  --sans: "Unica77 Cohere Web", Inter, Arial, ui-sans-serif, sans-serif;
-  --mono: "CohereMono", "JetBrains Mono", ui-monospace, monospace;
+  --serif: "Figtree", CohereText, "Space Grotesk", Inter, ui-sans-serif, sans-serif, system-ui, sans-serif;
+  --sans: "Rubik", "Unica77 Cohere Web", Inter, Arial, ui-sans-serif, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", CohereMono, "JetBrains Mono", ui-monospace, monospace, ui-monospace, monospace;
   --r: 22px;
   --r-sm: 8px;
   --r-xs: 6px;

@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #4b4b4b;
   --k-fx: #000000;
-  --serif: "UberMove", "UberMoveText", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --sans: "UberMoveText", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --serif: "Outfit", UberMove, UberMoveText, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Roboto", UberMoveText, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 8px;
   --r-xs: 3px;

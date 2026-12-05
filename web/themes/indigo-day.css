@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #5f6368;
   --k-fx: #3c4043;
-  --serif: "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif;
-  --sans: "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --serif: "DM Sans", "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --sans: "Geist", "Canva Sans", "YS Text", system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;

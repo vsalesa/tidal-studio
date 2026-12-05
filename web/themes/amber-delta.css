@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #7d7168;
   --k-fx: #4b4038;
-  --serif: Georgia, "Times New Roman", serif;
-  --sans: "Source Serif Pro", Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif, Georgia, serif;
+  --sans: "Source Serif 4", "Source Serif Pro", Georgia, serif, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

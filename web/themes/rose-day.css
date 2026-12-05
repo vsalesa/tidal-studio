@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #5f5f5d;
   --k-fx: #1c1c1c;
-  --serif: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
-  --sans: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Lora", "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif, Georgia, serif;
+  --sans: "Rubik", "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 6px;
   --r-xs: 6px;

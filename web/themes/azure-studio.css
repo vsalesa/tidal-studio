@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #615d59;
   --k-fx: #31302e;
-  --serif: "NotionInter", "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --sans: "NotionInter", "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --serif: "Inter", NotionInter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", NotionInter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

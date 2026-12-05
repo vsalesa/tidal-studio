@@ -25,9 +25,9 @@
   --k-melodia: #3fb5a5;
   --k-textura: #a89f91;
   --k-fx: #e8dcc8;
-  --serif: "Ferrari Sans", "Helvetica Neue", Arial, sans-serif;
-  --sans: "Ferrari Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --serif: "Manrope", "Ferrari Sans", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Source Sans 3", "Ferrari Sans", "Helvetica Neue", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
   --r: 8px;
   --r-sm: 4px;
   --r-xs: 3px;

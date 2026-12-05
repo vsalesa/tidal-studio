@@ -43,6 +43,18 @@ class ThemesTest(unittest.TestCase):
         base = dict(re.findall(r"(--[\w-]+|color-scheme)\s*:\s*([^;]+);", re.sub(r"/\*.*?\*/", "", root)))
         self.assertEqual(vars_of(os.path.join(THEMES, "partitura.css")), base)
 
+    def test_fonts_are_bundled(self):
+        fonts = open(os.path.join(ROOT, "web", "fonts", "fonts.css"), encoding="utf-8").read()
+        have = set(re.findall(r'font-family: "([^"]+)"', fonts))
+        for f in re.findall(r'url\("([^"]+)"\)', fonts):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "web", "fonts", f)), f)
+        generic = {"system-ui", "ui-monospace", "monospace"}
+        for t in self.index["themes"]:
+            v = vars_of(os.path.join(THEMES, t["id"] + ".css"))
+            for k in ("--sans", "--serif", "--mono"):
+                first = v[k].split(",")[0].strip().strip('"\'')
+                self.assertTrue(first in have or first in generic, f"{t['id']} {k}: {first}")
+
     def test_names_are_neutral(self):
         brands = re.compile(r"apple|raycast|eleven|linear|spotify|cursor|vercel|warp|arc\b|supabase|posthog|notion|stripe|nvidia|tesla|playstation|runway|ollama|x-ai|ferrari|minimax", re.I)
         for t in self.index["themes"]:

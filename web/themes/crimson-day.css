@@ -25,9 +25,9 @@
   --k-melodia: #157a6e;
   --k-textura: #85858c;
   --k-fx: #54545a;
-  --serif: "Argent CF", "Source Serif Pro", Georgia, serif;
-  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --mono: "Berkeley Mono", ui-monospace, Menlo, Consolas, monospace;
+  --serif: "Playfair Display", "Argent CF", "Source Serif Pro", Georgia, serif, Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Berkeley Mono", ui-monospace, Menlo, Consolas, monospace, ui-monospace, monospace;
   --r: 12px;
   --r-sm: 8px;
   --r-xs: 6px;
