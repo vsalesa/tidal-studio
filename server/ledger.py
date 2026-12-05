@@ -38,7 +38,8 @@ class Ledger:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
         cols = [r[1] for r in self.db.execute("PRAGMA table_info(executions)")]
-        for c, t in (("steps", "TEXT"), ("local_ms", "INTEGER")):   # bases de la 0.26
+        for c, t in (("steps", "TEXT"), ("local_ms", "INTEGER"), ("ttft_ms", "INTEGER"), ("first_text_ms", "INTEGER"),
+                     ("gen_ms", "INTEGER"), ("gen_out", "INTEGER")):   # bases de la 0.26
             if c not in cols:
                 self.db.execute(f"ALTER TABLE executions ADD COLUMN {c} {t}")
         self.db.commit()
@@ -56,12 +57,16 @@ class Ledger:
             cached = sum(x.get("cached") or 0 for x in paid) if used else None
             # camino local = todo menos la IA (analizador, reglas, índices y búsqueda FTS5): objetivo p95 < 50 ms
             local = sum(int(v.get("ms") or 0) for k, v in lay.items() if k not in ("llm", "local_model"))
+            tm = llm if llm.get("ttft_ms") is not None else (lay.get("local_model") or {})   # None = sin dato (no streaming)
+            prov = llm.get("note") or ("local" if tm is not llm and tm.get("ttft_ms") is not None else None)
             with self.lock, self.db:
-                self.db.execute("INSERT OR REPLACE INTO executions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                self.db.execute("INSERT OR REPLACE INTO executions(id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,"
+                                "tokens_cached,provider,layers,steps,local_ms,ttft_ms,first_text_ms,gen_ms,gen_out) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                 (pub["id"], pub["t"], self.version, pub["text"], pub["answered_by"] or ("llm" if used else ""),
                                  pub["total_ms"], int(llm.get("calls") or (1 if used else 0)), tin, tout, cached,
-                                 llm.get("note") or None, json.dumps(lay, ensure_ascii=False),
-                                 json.dumps(pub.get("steps") or [], ensure_ascii=False), local))
+                                 prov, json.dumps(lay, ensure_ascii=False),
+                                 json.dumps(pub.get("steps") or [], ensure_ascii=False), local,
+                                 tm.get("ttft_ms"), tm.get("first_text_ms"), tm.get("gen_ms") or None, tm.get("gen_out") or None))
         except Exception as e:  # noqa: BLE001
             print(f"[ledger] {e}")
 
@@ -71,13 +76,13 @@ class Ledger:
             return self.db.execute("DELETE FROM executions WHERE ts<?", (time.time() - days * 86400,)).rowcount
 
     def recent(self, limit=100, version=None):
-        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers FROM executions", []
+        q, a = "SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers,ttft_ms,first_text_ms,gen_ms,gen_out FROM executions", []
         if version:
             q += " WHERE version=?"
             a.append(version)
         q += " ORDER BY ts DESC LIMIT ?"
         a.append(max(1, min(int(limit or 100), 1000)))
-        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider", "layers"]
+        cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider", "layers", "ttft_ms", "first_text_ms", "gen_ms", "gen_out"]
         with self.lock:
             rows = [dict(zip(cols, r)) for r in self.db.execute(q, a).fetchall()]
         import router
@@ -95,11 +100,11 @@ class Ledger:
         """Una petición completa (capas y rastro de recuperación) para el detalle del histórico."""
         with self.lock:
             r = self.db.execute("SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,"
-                                "layers,steps,local_ms FROM executions WHERE id=?", (str(rid),)).fetchone()
+                                "layers,steps,local_ms,ttft_ms,first_text_ms,gen_ms,gen_out FROM executions WHERE id=?", (str(rid),)).fetchone()
         if not r:
             return None
         cols = ["id", "t", "version", "text", "answered_by", "total_ms", "llm_calls", "tokens_in", "tokens_out", "cached", "provider",
-                "layers", "steps", "local_ms"]
+                "layers", "steps", "local_ms", "ttft_ms", "first_text_ms", "gen_ms", "gen_out"]
         out = dict(zip(cols, r))
         for k in ("layers", "steps"):
             try:
@@ -128,6 +133,27 @@ class Ledger:
             out.append({"day": d, "requests": len(by[d]), "sent": sv["sent"], "avoided": sv["avoided"],
                         "cum_sent": cs, "cum_avoided": ca})
         return {"days": out, "total": router.savings([x for v in by.values() for x in v])}
+
+    def latency(self, days=90):
+        """Latencia por proveedor y versión (0.35): p50/p95 de TTFT (primera señal de vida), primer texto, tok/s y tiempo total.
+        Solo cuentan peticiones con dato; las que no tienen (sin streaming) se cuentan aparte en `no_data`, nunca como 0."""
+        since = time.time() - days * 86400
+        with self.lock:
+            rows = self.db.execute("SELECT provider,version,total_ms,ttft_ms,first_text_ms,gen_ms,gen_out FROM executions "
+                                   "WHERE ts>=? AND llm_calls>0 OR (ts>=? AND provider='local')", (since, since)).fetchall()
+        by = {}
+        for prov, ver, total, ttft, ftext, gms, gout in rows:
+            by.setdefault((prov or "?", ver or "?"), []).append((total, ttft, ftext, gms, gout))
+        out = []
+        for (prov, ver), rs in sorted(by.items()):
+            tt = sorted(r[1] for r in rs if r[1] is not None)
+            ft = sorted(r[2] for r in rs if r[2] is not None)
+            ts = sorted(round(1000 * r[4] / r[3], 1) for r in rs if r[3] and r[4])
+            tot = sorted(r[0] or 0 for r in rs)
+            out.append({"provider": prov, "version": ver, "requests": len(rs), "no_data": len(rs) - len(tt),
+                        "ttft_p50": _pct(tt, 0.5), "ttft_p95": _pct(tt, 0.95), "first_text_p50": _pct(ft, 0.5), "first_text_p95": _pct(ft, 0.95),
+                        "tok_s_p50": _pct(ts, 0.5), "tok_s_p5": _pct(ts, 0.05), "total_p50": _pct(tot, 0.5), "total_p95": _pct(tot, 0.95)})
+        return out
 
     def baseline(self):
         """Línea base por versión: respuestas, % sin IA, llamadas y tokens por respuesta, latencia p50/p95."""

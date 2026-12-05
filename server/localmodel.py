@@ -90,6 +90,7 @@ class Runtime:
         self.last_used = 0.0
         self.device = ""
         self._gpu_name = ""
+        self._timing = {}
         self.prompt_tok_s = None    # lectura del prompt (timings de llama-server)
         self.gen_tok_s = None       # escritura de la respuesta
         self.last_usage = (0, 0)    # tokens del último chat (gratis: corre en tu equipo)
@@ -127,6 +128,11 @@ class Runtime:
                     self._gpu_name = ""
             return "Vulkan" + (f" · {self._gpu_name}" if self._gpu_name else "")
         return "CPU"
+
+    def last_timing(self):
+        """Tiempos reales del último chat según llama-server (leer el prompt = primer token): para el Monitor."""
+        t = self._timing
+        return {"ttft_ms": int(t["ttft_ms"]), "gen_ms": int(t.get("gen_ms") or 0), "gen_out": int(t.get("gen_out") or 0)} if t.get("ttft_ms") else {}
 
     # ------------------------------------------------------------ ciclo de vida
     def _cmd(self, binary, model):
@@ -245,6 +251,7 @@ class Runtime:
         self.last_ms = ms
         tm = data.get("timings") or {}
         toks = (data.get("usage") or {}).get("completion_tokens")
+        self._timing = {k: v for k, v in (("ttft_ms", tm.get("prompt_ms")), ("gen_ms", tm.get("predicted_ms")), ("gen_out", tm.get("predicted_n"))) if v}
         if tm.get("predicted_per_second"):    # velocidad real de llama-server, sin contar la lectura del prompt
             self.gen_tok_s = round(float(tm["predicted_per_second"]), 1)
             self.tok_per_s = self.gen_tok_s

@@ -1101,7 +1101,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raw = chat_completion(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
                                       on_event=_ev if tr.id else None)
                 u = llmmod.take_usage()
-                req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                req.add_usage("llm", u)
                 req.end("llm", "hit", note=provider_label(cfg))
             except LLMTimeout as e:
                 # Demasiado grande para una sola respuesta: se propone hacerlo por pasos (o reintentar solo este paso)
@@ -1125,7 +1125,7 @@ class Handler(SimpleHTTPRequestHandler):
                                                                     {"role": "user", "content": repair_prompt(errs)}],
                                            max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
-                    req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                    req.add_usage("llm", u)
                 except (LLMTimeout, LLMCancelled):
                     break
                 raw = raw2
@@ -1146,7 +1146,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raw = chat_completion(cfg, system, messages, max_tokens=rcfg["max_tokens"] or auto_tokens,
                                           on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
-                    req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                    req.add_usage("llm", u)
                     for g in got:   # lo pedido cuenta como cargado (y se ve en el chat)
                         name, _, sec = g.partition(":")
                         cur = next((x for x in sk[1] if x["name"] == name), None)
@@ -1169,7 +1169,7 @@ class Handler(SimpleHTTPRequestHandler):
                                                                     {"role": "user", "content": reality.retry_prompt(r_issues)}],
                                            max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
                     u = llmmod.take_usage()
-                    req.add_tokens("llm", u["in"], u["out"], u["cached"])
+                    req.add_usage("llm", u)
                     if not check_reply(raw2)[0]:
                         raw, reply = raw2, parse_reply(raw2)
                 except (LLMTimeout, LLMCancelled):
@@ -1880,7 +1880,7 @@ class Handler(SimpleHTTPRequestHandler):
                     n = int(q.get("limit", ["100"])[0])
                 except ValueError:
                     n = 100
-                return self._json({"version": APP_VERSION, "baseline": LEDGER.baseline(),
+                return self._json({"version": APP_VERSION, "baseline": LEDGER.baseline(), "latency": LEDGER.latency(),
                                    "recent": LEDGER.recent(n, (q.get("version") or [None])[0]),
                                    "savings": LEDGER.savings_daily()})
             if path == "/api/monitor":
@@ -2210,7 +2210,7 @@ class Handler(SimpleHTTPRequestHandler):
                     if _gt and _gt.get("stage") == "local-model":   # 0.33: capa propia, gratis (no suma al gasto del LLM)
                         req.record("local_model", "error" if _gt.get("error") else "hit" if _gt.get("accepted") else "pass", _gt.get("ms") or 0,
                                    tokens_in=_gt.get("tokens_in"), tokens_out=_gt.get("tokens_out"), calls=1,
-                                   note=_gt.get("reason") or _gt.get("error"))
+                                   note=_gt.get("reason") or _gt.get("error"), **localmodel.RUNTIME.last_timing())
                     if isinstance(gw, dict):   # el modelo local miró el mensaje y no actúa solo: se anota y sigue hacia Claude
                         req.note("gateway", **gw["trace"])
                     elif gw and gw[1] >= rcfg["confidence"]:
