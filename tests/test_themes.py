@@ -55,10 +55,12 @@ class ThemesTest(unittest.TestCase):
                 first = v[k].split(",")[0].strip().strip('"\'')
                 self.assertTrue(first in have or first in generic, f"{t['id']} {k}: {first}")
 
-    def test_names_are_neutral(self):
-        brands = re.compile(r"apple|raycast|eleven|linear|spotify|cursor|vercel|warp|arc\b|supabase|posthog|notion|stripe|nvidia|tesla|playstation|runway|ollama|x-ai|ferrari|minimax", re.I)
-        for t in self.index["themes"]:
-            self.assertIsNone(brands.search(t["name"] + t["id"]), t["name"])
+    def test_themes_are_named_after_their_pack_without_logos(self):
+        names = [t["name"] for t in self.index["themes"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertIn("Apple", names)
+        self.assertFalse([n for n in names if "(" in n or "Anthropic" in n])
+        self.assertFalse(os.path.exists(os.path.join(THEMES, "logo.svg")))
 
     def test_low_contrast_theme_is_fixed_or_dropped(self):
         t = {"--bg": "#ffffff", "--surface": "#f5f5f5", "--fg": "#cccccc", "--accent": "#0071e3"}

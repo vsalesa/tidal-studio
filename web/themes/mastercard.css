@@ -1,0 +1,46 @@
+/* Tema «Mastercard» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #fcfbfa;
+  --card: #f3f0ee;
+  --sunk: #f0efee;
+  --ink: #141413;
+  --ink-2: #262627;
+  --ink-3: #696969;
+  --rule: #e7e1dc;
+  --rule-strong: #d1cdc7;
+  --accent: #cf4500;
+  --accent-ink: #ffffff;
+  --accent-soft: #edd5c8;
+  --teal: #157a6e;
+  --teal-soft: #cfddda;
+  --gold: #ab750f;
+  --gold-soft: #e7dcca;
+  --plum: #6b4fa1;
+  --plum-soft: #ddd6e2;
+  --danger: #eb001b;
+  --ok: #2e7d32;
+  --k-percusion: #cf4500;
+  --k-bajo: #ab750f;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #696969;
+  --k-fx: #262627;
+  --serif: "Source Sans 3", MarkForMC, "Sofia Sans", Arial, sans-serif, system-ui, sans-serif;
+  --sans: "IBM Plex Sans", MarkForMC, "Sofia Sans", Arial, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", MarkOffcForMC, ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 22px;
+  --r-sm: 20px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #f3f0ee;
+  --btn-bd: #d1cdc7;
+  --btn-bd-hover: #d1cdc7;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 48px rgba(20, 20, 19, 0.10);
+  color-scheme: light;
+}

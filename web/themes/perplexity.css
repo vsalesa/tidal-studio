@@ -1,0 +1,46 @@
+/* Tema «Perplexity AI» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #0f0f10;
+  --card: #19191a;
+  --sunk: #0a0a0a;
+  --ink: #f0f0f0;
+  --ink-2: #f0f0f0;
+  --ink-3: #9b9b9b;
+  --rule: #232325;
+  --rule-strong: #2e2e30;
+  --accent: #a855f7;
+  --accent-ink: #ffffff;
+  --accent-soft: #38264b;
+  --teal: #3fb5a5;
+  --teal-soft: #213b39;
+  --gold: #e0a93a;
+  --gold-soft: #453921;
+  --plum: #a58ae0;
+  --plum-soft: #383246;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --k-percusion: #a855f7;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9b9b9b;
+  --k-fx: #f0f0f0;
+  --serif: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Monaco, Consolas, monospace, ui-monospace, monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 3px;
+  --r-pill: 8px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #0a0a0a;
+  --btn-bd: transparent;
+  --btn-bd-hover: #2e2e30;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 0 0 1px #2e2e30;
+  color-scheme: dark;
+}

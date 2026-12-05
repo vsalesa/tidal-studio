@@ -1,0 +1,46 @@
+/* Tema «Enterprise» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #f8fafc;
+  --sunk: #f3f3f4;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --rule: #edf1f6;
+  --rule-strong: #d8dee8;
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: #d5def6;
+  --teal: #157a6e;
+  --teal-soft: #d4e6e5;
+  --gold: #b57c10;
+  --gold-soft: #ede6d6;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dfed;
+  --danger: #b91c1c;
+  --ok: #15803d;
+  --k-percusion: #1d4ed8;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #64748b;
+  --k-fx: #334155;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, ui-monospace, monospace;
+  --r: 10px;
+  --r-sm: 6px;
+  --r-xs: 3px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #f3f3f4;
+  --btn-bd: transparent;
+  --btn-bd-hover: #d8dee8;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 20px 52px rgba(15, 23, 42, 0.10);
+  color-scheme: light;
+}

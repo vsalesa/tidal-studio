@@ -1,0 +1,46 @@
+/* Tema «Bugatti» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #07111f;
+  --card: #101d2f;
+  --sunk: #050b14;
+  --ink: #f7fbff;
+  --ink-2: #d6e0ee;
+  --ink-3: #8fa1b7;
+  --rule: #1c2d44;
+  --rule-strong: #2c405c;
+  --accent: #4971a5;
+  --accent-ink: #ffffff;
+  --accent-soft: #122844;
+  --teal: #3fb5a5;
+  --teal-soft: #1a3e49;
+  --gold: #e0a93a;
+  --gold-soft: #3e3c31;
+  --plum: #a58ae0;
+  --plum-soft: #313556;
+  --danger: #ca3641;
+  --ok: #2fbf71;
+  --k-percusion: #4971a5;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #8fa1b7;
+  --k-fx: #d6e0ee;
+  --serif: "Source Serif 4", "Bugatti Display", Didot, Georgia, serif, Georgia, serif;
+  --sans: "Inter", "Avenir Next", Arial, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #050b14;
+  --btn-bd: #2c405c;
+  --btn-bd-hover: #2c405c;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 28px 86px rgba(0, 0, 0, 0.46);
+  color-scheme: dark;
+}

@@ -1,0 +1,46 @@
+/* Tema «Lamborghini» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #050505;
+  --card: #141414;
+  --sunk: #030303;
+  --ink: #f8f4e6;
+  --ink-2: #d8ceb0;
+  --ink-3: #9b927d;
+  --rule: #282315;
+  --rule-strong: #3a321d;
+  --accent: #d4af37;
+  --accent-ink: #050505;
+  --accent-soft: #3e361c;
+  --teal: #3fb5a5;
+  --teal-soft: #1d3734;
+  --gold: #e0a93a;
+  --gold-soft: #41351c;
+  --plum: #a58ae0;
+  --plum-soft: #342e41;
+  --danger: #e63946;
+  --ok: #39a852;
+  --k-percusion: #d4af37;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9b927d;
+  --k-fx: #d8ceb0;
+  --serif: "Figtree", Lamborghini, Eurostile, Arial, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", Arial, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  --r: 6px;
+  --r-sm: 2px;
+  --r-xs: 2px;
+  --r-pill: 6px;
+  --r-btn: 0px;
+  --btn-fw: 500;
+  --btn-bg: #030303;
+  --btn-bd: #3a321d;
+  --btn-bd-hover: #3a321d;
+  --bw: 1px;
+  --ico-w: 1.65px;
+  --ico-cap: butt;
+  --ico-join: miter;
+  --shadow: 0 28px 84px rgba(0, 0, 0, 0.54);
+  color-scheme: dark;
+}

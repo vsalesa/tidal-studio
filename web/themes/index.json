@@ -20,8 +20,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-day",
-   "name": "Azure Day",
+   "id": "apple",
+   "name": "Apple",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -38,8 +38,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-night",
-   "name": "Crimson Night",
+   "id": "raycast",
+   "name": "Raycast",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -56,8 +56,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-day",
-   "name": "Slate Day",
+   "id": "elevenlabs",
+   "name": "ElevenLabs",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -74,8 +74,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-night",
-   "name": "Cobalt Night",
+   "id": "linear-app",
+   "name": "Linear",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -92,8 +92,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-night",
-   "name": "Emerald Night",
+   "id": "spotify",
+   "name": "Spotify",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -110,8 +110,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-day",
-   "name": "Amber Day",
+   "id": "cursor",
+   "name": "Cursor",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -128,8 +128,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-harbor",
-   "name": "Azure Harbor",
+   "id": "vercel",
+   "name": "Vercel",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -146,8 +146,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-night",
-   "name": "Slate Night",
+   "id": "warp",
+   "name": "Warp",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -164,8 +164,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-day",
-   "name": "Crimson Day",
+   "id": "arc",
+   "name": "Arc Browser",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -182,8 +182,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-harbor",
-   "name": "Emerald Harbor",
+   "id": "supabase",
+   "name": "Supabase",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -200,8 +200,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-harbor",
-   "name": "Amber Harbor",
+   "id": "posthog",
+   "name": "PostHog",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -218,8 +218,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-studio",
-   "name": "Azure Studio",
+   "id": "notion",
+   "name": "Notion",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -236,8 +236,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-day",
-   "name": "Cobalt Day",
+   "id": "stripe",
+   "name": "Stripe",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -254,8 +254,8 @@
    "shape": "soft"
   },
   {
-   "id": "lime-night",
-   "name": "Lime Night",
+   "id": "nvidia",
+   "name": "NVIDIA",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -272,8 +272,8 @@
    "shape": "angular"
   },
   {
-   "id": "azure-atlas",
-   "name": "Azure Atlas",
+   "id": "tesla",
+   "name": "Tesla",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -290,8 +290,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-night",
-   "name": "Azure Night",
+   "id": "playstation",
+   "name": "PlayStation",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -308,8 +308,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-harbor",
-   "name": "Slate Harbor",
+   "id": "runwayml",
+   "name": "Runway",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -326,8 +326,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-studio",
-   "name": "Slate Studio",
+   "id": "ollama",
+   "name": "Ollama",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -344,8 +344,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-atlas",
-   "name": "Slate Atlas",
+   "id": "x-ai",
+   "name": "xAI",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -362,8 +362,8 @@
    "shape": "angular"
   },
   {
-   "id": "crimson-harbor",
-   "name": "Crimson Harbor",
+   "id": "ferrari",
+   "name": "Ferrari",
    "dark": true,
    "group": "featured",
    "swatch": [
@@ -380,8 +380,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-ember",
-   "name": "Azure Ember",
+   "id": "minimax",
+   "name": "MiniMax",
    "dark": false,
    "group": "featured",
    "swatch": [
@@ -398,8 +398,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-prism",
-   "name": "Azure Prism",
+   "id": "agentic",
+   "name": "Agentic",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -416,8 +416,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-studio",
-   "name": "Crimson Studio",
+   "id": "airbnb",
+   "name": "Airbnb",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -434,8 +434,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-meadow",
-   "name": "Azure Meadow",
+   "id": "airtable",
+   "name": "Airtable",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -452,8 +452,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-atlas",
-   "name": "Crimson Atlas",
+   "id": "ant",
+   "name": "Ant",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -470,8 +470,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-quartz",
-   "name": "Azure Quartz",
+   "id": "application",
+   "name": "Application",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -488,8 +488,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-studio",
-   "name": "Amber Studio",
+   "id": "artistic",
+   "name": "Artistic",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -506,8 +506,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-ember",
-   "name": "Slate Ember",
+   "id": "atelier-zero",
+   "name": "Atelier Zero",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -524,8 +524,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-lantern",
-   "name": "Azure Lantern",
+   "id": "bento",
+   "name": "Bento",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -542,8 +542,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-day",
-   "name": "Gold Day",
+   "id": "binance",
+   "name": "Binance.US",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -560,8 +560,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-orbit",
-   "name": "Azure Orbit",
+   "id": "bmw",
+   "name": "BMW",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -578,8 +578,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-delta",
-   "name": "Azure Delta",
+   "id": "bmw-m",
+   "name": "BMW M",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -596,8 +596,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-prism",
-   "name": "Slate Prism",
+   "id": "bold",
+   "name": "Bold",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -614,8 +614,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-harbor",
-   "name": "Gold Harbor",
+   "id": "brutalism",
+   "name": "Brutalism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -632,8 +632,8 @@
    "shape": "angular"
   },
   {
-   "id": "azure-nova",
-   "name": "Azure Nova",
+   "id": "bugatti",
+   "name": "Bugatti",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -650,8 +650,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-atlas",
-   "name": "Amber Atlas",
+   "id": "cafe",
+   "name": "Cafe",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -668,8 +668,8 @@
    "shape": "soft"
   },
   {
-   "id": "cyan-day",
-   "name": "Cyan Day",
+   "id": "cal",
+   "name": "Cal.com",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -686,8 +686,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-day",
-   "name": "Indigo Day",
+   "id": "canva",
+   "name": "Canva",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -704,8 +704,8 @@
    "shape": "soft"
   },
   {
-   "id": "cyan-night",
-   "name": "Cyan Night",
+   "id": "cisco",
+   "name": "Cisco",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -722,8 +722,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-ember",
-   "name": "Amber Ember",
+   "id": "claude",
+   "name": "Claude",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -740,8 +740,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-prism",
-   "name": "Amber Prism",
+   "id": "clay",
+   "name": "Clay",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -758,8 +758,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-meadow",
-   "name": "Amber Meadow",
+   "id": "claymorphism",
+   "name": "Claymorphism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -776,8 +776,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-meadow",
-   "name": "Slate Meadow",
+   "id": "clean",
+   "name": "Clean",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -794,8 +794,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-night",
-   "name": "Gold Night",
+   "id": "clickhouse",
+   "name": "ClickHouse",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -812,8 +812,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-canyon",
-   "name": "Azure Canyon",
+   "id": "cohere",
+   "name": "Cohere",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -830,8 +830,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-summit",
-   "name": "Azure Summit",
+   "id": "coinbase",
+   "name": "Coinbase",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -848,8 +848,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-quartz",
-   "name": "Amber Quartz",
+   "id": "colorful",
+   "name": "Colorful",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -866,8 +866,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-harbor",
-   "name": "Cobalt Harbor",
+   "id": "composio",
+   "name": "Composio",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -884,8 +884,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-echo",
-   "name": "Azure Echo",
+   "id": "contemporary",
+   "name": "Contemporary",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -902,8 +902,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-velvet",
-   "name": "Azure Velvet",
+   "id": "corporate",
+   "name": "Corporate",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -920,8 +920,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-night",
-   "name": "Indigo Night",
+   "id": "cosmic",
+   "name": "Cosmic",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -938,8 +938,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-lantern",
-   "name": "Amber Lantern",
+   "id": "creative",
+   "name": "Creative",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -956,8 +956,8 @@
    "shape": "soft"
   },
   {
-   "id": "cyan-harbor",
-   "name": "Cyan Harbor",
+   "id": "dashboard",
+   "name": "Dashboard",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -974,8 +974,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-aurora",
-   "name": "Azure Aurora",
+   "id": "default",
+   "name": "Neutral Modern",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -992,8 +992,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-studio",
-   "name": "Cobalt Studio",
+   "id": "discord",
+   "name": "Discord",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1010,8 +1010,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-ember",
-   "name": "Crimson Ember",
+   "id": "dithered",
+   "name": "Dithered",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1028,8 +1028,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-orbit",
-   "name": "Amber Orbit",
+   "id": "doodle",
+   "name": "Doodle",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1046,8 +1046,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-granite",
-   "name": "Azure Granite",
+   "id": "dramatic",
+   "name": "Dramatic",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1064,8 +1064,8 @@
    "shape": "soft"
   },
   {
-   "id": "lime-day",
-   "name": "Lime Day",
+   "id": "duolingo",
+   "name": "Duolingo",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1082,8 +1082,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-delta",
-   "name": "Amber Delta",
+   "id": "editorial",
+   "name": "Editorial",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1100,8 +1100,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-nova",
-   "name": "Amber Nova",
+   "id": "elegant",
+   "name": "Elegant",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1118,8 +1118,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-canyon",
-   "name": "Amber Canyon",
+   "id": "energetic",
+   "name": "Energetic",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1136,8 +1136,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-breeze",
-   "name": "Azure Breeze",
+   "id": "enterprise",
+   "name": "Enterprise",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1154,8 +1154,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-atlas",
-   "name": "Cobalt Atlas",
+   "id": "expo",
+   "name": "Expo",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1172,8 +1172,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-harbor",
-   "name": "Indigo Harbor",
+   "id": "expressive",
+   "name": "Expressive",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1190,8 +1190,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-studio",
-   "name": "Indigo Studio",
+   "id": "fantasy",
+   "name": "Fantasy",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1208,8 +1208,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-quartz",
-   "name": "Slate Quartz",
+   "id": "figma",
+   "name": "Figma",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1226,8 +1226,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-mosaic",
-   "name": "Azure Mosaic",
+   "id": "flat",
+   "name": "Flat",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1244,8 +1244,8 @@
    "shape": "soft"
   },
   {
-   "id": "cyan-studio",
-   "name": "Cyan Studio",
+   "id": "framer",
+   "name": "Framer",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1262,8 +1262,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-summit",
-   "name": "Amber Summit",
+   "id": "friendly",
+   "name": "Friendly",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1280,8 +1280,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-cedar",
-   "name": "Azure Cedar",
+   "id": "futuristic",
+   "name": "Futuristic",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1298,8 +1298,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-pulse",
-   "name": "Azure Pulse",
+   "id": "github",
+   "name": "GitHub",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1316,8 +1316,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-tundra",
-   "name": "Azure Tundra",
+   "id": "glassmorphism",
+   "name": "Glassmorphism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1334,8 +1334,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-atlas",
-   "name": "Indigo Atlas",
+   "id": "gradient",
+   "name": "Gradient",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1352,8 +1352,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-harbor-2",
-   "name": "Azure Harbor 2",
+   "id": "hashicorp",
+   "name": "HashiCorp",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1370,8 +1370,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-studio-2",
-   "name": "Azure Studio 2",
+   "id": "hud",
+   "name": "HUD Design System",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1388,8 +1388,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-studio",
-   "name": "Gold Studio",
+   "id": "huggingface",
+   "name": "Hugging Face",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1406,8 +1406,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-atlas-2",
-   "name": "Azure Atlas 2",
+   "id": "ibm",
+   "name": "IBM",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1424,8 +1424,8 @@
    "shape": "angular"
   },
   {
-   "id": "amber-echo",
-   "name": "Amber Echo",
+   "id": "intercom",
+   "name": "Intercom",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1442,8 +1442,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-ember-2",
-   "name": "Azure Ember 2",
+   "id": "kami",
+   "name": "kami",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1460,8 +1460,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-ember",
-   "name": "Indigo Ember",
+   "id": "kraken",
+   "name": "Kraken",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1478,8 +1478,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-atlas",
-   "name": "Gold Atlas",
+   "id": "lamborghini",
+   "name": "Lamborghini",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1496,8 +1496,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-day",
-   "name": "Emerald Day",
+   "id": "levels",
+   "name": "Levels",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1514,8 +1514,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-prism",
-   "name": "Indigo Prism",
+   "id": "lingo",
+   "name": "Lingo",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1532,8 +1532,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-ember",
-   "name": "Cobalt Ember",
+   "id": "loom",
+   "name": "Loom Design System",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1550,8 +1550,8 @@
    "shape": "soft"
   },
   {
-   "id": "rose-day",
-   "name": "Rose Day",
+   "id": "lovable",
+   "name": "Lovable",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1568,8 +1568,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-night",
-   "name": "Amber Night",
+   "id": "luxury",
+   "name": "Luxury",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1586,8 +1586,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-velvet",
-   "name": "Amber Velvet",
+   "id": "mastercard",
+   "name": "Mastercard",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1604,8 +1604,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-prism-2",
-   "name": "Azure Prism 2",
+   "id": "material",
+   "name": "Material",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1622,8 +1622,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-meadow-2",
-   "name": "Azure Meadow 2",
+   "id": "meta",
+   "name": "Meta",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1640,8 +1640,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-lantern",
-   "name": "Slate Lantern",
+   "id": "minimal",
+   "name": "Minimal",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1658,8 +1658,8 @@
    "shape": "angular"
   },
   {
-   "id": "emerald-studio",
-   "name": "Emerald Studio",
+   "id": "mintlify",
+   "name": "Mintlify",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1676,8 +1676,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-ember",
-   "name": "Gold Ember",
+   "id": "miro",
+   "name": "Miro",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1694,8 +1694,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-quartz-2",
-   "name": "Azure Quartz 2",
+   "id": "mission-control",
+   "name": "Mission Control Design System",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1712,8 +1712,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-aurora",
-   "name": "Amber Aurora",
+   "id": "mistral-ai",
+   "name": "Mistral AI",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1730,8 +1730,8 @@
    "shape": "angular"
   },
   {
-   "id": "cobalt-prism",
-   "name": "Cobalt Prism",
+   "id": "modern",
+   "name": "Modern",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1748,8 +1748,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-atlas",
-   "name": "Emerald Atlas",
+   "id": "mongodb",
+   "name": "MongoDB",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1766,8 +1766,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-orbit",
-   "name": "Slate Orbit",
+   "id": "mono",
+   "name": "Mono",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1784,8 +1784,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-prism",
-   "name": "Crimson Prism",
+   "id": "neobrutalism",
+   "name": "Neobrutalism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1802,8 +1802,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-meadow",
-   "name": "Indigo Meadow",
+   "id": "neon",
+   "name": "Neon",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1820,8 +1820,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-granite",
-   "name": "Amber Granite",
+   "id": "neumorphism",
+   "name": "Neumorphism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1838,8 +1838,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-delta",
-   "name": "Slate Delta",
+   "id": "nike",
+   "name": "Nike",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1856,8 +1856,8 @@
    "shape": "soft"
   },
   {
-   "id": "teal-day",
-   "name": "Teal Day",
+   "id": "openai",
+   "name": "OpenAI",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1874,8 +1874,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-lantern-2",
-   "name": "Azure Lantern 2",
+   "id": "opencode-ai",
+   "name": "OpenCode",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1892,8 +1892,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-prism",
-   "name": "Gold Prism",
+   "id": "pacman",
+   "name": "Pacman",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1910,8 +1910,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-breeze",
-   "name": "Amber Breeze",
+   "id": "paper",
+   "name": "Paper",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1928,8 +1928,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-quartz",
-   "name": "Indigo Quartz",
+   "id": "perplexity",
+   "name": "Perplexity AI",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -1946,8 +1946,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-orbit-2",
-   "name": "Azure Orbit 2",
+   "id": "perspective",
+   "name": "Perspective",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1964,8 +1964,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-meadow",
-   "name": "Crimson Meadow",
+   "id": "pinterest",
+   "name": "Pinterest",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -1982,8 +1982,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-mosaic",
-   "name": "Amber Mosaic",
+   "id": "premium",
+   "name": "Premium",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2000,8 +2000,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-delta-2",
-   "name": "Azure Delta 2",
+   "id": "professional",
+   "name": "Professional",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2018,8 +2018,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-quartz",
-   "name": "Crimson Quartz",
+   "id": "publication",
+   "name": "Publication",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2036,8 +2036,8 @@
    "shape": "angular"
   },
   {
-   "id": "amber-cedar",
-   "name": "Amber Cedar",
+   "id": "refined",
+   "name": "Refined",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2054,8 +2054,8 @@
    "shape": "soft"
   },
   {
-   "id": "gold-meadow",
-   "name": "Gold Meadow",
+   "id": "renault",
+   "name": "Renault",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2072,8 +2072,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-lantern",
-   "name": "Crimson Lantern",
+   "id": "replicate",
+   "name": "Replicate",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2090,8 +2090,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-pulse",
-   "name": "Amber Pulse",
+   "id": "resend",
+   "name": "Resend",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2108,8 +2108,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-orbit",
-   "name": "Crimson Orbit",
+   "id": "retro",
+   "name": "Retro",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2126,8 +2126,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-nova-2",
-   "name": "Azure Nova 2",
+   "id": "revolut",
+   "name": "Revolut",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2144,8 +2144,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-delta",
-   "name": "Crimson Delta",
+   "id": "sanity",
+   "name": "Sanity",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2162,8 +2162,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-meadow",
-   "name": "Cobalt Meadow",
+   "id": "sentry",
+   "name": "Sentry",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2180,8 +2180,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-nova",
-   "name": "Slate Nova",
+   "id": "shadcn",
+   "name": "Shadcn",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2198,8 +2198,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-ember",
-   "name": "Emerald Ember",
+   "id": "shopify",
+   "name": "Shopify",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2216,8 +2216,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-canyon-2",
-   "name": "Azure Canyon 2",
+   "id": "simple",
+   "name": "Simple",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2234,8 +2234,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-tundra",
-   "name": "Amber Tundra",
+   "id": "skeumorphism",
+   "name": "Skeumorphism",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2252,8 +2252,8 @@
    "shape": "soft"
   },
   {
-   "id": "violet-day",
-   "name": "Violet Day",
+   "id": "slack",
+   "name": "Slack",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2270,8 +2270,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-summit-2",
-   "name": "Azure Summit 2",
+   "id": "sleek",
+   "name": "Sleek",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2288,8 +2288,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-canyon",
-   "name": "Slate Canyon",
+   "id": "spacex",
+   "name": "SpaceX",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2306,8 +2306,8 @@
    "shape": "angular"
   },
   {
-   "id": "amber-harbor-2",
-   "name": "Amber Harbor 2",
+   "id": "spacious",
+   "name": "Spacious",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2324,8 +2324,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-prism",
-   "name": "Emerald Prism",
+   "id": "starbucks",
+   "name": "Starbucks",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2342,8 +2342,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-studio-2",
-   "name": "Amber Studio 2",
+   "id": "storytelling",
+   "name": "Storytelling",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2360,8 +2360,8 @@
    "shape": "soft"
   },
   {
-   "id": "indigo-lantern",
-   "name": "Indigo Lantern",
+   "id": "superhuman",
+   "name": "Superhuman",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2378,8 +2378,8 @@
    "shape": "soft"
   },
   {
-   "id": "teal-night",
-   "name": "Teal Night",
+   "id": "tetris",
+   "name": "Tetris",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2396,8 +2396,8 @@
    "shape": "angular"
   },
   {
-   "id": "magenta-night",
-   "name": "Magenta Night",
+   "id": "theverge",
+   "name": "The Verge",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2414,8 +2414,8 @@
    "shape": "soft"
   },
   {
-   "id": "cobalt-quartz",
-   "name": "Cobalt Quartz",
+   "id": "together-ai",
+   "name": "Together AI",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2432,8 +2432,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-atlas-2",
-   "name": "Amber Atlas 2",
+   "id": "tom-modern",
+   "name": "Tom Modern Design",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2450,8 +2450,8 @@
    "shape": "angular"
   },
   {
-   "id": "indigo-orbit",
-   "name": "Indigo Orbit",
+   "id": "totality-festival",
+   "name": "Totality Festival",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2468,8 +2468,8 @@
    "shape": "soft"
   },
   {
-   "id": "cyan-atlas",
-   "name": "Cyan Atlas",
+   "id": "trading-terminal",
+   "name": "Trading Terminal Design System",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2486,8 +2486,8 @@
    "shape": "soft"
   },
   {
-   "id": "slate-summit",
-   "name": "Slate Summit",
+   "id": "uber",
+   "name": "Uber",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2504,8 +2504,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-meadow",
-   "name": "Emerald Meadow",
+   "id": "urdu",
+   "name": "Urdu Modern",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2522,8 +2522,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-ember-2",
-   "name": "Amber Ember 2",
+   "id": "vibrant",
+   "name": "Vibrant",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2540,8 +2540,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-prism-2",
-   "name": "Amber Prism 2",
+   "id": "vintage",
+   "name": "Vintage",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2558,8 +2558,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-nova",
-   "name": "Crimson Nova",
+   "id": "vodafone",
+   "name": "Vodafone",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2576,8 +2576,8 @@
    "shape": "soft"
   },
   {
-   "id": "emerald-quartz",
-   "name": "Emerald Quartz",
+   "id": "voltagent",
+   "name": "VoltAgent",
    "dark": true,
    "group": "more",
    "swatch": [
@@ -2594,8 +2594,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-meadow-2",
-   "name": "Amber Meadow 2",
+   "id": "warm-editorial",
+   "name": "Warm Editorial",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2612,8 +2612,8 @@
    "shape": "soft"
   },
   {
-   "id": "teal-harbor",
-   "name": "Teal Harbor",
+   "id": "webex",
+   "name": "Webex",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2630,8 +2630,8 @@
    "shape": "soft"
   },
   {
-   "id": "azure-echo-2",
-   "name": "Azure Echo 2",
+   "id": "webflow",
+   "name": "Webflow",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2648,8 +2648,8 @@
    "shape": "angular"
   },
   {
-   "id": "emerald-lantern",
-   "name": "Emerald Lantern",
+   "id": "wechat",
+   "name": "WeChat Design System",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2666,8 +2666,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-canyon",
-   "name": "Crimson Canyon",
+   "id": "wired",
+   "name": "WIRED",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2684,8 +2684,8 @@
    "shape": "angular"
   },
   {
-   "id": "emerald-orbit",
-   "name": "Emerald Orbit",
+   "id": "wise",
+   "name": "Wise",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2702,8 +2702,8 @@
    "shape": "soft"
   },
   {
-   "id": "crimson-summit",
-   "name": "Crimson Summit",
+   "id": "xiaohongshu",
+   "name": "Xiaohongshu",
    "dark": false,
    "group": "more",
    "swatch": [
@@ -2720,8 +2720,8 @@
    "shape": "soft"
   },
   {
-   "id": "amber-quartz-2",
-   "name": "Amber Quartz 2",
+   "id": "zapier",
+   "name": "Zapier",
    "dark": false,
    "group": "more",
    "swatch": [

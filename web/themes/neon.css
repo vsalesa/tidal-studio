@@ -1,0 +1,46 @@
+/* Tema «Neon» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #070711;
+  --card: #111126;
+  --sunk: #05050b;
+  --ink: #f8f7ff;
+  --ink-2: #d6ccff;
+  --ink-3: #9d8ad4;
+  --rule: #241c42;
+  --rule-strong: #34265e;
+  --accent: #c084fc;
+  --accent-ink: #13051f;
+  --accent-soft: #382a55;
+  --teal: #3fb5a5;
+  --teal-soft: #1b3542;
+  --gold: #e0a93a;
+  --gold-soft: #3f322a;
+  --plum: #a58ae0;
+  --plum-soft: #322c4f;
+  --danger: #ff4d8d;
+  --ok: #39ff88;
+  --k-percusion: #c084fc;
+  --k-bajo: #e0a93a;
+  --k-armonia: #a58ae0;
+  --k-melodia: #3fb5a5;
+  --k-textura: #9d8ad4;
+  --k-fx: #d6ccff;
+  --serif: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #05050b;
+  --btn-bd: transparent;
+  --btn-bd-hover: #34265e;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 24px 80px rgba(192, 132, 252, 0.22);
+  color-scheme: dark;
+}

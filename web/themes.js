@@ -37,6 +37,7 @@ async function load() {
     const r = await fetch("themes/index.json", { cache: "no-cache" });
     const j = await r.json();
     list = (j.themes || []).some((t) => t.id === "partitura") ? j.themes : [PARTITURA, ...(j.themes || [])];
+    if (!list.some((t) => t.id === currentTheme())) applyTheme("partitura");   // un tema guardado que ya no existe
   } catch { list = [PARTITURA]; }
 }
 
@@ -54,7 +55,8 @@ export async function renderThemes(el) {
     const shown = list.filter((t) => (mode === "all" || (mode === "dark") === t.dark) && (!q || t.name.toLowerCase().includes(q)));
     const feat = shown.filter((t) => t.group === "featured"), more = shown.filter((t) => t.group !== "featured");
     el.innerHTML = `<p class="hint">${L("Cambia colores, tipografías, esquinas y sombras. La estructura, la barra superior, los iconos de música y las fotos de instrumentos se quedan igual.",
-      "Changes colors, fonts, corners and shadows. The layout, the top bar, the music icons and the instrument photos stay the same.")}</p>
+      "Changes colors, fonts, corners and shadows. The layout, the top bar, the music icons and the instrument photos stay the same.")}
+      <br>${L("Temas no oficiales, inspirados en esos sistemas de diseño y sin relación con las marcas que los nombran.", "Unofficial themes inspired by those design systems and not affiliated with the brands they are named after.")}</p>
       <div class="theme-bar">
         <div class="seg" role="group">${[["all", L("Todos", "All")], ["light", L("Claros", "Light")], ["dark", L("Oscuros", "Dark")]]
           .map(([k, n]) => `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}">${n}</button>`).join("")}</div>

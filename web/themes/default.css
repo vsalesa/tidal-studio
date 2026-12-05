@@ -1,0 +1,46 @@
+/* Tema «Neutral Modern» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #ffffff;
+  --card: #fafafa;
+  --sunk: #f3f3f3;
+  --ink: #111111;
+  --ink-2: #111111;
+  --ink-3: #6b6b6b;
+  --rule: #e5e5e5;
+  --rule-strong: #e5e5e5;
+  --accent: #2f6feb;
+  --accent-ink: #ffffff;
+  --accent-soft: #dae4f8;
+  --teal: #157a6e;
+  --teal-soft: #d5e6e4;
+  --gold: #b57c10;
+  --gold-soft: #efe6d5;
+  --plum: #6b4fa1;
+  --plum-soft: #e3dfec;
+  --danger: #dc2626;
+  --ok: #17a34a;
+  --k-percusion: #2f6feb;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #6b6b6b;
+  --k-fx: #111111;
+  --serif: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
+  --sans: "Inter", -apple-system, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Geist Mono", Menlo, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #f3f3f3;
+  --btn-bd: transparent;
+  --btn-bd-hover: #e5e5e5;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28);
+  color-scheme: light;
+}

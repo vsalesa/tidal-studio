@@ -1,0 +1,46 @@
+/* Tema «Claude» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #faf9f5;
+  --card: #f5f4ed;
+  --sunk: #eeeeea;
+  --ink: #141413;
+  --ink-2: #3d3d3a;
+  --ink-3: #5e5d59;
+  --rule: #e8e6dc;
+  --rule-strong: #c7c7c3;
+  --accent: #c96442;
+  --accent-ink: #faf9f5;
+  --accent-soft: #eeddd2;
+  --teal: #157a6e;
+  --teal-soft: #d1e0d9;
+  --gold: #b57c10;
+  --gold-soft: #ebe1ca;
+  --plum: #6b4fa1;
+  --plum-soft: #dfdae1;
+  --danger: #b53333;
+  --ok: #169b46;
+  --k-percusion: #c96442;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #5e5d59;
+  --k-fx: #3d3d3a;
+  --serif: "Source Serif 4", "Anthropic Serif", Georgia, "Times New Roman", serif, Georgia, serif;
+  --sans: "Work Sans", "Anthropic Sans", Arial, system-ui, -apple-system, sans-serif, system-ui, sans-serif;
+  --mono: "Roboto Mono", "Anthropic Mono", ui-monospace, "JetBrains Mono", Menlo, monospace, ui-monospace, monospace;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: var(--r-sm);
+  --btn-fw: 500;
+  --btn-bg: #eeeeea;
+  --btn-bd: transparent;
+  --btn-bd-hover: #c7c7c3;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: rgba(0, 0, 0, 0.05) 0px 4px 24px;
+  color-scheme: light;
+}

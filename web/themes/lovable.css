@@ -1,0 +1,46 @@
+/* Tema «Lovable» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #eeebe5;
+  --card: #f7f4ed;
+  --sunk: #e4e1db;
+  --ink: #1c1c1c;
+  --ink-2: #1c1c1c;
+  --ink-3: #5f5f5d;
+  --rule: #d5d2cd;
+  --rule-strong: #c0beb8;
+  --accent: #e6457f;
+  --accent-ink: #000000;
+  --accent-soft: #f8d9de;
+  --teal: #157a6e;
+  --teal-soft: #d3e0d9;
+  --gold: #b57c10;
+  --gold-soft: #ece1ca;
+  --plum: #6b4fa1;
+  --plum-soft: #e1dae1;
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --k-percusion: #e6457f;
+  --k-bajo: #b57c10;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #5f5f5d;
+  --k-fx: #1c1c1c;
+  --serif: "Lora", "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif, Georgia, serif;
+  --sans: "Rubik", "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Roboto Mono", Menlo, monospace;
+  --r: 12px;
+  --r-sm: 6px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #e4e1db;
+  --btn-bd: #c0beb8;
+  --btn-bd-hover: #c0beb8;
+  --bw: 1px;
+  --ico-w: 1.75px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}

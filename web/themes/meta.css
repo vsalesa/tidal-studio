@@ -1,0 +1,47 @@
+/* Tema «Meta» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */
+:root {
+  --paper: #f7f8fa;
+  --card: #ffffff;
+  --sunk: #eceef0;
+  --ink: #1c2b33;
+  --ink-2: #5d6c7b;
+  --ink-3: #65676b;
+  --rule: #dee3e9;
+  --rule-strong: #ced0d4;
+  --accent: #0064e0;
+  --accent-ink: #ffffff;
+  --accent-soft: #d6e6fa;
+  --teal: #157a6e;
+  --teal-soft: #daeae8;
+  --gold: #bf8311;
+  --gold-soft: #f5ebd9;
+  --plum: #6b4fa1;
+  --plum-soft: #e7e3f0;
+  --danger: #e41e3f;
+  --ok: #31a24c;
+  --k-percusion: #0064e0;
+  --k-bajo: #bf8311;
+  --k-armonia: #6b4fa1;
+  --k-melodia: #157a6e;
+  --k-textura: #65676b;
+  --k-fx: #5d6c7b;
+  --serif: "DM Sans", "Optimistic VF", Optimistic, Inter, Montserrat, Helvetica, Arial, "Noto Sans", sans-serif, system-ui, sans-serif;
+  --sans: "Manrope", "Optimistic VF", Optimistic, Inter, Montserrat, Helvetica, Arial, "Noto Sans", sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+  --r: 20px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --r-pill: 99px;
+  --r-btn: 99px;
+  --btn-fw: 500;
+  --btn-bg: #eceef0;
+  --btn-bd: #ced0d4;
+  --btn-bd-hover: #ced0d4;
+  --bw: 1px;
+  --ico-w: 2px;
+  --ico-cap: round;
+  --ico-join: round;
+  --shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px 0 rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
