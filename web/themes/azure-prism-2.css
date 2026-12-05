@@ -32,6 +32,7 @@
   --r-sm: 4px;
   --r-xs: 4px;
   --r-pill: 99px;
+  --r-btn: var(--r-sm);
   --ico-w: 1.75px;
   --ico-cap: round;
   --ico-join: round;

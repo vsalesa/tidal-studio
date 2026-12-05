@@ -2,6 +2,7 @@
 // Un tema = un archivo web/themes/<id>.css generado por tools/gen_themes.py; la lista está en themes/index.json.
 // El de serie, «Partitura», no tiene archivo: son los valores de :root.
 import { L } from "./i18n.js";
+import { hydrateIcons } from "./icons.js";
 
 const KEY = "tidal-studio-theme";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -12,9 +13,20 @@ export const currentTheme = () => { try { return localStorage.getItem(KEY) || "p
 
 export function applyTheme(id) {
   if (!/^[a-z0-9-]+$/.test(id || "")) id = "partitura";
-  try { id === "partitura" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, id); } catch {}
+  const t = list.find((x) => x.id === id) || PARTITURA;
+  const shape = t.shape === "angular" ? "angular" : "";
+  const de = document.documentElement, prev = de.dataset.shape || "";
+  try {
+    if (id === "partitura") { localStorage.removeItem(KEY); localStorage.removeItem(KEY + "-shape"); }
+    else { localStorage.setItem(KEY, id); localStorage.setItem(KEY + "-shape", shape); }
+  } catch {}
   let link = document.getElementById("theme-css");
-  if (id === "partitura") { link?.remove(); return id; }
+  if (id === "partitura") { link?.remove(); delete de.dataset.theme; delete de.dataset.shape; }
+  else {
+    de.dataset.theme = id; de.dataset.shape = shape;
+  }
+  if (prev !== (de.dataset.shape || "")) hydrateIcons(document);   // cambia el juego de iconos (curvo ↔ angular)
+  if (id === "partitura") return id;
   if (!link) { link = document.createElement("link"); link.rel = "stylesheet"; link.id = "theme-css"; document.head.appendChild(link); }
   link.href = `themes/${id}.css`;
   return id;

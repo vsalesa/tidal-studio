@@ -20,7 +20,7 @@
   --serif: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --r: 12px; --r-sm: 8px; --r-xs: 5px; --r-pill: 99px;   /* forma: esquinas (los temas las cambian) */
+  --r: 12px; --r-sm: 8px; --r-xs: 5px; --r-pill: 99px; --r-btn: var(--r-sm);   /* forma: esquinas (los temas las cambian) */
   --ico-w: 1.75px; --ico-cap: round; --ico-join: round;   /* trazo de los iconos (los temas lo cambian) */
   --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgba(60, 40, 10, .25);
   color-scheme: light;
@@ -35,7 +35,7 @@ code { font-family: var(--mono); font-size: .92em; background: var(--sunk); padd
 .hint { color: var(--ink-3); font-size: 12.5px; font-weight: 400; font-family: var(--sans); }
 
 button { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--rule-strong);
-  border-radius: var(--r-sm); padding: 6px 12px; cursor: pointer; transition: border-color .15s, background .15s, transform .05s; }
+  border-radius: var(--r-btn); padding: 6px 12px; cursor: pointer; transition: border-color .15s, background .15s, transform .05s; }
 button:hover { border-color: var(--ink-2); }
 button:active { transform: translateY(1px); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
@@ -2062,7 +2062,7 @@ dialog.set-dialog[open] { display: flex; }
 #settings-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; padding: 14px 18px 12px; box-sizing: border-box; }
 .set-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .set-head h2 { margin: 0; }
-.set-head #set-search { width: min(320px, 50%); padding: 7px 12px; border: 1px solid var(--rule-strong); border-radius: 99px; background: var(--card); font: inherit; box-sizing: border-box; }
+.set-head #set-search { width: min(320px, 50%); padding: 7px 12px; border: 1px solid var(--rule-strong); border-radius: var(--r-pill); background: var(--card); font: inherit; box-sizing: border-box; }
 .set-body { display: grid; grid-template-columns: 190px 1fr; gap: 16px; flex: 1; min-height: 0; }
 .set-tabs { display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--rule); padding-right: 12px; overflow-y: auto; }
 .set-tabs button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid transparent; background: transparent; border-radius: var(--r-sm); padding: 9px 10px; cursor: pointer; font: inherit; color: var(--ink-2); }
@@ -2109,7 +2109,7 @@ dialog#samples[open] { display: flex; flex-direction: column; }
 /* ----- Sin scroll: listas largas en páginas (pager.js) ----- */
 .pgd.pgd { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; max-height: none; }
 .pg-bar { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 0; font-size: 13px; color: var(--ink-2); }
-.pg-bar button { border: 1px solid var(--rule-strong); background: var(--card); border-radius: 99px; width: 32px; height: 28px; cursor: pointer; font-size: 16px; line-height: 1; }
+.pg-bar button { border: 1px solid var(--rule-strong); background: var(--card); border-radius: var(--r-pill); width: 32px; height: 28px; cursor: pointer; font-size: 16px; line-height: 1; }
 .pg-bar button:disabled { opacity: .35; cursor: default; }
 dialog#samples #sm-body, #courses-body, .il-main, #skills-body .subpane { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
 dialog#samples #sm-body { flex: 1; }
@@ -2143,3 +2143,7 @@ dialog.courses-dlg #courses-body { flex: 1; max-height: none; }
 .theme-prev { display: block; height: 52px; border: 1px solid; border-radius: 6px; padding: 8px 10px; }
 .theme-prev-card { display: flex; align-items: center; gap: 6px; height: 100%; border-radius: 5px; padding: 0 8px; font-size: 13px; }
 .theme-prev-card i { width: 14px; height: 14px; border-radius: 50%; }
+/* Aspecto: la pestaña ocupa la ventana y la rejilla se reparte en páginas (sin scroll) */
+.set-pane[data-pane="look"]:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+#look-section, #theme-settings { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+#theme-settings .theme-grid { align-content: start; }

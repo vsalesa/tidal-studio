@@ -76,7 +76,22 @@ def hue_name(rgb, dark, used):
         i += 1
     used.add(name); return name
 
-def build(t):
+def button_style(design_md):
+    """Forma de los botones según lo que dice el DESIGN.md del paquete: 'pill', 'square' o '' (por defecto: --r-sm)."""
+    pos = neg = sq = 0
+    try: lines = open(design_md, encoding="utf-8").read().splitlines()
+    except OSError: return ""
+    for ln in lines:
+        l = ln.lower()
+        if "button" not in l and "cta" not in l: continue
+        if re.search(r"\b(not|never|no|avoid|without)\b[^.]{0,20}(pill|capsule|rounded)", l): neg += 1
+        elif re.search(r"pill|capsule|fully.rounded|9999px|999px", l): pos += 1
+        if re.search(r"\b0(px)? (border-)?radius|sharp|square corner|rectangular|angular|no rounding|zero radius", l): sq += 1
+    if pos >= 2 and pos > neg and pos >= sq: return "pill"
+    if sq >= 2 and sq > pos: return "square"
+    return ""
+
+def build(t, btn=""):
     g = lambda k: parse_color(t.get(k, ""))
     bg, surf, fg, fg2, muted, border, accent = (g(k) for k in ("--bg", "--surface", "--fg", "--fg-2", "--muted", "--border", "--accent"))
     if not all((bg, surf, fg, accent)): return None, "faltan colores"
@@ -125,6 +140,7 @@ def build(t):
     if r <= 4:   xs, pill, w, cap, join = 0, r, 1.5, "square", "miter"            # angular
     elif r <= 10: xs, pill, w, cap, join = min(rs, 3), (r if pill_src < 100 or r <= 8 else 99), 1.65, "butt", "miter"
     else:         xs, pill, w, cap, join = min(rs, 6), (99 if pill_src >= 100 else max(r, pill_src)), 2 if r >= 16 else 1.75, "round", "round"
+    r_btn = {"pill": "99px", "square": "0px"}.get(btn, "var(--r-sm)")
     sh = "0 1px 0 var(--rule), 0 8px 24px -16px rgba(0,0,0,.55)" if dark else "0 1px 0 var(--rule), 0 8px 24px -16px rgba(40,40,60,.28)"
     css = {"--paper": hexc(paper), "--card": hexc(card), "--sunk": hexc(sunk), "--ink": hexc(ink), "--ink-2": hexc(ink2),
            "--ink-3": hexc(ink3), "--rule": hexc(rule), "--rule-strong": hexc(rule_strong), "--accent": hexc(acc_text),
@@ -133,7 +149,7 @@ def build(t):
            "--plum": hexc(cats[2]), "--plum-soft": tone(cats[2]), "--danger": hexc(danger), "--ok": hexc(ok),
            "--k-percusion": hexc(acc_text), "--k-bajo": hexc(cats[1]), "--k-armonia": hexc(cats[2]), "--k-melodia": hexc(cats[0]),
            "--k-textura": hexc(ink3), "--k-fx": hexc(ink2),
-           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px",
+           "--serif": serif, "--sans": sans, "--mono": mono, "--r": f"{r:g}px", "--r-sm": f"{rs:g}px", "--r-xs": f"{xs:g}px", "--r-pill": f"{pill:g}px", "--r-btn": r_btn,
            "--ico-w": f"{w:g}px", "--ico-cap": cap, "--ico-join": join, "--shadow": sh,
            "color-scheme": "dark" if dark else "light"}
     info = {"dark": dark, "swatch": [hexc(paper), hexc(card), hexc(ink), hexc(acc_text)], "radius": r, "fixes": fixes,
@@ -151,7 +167,7 @@ def main(argv):
     order = [n for n in CURATED if n in names] + [n for n in names if n not in CURATED]
     used = {"Partitura"}; items = []; skipped = []
     for n in order:
-        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")))
+        res, why = build(read_tokens(os.path.join(src, n, "tokens.css")), button_style(os.path.join(src, n, "DESIGN.md")))
         if not res: skipped.append((n, why)); continue
         css, accent, dark, info = res
         label = hue_name(accent, dark, used)
@@ -160,7 +176,7 @@ def main(argv):
         open(os.path.join(out, tid + ".css"), "w", encoding="utf-8").write(
             f"/* Tema «{label}» · generado por tools/gen_themes.py (valores de diseño de open-design, Apache-2.0; ver NOTICE.md) */\n:root {{\n{body}\n}}\n")
         items.append({"id": tid, "name": label, "dark": dark, "group": "featured" if n in CURATED else "more",
-                      "swatch": info["swatch"], "contrast": info["contrast"], "radius": info["radius"], "pill": css["--r-pill"], "cap": css["--ico-cap"]})
+                      "swatch": info["swatch"], "contrast": info["contrast"], "radius": info["radius"], "pill": css["--r-pill"], "cap": css["--ico-cap"], "btn": css["--r-btn"], "shape": "angular" if info["radius"] <= 4 else "soft"})
     json.dump({"default": "partitura", "themes": items}, open(os.path.join(out, "index.json"), "w"), indent=1)
     print(f"{len(items)} temas generados, {len(skipped)} descartados: {skipped}")
 

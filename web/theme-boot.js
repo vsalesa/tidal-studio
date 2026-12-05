@@ -4,6 +4,8 @@
   try {
     var id = localStorage.getItem("tidal-studio-theme");
     if (!id || id === "partitura" || !/^[a-z0-9-]+$/.test(id)) return;
+    document.documentElement.dataset.theme = id;
+    document.documentElement.dataset.shape = localStorage.getItem("tidal-studio-theme-shape") || "";
     var l = document.createElement("link");
     l.rel = "stylesheet"; l.id = "theme-css"; l.href = "themes/" + id + ".css";
     document.head.appendChild(l);
