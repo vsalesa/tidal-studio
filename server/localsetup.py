@@ -71,8 +71,34 @@ def _nvidia():
     return "", 0
 
 
+def _other_gpu():
+    """AMD/Intel (u otra) con Vulkan fuera de Mac: Linux por /sys/class/drm, Windows por Win32_VideoController."""
+    names = []
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.check_output(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name"], timeout=8,
+                                          stderr=subprocess.DEVNULL, creationflags=0x08000000).decode(errors="replace")
+            names = [x.strip() for x in out.splitlines() if x.strip()]
+        elif sys.platform.startswith("linux"):
+            import glob
+            for d in sorted(glob.glob("/sys/class/drm/card[0-9]*/device")):
+                try:
+                    ven = open(os.path.join(d, "vendor")).read().strip().lower()
+                except OSError:
+                    continue
+                if ven in ("0x1002", "0x8086"):    # AMD · Intel
+                    names.append(("AMD" if ven == "0x1002" else "Intel") + " GPU")
+    except Exception:  # noqa: BLE001
+        return ""
+    for n in names:
+        if re.search(r"amd|radeon|intel|arc|iris|uhd", n, re.I) and not re.search(r"microsoft basic|remote|virtual", n, re.I):
+            return n
+    return ""
+
+
 def detect_hardware():
-    """{os, arch, cpu_threads, ram_gb, gpu: metal|cuda|none, gpu_name, vram_mb}"""
+    """{os, arch, cpu_threads, ram_gb, gpu: metal|cuda|vulkan|none, gpu_name, vram_mb}
+    cuda = tarjeta NVIDIA, vulkan = AMD/Intel; ambas usan el motor Vulkan de llama.cpp (ver backend())."""
     arch = platform.machine().lower()
     arch = {"amd64": "x86_64", "x64": "x86_64", "aarch64": "arm64"}.get(arch, arch)
     osn = "macos" if sys.platform == "darwin" else "windows" if sys.platform.startswith("win") else "linux"
@@ -88,6 +114,10 @@ def detect_hardware():
         name, vram = _nvidia()
         if name:
             gpu = "cuda"
+        elif osn != "macos":
+            name = _other_gpu()
+            if name:
+                gpu = "vulkan"
     return {"os": osn, "arch": arch, "cpu_threads": os.cpu_count() or 1, "ram_gb": _ram_gb(), "gpu": gpu, "gpu_name": name, "vram_mb": vram}
 
 
@@ -99,26 +129,53 @@ def recommend(hw):
         return "enable", "metal"
     if hw["gpu"] == "cuda" and (hw["vram_mb"] == 0 or hw["vram_mb"] >= 2000):
         return "enable", "cuda"
+    if hw["gpu"] == "vulkan":
+        return "optional", "vulkan"
     if hw["cpu_threads"] >= 8 and (hw["ram_gb"] or 8) >= 12:
         return "optional", "fast_cpu"
     return "no", "no_gpu"
 
 
-def engine_pattern(hw):
-    gpu_build = hw["gpu"] == "cuda"
+def backend(hw):
+    """Motor que corresponde a este equipo: metal (Apple Silicon) · vulkan (GPU en Windows/Linux) · cpu."""
     if hw["os"] == "macos":
-        return r"-bin-macos-arm64\.(zip|tar\.gz)$" if hw["arch"] == "arm64" else r"-bin-macos-x64\.(zip|tar\.gz)$"
-    if hw["os"] == "windows" and hw["arch"] == "x86_64":
-        return r"-bin-win-vulkan-x64\.zip$" if gpu_build else r"-bin-win-cpu-x64\.zip$"
-    if hw["os"] == "linux" and hw["arch"] == "x86_64":
-        return r"-bin-ubuntu-vulkan-x64\.(zip|tar\.gz)$" if gpu_build else r"-bin-ubuntu-x64\.(zip|tar\.gz)$"
-    return ""
+        return "metal" if hw["arch"] == "arm64" else "cpu"
+    return "vulkan" if hw["gpu"] in ("cuda", "vulkan") else "cpu"
+
+
+def engine_patterns(hw):
+    """Archivos de llama.cpp que sirven a este equipo, el mejor primero (si no existe el primero se prueba el siguiente)."""
+    z = r"\.(zip|tar\.gz)$"
+    gpu = backend(hw) == "vulkan"
+    if hw["os"] == "macos":
+        return [r"-bin-macos-arm64" + z] if hw["arch"] == "arm64" else [r"-bin-macos-x64" + z]
+    if hw["os"] == "windows":
+        if hw["arch"] == "x86_64":
+            return ([r"-bin-win-vulkan-x64\.zip$"] if gpu else []) + [r"-bin-win-cpu-x64\.zip$"]
+        if hw["arch"] == "arm64":
+            return [r"-bin-win-cpu-arm64\.zip$"]
+    if hw["os"] == "linux":
+        if hw["arch"] == "x86_64":
+            return ([r"-bin-ubuntu-vulkan-x64" + z] if gpu else []) + [r"-bin-ubuntu-x64" + z]
+        if hw["arch"] == "arm64":
+            return ([r"-bin-ubuntu-vulkan-arm64" + z] if gpu else []) + [r"-bin-ubuntu-arm64" + z]
+    return []
+
+
+def engine_pattern(hw):
+    p = engine_patterns(hw)
+    return p[0] if p else ""
+
+
+def asset_backend(name, hw):
+    return "vulkan" if "vulkan" in name else "metal" if (hw["os"] == "macos" and hw["arch"] == "arm64") else "cpu"
 
 
 # ------------------------------------------------------------------ estado
 def installed():
     import localmodel
-    return {"engine": bool(localmodel.find_binary()), "model": bool(localmodel.find_model(localmodel.DEFAULT_MODEL))}
+    have, want = localmodel.engine_backend(), backend(detect_hardware())
+    return {"engine": bool(localmodel.find_binary()), "engine_backend": have, "engine_upgrade": bool(localmodel.find_binary()) and want == "vulkan" and have != "vulkan", "model": bool(localmodel.find_model(localmodel.DEFAULT_MODEL))}
 
 
 def public():
@@ -213,11 +270,11 @@ def _extract(archive, dest):
 
 
 def _engine_asset(hw):
-    pat = engine_pattern(hw)
-    if not pat:
+    pats = engine_patterns(hw)
+    if not pats:
         raise RuntimeError("este equipo no tiene motor local disponible")
     import json
-    pat_re = re.compile(pat)
+    pat = "|".join(pats)
     errs, seen, nrel = [], [], 0
     # releases a probar: la fijada y las más recientes (la última puede no tener aún todos los archivos subidos)
     for url in (ENGINE_API + "tags/" + ENGINE_TAG, ENGINE_API.rstrip("/") + "?per_page=15"):
@@ -235,14 +292,16 @@ def _engine_asset(hw):
             nrel += 1
             if rel.get("draft"):
                 continue
-            for a in rel.get("assets", []):
-                seen.append(a.get("name", ""))
-                if pat_re.search(a.get("name", "")):
-                    dig = a.get("digest") or ""
-                    if not dig.startswith("sha256:"):
-                        continue  # sin hash publicado no se instala: probamos otra release
-                    _log(f"motor: release {rel.get('tag_name', '?')}")
-                    return a["browser_download_url"], dig.split(":", 1)[1], a.get("size") or 0, a["name"]
+            assets = rel.get("assets", [])
+            seen += [a.get("name", "") for a in assets]
+            for pr in pats:    # el mejor motor primero; si esta release no lo trae se baja al siguiente
+                for a in assets:
+                    if re.search(pr, a.get("name", "")):
+                        dig = a.get("digest") or ""
+                        if not dig.startswith("sha256:"):
+                            continue  # sin hash publicado no se instala: probamos otra
+                        _log(f"motor: release {rel.get('tag_name', '?')}")
+                        return a["browser_download_url"], dig.split(":", 1)[1], a.get("size") or 0, a["name"]
     if not seen:
         raise RuntimeError("no puedo leer la release del motor (%d releases sin archivos; %s)" % (nrel, "; ".join(errs)))
     raise RuntimeError("no hay motor verificable para este equipo (patrón %s; vistos: %s)" % (pat, ", ".join(seen[:6])))
@@ -260,6 +319,8 @@ def _run(want_engine, want_model):
             _set(part="install")
             _extract(arc, engine_dir())
             os.remove(arc)
+            with open(os.path.join(engine_dir(), "backend.txt"), "w") as f:
+                f.write(asset_backend(name, hw))
             _log("motor instalado")
         if want_model:
             _set(phase="model", part="model", done=0, total=MODEL_SIZE)
@@ -276,6 +337,8 @@ def start_install():
         if STATE["phase"] in ("engine", "model"):
             return public()
         inst = installed()
+        if inst["engine"] and inst["engine_upgrade"]:
+            inst = {**inst, "engine": False}     # solo hay el motor CPU incluido y hay GPU: se baja el Vulkan
         if inst["engine"] and inst["model"]:
             STATE.update(phase="done", error="")
             return public()

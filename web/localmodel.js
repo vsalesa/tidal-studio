@@ -16,6 +16,7 @@ const STATES = {
 
 const WHY = {
   metal: L("Tu Mac tiene GPU Apple (Metal): el modelo responde en milisegundos.", "Your Mac has an Apple GPU (Metal): the model answers in milliseconds."),
+  vulkan: L("Tienes una GPU AMD o Intel: puede acelerar el modelo con Vulkan (opcional).", "You have an AMD or Intel GPU: it can speed the model up with Vulkan (optional)."),
   cuda: L("Tienes una GPU NVIDIA: el modelo corre rápido en ella.", "You have an NVIDIA GPU: the model runs fast on it."),
   fast_cpu: L("No hay GPU, pero tu procesador es potente: puedes probarlo.", "No GPU, but your CPU is strong: you can try it."),
   no_gpu: L("Sin GPU el modelo sería lento y le quitaría CPU al audio. Mejor déjalo apagado: Maestro funciona igual.", "Without a GPU the model would be slow and steal CPU from the audio. Better leave it off: Maestro works the same."),
@@ -27,7 +28,7 @@ const mb = (n) => `${Math.round(n / 1048576)} MB`;
 export function setupHTML(u) {
   if (!u) return "";
   const hw = u.hardware || {}, [vc, vl] = VERDICT[u.verdict] || ["idle", ""];
-  const gpu = hw.gpu === "metal" ? `Metal · ${esc(hw.gpu_name)}` : hw.gpu === "cuda" ? `CUDA · ${esc(hw.gpu_name)}` : L("Sin GPU", "No GPU");
+  const gpu = hw.gpu === "metal" ? `Metal · ${esc(hw.gpu_name)}` : hw.gpu === "cuda" ? `NVIDIA · ${esc(hw.gpu_name)}` : hw.gpu === "vulkan" ? `Vulkan · ${esc(hw.gpu_name)}` : L("Sin GPU", "No GPU");
   const kv = (k, v) => `<div class="lmod-kv"><small>${k}</small><b>${v}</b></div>`;
   const busy = u.phase === "engine" || u.phase === "model";
   const pct = u.total ? Math.min(100, Math.round(100 * u.done / u.total)) : 0;
@@ -41,7 +42,8 @@ export function setupHTML(u) {
     <div class="lmod-steps">${step(inst.engine, busy && u.phase === "engine", u.engine_bundled ? L("Motor (incluido)", "Engine (bundled)") : L("Motor", "Engine"))}${step(inst.model, busy && u.phase === "model", L("Modelo", "Model"))}</div>
     ${busy ? `<div class="lmod-prog"><div style="width:${pct}%"></div></div><small>${partLabel} · ${u.total ? `${mb(u.done)} / ${mb(u.total)} (${pct}%)` : ""}</small>
       <button class="lmod-cancel" type="button">${L("Cancelar", "Cancel")}</button>` : ""}
-    ${!busy && !(inst.engine && inst.model) && u.supported ? `<button class="lmod-install" type="button">${L(`Instalar (~${u.model_mb} MB, hash verificado)`, `Install (~${u.model_mb} MB, hash verified)`)}</button>` : ""}
+    ${!busy && inst.engine_upgrade ? `<p class="hint">${L("Hay una GPU y el motor incluido usa solo CPU: instala el motor con GPU (Vulkan) para ir más rápido.", "There is a GPU but the bundled engine is CPU-only: install the GPU (Vulkan) engine to go faster.")}</p>` : ""}
+    ${!busy && (!(inst.engine && inst.model) || inst.engine_upgrade) && u.supported ? `<button class="lmod-install" type="button">${inst.engine_upgrade && inst.model ? L("Instalar motor con GPU", "Install GPU engine") : L(`Instalar (~${u.model_mb} MB, hash verificado)`, `Install (~${u.model_mb} MB, hash verified)`)}</button>` : ""}
     ${!u.supported ? `<p class="hint bad">${L("No hay motor local para este sistema.", "No local engine for this system.")}</p>` : ""}
     ${u.phase === "error" && u.error ? `<p class="hint bad">${esc(u.error)}</p>` : ""}
   </div>`;
@@ -61,7 +63,8 @@ export function localModelHTML(s) {
       ${kv(L("Dispositivo", "Device"), esc(s.device))}
       ${kv(L("Carga", "Load time"), s.load_ms ? `${(s.load_ms / 1000).toFixed(1)} s` : "—")}
       ${kv(L("Última respuesta", "Last answer"), s.last_ms ? `${s.last_ms} ms` : "—")}
-      ${kv(L("Velocidad", "Speed"), s.tokens_per_s ? `${Math.round(s.tokens_per_s)} tok/s` : "—")}
+      ${kv(L("Escribe", "Writes"), s.gen_tokens_per_s ? `${Math.round(s.gen_tokens_per_s)} tok/s` : s.tokens_per_s ? `~${Math.round(s.tokens_per_s)} tok/s` : "—")}
+      ${kv(L("Lee el prompt", "Reads prompt"), s.prompt_tokens_per_s ? `${Math.round(s.prompt_tokens_per_s)} tok/s` : "—")}
       ${kv(L("Se duerme tras", "Sleeps after"), `${Math.round((s.idle_unload_s || 0) / 60)} min`)}
     </div>
     <div class="lmod-bars">${bars}</div>

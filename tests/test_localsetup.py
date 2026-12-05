@@ -34,6 +34,23 @@ class Recommend(unittest.TestCase):
         self.assertIn("win-cpu", localsetup.engine_pattern(HW(os="windows")))
         self.assertEqual(localsetup.engine_pattern(HW(arch="riscv")), "")
 
+    def test_gpu_picks_vulkan_per_os_and_arch(self):
+        self.assertEqual(localsetup.backend(HW(gpu="cuda")), "vulkan")
+        self.assertEqual(localsetup.backend(HW(gpu="vulkan", os="windows")), "vulkan")
+        self.assertEqual(localsetup.backend(HW(os="macos", arch="arm64", gpu="metal")), "metal")
+        self.assertEqual(localsetup.backend(HW(os="macos", arch="x86_64")), "cpu")
+        self.assertIn("vulkan-x64", localsetup.engine_patterns(HW(os="windows", gpu="vulkan"))[0])
+        self.assertIn("win-cpu-x64", localsetup.engine_patterns(HW(os="windows", gpu="vulkan"))[-1])
+        self.assertEqual(len(localsetup.engine_patterns(HW(gpu="none"))), 1)
+
+    def test_linux_arm64(self):
+        pats = localsetup.engine_patterns(HW(arch="arm64"))
+        self.assertTrue(pats and "ubuntu-arm64" in pats[-1])
+        self.assertEqual(localsetup.asset_backend("llama-b1-bin-ubuntu-vulkan-x64.zip", HW()), "vulkan")
+
+    def test_vulkan_verdict(self):
+        self.assertEqual(localsetup.recommend(HW(gpu="vulkan"))[0], "optional")
+
 
 class Download(unittest.TestCase):
     def setUp(self):
