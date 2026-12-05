@@ -1,0 +1,508 @@
+[
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "room",
+     "gain"
+    ]
+   ]
+  ],
+  "text": "el bajo suena sucio, demasiada reverb",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "events": [
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "gain"
+    ]
+   ],
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "el bombo no me gusta, el patrón está mal",
+  "expect": "bombo_caja"
+ },
+ {
+  "events": [
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d3"
+    ],
+    [
+     "room"
+    ]
+   ]
+  ],
+  "text": "los acordes suenan fatal, demasiado eco",
+  "expect": [
+   "eq_volumen_reverb",
+   "ask"
+  ]
+ },
+ {
+  "events": [
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d1"
+    ],
+    [
+     "gain"
+    ]
+   ]
+  ],
+  "text": "esos acordes no encajan con la melodía",
+  "expect": "acordes_melodia"
+ },
+ {
+  "events": [
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ],
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "the bass sounds wrong",
+  "expect": "percusion_bajo"
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "transiciones",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "la transición está confusa, no me gusta",
+  "expect": "transiciones"
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "me gusta, queda perfecto",
+  "expect": null
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "añade un bajo",
+  "expect": null
+ },
+ {
+  "events": [
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "room"
+    ]
+   ]
+  ],
+  "text": "el bajo no me gusta",
+  "expect": [
+   "ask"
+  ]
+ },
+ {
+  "events": [
+   [
+    "sintesis_samples",
+    [
+     "d2"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "gain"
+    ]
+   ]
+  ],
+  "text": "el sonido del bajo es horrible, otro sample",
+  "expect": [
+   "sintesis_samples",
+   "ask"
+  ]
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d4"
+    ],
+    [
+     "gain"
+    ]
+   ]
+  ],
+  "text": "los hi-hats suenan muy fuertes",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "events": [
+   [
+    "eq_volumen_reverb",
+    [
+     "d4"
+    ],
+    [
+     "gain"
+    ]
+   ],
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "el bombo no me gusta nada",
+  "expect": "bombo_caja"
+ },
+ {
+  "events": [
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ]
+  ],
+  "text": "la melodía está mal, no encaja",
+  "expect": "acordes_melodia"
+ },
+ {
+  "events": [
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ]
+  ],
+  "text": "el bajo está fatal",
+  "expect": "percusion_bajo"
+ },
+ {
+  "events": [
+   [
+    "sintesis_samples",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d1"
+    ],
+    [
+     "gain"
+    ]
+   ]
+  ],
+  "text": "ese sinte suena horrible",
+  "expect": "sintesis_samples"
+ },
+ {
+  "events": [
+   [
+    "eq_volumen_reverb",
+    [
+     "d3"
+    ],
+    [
+     "room"
+    ]
+   ],
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ]
+  ],
+  "text": "too much reverb on the chords",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "events": [
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "lpf"
+    ]
+   ],
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "el bajo suena apagado, falta brillo",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "events": [
+   [
+    "transiciones",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ]
+  ],
+  "text": "el drop no funciona, mal",
+  "expect": "transiciones"
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "bombo_caja",
+    [
+     "d4"
+    ],
+    []
+   ]
+  ],
+  "text": "no me gusta",
+  "expect": [
+   "ask",
+   "bombo_caja"
+  ]
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "vale, ahora añade percusión",
+  "expect": null
+ },
+ {
+  "events": [
+   [
+    "percusion_bajo",
+    [
+     "d2"
+    ],
+    []
+   ],
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ]
+  ],
+  "text": "this is great",
+  "expect": null
+ },
+ {
+  "events": [
+   [
+    "eq_volumen_reverb",
+    [
+     "d1"
+    ],
+    [
+     "gain"
+    ]
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d2"
+    ],
+    [
+     "gain"
+    ]
+   ]
+  ],
+  "text": "el bajo suena demasiado flojo",
+  "expect": "eq_volumen_reverb"
+ },
+ {
+  "events": [
+   [
+    "acordes_melodia",
+    [
+     "d3"
+    ],
+    []
+   ],
+   [
+    "eq_volumen_reverb",
+    [
+     "d3"
+    ],
+    [
+     "room"
+    ]
+   ]
+  ],
+  "text": "los acordes no me gustan, otra progresión",
+  "expect": [
+   "acordes_melodia",
+   "ask"
+  ]
+ },
+ {
+  "events": [
+   [
+    "bombo_caja",
+    [
+     "d1"
+    ],
+    []
+   ],
+   [
+    "sintesis_samples",
+    [
+     "d1"
+    ],
+    []
+   ]
+  ],
+  "text": "la caja suena fatal",
+  "expect": [
+   "bombo_caja",
+   "sintesis_samples",
+   "ask"
+  ]
+ }
+]

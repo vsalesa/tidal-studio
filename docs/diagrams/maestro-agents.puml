@@ -1,0 +1,53 @@
+@startuml
+!include style.iuml
+title <size:20><b>Agent network: who answers each request</b></size>
+top to bottom direction
+
+actor "You" as you
+rectangle "<b>Router</b>\nrules + BM25 · 0 tokens" as R #fbe3db
+rectangle "<b>Maestro (general director)</b>\nplans · doubts · fallback\nyour configured model" as M #ebe5f5
+
+package "Directors (rules, no AI)" {
+  rectangle "Rhythm" as D1
+  rectangle "Harmony & melody" as D2
+  rectangle "Sound" as D3
+  rectangle "Mix & space" as D4
+  rectangle "Structure & energy" as D5
+}
+package "Specialists (short prompt, own engine)" {
+  rectangle "Kick, snare & hi-hat\n[local > Haiku]" as S1 #dcefeb
+  rectangle "Latin percussion & bass\n[Haiku > Maestro]" as S2 #dcefeb
+  rectangle "Chords & melody\n[Maestro]" as S3 #dcefeb
+  rectangle "Synthesis & samples\n[Haiku > Maestro]" as S4 #dcefeb
+  rectangle "EQ, volume & reverb\n[local > Haiku]" as S5 #dcefeb
+  rectangle "Transitions & drops\n[Maestro]" as S6 #dcefeb
+}
+database "Song state\n(only the tracks each role sees)" as S
+database "Quality log\naccepted · undone · complaints" as Q #f8ecd2
+
+you --> R : request
+R --> M : big · teaching · doubt
+R --> D1 : clear
+R --> D2 : clear
+R --> D3 : clear
+R --> D4 : clear
+R --> D5 : clear
+M --> D1 : plan step
+M --> D2 : plan step
+M --> D4 : plan step
+D1 --> S1
+D1 --> S2
+D2 --> S3
+D3 --> S4
+D4 --> S5
+D5 --> S6
+S1 --> S
+S2 --> S
+S3 --> S
+S4 --> S
+S5 --> S
+S6 --> S
+S5 ..> Q : who did what
+you ..> Q : "the bass sounds muddy"\n→ who did it?
+note right of S1 : engine fails, bad JSON or\n"needs context": one retry with\nthe next engine, else Maestro\n(2 calls at most)
+@enduml

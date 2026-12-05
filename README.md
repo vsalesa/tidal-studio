@@ -324,6 +324,20 @@ so you can change it. Cancelling a plan step pauses the plan with every finished
 
 ![While Maestro thinks: Cancel, or the square send button, or Esc](docs/screenshots/chat-cancel.png)
 
+### Agent network: one specialist per task
+
+![Agents tab](docs/screenshots/agents-panel.png)
+
+Off by default (**Settings → Agents**, one check). Today Maestro answers everything with one big prompt; with the network on, a **router that uses no AI** (rules and keywords, 0 tokens) sends each *clear* request ("lower the kick's volume", "more reverb on the chords") to a **specialist** with a short prompt, only the tracks it needs and its own engine. Big requests, teaching questions, plan steps and doubts stay with **Maestro, the general director**, which is also the fallback.
+
+![Agent network](docs/diagrams/maestro-agents.png)
+
+- **Five directors** (Rhythm, Harmony & melody, Sound, Mix & space, Structure & energy) are plain rules: they pick the specialist and the tracks it sees. **Six specialists** do the work. One path answers each request, never two.
+- **An engine list per specialist**: the free **local model**, Claude Haiku, Sonnet or your own model. If an engine is missing, times out or returns invalid JSON, the same role retries once with the next one, then Maestro takes over (two calls at most). Presets: *Balanced* (recommended), *Maximum saving*, *Maximum quality*, or your own.
+- **You only say what is wrong.** "The bass sounds muddy": Maestro works out *who* did it (the tracks, parameters and words of the last changes) and asks with one chip only when it is truly unclear. A role that keeps failing gets a **proposal** (change its engine), which you approve in Settings → Agents; the number of failures, the window and the mode (propose, change and tell me, just log) are settings.
+- **Quality, in the open**: per role and engine, accepted vs. undone vs. complaints, escalations, speed, free vs. paid tokens, and network off vs. on. It is in Settings → Agents and in the Monitor.
+- Measured offline with `tools/agents_bench.py`: the router picked the expected role in 59 of 59 cases (written by us, so only a floor) and the specialist prompt is about 80% smaller than Maestro's. Real token savings show in the Monitor once you use it.
+
 ### Help with your code and code palette
 
 **Help**: edited a track and it errors or doesn't sound how you wanted? Press **Help** (it also opens by itself when Tidal
@@ -1227,6 +1241,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.35.0** | **Maestro's latency, measured.** Time to first sign of life (TTFT) and writing speed per request for every streaming provider (Claude Code, Anthropic, OpenAI-compatible, local model); no streaming = «no data», never 0. The Monitor is now in tabs without scrolling (Layers · Trace · Latency · History · Limits) with a per-request bar (wait · reasoning · writing) and p50/p95 per provider and version. ![Monitor latency](docs/screenshots/monitor-latency.png) |
 | **0.35.1** | **Themes.** 152 looks in Settings › Look (colors, typeface, corners, button shape, borders, icon stroke) with the same layout, top bar, music icons and instrument photos; Partitura stays the default. Generated from design-system tokens, contrast-checked, with bundled free fonts that work offline. Also announced here: Settings, library and skills in tabs with search and no scrolling (PR #143). |
 | **0.35.2** | **Goodput: how many Maestro answers arrive on time.** New card in Monitor → Latency with the % of AI requests on time (first sign of life within the start target AND the whole answer within the finish target; cancelled = not on time), per provider and per day. Both targets are editable in Settings → Limits (provisional until 2 weeks of data). ![Goodput in the Monitor](docs/screenshots/monitor-latency.png) |
+| **0.36.0** | **Settings in 10 tabs, a 3-tab Library, paged lists, Skills in tabs and Limits sub-tabs, with no scrolling, and the main screen without scroll (paged catalog, tracks and ideas). Agent network (off by default).** A no-AI router sends clear requests to specialists with short prompts and their own engine (free local model first, then Claude Haiku/Sonnet or your model), with five rule-based directors and Maestro as general director and fallback. You report what is wrong and Maestro finds who did it; repeated failures become proposals to change an engine. Settings → Agents (check, presets, per-role engines, learning thresholds, quality charts) and a quality card in the Monitor. |
 | **0.25.2** | Fixes: with more than 12 tracks set in Settings → Limits → Tracks, Maestro, the wizard, style recipes and shared links can now use them too (they were still stopping at d12), and the live highlighting in the Code view stays aligned with the code when you scroll (also in the Mac app). |
 | **0.25.1** | [How many tracks](#how-many-tracks-12-by-default-up-to-32): the number of tracks is a setting (Settings → Limits → Tracks, 12 by default, up to 64); the TidalCycles boot file and the SuperDirt orbits are generated from it, with what each extra track costs in CPU. [Every limit, configurable](#every-limit-configurable): the other 30 caps (Maestro context, file sizes, sound, songs, undo) in Settings → Limits, with their defaults and reset. |
 | **0.25.0** | [Your data, safe across updates](#your-data-safe-across-updates): your songs, memory and settings live in their own folder outside the program, a verified backup before every update with **Restore** in Settings → Storage, and every song also saved as files that bring «My projects» back if the window loses them. |

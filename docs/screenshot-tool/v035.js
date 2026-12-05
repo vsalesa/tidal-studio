@@ -6,7 +6,7 @@ const { chromium, open, shot, sunday, T } = require('./lib');
   const b = await chromium.launch();
   const { page } = await open(b, { lang, state: sunday(lang) });
   await page.click('#btn-settings'); await page.waitForTimeout(600);
-  for (const [tab, en, es] of [['ai', 'settings-tabs', 'ajustes-pestanas'], ['sound', 'settings-tabs-sound', 'ajustes-pestanas-sonido'], ['limits', 'settings-tabs-limits', 'ajustes-pestanas-limites']]) {
+  for (const [tab, en, es] of [['ai', 'settings-tabs', 'ajustes-pestanas'], ['sound', 'settings-tabs-sound', 'ajustes-pestanas-sonido'], ['limits', 'settings-tabs-limits', 'ajustes-pestanas-limites'], ['agents', 'agents-panel', 'red-agentes']]) {
     await page.click(`#set-tabs [data-tab=${tab}]`); await page.waitForTimeout(500);
     await shot(page, T(lang, es, en), lang);
   }

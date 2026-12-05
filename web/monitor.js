@@ -1,6 +1,7 @@
 // Monitor RAG (Maestro v2, release 0.14): la arquitectura por capas dibujada como un diagrama en vivo.
 // Cada petición al chat ilumina su recorrido: qué capa respondió, cuánto tardó cada una, aciertos, tokens y caché.
 // Debajo, los límites del enrutador (tokens, tiempo, opciones, capas activas) para ajustarlos sin tocar config.json.
+import { agentsQualityHTML } from "./agents.js";
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
 import { SAFE_STATS } from "./safe.js";
@@ -42,9 +43,9 @@ export async function openMonitor() {
   await refresh(true);
 }
 
-let hist = null, histTick = 0, histSel = null;
+let hist = null, histTick = 0, histSel = null, agentData = null;
 async function refresh(first = false) {
-  if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } }
+  if (first || histTick++ % 8 === 0) { try { hist = await api("/api/ledger?limit=30"); } catch { /* sin registro */ } try { agentData = await api("/api/agents"); } catch { /* sin agentes */ } }
   try { data = await api("/api/monitor"); } catch { data = data || { layers: [], requests: [], summary: {} }; }
   const reqs = data.requests || [];
   if (!sel || !reqs.find((r) => r.id === sel)) sel = reqs.length ? reqs[reqs.length - 1].id : null;
@@ -113,7 +114,7 @@ function paint() {
   const ly = rc.layers || {};
   const det = selLayer && req ? req.layers[selLayer] : null;
   const box = $("#monitor-body");
-  const TABS = [["layers", L("Capas", "Layers")], ["trace", L("Rastro", "Trace")], ["latency", L("Latencia", "Latency")], ["hist", L("Histórico", "History")], ["limits", L("Límites", "Limits")]];
+  const TABS = [["layers", L("Capas", "Layers")], ["trace", L("Rastro", "Trace")], ["latency", L("Latencia", "Latency")], ["hist", L("Histórico", "History")], ["agents", L("Agentes", "Agents")], ["limits", L("Límites", "Limits")]];
   const pane = (k, html) => `<section class="mn-pane${mtab === k ? " on" : ""}" data-pane="${k}">${html}</section>`;
   box.innerHTML = `
     <nav class="mn-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" class="mn-tab${mtab === k ? " on" : ""}" data-mtab="${k}">${t}</button>`).join("")}</nav>
@@ -148,6 +149,7 @@ function paint() {
     ${pane("trace", stagesHTML(req) + (req ? stepsHTML(req.steps, L("Rastro de recuperación de esta petición", "Retrieval trace of this request")) || `<p class="hint">${L("Esta petición no tiene rastro (no pasó por la IA ni por las capas).", "This request has no trace (it did not go through the AI or the layers).")}</p>` : `<p class="hint">${L("Escribe algo a Maestro para ver su rastro.", "Write something to Maestro to see its trace.")}</p>`))}
     ${pane("latency", `${goodputHTML(hist && hist.goodput)}<h4>${L("Esta petición", "This request")}</h4>${latencyBarHTML(req && req.layers)}<h4>${L("Por proveedor y versión", "By provider and version")}</h4>${latencyTableHTML(hist && hist.latency)}`)}
     ${pane("hist", `${savingsHTML(sm.savings, hist && hist.savings)}${histHTML(true)}`)}
+    ${pane("agents", `${agentsQualityHTML(agentData)}`)}
     ${pane("limits", `<details class="mn-limits-box" open>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">
