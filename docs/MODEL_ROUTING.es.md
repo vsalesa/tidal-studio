@@ -30,9 +30,17 @@ Versión en inglés: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 4. Empieza directamente con Sonnet u Opus si la tarea toca 5 o más archivos.
 5. Nunca subas el esfuerzo para suplir datos que faltan. Explora primero con Graphify.
 
-## Dividir por dificultad
+## Subtareas en varios niveles
 
-Incluso una sola petición puede mezclar partes fáciles y difíciles. Divídela en subtareas, cada una con su modelo y esfuerzo: consultas y docs en Haiku `low`, código en Sonnet `medium`, diseño o depuración difícil en Opus `high`. En Claude Code, ejecuta las subtareas como subagentes con el parámetro `model`, en paralelo si son independientes.
+Una petición puede dividirse, y cada subtarea otra vez, hasta dos niveles por debajo de la petición (petición -> tarea -> subtarea). Cada hoja usa su fila de la tabla.
+
+1. Divide solo si las partes son independientes y tienen dificultad distinta. Una parte que toca un archivo o un paso se hace directamente: explicar la tarea a un subagente cuesta más que hacerla.
+2. Las partes que editan el mismo archivo se ejecutan en secuencia, nunca en paralelo.
+3. Una subtarea del último nivel no se vuelve a dividir.
+4. Cada subtarea indica qué devuelve y un límite de tamaño (por ejemplo, "hasta 10 rutas de archivo").
+5. El padre integra los resultados con Sonnet `medium`, o con Haiku `low` si solo los concatena.
+6. Una subtarea que falla escala sola, con las reglas de escalado. No se rehacen las subtareas hermanas.
+7. En Claude Code, las subtareas se ejecutan como subagentes con el parámetro `model`, en paralelo solo si son independientes.
 
 ## Ahorro de tokens
 
