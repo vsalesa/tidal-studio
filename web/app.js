@@ -983,6 +983,7 @@ let palLevel = 0;      // 0 = todos los niveles
 let palUndo = null;    // { id, before, name }
 const palOpen = new Set(["ritmo", "efectos"]); // grupos abiertos (se recuerdan al volver a pintar)
 const dots = (n) => `<span class="lvl" title="${esc(LEVELS[n])}">${"<i></i>".repeat(n)}${"<i class='off'></i>".repeat(3 - n)}</span>`;
+let palGroup = "";
 function renderPalette() {
   $("#lvl-filter").innerHTML = [0, 1, 2, 3].map((n) => `<button data-l="${n}" class="${palLevel === n ? "on" : ""}">${n ? dots(n) + " " + esc(LEVELS[n]) : L("Todos", "All")}</button>`).join("");
   $("#lvl-filter").onclick = (e) => { const b = e.target.closest("button"); if (b) { palLevel = +b.dataset.l; renderPalette(); } };
@@ -990,15 +991,16 @@ function renderPalette() {
   const t = selectedTrack();
   box.innerHTML = (palUndo ? `<div class="pal-undo">${L("Último bloque:", "Last block:")} <b>${esc(palUndo.name)}</b> ${L("en", "on")} ${esc(palUndo.id)} <button class="link" data-undo>${icon("back", 13)} ${L("Deshacer", "Undo")}</button></div>` : "") +
     `<p class="pal-target">${t ? L(`Se aplica a <b>${esc(t.id)} · ${esc(t.name)}</b>`, `Applies to <b>${esc(t.id)} · ${esc(t.name)}</b>`) : L("Selecciona una pista en el centro para aplicar bloques.", "Select a track in the middle to apply blocks.")}</p>` +
-    GROUPS.map((g, gi) => {
-      const items = BLOCKS.filter((b) => b.g === g.id && (!palLevel || b.lvl === palLevel));
-      if (!items.length) return "";
-      return `<details class="pal-group" data-g="${g.id}" ${palOpen.has(g.id) || palLevel ? "open" : ""}><summary>${esc(groupName(g))} <span class="hint">${esc(L(...g.hint))}</span></summary>
-        ${items.map((b) => `<button class="pal-block ${t && b.only && !b.only.test(t.code) ? "dim" : ""}" data-b="${b.id}">
-          <span class="pb-top"><b>${esc(blockName(b))}</b>${dots(b.lvl)}</span><code>${esc(b.code)}</code><span class="pb-desc">${esc(blockDesc(b))}</span></button>`).join("")}</details>`;
-    }).join("");
-  box.querySelectorAll(".pal-group").forEach((d) => d.addEventListener("toggle", () => { if (d.open) palOpen.add(d.dataset.g); else palOpen.delete(d.dataset.g); }));
+    (() => {
+      const shown = GROUPS.map((g) => ({ g, items: BLOCKS.filter((x) => x.g === g.id && (!palLevel || x.lvl === palLevel)) })).filter((x) => x.items.length);
+      if (!shown.some((x) => x.g.id === palGroup)) palGroup = shown.length ? shown[0].g.id : "";
+      return `<div class="pal-tabs">${shown.map(({ g, items }) => `<button type="button" data-palg="${g.id}" class="${g.id === palGroup ? "on" : ""}">${esc(groupName(g))} <small>${items.length}</small></button>`).join("")}</div>` +
+        shown.map(({ g, items }) => `<div class="pal-group ${g.id === palGroup ? "cur" : ""}" data-g="${g.id}"><p class="hint pal-ghint">${esc(L(...g.hint))}</p>
+        ${items.map((x) => `<button class="pal-block ${t && x.only && !x.only.test(t.code) ? "dim" : ""}" data-b="${x.id}">
+          <span class="pb-top"><b>${esc(blockName(x))}</b>${dots(x.lvl)}</span><code>${esc(x.code)}</code><span class="pb-desc">${esc(blockDesc(x))}</span></button>`).join("")}</div>`).join("");
+    })();
   box.onclick = (e) => {
+    const gb = e.target.closest("[data-palg]"); if (gb) { palGroup = gb.dataset.palg; return renderPalette(); }
     if (e.target.closest("[data-undo]")) return undoBlock();
     const btn = e.target.closest(".pal-block");
     if (btn) usePaletteBlock(BLOCKS.find((b) => b.id === btn.dataset.b));
