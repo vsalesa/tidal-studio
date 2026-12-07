@@ -2289,3 +2289,13 @@ body > .topbar, body > .upd-banner, body > .doc-tabs { flex: 0 0 auto; }
 /* Conceptos del progreso: una tira de 3 filas con páginas, para no esconder el catálogo */
 #concepts.pgd { flex: none !important; height: 112px; align-content: flex-start; }
 .progress .pg-bar { padding-top: 2px; }
+/* Paleta de código: pestañas de grupo + bloques en páginas */
+#pane-palette.active #palette { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.pal-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.pal-tabs button { border: 1px solid var(--rule); background: var(--card); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--ink-2); }
+.pal-tabs button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pal-tabs small { opacity: .7; }
+.pal-group { display: none; }
+.pal-group.cur { display: flex; flex-direction: column; gap: 6px; }
+.pal-ghint { margin: 0 0 2px; }
+#palette > .pal-target { flex: none; }
