@@ -8,6 +8,7 @@
 //   Se comparten por GitHub y se importan desde un enlace.
 // - Ajustes: aprobar solo lo claro, apuntar lo que dices en el chat, aprender de tus elecciones y sincronizar con
 //   GitHub (0.19: en los dos sentidos, para recuperarlo en otro ordenador) o traer la memoria de otra persona.
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -229,7 +230,7 @@ function transformHTML(st) {
 function settingsHTML() {
   const s = data.settings || {};
   const bk = data.backup || {};
-  const sw = (k, es, en, hes, hen) => `<label class="sl-switch"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}> ${L(es, en)}</label><p class="hint">${L(hes, hen)}</p>`;
+  const sw = (k, es, en, hes, hen) => `<div class="check-row"><label class="sl-switch"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}> ${L(es, en)}</label>${info(hes, hen)}</div>`;
   return `<div class="sl-learn">
     <section><h4>${icon("check", 15)} ${L("Validación", "Validation")}</h4>
       ${sw("auto_approve", "Aprobar solo lo muy claro", "Approve what's very clear by itself", "«Recuerda que…» en el chat, o 3+ elecciones de oído del mismo sonido sin otro favorito. Lo que contradiga otra memoria o el tempo del género siempre va a la bandeja.", "«Remember that…» in the chat, or 3+ picks by ear of the same sound with no other favourite. Anything that contradicts another memory or the genre's tempo always goes to the inbox.")}

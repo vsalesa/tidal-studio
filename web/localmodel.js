@@ -1,5 +1,6 @@
 // Ajustes → Modelo local (0.28): un interruptor y un panel gráfico con el estado del modelo que entiende
 // tus mensajes sin gastar tokens. Lo sirve server/localmodel.py (/api/localmodel).
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -78,8 +79,7 @@ export async function renderLocalModel(el, api) {
   clearTimeout(timer);
   let s;
   try { s = await api("/api/localmodel"); } catch { el.textContent = L("No puedo leer el modelo local.", "Can't read the local model."); return; }
-  el.innerHTML = `<label class="check"><input type="checkbox" id="lmod-on" ${s.enabled ? "checked" : ""}> <span>${L("Entender mis mensajes con un modelo local (gratis, sin enviar nada fuera)", "Understand my messages with a local model (free, nothing leaves your computer)")}</span></label>
-    <p class="hint">${L("Maestro resuelve «sube el tempo a 120» o «quita la pista 3» en el momento, sin gastar tokens. Si no está seguro, pasa al flujo normal.", "Maestro handles “set the tempo to 120” or “remove track 3” instantly, without spending tokens. When unsure, it falls back to the normal flow.")}</p>
+  el.innerHTML = `<div class="check-row"><label class="check"><input type="checkbox" id="lmod-on" ${s.enabled ? "checked" : ""}> <span>${L("Usar modelo local", "Use local model")}</span></label>${info("Entiende tus mensajes con un modelo local: gratis y sin enviar nada fuera. Maestro resuelve «sube el tempo a 120» o «quita la pista 3» en el momento, sin gastar tokens. Si no está seguro, pasa al flujo normal.", "Understands your messages with a local model: free, nothing leaves your computer. Maestro handles “set the tempo to 120” or “remove track 3” instantly, without spending tokens. When unsure, it falls back to the normal flow.")}</div>
     <div id="lmod-setup"></div>
     <div id="lmod-panel">${localModelHTML(s)}</div>`;
   await refreshSetup(el, api, s);

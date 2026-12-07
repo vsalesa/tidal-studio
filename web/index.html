@@ -47,9 +47,9 @@
       <button id="btn-play" class="primary" title="Hacer sonar todo" data-tt="Play everything"><i data-icon="play" data-size="14"></i> <span data-t="Play all">Tocar todo</span></button>
       <button id="btn-rec" class="rec-btn" title="Exportar la canción a un archivo de audio (WAV): eliges cuántos ciclos" data-tt="Export the song to an audio file (WAV): you choose how many cycles"><i data-icon="rec" data-size="14"></i> <span id="rec-label"><span data-t="Export">Exportar</span></span></button>
       <button id="btn-hush" class="outline-danger" title="Silenciar todo ya" data-tt="Silence everything now"><i data-icon="stop" data-size="14"></i> <span data-t="Hush">Silencio</span></button>
-      <label class="toggle" title="Cuando cambias algo, suena al momento" data-tt="When you change something, it plays right away">
+      <span class="check-row"><label class="toggle">
         <input id="autoplay" type="checkbox" checked> <span data-t="Live">En vivo</span>
-      </label>
+      </label><button type="button" class="info-i" aria-label="Más información" data-info="Cuando cambias algo, suena al momento." data-info-en="When you change something, it plays right away.">i</button></span>
     </div>
     <div class="status">
       <span id="st-engine" class="pill"><i data-icon="speaker" data-size="14"></i><span><span data-t="Engine…">Motor…</span></span></span>
@@ -162,9 +162,9 @@
       <h2><i data-icon="maestro" data-size="22"></i> Maestro <span class="hint" id="assistant-mode"></span>
         <button id="btn-clear-chat" class="clear-chat" title="Limpiar el chat (tu canción no cambia)" data-tt="Clear the chat (your song stays)"><i data-icon="broom" data-size="16"></i> <span data-t="Clear chat">Limpiar chat</span></button></h2>
       <div class="chat-opts">
-        <label class="va-toggle" title="Cuando pides algo creativo, Maestro te propone 3-4 opciones que puedes escuchar sobre tu canción antes de elegir una" data-tt="When you ask for something creative, Maestro offers 3-4 options you can hear over your song before you pick one"><input id="variants-on" type="checkbox" checked> <span data-t="Options">Opciones</span></label>
-        <label class="va-toggle" title="Si pides algo grande (una canción entera, varias pistas), Maestro primero te enseña un plan y luego lo hace paso a paso, guardando cada paso" data-tt="If you ask for something big (a whole song, several tracks), Maestro first shows you a plan and then does it step by step, saving each step"><input id="plan-on" type="checkbox" checked> <span data-t="Plan">Plan</span></label>
-        <label class="va-toggle" title="Maestro puede buscar y descargar de internet los sonidos que le falten a tu canción (licencias libres). Los paquetes grandes te los pregunta antes" data-tt="Maestro can find and download sounds your song is missing from the internet (free licenses). It asks you before big packs"><input id="web-samples-on" type="checkbox" checked> <span data-t="Web samples">Samples web</span></label>
+        <span class="check-row"><label class="va-toggle"><input id="variants-on" type="checkbox" checked> <span data-t="Options">Opciones</span></label><button type="button" class="info-i" aria-label="Más información" data-info="Cuando pides algo creativo, Maestro te propone 3-4 opciones que puedes escuchar sobre tu canción antes de elegir una." data-info-en="When you ask for something creative, Maestro offers 3-4 options you can hear over your song before you pick one.">i</button></span>
+        <span class="check-row"><label class="va-toggle"><input id="plan-on" type="checkbox" checked> <span data-t="Plan">Plan</span></label><button type="button" class="info-i" aria-label="Más información" data-info="Si pides algo grande (una canción entera, varias pistas), Maestro primero te enseña un plan y luego lo hace paso a paso, guardando cada paso." data-info-en="If you ask for something big (a whole song, several tracks), Maestro first shows you a plan and then does it step by step, saving each step.">i</button></span>
+        <span class="check-row"><label class="va-toggle"><input id="web-samples-on" type="checkbox" checked> <span data-t="Web samples">Samples web</span></label><button type="button" class="info-i" aria-label="Más información" data-info="Maestro puede buscar y descargar de internet los sonidos que le falten a tu canción (licencias libres). Los paquetes grandes te los pregunta antes." data-info-en="Maestro can find and download sounds your song is missing from the internet (free licenses). It asks you before big packs.">i</button></span>
       </div>
       <div id="chat"></div>
       <section id="ideas">
@@ -477,7 +477,7 @@
           <span id="gh-msg" class="hint"></span>
         </div>
         <div class="row"><button type="button" id="btn-locations"><i data-icon="folder" data-size="14"></i> <span data-t="Where it is saved, rename and move…">Dónde se guarda, renombrar y mover…</span></button></div>
-        <label class="check"><input type="checkbox" id="gh-create-new"> <span data-t="Create new songs directly on GitHub (blank, wizard, brainstorm, course… any template)">Crear las canciones nuevas directamente en GitHub (en blanco, asistente, lluvia de ideas, curso… cualquier plantilla)</span></label>
+        <div class="check-row"><label class="check"><input type="checkbox" id="gh-create-new"> <span data-t="New songs on GitHub">Canciones nuevas en GitHub</span></label><button type="button" class="info-i" aria-label="Más información" data-info="Crea las canciones nuevas directamente en GitHub: en blanco, asistente, lluvia de ideas, curso… cualquier plantilla." data-info-en="Creates new songs directly on GitHub: blank, wizard, brainstorm, course… any template.">i</button></div>
         <div class="row">
           <button type="button" id="btn-gh-import"><i data-icon="cloud" data-size="14"></i> <span data-t="Upload songs from my computer…">Subir canciones desde mi ordenador…</span></button>
           <span class="hint" data-t="Several .tidal files at once, with the option to delete the local copies.">Varios .tidal a la vez, con la opción de eliminar las copias locales.</span>

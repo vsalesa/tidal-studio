@@ -1,5 +1,6 @@
 // Ajustes → Repositorio privado de datos (0.31): memoria, aprendizaje, ejecuciones y prompts en TU repositorio privado
 // de GitHub, para recuperarlo todo en otro ordenador. Lo sirve server/datarepo.py (/api/datarepo).
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,7 +23,7 @@ export function dataRepoHTML(st) {
     const rem = pc !== undefined ? pc : ar ? (ar.plan ? Object.values(ar.plan).reduce((a, b) => a + b, 0) : (ar.rows ?? ar.files ?? 0)) : null;
     const here = local[k] ?? 0, max = Math.max(1, here, rem || 0);
     const stt = !s[k] ? L("omitido (desmarcado: no se sube)", "skipped (unchecked: not uploaded)") : rem === null ? L("pendiente de subir", "pending upload") : rem >= here ? L("subido ✓", "uploaded ✓") : L("pendiente de subir", "pending upload");
-    return `<div class="dr-row"><label class="check"><input type="checkbox" data-dr-area="${k}" ${s[k] ? "checked" : ""}> <b>${n}</b></label><small>${d}</small>
+    return `<div class="dr-row"><span class="check-row"><label class="check"><input type="checkbox" data-dr-area="${k}" ${s[k] ? "checked" : ""}> <b>${n}</b></label>${info(d)}</span>
       <div class="dr-bars"><i class="dr-b here" style="width:${Math.round((here / max) * 100)}%"></i>${rem !== null ? `<i class="dr-b repo" style="width:${Math.round((rem / max) * 100)}%"></i>` : ""}</div><span>${here}${rem !== null ? ` / ${rem}` : ""} <em class="dr-st">${stt}</em></span></div>`;
   }).join("");
   const pv = lr && !lr.error && !lr.applied && lr.areas ? `<p class="hint">${L("Se traería", "Would bring")}: ${AREAS.map(([k, n]) => `${n} ${(lr.areas[k].plan ? Object.entries(lr.areas[k].plan).filter(([a]) => a === "pull").map(([, c]) => c)[0] || 0 : lr.areas[k].rows ?? 0)}`).join(" · ")}. ${L("Nada se borra ni se pisa.", "Nothing is deleted or overwritten.")}</p>` : "";
@@ -37,7 +38,7 @@ export async function renderDataRepo(el, api) {
   const draw = () => {
     const s = st.settings;
     el.innerHTML = `<p class="hint">${L("Tus memorias, lo que Maestro aprende, tus ejecuciones y la versión de sus prompts, en un repositorio PRIVADO tuyo de GitHub, para recuperarlo todo en otro ordenador. Antes de cada subida se comprueba que el repositorio es privado; si no lo es, no se sube nada. Los ajustes y los tokens nunca se suben.", "Your memories, what Maestro learns, your executions and the version of its prompts, in your own PRIVATE GitHub repository, so you can get it all back on another computer. Before every upload it checks the repository is private; if it isn't, nothing is uploaded. Settings and tokens are never uploaded.")}</p>
-      <label class="check"><input type="checkbox" id="dr-on" ${s.enabled ? "checked" : ""}> <span>${L("Guardar mis datos en un repositorio privado", "Save my data in a private repository")}</span></label>
+      <div class="check-row"><label class="check"><input type="checkbox" id="dr-on" ${s.enabled ? "checked" : ""}> <span>${L("Repositorio privado", "Private repository")}</span></label>${info("Guarda tus datos en un repositorio privado tuyo de GitHub.", "Saves your data in your own private GitHub repository.")}</div>
       <div class="row"><label><span>${L("Repositorio (usuario/repo)", "Repository (user/repo)")}</span><input id="dr-repo" value="${esc(s.repo)}" placeholder="tu-usuario/tidal-studio-datos"></label>
         <label><span>${L("Rama", "Branch")}</span><input id="dr-branch" value="${esc(s.branch)}"></label>
         <label><span>${L("Token (vacío = el de las canciones)", "Token (empty = the songs one)")}</span><input id="dr-token" type="password" placeholder="${s.has_token ? "••••" : ""}"></label></div>

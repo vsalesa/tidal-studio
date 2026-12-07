@@ -1,6 +1,7 @@
 // Monitor RAG (Maestro v2, release 0.14): la arquitectura por capas dibujada como un diagrama en vivo.
 // Cada petición al chat ilumina su recorrido: qué capa respondió, cuánto tardó cada una, aciertos, tokens y caché.
 // Debajo, los límites del enrutador (tokens, tiempo, opciones, capas activas) para ajustarlos sin tocar config.json.
+import { info } from "./infotip.js";
 import { agentsQualityHTML } from "./agents.js";
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
@@ -153,11 +154,11 @@ function paint() {
     ${pane("limits", `<details class="mn-limits-box" open>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">
-        <label class="check"><input type="checkbox" name="local_answers" ${rc.local_answers ? "checked" : ""}> ${L("Responder sin IA lo que se pueda (capa 1)", "Answer without AI whatever possible (layer 1)")}</label>
-        <label class="check"><input type="checkbox" name="ly_index" ${ly.index ? "checked" : ""}> ${L("Usar el índice de canciones (capa 2)", "Use the song index (layer 2)")}</label>
-        <label class="check"><input type="checkbox" name="ly_library" ${ly.library ? "checked" : ""}> ${L("Leer tu biblioteca (capa 3)", "Read your library (layer 3)")}</label>
-        <label class="check"><input type="checkbox" name="ly_loops" ${ly.loops ? "checked" : ""}> ${L("Pasar tus loops largos", "Pass your long loops")}</label>
-        <label class="check"><input type="checkbox" name="ly_skills" ${ly.skills ? "checked" : ""}> ${L("Cargar skills (capa 4)", "Load skills (layer 4)")}</label>
+        <span class="check-row"><label class="check"><input type="checkbox" name="local_answers" ${rc.local_answers ? "checked" : ""}> ${L("Capa 1: sin IA", "Layer 1: no AI")}</label>${info("Responde sin IA lo que se pueda (tempo, quitar una pista, preguntas sencillas).", "Answers without AI whatever it can (tempo, removing a track, simple questions).")}</span>
+        <span class="check-row"><label class="check"><input type="checkbox" name="ly_index" ${ly.index ? "checked" : ""}> ${L("Capa 2: índice", "Layer 2: index")}</label>${info("Usa el índice de canciones para encontrar ejemplos parecidos.", "Uses the song index to find similar examples.")}</span>
+        <span class="check-row"><label class="check"><input type="checkbox" name="ly_library" ${ly.library ? "checked" : ""}> ${L("Capa 3: biblioteca", "Layer 3: library")}</label>${info("Lee tu biblioteca de canciones y la pasa como contexto.", "Reads your song library and passes it as context.")}</span>
+        <span class="check-row"><label class="check"><input type="checkbox" name="ly_loops" ${ly.loops ? "checked" : ""}> ${L("Loops largos", "Long loops")}</label>${info("Pasa tus loops largos como contexto (gasta más tokens).", "Passes your long loops as context (uses more tokens).")}</span>
+        <span class="check-row"><label class="check"><input type="checkbox" name="ly_skills" ${ly.skills ? "checked" : ""}> ${L("Capa 4: skills", "Layer 4: skills")}</label>${info("Carga las skills que encajan con tu mensaje.", "Loads the skills that match your message.")}</span>
         <label>${L("Cómo cargar las skills", "How to load skills")} <select name="skills_mode"><option value="smart" ${!["whole", "bm25"].includes(data.skills_mode) ? "selected" : ""}>${L("A la carta con índice: secciones + su contexto (0.21)", "À la carte with index: sections + their context (0.21)")}</option><option value="bm25" ${data.skills_mode === "bm25" ? "selected" : ""}>${L("A la carta sin índice (0.20)", "À la carte without index (0.20)")}</option><option value="whole" ${data.skills_mode === "whole" ? "selected" : ""}>${L("Enteras (como antes de la 0.20)", "Whole (as before 0.20)")}</option></select></label>
         <label>${L("Tokens máximos por respuesta (0 = automático)", "Max tokens per answer (0 = automatic)")} <input type="number" name="max_tokens" min="0" max="16000" step="100" value="${rc.max_tokens || 0}"></label>
         <label>${L("Opciones como mucho", "Options at most")} <input type="number" name="max_candidates" min="1" max="4" value="${rc.max_candidates || 4}"></label>

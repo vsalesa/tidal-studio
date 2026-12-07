@@ -1,5 +1,6 @@
 // Skills y plugins de Maestro: ver cuáles hay, activarlos, fijarlos, instalar nuevos desde GitHub
 // y saber cuáles se cargaron y cuáles usó Maestro en cada respuesta.
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -72,7 +73,7 @@ function pluginCardHTML(p, focus, route = null) {
       ${p.notice ? `<p class="pl-note">${L("Trae un aviso (NOTICE) con condiciones de uso: está en su carpeta, léelo antes de compartir su contenido.", "It ships a NOTICE with terms of use: it's in its folder, read it before sharing its content.")}</p>` : ""}
       <footer>
         <label class="toggle"><input type="checkbox" data-a="plugin-enable" ${p.enabled ? "checked" : ""}> ${L("Activo", "On")}</label>
-        <label class="toggle" title="${esc(L("Maestro carga en cada mensaje su ruta para Tidal Studio (o su skill principal si no la tiene) y prefiere sus skills cuando encajan", "Maestro loads its Tidal Studio route (or its main skill if it has none) with every message and prefers its skills when they match"))}"><input type="checkbox" data-a="plugin-prefer" ${p.preferred ? "checked" : ""} ${p.enabled ? "" : "disabled"}> ${L("Usar siempre", "Always use")}</label>
+        <span class="check-row"><label class="toggle"><input type="checkbox" data-a="plugin-prefer" ${p.preferred ? "checked" : ""} ${p.enabled ? "" : "disabled"}> ${L("Usar siempre", "Always use")}</label>${info("Maestro carga en cada mensaje su ruta para Tidal Studio (o su skill principal si no la tiene) y prefiere sus skills cuando encajan.", "Maestro loads its Tidal Studio route (or its main skill if it has none) with every message and prefers its skills when they match.")}</span>
         <button class="sk-btn danger" data-a="plugin-remove">${icon("trash", 14)} ${L("Quitar plugin", "Remove plugin")}</button>
       </footer>
     </article>`;
@@ -87,7 +88,7 @@ function updatesBarHTML(plugins, opts) {
     : n ? L(`${n} plugin${n > 1 ? "s tienen" : " tiene"} versión nueva.`, `${n} plugin${n > 1 ? "s have" : " has"} a new version.`)
     : when ? L(`Todo al día (comprobado a las ${when}).`, `All up to date (checked at ${when}).`) : "";
   return `<div class="pl-updates">
-      <label class="toggle" title="${esc(L("Cada vez que abres Tidal Studio mira en GitHub si tus plugins tienen versión nueva y la instala", "Every time Tidal Studio starts it checks GitHub for new plugin versions and installs them"))}"><input type="checkbox" data-a="plugin-autoupdate" ${opts.autoUpdate !== false ? "checked" : ""}> ${L("Actualizar los plugins solos al arrancar", "Update plugins automatically at startup")}</label>
+      <span class="check-row"><label class="toggle"><input type="checkbox" data-a="plugin-autoupdate" ${opts.autoUpdate !== false ? "checked" : ""}> ${L("Actualizar solos", "Auto-update")}</label>${info("Cada vez que abres Tidal Studio mira en GitHub si tus plugins tienen versión nueva y la instala.", "Every time Tidal Studio starts it checks GitHub for new plugin versions and installs them.")}</span>
       <span class="pl-upd-status">${esc(status)}</span>
       <button class="sk-btn" data-a="plugin-check">${icon("cloud", 14)} ${L("Buscar actualizaciones", "Check for updates")}</button>
       ${n > 1 ? `<button class="sk-btn primary" data-a="plugin-update-all">${L("Actualizar todos", "Update all")}</button>` : ""}
@@ -153,7 +154,7 @@ export function skillsDialogHTML(list, opts = {}) {
       <div class="sk-use"><span class="sk-count">${L("Cargada", "Loaded")} <b>${c.loaded}</b></span><span class="sk-count used">${L("Usada", "Used")} <b>${c.used}</b></span></div>
       <footer>
         <label class="toggle"><input type="checkbox" data-a="enable" ${s.enabled ? "checked" : ""}> ${L("Activa", "On")}</label>
-        <label class="toggle" title="${esc(L("Cargarla siempre, aunque el mensaje no encaje", "Always load it, even when the message doesn't match"))}"><input type="checkbox" data-a="pin" ${s.pinned ? "checked" : ""} ${s.enabled ? "" : "disabled"}> ${L("Cargar siempre", "Always load")}</label>
+        <span class="check-row"><label class="toggle"><input type="checkbox" data-a="pin" ${s.pinned ? "checked" : ""} ${s.enabled ? "" : "disabled"}> ${L("Cargar siempre", "Always load")}</label>${info("Cargarla siempre, aunque el mensaje no encaje.", "Always load it, even when the message doesn't match.")}</span>
         <button class="sk-btn" data-a="view">${icon("code", 14)} ${L("Ver", "View")}</button>
         ${s.origin === "user" ? `<button class="sk-btn danger" data-a="remove">${icon("trash", 14)} ${L("Quitar", "Remove")}</button>` : ""}
       </footer>
