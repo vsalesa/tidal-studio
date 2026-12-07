@@ -2375,3 +2375,13 @@ html .mk-key.w.on { border-color: var(--accent); }
 .set-fold > summary::-webkit-details-marker { display: none; }
 .set-always { margin: 8px 0; }
 fieldset .set-fold { margin-top: 10px; }
+
+/* ===== 0.36.4 · Temas: botones con relleno claro del color del tema, sin borde ===== */
+html[data-theme] { --btn-fill: color-mix(in srgb, var(--accent) 12%, var(--card)); --btn-fill-hi: color-mix(in srgb, var(--accent) 24%, var(--card)); }
+html[data-theme] button:where(:not(.icon-btn, .link, .tab, .primary, .wizard-btn, .mk-key, .comp, .inst-card, .il-card, .dt-close, .pg-bar *)) { background: var(--btn-fill); border-color: transparent; box-shadow: none; }
+html[data-theme] button:where(:not(.icon-btn, .link, .tab, .primary, .wizard-btn, .mk-key, .comp, .inst-card, .il-card, .dt-close)):is(:hover, :focus-visible, .on, .active, [aria-pressed="true"], [aria-selected="true"]) { background: var(--btn-fill-hi); border-color: transparent; box-shadow: none; }
+html[data-theme] button.primary { box-shadow: none; }
+html[data-theme] .set-tabs button:not(.on), html[data-theme] .subtabs button:not(.on) { background: transparent; }
+html[data-theme] .set-tabs button.on, html[data-theme] .subtabs button.on, html[data-theme] .il-cat.on, html[data-theme] .doc-tab.active, html[data-theme] .theme-card.on { box-shadow: none; background: var(--btn-fill-hi); outline: 0; }
+html[data-theme] #chips button, html[data-theme] .chip, html[data-theme] .rec-btn:not(.on), html[data-theme] .outline-danger { background: var(--btn-fill); border-color: transparent; }
+html[data-theme] #chips button:hover, html[data-theme] .chip:hover, html[data-theme] .chip.on { background: var(--btn-fill-hi); border-color: transparent; }
