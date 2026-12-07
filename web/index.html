@@ -366,6 +366,7 @@
         <label><input type="radio" name="provider" value="anthropic"> Claude <span class="hint">(<span data-t="Anthropic API key">clave API de Anthropic</span>)</span></label>
         <label><input type="radio" name="provider" value="claudecode"> <span data-t="Claude with your subscription">Claude con tu suscripción</span> <span class="hint">(Claude Code, Pro/Max)</span></label>
       </div>
+      <details class="set-fold" open><summary><span data-t="Connection settings">Ajustes de la conexión</span></summary>
       <fieldset id="fs-openai">
         <label><span data-t="Service">Servicio</span>
           <select id="oa-preset">
@@ -393,6 +394,7 @@
         <label><span data-t="Model (optional)">Modelo (opcional)</span> <input id="cc-model" list="cc-models" placeholder="sonnet, opus…"></label>
         <datalist id="cc-models"><option value="opus"><option value="sonnet"><option value="haiku"><option value="fable"><option value="opus[1m]"></datalist>
         <p class="hint"><span data-th="Use an alias (<code>opus</code>, <code>sonnet</code>, <code>haiku</code>, <code>fable</code>) or an id like <code>claude-opus-5-5</code>. Names as Claude Desktop shows them (&laquo;Opus 5.5&raquo;) are converted for you.">Usa un alias (<code>opus</code>, <code>sonnet</code>, <code>haiku</code>, <code>fable</code>) o un id como <code>claude-opus-5-5</code>. Los nombres como los muestra Claude Desktop («Opus 5.5») se convierten solos.</span></p>
+        <details class="set-fold"><summary><span data-t="Advanced: connection, effort, detection">Avanzado: conexión, esfuerzo y detección</span></summary>
         <label><span data-t="Connection">Conexión</span>
           <select id="cc-mode">
             <option value="auto" data-t="Automatic (detected from your terminal)">Automática (detectada en tu terminal)</option>
@@ -420,8 +422,10 @@
           <table id="cc-detect-table"></table>
           <p id="cc-auto" class="hint"></p>
         </div>
+        </details>
       </fieldset>
-      <div class="row">
+      </details>
+      <div class="row set-always">
         <button type="button" id="btn-test"><span data-t="Test connection">Probar conexión</span></button>
         <button type="button" id="btn-diag"><i data-icon="search" data-size="14"></i> <span data-t="Diagnostics">Diagnóstico</span></button>
         <span id="test-msg" class="hint"></span>

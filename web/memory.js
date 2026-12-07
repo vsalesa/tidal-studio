@@ -177,10 +177,10 @@ function casesHTML() {
       <div class="row"><button class="primary" data-a="case-save">${icon("save", 13)} ${L("Guardar el caso", "Save the case")}</button><button data-a="case-cancel">${L("Cancelar", "Cancel")}</button></div></div>` : "";
   return `<p class="sl-lead">${L("Un caso es un problema que resolviste, con el código de antes y el de después y por qué te convenció. Cuando pides algo parecido, Maestro lee tus casos y resuelve a tu manera.", "A case is a problem you solved, with the code before and after and why it convinced you. When you ask for something similar, Maestro reads your cases and solves it your way.")}</p>
     ${form || `<p class="hint">${L("Al elegir una opción de Maestro aparece «Guardar como caso». También puedes crear uno a mano.", "When you pick one of Maestro's options, «Save as a case» shows up. You can also create one by hand.")} <button data-a="case-new">${icon("plus", 13)} ${L("Caso nuevo", "New case")}</button></p>`}
-    ${cs.length ? cs.map((c) => `<div class="mem-case" data-case="${c.id}"><div class="mem-case-top"><b>${esc(c.title || c.problem)}</b>${c.genre ? `<span class="tag">${esc(genreName(c.genre))}</span>` : ""}${syncTag("case:" + c.uid)}
+    ${cs.length ? `<div class="mem-cases">${cs.map((c) => `<div class="mem-case" data-case="${c.id}"><div class="mem-case-top"><b>${esc(c.title || c.problem)}</b>${c.genre ? `<span class="tag">${esc(genreName(c.genre))}</span>` : ""}${syncTag("case:" + c.uid)}
         <button class="icon-btn" data-a="case-del" title="${L("Borrar", "Delete")}">${icon("trash", 15)}</button></div>
         ${c.title ? `<p>${esc(c.problem)}</p>` : ""}<div class="mem-ab"><pre>${esc(c.before)}</pre><pre>${esc(c.after)}</pre></div>
-        ${c.why ? `<p class="hint">${L("Por qué", "Why")}: ${esc(c.why)}</p>` : ""}</div>`).join("") : `<p class="hint mem-empty">${L("Aún no hay casos.", "No cases yet.")}</p>`}`;
+        ${c.why ? `<p class="hint">${L("Por qué", "Why")}: ${esc(c.why)}</p>` : ""}</div>`).join("")}</div>` : `<p class="hint mem-empty">${L("Aún no hay casos.", "No cases yet.")}</p>`}`;
 }
 
 // ---------------------------------------------------------------- mis estilos
