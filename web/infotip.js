@@ -2,14 +2,14 @@
 // info("explicación", "explanation") devuelve el HTML del botón; en index.html se escribe a mano:
 //   <button type="button" class="info-i" data-info="…" data-info-en="…">i</button>
 // Un solo globo para toda la app: se abre al pasar el ratón, al enfocar o al pulsar; se cierra con Esc, al salir o al hacer scroll.
-import { L, EN } from "./i18n.js";
+import { L } from "./i18n.js";
 import { esc } from "./safe.js";
 
 export const info = (es, en) =>
   `<button type="button" class="info-i" aria-label="${esc(L("Más información", "More info"))}" data-info="${esc(es)}"${en ? ` data-info-en="${esc(en)}"` : ""}>i</button>`;
 
 let pop = null, owner = null, pinned = false;
-const text = (b) => (EN && b.dataset.infoEn) || b.dataset.info || "";
+const text = (b) => (L(false, true) && b.dataset.infoEn) || b.dataset.info || "";
 
 function show(b) {
   if (!pop) {
@@ -17,7 +17,8 @@ function show(b) {
     pop.className = "info-pop"; pop.id = "info-pop"; pop.setAttribute("role", "tooltip");
   }
   // Dentro de un <dialog> modal el globo tiene que vivir en el diálogo para quedar por encima
-  const host = b.closest("dialog[open]") || document.body;
+  const dlg = b.closest("dialog[open]");
+  const host = dlg && dlg.matches(":modal") ? dlg : document.body;
   if (pop.parentNode !== host) host.appendChild(pop);
   owner = b; pop.textContent = text(b); pop.hidden = false;
   b.setAttribute("aria-describedby", "info-pop");
@@ -36,6 +37,7 @@ function hide() {
 }
 
 export function initInfoTips() {
+  document.querySelectorAll(".info-i").forEach((b) => b.setAttribute("aria-label", L("Más información", "More info")));
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.(".info-i");
     if (!b) { if (pinned && !e.target.closest?.(".info-pop")) hide(); return; }

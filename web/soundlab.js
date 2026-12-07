@@ -67,7 +67,7 @@ function analyzeHTML() {
     <h4>${L("¿Qué quieres analizar?", "What do you want to analyze?")}</h4>
     <div class="sl-sources">${(data.sources || []).map((s) => `<label class="sl-src ${s.n ? "" : "off"}">
         <input type="checkbox" data-src="${esc(s.id)}" ${S.pick.has(s.id) ? "checked" : ""} ${s.n && !running ? "" : "disabled"}>
-        <span>${esc(L(s.es, s.en))}${s.local_only ? ` <span class="lb-badge warn">${L("solo local", "local only")}</span>` : ""}</span>
+        <span>${(() => { const [n, d] = L(s.es, s.en).split(/\s*\((.+)\)\s*$/); return esc(n) + (d ? info(d[0].toUpperCase() + d.slice(1) + ".") : ""); })()}${s.local_only ? ` <span class="lb-badge warn">${L("solo local", "local only")}</span>` : ""}</span>
         <em>${s.n}</em>${s.id.startsWith("pack:") ? `<button class="icon-btn" data-a="pack-rm" data-path="${esc(s.id.slice(5))}" title="${esc(L("Quitar esta carpeta", "Remove this folder"))}">${icon("close", 13)}</button>` : ""}</label>`).join("")}</div>
     <details class="sl-pack"><summary>${icon("folder", 14)} ${L("Añadir un pack comprado (carpeta)", "Add a bought pack (folder)")}</summary>
       <p class="hint">${L("Se analiza donde está: no se copia, no se sube a GitHub y no sale en el dataset exportado.", "It's analyzed where it is: not copied, never uploaded to GitHub and left out of the exported dataset.")}</p>
