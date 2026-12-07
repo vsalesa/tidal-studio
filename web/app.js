@@ -4607,6 +4607,19 @@ function openCourses() {
         </div></article>`;
     }).join("")}</div>
     <p class="hint cs-foot">${L("Los patrones son reconstrucciones propias de ritmos tradicionales, escritas para este estudio. Cada curso enlaza sus fuentes como lectura recomendada.", "The patterns are original reconstructions of traditional rhythms, written for this studio. Each course links its sources as further reading.")}</p>`;
+  // Lista de cursos a la izquierda y la tarjeta del elegido a la derecha: sin scroll
+  const grid = body.querySelector(".cs-grid"), cards = [...grid.children];
+  const split = document.createElement("div"); split.className = "cs-split";
+  const list = document.createElement("nav"); list.className = "cs-list";
+  const pick = (i) => { cards.forEach((c, k) => c.classList.toggle("sel", k === i)); [...list.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
+  cards.forEach((c, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.style.setProperty("--g", c.style.getPropertyValue("--g"));
+    b.innerHTML = `<i></i><span>${c.querySelector("header b").innerHTML}</span><small>${(c.querySelector(".cs-meta span") || {}).textContent || ""}</small>`;
+    b.onclick = () => pick(i); list.appendChild(b);
+  });
+  const left = document.createElement("div"); left.className = "cs-left"; left.append(list);
+  grid.classList.add("cs-detail"); grid.replaceWith(split); split.append(left, grid);
+  pick(Math.max(0, COURSES.findIndex((c) => state.course && state.course.id === c.id)));
   body.querySelectorAll("[data-start]").forEach((b) => b.onclick = () => {
     const id = b.dataset.start;
     $("#courses").close(); stopPreHear();
