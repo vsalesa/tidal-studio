@@ -2322,49 +2322,48 @@ div.check-row { display: flex; margin: 6px 0; }
 #palette > .pal-target { flex: none; }
 
 
-/* ===== 0.36.3 · Bordes suaves: sombreado 3D del color del tema en vez de líneas fuertes ===== */
+/* ===== 0.36.4 · Sin bordes ni sombras permanentes: relleno suave del color del tema; más fuerte al pasar el ratón ===== */
 :root {
-  --soft: 0 1px 2px color-mix(in srgb, var(--accent) 16%, transparent), 0 4px 14px -4px color-mix(in srgb, var(--accent) 20%, transparent);
-  --soft-on: 0 1px 3px color-mix(in srgb, var(--accent) 34%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
-  --soft-ctl: 0 1px 2px color-mix(in srgb, var(--accent) 26%, transparent), 0 2px 6px -1px color-mix(in srgb, var(--accent) 22%, transparent);
+  --soft: none; --soft-on: none; --soft-ctl: none;
+  --btn-fill: color-mix(in srgb, var(--accent) 10%, var(--card));
+  --btn-fill-hi: color-mix(in srgb, var(--accent) 22%, var(--card));
 }
-.panel, .bar, .track, .explain-box, .msg.assistant, .idea, dialog, fieldset, .plan .sug, .diff-item, .np-item, .bd-preview pre, .pal-block, #gh-section, .sm-item, .sm-pack, .ar-cell, .inst-stage, .tour-card, .mx-strip, .cs-card, .cs-skill, .cs-ref-box, .sk-card, .kn-box, .sk-body, .va-card, .file-pop, .fx-item, .imp-facts div, .imp-track, .gen-keep label, .lp-bar, .lp-card, .il-sf2, .il-eng, .il-wm, .plan, .upd-bar, .upd-notes, .midi-dock[open], dialog label.gi-file, .mn-req, .mn-detail, .sc-part, .sl-state, .sl-src, .sl-combo, .sl-rec, .cs-variants label, .sc-sec, .mem-row, .mem-case, .mem-style, .st-g, .code-fx, .mn-fdetail, .loc-card, .set-card, .lmod-card { border-color: transparent; box-shadow: var(--soft); }
-.midi-dock[open] { box-shadow: var(--soft), 0 24px 48px -24px color-mix(in srgb, var(--accent) 35%, transparent); }
-button:where(:not(.icon-btn, .link, .tab, .primary)), input:where(:not([type=checkbox], [type=radio])), select, textarea, .inst-tabs button, .inst-steps button, .il-filters button, .il-filters select, .il-verlist button, .il-wm-grid button, .il-drop-row input, .il-drop-row select, .il-wm-row input, .va-why input, .dk-chip { border-color: color-mix(in srgb, var(--rule-strong) 55%, transparent); box-shadow: var(--soft-ctl); }
-button.primary { border-color: transparent; box-shadow: var(--soft-on); }
-input:focus, select:focus, textarea:focus { outline: 0; border-color: transparent; box-shadow: var(--soft-on); }
-/* selección activa: resplandor suave, no borde puro */
-.set-tabs button.on, .subtabs button.on, .il-cat.on, .il-verlist button.on, .il-card.on, .doc-tab.active, .theme-card.on, .il-filters button.on, .inst-tabs button.on, .comp.on, .inst-card.on { border-color: transparent; box-shadow: var(--soft-on); }
+.panel, .bar, .track, .explain-box, .msg.assistant, .idea, dialog, fieldset, .plan .sug, .diff-item, .np-item, .bd-preview pre, .pal-block, #gh-section, .sm-item, .sm-pack, .ar-cell, .inst-stage, .tour-card, .mx-strip, .cs-card, .cs-skill, .cs-ref-box, .sk-card, .kn-box, .sk-body, .va-card, .file-pop, .fx-item, .imp-facts div, .imp-track, .gen-keep label, .lp-bar, .lp-card, .il-sf2, .il-eng, .il-wm, .plan, .upd-bar, .upd-notes, .midi-dock[open], dialog label.gi-file, .mn-req, .mn-detail, .sc-part, .sl-state, .sl-src, .sl-combo, .sl-rec, .cs-variants label, .sc-sec, .mem-row, .mem-case, .mem-style, .st-g, .code-fx, .mn-fdetail, .loc-card, .set-card, .lmod-card { border-color: transparent; box-shadow: none; }
+/* lo que flota sí lleva una sombra para separarse del fondo */
+dialog, .midi-dock[open], .file-pop, .tour-card, .upd-bar { box-shadow: 0 14px 36px -14px rgba(0, 0, 0, .35); }
+/* botones y campos: relleno suave, sin borde */
+button:where(:not(.icon-btn, .link, .tab, .primary, .wizard-btn, .mk-key, .comp, .inst-card, .il-card, .dt-close)), .inst-tabs button, .inst-steps button, .il-filters button, .il-filters select, .il-verlist button, .il-wm-grid button, .il-drop-row input, .il-drop-row select, .il-wm-row input, .va-why input, .dk-chip, #chips button, .chip, .rec-btn:not(.on), .outline-danger { background: var(--btn-fill); border-color: transparent; box-shadow: none; }
+input:where(:not([type=checkbox], [type=radio])), select, textarea { background: var(--sunk); border-color: transparent; box-shadow: none; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--btn-fill-hi); border-color: transparent; box-shadow: none; }
+button.primary { border-color: transparent; box-shadow: none; }
+/* pasar el ratón / seleccionar: color del tema más fuerte */
+button:where(:not(.icon-btn, .link, .tab, .primary, .wizard-btn, .mk-key, .dt-close, .set-tabs *, .subtabs *)):is(:hover, :focus-visible, .on, .active, [aria-pressed="true"], [aria-selected="true"]),
+.set-tabs button:is(:hover, .on), .subtabs button:is(:hover, .on), .il-cat:is(:hover, .on), .doc-tab:is(:hover, .active), .theme-card.on, .il-filters button.on, .il-verlist button.on, #chips button:hover, .chip:hover, .chip.on,
+.cs-card:hover, .sk-card:hover, .np-item:hover, .sm-pack:hover, .sm-item:hover, .mem-row:hover { background: var(--btn-fill-hi); border-color: transparent; box-shadow: none; outline: 0; }
+.set-tabs button:not(.on):not(:hover), .subtabs button:not(.on):not(:hover), .doc-tab:not(.active):not(:hover), .il-cat:not(.on):not(:hover) { background: transparent; border-color: transparent; box-shadow: none; }
 .doc-tab { border-color: transparent; }
 .doc-tab.active::before { display: none; }
-.tab.active { border-bottom-color: transparent; box-shadow: 0 6px 8px -6px var(--accent); }
-.il-detail { border-left-color: transparent; box-shadow: -6px 0 10px -8px var(--accent); }
+.tab.active { box-shadow: none; }
+.il-detail { border-left-color: transparent; }
 .set-tabs { border-right-color: transparent; }
 /* instrumentos sin caja */
-.comp, .inst-card, .il-card { border-color: transparent; background: transparent; box-shadow: none; }
-.comp:hover, .inst-card:hover, .il-card:hover { border-color: transparent; background: var(--card); box-shadow: var(--soft); }
-.il-card.on, .comp.on, .inst-card.on { background: var(--card); }
+html .comp, html .inst-card, html .il-card, html button.comp, html button.inst-card, html button.il-card { border-color: transparent; background: transparent; box-shadow: none; }
+html button.comp:hover, html button.inst-card:hover, html button.il-card:hover, html button.comp.on, html button.inst-card.on, html button.il-card.on { background: var(--btn-fill-hi); box-shadow: none; }
 /* ventana MIDI: sin la línea de color sobre el piano */
 .mk-head { border-bottom: 0; padding-bottom: 2px; }
-.mk-keys { border: 0; box-shadow: var(--soft-ctl); }
-.mk-key.w.on { box-shadow: none; }
+.mk-keys { border: 0; box-shadow: none; }
+html button.mk-key { box-shadow: none; }
+html .mk-key.w { border-color: #d6d3cc; } html .mk-key.b { border-color: #1d1c1a; }
+html .mk-key.w.on { border-color: var(--accent); box-shadow: none; }
 /* modelo local: una sola caja (motor + modelo) */
-.lmod-one { border: 0; border-radius: var(--r); padding: 4px 12px 10px; margin: 8px 0; box-shadow: var(--soft); background: var(--card); }
+.lmod-one { border: 0; border-radius: var(--r); padding: 4px 12px 10px; margin: 8px 0; background: var(--sunk); }
 .lmod-one .lmod-card { border: 0; box-shadow: none; padding: 8px 0; margin: 0; background: none; }
-.lmod-one .lmod-card + .lmod-card, .lmod-one #lmod-setup + #lmod-panel { border-top: 1px dashed color-mix(in srgb, var(--accent) 25%, transparent); }
+.lmod-one .lmod-card + .lmod-card, .lmod-one #lmod-setup + #lmod-panel { border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
 /* cabecera: pentagrama opcional (Ajustes → Aspecto) */
 html[data-staff="off"] .topbar, html[data-theme]:not([data-staff="on"]) .topbar { background-image: none; }
 /* cambiar de tema: sin animación de formas */
 html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; animation-duration: 0s !important; }
 .staff-row { margin: 8px 0 12px; } .staff-row label { display: inline-flex; align-items: center; gap: 10px; }
-.set-tabs button:not(.on), .subtabs button:not(.on), .doc-tab:not(.active), .il-filters button:not(.on) { box-shadow: none; }
-.set-tabs button:not(.on), .subtabs button:not(.on) { border-color: transparent; }
-html button.comp, html button.inst-card, html button.il-card, html .comp, html .inst-card, html .il-card { border-color: transparent; background: transparent; box-shadow: none; }
-html button.comp:hover, html button.inst-card:hover, html button.il-card:hover { background: var(--card); box-shadow: var(--soft); }
-html button.comp.on, html button.inst-card.on, html button.il-card.on { background: var(--card); box-shadow: var(--soft-on); }
-html button.mk-key { box-shadow: none; }
-html .mk-key.w { border-color: #d6d3cc; } html .mk-key.b { border-color: #1d1c1a; }
-html .mk-key.w.on { border-color: var(--accent); }
 #memory[open] { display: flex; flex-direction: column; height: min(820px, 94vh); }
 #memory #mem-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 #memory #mem-body > * { flex: 0 0 auto; }
@@ -2375,3 +2374,25 @@ html .mk-key.w.on { border-color: var(--accent); }
 .set-fold > summary::-webkit-details-marker { display: none; }
 .set-always { margin: 8px 0; }
 fieldset .set-fold { margin-top: 10px; }
+
+/* aspecto flat: nada de bordes en controles, relleno en su lugar */
+html button:not(.mk-key):not(.icon-btn):not(.link), html input:not([type=checkbox]):not([type=radio]), html select, html textarea, .il-search, .il-drop, .gi-dir input { border-color: transparent !important; box-shadow: none !important; }
+.il-search { background: var(--sunk); }
+.il-search input { background: none; }
+html button.wizard-btn, html .file-btn, html .course-btn, html .midi-btn, html .rec-btn, html .outline-danger, html .lang-btn { background-clip: padding-box; }
+.file-btn, .course-btn, .rec-btn:not(.on), .outline-danger { background: var(--btn-fill); }
+.midi-btn { background: var(--teal-soft); color: var(--teal); } .midi-btn.on { background: var(--teal); color: #fff; }
+.il-filters button.on, .il-verlist button.on, .chip.on { color: var(--ink); font-weight: 600; }
+.il-drop { background: var(--sunk); }
+html button.outline-danger, html button.rec-btn:not(.on), html button.lang-btn, html button.file-btn, html button.course-btn { background: var(--btn-fill); }
+html button.outline-danger:hover, html button.rec-btn:not(.on):hover, html button.lang-btn:hover, html button.file-btn:hover, html button.course-btn:hover { background: var(--btn-fill-hi); }
+html #set-search, html input[type=search], html .il-search { background: var(--sunk); }
+.upd-bar, .audio-bar, .tour-card { border-color: transparent !important; }
+html select:hover, html input:not([type=checkbox]):not([type=radio]):hover, html textarea:hover { background: var(--btn-fill-hi); }
+html *:hover { border-color: transparent !important; }
+html .mk-key.w:hover { border-color: #d6d3cc !important; } html .mk-key.b:hover { border-color: #1d1c1a !important; }
+html .mk-key.w.on, html .mk-key.w.on:hover { border-color: var(--accent) !important; }
+/* selector de temas: siempre con las formas cuadradas de Partitura, sea cual sea el tema activo */
+#look-section button, #look-section input, #look-section select, #look-section .seg, #look-section .theme-card { border-radius: 8px !important; }
+#look-section .theme-prev { border-radius: 6px; }
+#look-section .seg button { border-radius: 0 !important; }
