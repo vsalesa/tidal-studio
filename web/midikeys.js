@@ -7,6 +7,7 @@
 //  - El teclado en pantalla y las teclas A W S E D F T G Y H U J K (do a do).
 // Grabar: con cuenta atrás y metrónomo, o pegado a tu canción si está sonando (empieza en su siguiente compás).
 // «Convertir lo que acabo de tocar» no necesita haber pulsado Grabar: coge tu última frase.
+import { info } from "./infotip.js";
 import { L, LANG } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -375,18 +376,17 @@ function render() {
       <label>${L("Teclado", "Keyboard")} <select data-c="device">${deviceOptions()}</select></label>
       <label>${L("Canal", "Channel")} <select data-c="chan"><option value="-1">${L("Todos", "All")}</option>${Array.from({ length: 16 }, (_, i) => `<option value="${i}" ${conf.chan === i ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>
       <label>${L("Sonido", "Sound")} <select data-c="sound">${soundOptions()}</select></label>
-      <label class="mk-oct">${L("Octava", "Octave")} <button data-a="oct-" title="Z">−</button><b data-c="transpose">${(conf.transpose > 0 ? "+" : "") + conf.transpose / 12}</b><button data-a="oct+" title="X">+</button></label>
-      <label class="toggle"><input type="checkbox" data-c="play" ${conf.play ? "checked" : ""}> ${L("Que suene", "Play sound")}</label>
+      ${info("Toca tu piano, pulsa las teclas de la pantalla o usa A W S E D F T G Y H U J K en el ordenador (Z y X cambian de octava).", "Play your piano, click the keys on screen or use A W S E D F T G Y H U J K on your computer (Z and X change octave).")}<label class="mk-oct">${L("Octava", "Octave")} <button data-a="oct-" title="Z">−</button><b data-c="transpose">${(conf.transpose > 0 ? "+" : "") + conf.transpose / 12}</b><button data-a="oct+" title="X">+</button></label>
+      <span class="check-row"><label class="toggle"><input type="checkbox" data-c="play" ${conf.play ? "checked" : ""}> ${L("Que suene", "Play sound")}</label>${info("Lo que tocas suena en el estudio con el sonido elegido. Apágalo si tu teclado ya suena por sí mismo.", "What you play sounds in the studio with the chosen sound. Turn it off if your keyboard already makes sound itself.")}</span>
     </div>
     <div class="mk-out">${outHTML()}</div>
     ${keyboardSVG()}
-    <p class="hint mk-tip">${L("Toca tu piano, pulsa las teclas de la pantalla o usa A W S E D F T G Y H U J K en el ordenador (Z y X cambian de octava).", "Play your piano, click the keys on screen or use A W S E D F T G Y H U J K on your computer (Z and X change octave).")}</p>
     <div class="mk-rec">
       <button data-a="${recording ? "stop" : "rec"}" class="${recording ? "rec-on" : "rec-btn"}">${icon(recording ? "stop" : "rec", 14)} ${recording ? L("Parar y traducir", "Stop and translate") : L("Grabar", "Record")}</button>
       ${recording ? "" : `<button data-a="capture" title="${L("No hace falta haber pulsado Grabar: cojo tu última frase", "No need to have pressed Record: I take your last phrase")}">${icon("wand", 14)} ${L("Convertir lo que acabo de tocar", "Turn what I just played into code")}</button>`}
-      <label class="toggle"><input type="checkbox" data-c="countin" ${conf.countin ? "checked" : ""}> ${L("Cuenta atrás", "Count-in")}</label>
-      <label class="toggle"><input type="checkbox" data-c="metro" ${conf.metro ? "checked" : ""}> ${L("Metrónomo", "Metronome")}</label>
-      <span class="mk-recstate hint">${recording ? "" : L("Si tu canción está sonando, la grabación empieza en su siguiente compás y encaja con ella.", "If your song is playing, recording starts on its next bar and fits right in.")}</span>
+      <span class="check-row"><label class="toggle"><input type="checkbox" data-c="countin" ${conf.countin ? "checked" : ""}> ${L("Cuenta atrás", "Count-in")}</label>${info("Un compás de aviso antes de empezar a grabar. Si tu canción está sonando, la grabación empieza en su siguiente compás y encaja con ella.", "One bar of warning before recording starts. If your song is playing, recording starts on its next bar and fits right in.")}</span>
+      <span class="check-row"><label class="toggle"><input type="checkbox" data-c="metro" ${conf.metro ? "checked" : ""}> ${L("Metrónomo", "Metronome")}</label>${info("Un clic en cada pulso mientras grabas, para no perder el tempo.", "A click on every beat while you record, so you keep the tempo.")}</span>
+      <span class="mk-recstate hint"></span>
     </div>
     ${recording ? `<div class="mk-live"><span class="hint">${L("El código aparecerá aquí mientras tocas…", "The code will show up here as you play…")}</span></div>` : resultHTML()}`;
   paintKeys();
@@ -422,7 +422,7 @@ function outHTML() {
     <label>${L("Salida", "Output")} <select data-c="out"><option value="">${L("Ninguna", "None")}</option>${outs.map((o) => `<option ${o === conf.out ? "selected" : ""}>${esc(o)}</option>`).join("")}${conf.out && !outs.includes(conf.out) ? `<option selected>${esc(conf.out)}</option>` : ""}</select></label>
     <label>${L("Canal", "Channel")} <select data-c="outch">${Array.from({ length: 16 }, (_, i) => `<option value="${i}" ${conf.outch === i ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>
     <label>${L("Sonido del teclado", "Keyboard sound")} <select data-c="prog">${GM.map(([n, t]) => `<option value="${n}" ${conf.prog === n ? "selected" : ""}>${n < 0 ? L("El que tenga", "Leave as is") : t}</option>`).join("")}</select></label>
-    <label class="toggle" title="${L("El arpegiador o la batería de tu teclado siguen el tempo de la canción y arrancan y paran con ella", "Your keyboard's arpeggiator or drums follow the song tempo and start and stop with it")}"><input type="checkbox" data-c="clock" ${conf.clock ? "checked" : ""}> ${L("Reloj y start/stop", "Clock and start/stop")}</label>
+    <span class="check-row"><label class="toggle"><input type="checkbox" data-c="clock" ${conf.clock ? "checked" : ""}> ${L("Reloj y start/stop", "Clock and start/stop")}</label>${info("El arpegiador o la batería de tu teclado siguen el tempo de la canción y arrancan y paran con ella.", "Your keyboard's arpeggiator or drums follow the song tempo and start and stop with it.")}</span>
     ${conf.out ? `<div class="mk-out-tracks">${tracks.length ? tracks.map((t) => `<button data-a="${isMidiTrack(t.code) ? "trk-studio" : "trk-kb"}" data-t="${esc(t.id)}" class="${isMidiTrack(t.code) ? "on" : ""}">${icon(isMidiTrack(t.code) ? "piano" : "speaker", 12)} ${esc(t.name || t.id)}</button>`).join("") : `<span class="hint">${L("Añade pistas a tu canción para tocarlas en tu teclado.", "Add tracks to your song to play them on your keyboard.")}</span>`}
       <span class="hint">${L("Pulsa una pista para que suene en tu teclado (y otra vez para volver al estudio). Si oyes cada nota dos veces, desactiva «Local Control» en tu teclado.", "Click a track to play it on your keyboard (click again to go back to the studio). If you hear every note twice, turn off «Local Control» on your keyboard.")}</span></div>` : ""}
   </div>`;

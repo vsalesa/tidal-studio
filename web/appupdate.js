@@ -1,6 +1,7 @@
 // Actualizaciones de Tidal Studio (la app entera): aviso arriba cuando hay versión nueva en GitHub,
 // descarga con barra de progreso, «Instalar y reiniciar», y la sección «Actualizaciones» de Ajustes.
 // El servidor hace el trabajo: server/appupdate.py
+import { info } from "./infotip.js";
 import { L, LANG } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -119,8 +120,8 @@ function renderSettings() {
   const notes = (s.notes || {})[LANG === "en" ? "en" : "es"] || "";
   box.innerHTML = `<p class="hint">${L(`Versión instalada: <b>${esc(s.current)}</b>`, `Installed version: <b>${esc(s.current)}</b>`)}
       ${s.kind === "source" ? L(" (desde el código)", " (from source)") : systemName(s) ? ` · ${systemName(s)}` : ""}</p>
-    <label class="toggle"><input type="checkbox" data-u="auto" ${s.auto_check ? "checked" : ""}>
-      ${L("Buscar versiones nuevas sola (al arrancar y cada 12 horas)", "Check for new versions automatically (at startup and every 12 hours)")}</label>
+    <div class="check-row"><label class="toggle"><input type="checkbox" data-u="auto" ${s.auto_check ? "checked" : ""}>
+      ${L("Buscar versiones solo", "Auto-check versions")}</label>${info("Busca versiones nuevas al arrancar y cada 12 horas.", "Checks for new versions at startup and every 12 hours.")}</div>
     <div class="row">
       <button type="button" data-u="check" ${["checking", "downloading", "installing"].includes(s.state) ? "disabled" : ""}>${icon("cloud", 14)} ${L("Buscar actualizaciones", "Check for updates")}</button>
       ${["available", "downloading", "verifying", "ready", "installing"].includes(s.state) ? actionsHTML(s, "settings") : ""}

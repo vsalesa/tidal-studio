@@ -29,6 +29,7 @@ const curCourse = () => (state.course ? courseFor(state.course.id, state.course.
 const soundOf = (code) => { const m = /(?:^|[\s(#$])(?:s|sound)\s+"\[?\s*([A-Za-z][\w.]*)/.exec(code || ""); return m ? m[1] : ""; };
 import { setSkillsTab, skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
 import { md, safe } from "./safe.js";
+import { info, initInfoTips } from "./infotip.js";
 import { variantsHTML, variantsContext, variantsEnabled, setVariantsEnabled, LETTERS, blindStart, BLIND, recentOptions } from "./variants.js";
 import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked } from "./locks.js";
 import { initListen, recordVote, songContext } from "./listen.js";
@@ -2872,7 +2873,7 @@ async function renderSamples() {
         <select name="license"><option value="cc0" ${sm.license === "cc0" ? "selected" : ""}>${L("Solo CC0 (sin condiciones)", "CC0 only (no conditions)")}</option>
           <option value="libre" ${sm.license === "libre" ? "selected" : ""}>${L("CC0 y atribución", "CC0 and attribution")}</option>
           <option value="todas" ${sm.license === "todas" ? "selected" : ""}>${L("Todas (ojo: algunas no comerciales)", "All (careful: some non-commercial)")}</option></select>
-        <label class="toggle"><input type="checkbox" name="oneshot" ${sm.oneshot ? "checked" : ""}> ${L("Golpes cortos", "Short hits")}</label>
+        <label class="toggle"><input type="checkbox" name="oneshot" ${sm.oneshot ? "checked" : ""}> ${L("Golpes cortos", "Short hits")}</label>${info("Busca solo sonidos de menos de 2 segundos: bombos, cajas, palmas… los que se tocan como un golpe.", "Only searches sounds under 2 seconds: kicks, snares, claps… the ones you play as a single hit.")}
         <button class="primary" type="submit">${icon("search", 14)} ${L("Buscar", "Search")}</button></form>
         <div class="sm-quick">${["kick", "snare", "clap", "hihat", "808 bass", "vinyl", "rhodes", "vocal chop", "field recording"].map((q) => `<button data-a="quick" data-q="${q}">${q}</button>`).join("")}</div>`;
       if (sm.results) {
@@ -3497,9 +3498,8 @@ async function openGitHubImport() {
       <button data-a="pick">${icon("folder", 14)} ${L("Elegir carpeta…", "Choose folder…")}</button>
       <button data-a="scan">${L("Ver archivos", "List files")}</button></div>
     <div id="gi-list" class="gi-list"></div>
-    <label class="check gi-del"><input type="checkbox" id="gi-delete"> <span>${L("Eliminar los archivos locales después de subirlos", "Delete the local files after uploading them")}</span></label>
-    <p class="hint gi-del-hint">${L("Solo se borra un archivo cuando GitHub ha confirmado la subida y he comprobado que la canción está allí entera. Va a la Papelera, así que puedes recuperarlo.",
-      "A file is only deleted once GitHub confirmed the upload and I checked the whole song is there. It goes to the Trash, so you can get it back.")}</p>
+    <div class="check-row gi-del"><label class="check"><input type="checkbox" id="gi-delete"> <span>${L("Borrar la copia local", "Delete local copy")}</span></label>${info("Borra cada archivo de tu ordenador después de subirlo. Solo se borra cuando GitHub ha confirmado la subida y he comprobado que la canción está allí entera. Va a la Papelera, así que puedes recuperarlo.",
+      "Deletes each file from your computer after uploading it. A file is only deleted once GitHub confirmed the upload and I checked the whole song is there. It goes to the Trash, so you can get it back.")}</div>
     <div class="wz-nav"><span id="gi-msg" class="hint"></span><div class="right"><button class="primary" data-a="upload" disabled>${icon("cloud", 14)} ${L("Subir", "Upload")}</button></div></div>`;
   dlg.onclick = async (e) => {
     const b = e.target.closest("button"); if (!b || ghImport.running) return;
@@ -3898,6 +3898,7 @@ function renderDiagModels(models) {
 
 // ------------------------------------------------------------------ arranque
 function translateStatic() {
+  initInfoTips();
   document.querySelectorAll("[data-t]").forEach((el) => { if (LANG === "en") el.textContent = el.dataset.t; });
   document.querySelectorAll("[data-th]").forEach((el) => { if (LANG === "en") el.innerHTML = el.dataset.th; });
   document.querySelectorAll("[data-tt]").forEach((el) => { if (LANG === "en") el.title = el.dataset.tt; });

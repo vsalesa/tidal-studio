@@ -1,5 +1,6 @@
 // Dónde se guarda y cómo se llama (0.34.7): la carpeta de canciones en tu ordenador, el repositorio / rama / carpeta de
 // GitHub y el nombre de la canción actual (también en GitHub, aunque ya esté subida). Cada sitio se enseña con su estado.
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -75,7 +76,7 @@ async function render() {
       ${local ? `<div class="loc-node">${path(local.dir)} ${chip(local.writable, L(`${local.songs} canciones`, `${local.songs} songs`))}
         ${local.custom ? "" : `<span class="hint">${L("(la de siempre)", "(the default)")}</span>`}</div>` : ""}
       <label>${L("Nueva carpeta (ruta completa)", "New folder (full path)")} <input id="loc-dir" value="${esc(local && local.custom ? local.dir : "")}" placeholder="${esc(local ? local.default : "")}"></label>
-      <label class="check"><input type="checkbox" id="loc-move" checked> <span>${L("Llevar mis canciones a la carpeta nueva", "Move my songs to the new folder")}</span></label>
+      <div class="check-row"><label class="check"><input type="checkbox" id="loc-move" checked> <span>${L("Mover mis canciones", "Move my songs")}</span></label>${info("Lleva las canciones que ya tienes a la carpeta nueva. Si lo desmarcas, se quedan donde están.", "Moves the songs you already have to the new folder. If unticked, they stay where they are.")}</div>
       <div class="row"><button data-a="dir" ${busy ? "disabled" : ""}>${icon("folder", 14)} ${L("Cambiar carpeta", "Change folder")}</button>
         ${local && local.custom ? `<button data-a="dir-default" ${busy ? "disabled" : ""}>${L("Volver a la de siempre", "Back to the default")}</button>` : ""}</div>
       <p class="hint">${L("Si en la carpeta nueva ya hay una canción con el mismo nombre, no se pisa: se queda donde estaba y te lo aviso.", "If the new folder already has a song with the same name it is not overwritten: it stays where it was and I tell you.")}</p>

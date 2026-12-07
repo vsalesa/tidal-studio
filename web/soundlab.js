@@ -4,6 +4,7 @@
 // - Recetas: un sonido con su tratamiento. Escúchalas, úsalas en una pista nueva y combínalas (capa, mezcla, intermedia).
 // - Aprender: el crítico automático (apagado por defecto), cuánto te pregunta Maestro, lo aprendido de tus
 //   elecciones y el complemento CLaMP 3 por género.
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
 import { STATE_NAME, stateBadge } from "./library.js";
@@ -124,8 +125,7 @@ function learnHTML() {
   const st = data.stats || {};
   return `<div class="sl-learn">
     <section><h4>${icon("ear", 15)} ${L("Crítico automático", "Automatic critic")} <span class="tag">${L("opcional", "optional")}</span></h4>
-      <label class="sl-switch"><input type="checkbox" data-set="critic" ${s.critic ? "checked" : ""}> ${L("Puntuar groove, armonía y forma de cada opción", "Score groove, harmony and form of each option")}</label>
-      <p class="hint">${L("Aparece como una pista al lado de cada opción de Maestro y de «Otra versión». Es un extra: tu oído sigue siendo el juez.", "It shows as a hint next to each Maestro option and «Another version». It's an extra: your ear stays the judge.")}</p></section>
+      <div class="check-row"><label class="sl-switch"><input type="checkbox" data-set="critic" ${s.critic ? "checked" : ""}> ${L("Puntuar opciones", "Score options")}</label>${info("Puntúa groove, armonía y forma de cada opción. Aparece como una pista al lado de cada opción de Maestro y de «Otra versión». Es un extra: tu oído sigue siendo el juez.", "Scores groove, harmony and form of each option. It shows as a hint next to each Maestro option and «Another version». It's an extra: your ear stays the judge.")}</div></section>
     <section><h4>${icon("maestro", 15)} ${L("¿Cuánto te pregunta Maestro?", "How often does Maestro ask you?")}</h4>
       <select data-set="questions">${[["never", L("Nunca: decide él", "Never: it decides")], ["sometimes", L("Cuando dude de verdad", "When it really hesitates")], ["often", L("A menudo: quiero decidir yo", "Often: I want to decide")]].map(([v, t]) => `<option value="${v}" ${s.questions === v ? "selected" : ""}>${t}</option>`).join("")}</select></section>
     <section><h4>${icon("maestro", 15)} ${L("¿Cómo de largas son sus respuestas?", "How long are its answers?")}</h4>
@@ -138,7 +138,7 @@ function learnHTML() {
       <p class="hint">${L(`Busca entre tus canciones del mismo género las que más se parecen, aunque no compartan palabras. Se activa solo en un género cuando tiene ${c.min_examples || 10} canciones o más; si no, Maestro usa la búsqueda de texto y las medidas de sonido.`, `Finds your songs of the same genre that sound most alike, even with no words in common. It turns on by itself in a genre once it has ${c.min_examples || 10} songs or more; otherwise Maestro uses text search and sound measurements.`)}</p>
       <div class="row"><span class="lb-badge ${c.installed ? "o-library" : ""}">${c.installed ? L("instalado", "installed") : L("no instalado", "not installed")}</span>
         ${c.installed ? "" : `<button data-a="clamp" ${inst.state === "running" ? "disabled" : ""}>${icon("download", 13)} ${inst.state === "running" ? L("Instalando…", "Installing…") : L("Instalar en las herramientas de audio", "Install into the audio tools")}</button>`}
-        <label class="sl-switch"><input type="checkbox" data-set="clamp_auto" ${s.clamp_auto ? "checked" : ""}> ${L("Activar sola por género", "Turn on by itself per genre")}</label>
+        <label class="sl-switch"><input type="checkbox" data-set="clamp_auto" ${s.clamp_auto ? "checked" : ""}> ${L("Auto por género", "Auto per genre")}</label>${info("Se activa sola en cada género que tenga suficientes ejemplos (el número de al lado).", "Turns on by itself in each genre with enough examples (the number next to it).")}
         <label>${L("desde", "from")} <input type="number" min="2" max="200" data-set="clamp_min" value="${esc(s.clamp_min || 10)}" style="width:64px"> ${L("ejemplos", "examples")}</label></div>
       ${inst.msg ? `<p class="hint">${esc(L(...String(inst.msg).split("|").concat([""]).slice(0, 2)))}</p>` : ""}
       ${(c.genres || []).length ? `<table class="sl-genres"><tr><th>${L("Género", "Genre")}</th><th>${L("Canciones", "Songs")}</th><th>CLaMP 3</th></tr>${c.genres.map((g) => `<tr><td>${esc(g.style)}</td><td>${g.examples}</td><td>${g.active ? `<b class="ok">${L("activo", "on")}</b>` : `<span class="hint">${L(`faltan ${Math.max(0, (c.min_examples || 10) - g.examples)}`, `${Math.max(0, (c.min_examples || 10) - g.examples)} to go`)}</span>`}</td></tr>`).join("")}</table>`

@@ -1,3 +1,4 @@
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { BUILTIN, swapSound, guessType } from "./samples.js";
 import { cardHTML, isSongCard } from "./card.js";
@@ -316,11 +317,11 @@ function extHTML(c, t, state, ci, tag) {
   if (c.tipo === "swing") return box(ci, tag, "Swing", st.chip, rangeHTML("v", 0, 0.33, 0.01, st.v, fmt(st.v)),
     L("swingBy x 4 retrasa las notas que caen a contratiempo: el ritmo «cojea» con gracia, como en el jazz o el hip hop. 1/3 es swing de tresillo.", "swingBy x 4 delays the off-beat notes: the rhythm «limps» gracefully, like jazz or hip hop. 1/3 is triplet swing."));
   if (c.tipo === "euclides") return box(ci, tag, L("Ritmo euclídeo", "Euclidean rhythm"), st.chip,
-    `<label class="ctl-check"><input type="checkbox" data-k="on" ${st.on ? "checked" : ""}> ${L("Usar ritmo euclídeo", "Use Euclidean rhythm")}</label>` +
+    `<label class="ctl-check"><input type="checkbox" data-k="on" ${st.on ? "checked" : ""}> ${L("Ritmo euclídeo", "Euclidean rhythm")}</label>` +
     `<div class="ctl-two"><span>${L("Golpes", "Hits")}</span>${rangeHTML("k", 1, 15, 1, st.k, st.k)}<span>${L("Pasos", "Steps")}</span>${rangeHTML("n", 2, 16, 1, st.n, st.n)}</div>`,
     L(`${st.snd}(golpes,pasos) reparte los golpes lo más igualados posible en los pasos. (3,8) es el tresillo cubano; (5,8) el cinquillo.`, `${st.snd}(hits,steps) spreads the hits as evenly as possible over the steps. (3,8) is the Cuban tresillo; (5,8) the cinquillo.`));
   if (c.tipo === "filtro_mov") return box(ci, tag, L("Filtro que se mueve", "Moving filter"), st.chip,
-    `<label class="ctl-check"><input type="checkbox" data-k="on" ${st.on ? "checked" : ""}> ${L("Mover el filtro solo", "Move the filter by itself")}</label>` +
+    `<label class="ctl-check"><input type="checkbox" data-k="on" ${st.on ? "checked" : ""}> ${L("Filtro automático", "Auto filter")}</label>` +
     `<div class="ctl-two"><span>${L("Mínimo", "Low")}</span>${rangeHTML("lo", 100, 2000, 50, st.lo, st.lo)}<span>${L("Máximo", "High")}</span>${rangeHTML("hi", 1000, 10000, 100, st.hi, st.hi)}<span>${L("Ciclos", "Cycles")}</span>${rangeHTML("sl", 1, 16, 1, st.sl, st.sl)}</div>` +
     optHTML("wave", [["sine", L("suave (sine)", "smooth (sine)")], ["saw", L("sube (saw)", "rising (saw)")], ["tri", "tri"], ["square", L("salta (square)", "jumps (square)")]], st.wave),
     L("range bajo alto $ slow N sine: el brillo sube y baja solo cada N compases, como un DJ girando la rueda del filtro.", "range low high $ slow N sine: brightness rises and falls by itself every N bars, like a DJ turning the filter knob."));

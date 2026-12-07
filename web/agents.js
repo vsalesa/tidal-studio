@@ -1,6 +1,7 @@
 // Ajustes → Agentes (0.35): la red de agentes de Maestro. Un check para encenderla (por defecto apagada), perfiles de un clic,
 // motor por especialista (local, Haiku, Sonnet… con reserva), umbrales de aprendizaje y el panel de calidad con propuestas de reajuste.
 // Lo sirve server/agents.py + agentquality.py (/api/agents). El Monitor reutiliza agentsQualityHTML().
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -101,8 +102,7 @@ const STABS = () => [["setup", L("Red", "Network")], ["roles", L("Roles", "Roles
 export function agentsHTML(d) {
   const st = d.settings, lm = d.local_model || {};
   const pane = {
-    setup: `<label class="check"><input type="checkbox" id="ag-enabled" ${st.enabled ? "checked" : ""}> <span><b>${L("Red de agentes", "Agent network")}</b> — ${L("un especialista por tarea, con prompt corto y, si puede, el modelo local gratis", "one specialist per task, short prompt and, when possible, the free local model")}</span></label>
-    <p class="hint">${L("Apagada, Maestro responde como siempre (un solo prompt). Encendida, un router sin IA elige un especialista para las peticiones claras; Maestro hace de director: planes, dudas y reserva si un especialista falla. Cada petición la atiende un solo camino.", "Off, Maestro answers as always (one prompt). On, a no-AI router picks a specialist for clear requests; Maestro is the director: plans, doubts and fallback if a specialist fails. Each request goes through one path only.")}</p>
+    setup: `<div class="check-row"><label class="check"><input type="checkbox" id="ag-enabled" ${st.enabled ? "checked" : ""}> <span><b>${L("Red de agentes", "Agent network")}</b></span></label>${info("Un especialista por tarea, con prompt corto y, si puede, el modelo local gratis. Apagada, Maestro responde como siempre (un solo prompt). Encendida, un router sin IA elige un especialista para las peticiones claras; Maestro hace de director: planes, dudas y reserva si un especialista falla. Cada petición la atiende un solo camino.", "One specialist per task, short prompt and, when possible, the free local model. Off, Maestro answers as always (one prompt). On, a no-AI router picks a specialist for clear requests; Maestro is the director: plans, doubts and fallback if a specialist fails. Each request goes through one path only.")}</div>
     <div class="ag-top"><span class="lmod-dot ${lm.state === "ready" ? "ok" : lm.state === "off" ? "idle" : "warn"}"></span><small>${L("Modelo local", "Local model")}: ${esc(lm.state || "—")} ${lm.enabled ? "" : L("(actívalo en Modelo local para usarlo)", "(turn it on in Local model to use it)")}</small></div>
     <div class="ag-profiles">${PROF.map((p) => `<button type="button" class="ag-prof ${st.profile === p ? "on" : ""}" data-p="${p}">${esc(name(d.profiles[p]))}</button>`).join("")}<button type="button" class="ag-prof ${st.profile === "custom" ? "on" : ""}" disabled>${L("Personalizado", "Custom")}</button></div>`,
     roles: `<div id="ag-roles">${rolesHTML(d)}</div>`,

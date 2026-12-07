@@ -1,6 +1,7 @@
 // Aviso de audio: si cambian las salidas de sonido del ordenador (enchufas un piano USB, unos auriculares…)
 // o el motor de audio se cae, Tidal Studio lo dice y ofrece «Reconectar audio», con la salida que quieras.
 // La canción sigue en Tidal: en cuanto el audio vuelve, suena sola. Ver Engine.audio_state() en server/engine.py.
+import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -84,7 +85,7 @@ function panelHtml(a) {
     <label class="ap-row">${L("Elegir salida", "Choose output")} <select class="ap-out">${opts}</select></label>
     <div class="ap-actions"><button class="primary ap-go" ${a && a.starting && !a.problem ? "disabled" : ""}>${L("Aplicar y reiniciar audio", "Apply and restart audio")}</button>
       <button class="ap-re" ${a && a.starting && !a.problem ? "disabled" : ""}>${L("Reiniciar sin cambiar", "Restart without changing")}</button></div>
-    <label class="ap-row ap-check"><input type="checkbox" class="ap-auto" ${autoPopup() ? "checked" : ""}> ${L("Avisarme solo cuando cambie la salida de sonido", "Warn me automatically when the sound output changes")}</label>
+    <div class="check-row ap-row"><label class="ap-check"><input type="checkbox" class="ap-auto" ${autoPopup() ? "checked" : ""}> ${L("Avisar si cambia la salida", "Warn on output change")}</label>${info("Te avisa solo cuando cambia la salida de sonido (auriculares, altavoces, tarjeta…).", "Warns you automatically when the sound output changes (headphones, speakers, audio card…).")}</div>
     <p class="hint">${L("La canción sigue en Tidal y suena sola cuando el audio vuelve.", "The song stays in Tidal and plays again on its own when audio is back.")}</p>`;
 }
 

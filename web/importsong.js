@@ -1,6 +1,7 @@
 // «Importar canción»: coge un MIDI (o un audio, con herramientas opcionales) y lo convierte en pistas de
 // Tidal y en un resumen (tempo, tonalidad, acordes, estructura, groove) para crear una canción NUEVA
 // inspirada en ella con Maestro. Todo pasa en este ordenador; no se sube nada.
+import { info } from "./infotip.js";
 import { L, LANG } from "./i18n.js";
 import { icon } from "./icons.js";
 import { maxTracks } from "./tracklimit.js";
@@ -316,7 +317,7 @@ function genView(err = "") {
     <div class="gen-styles" role="radiogroup">${[NO_STYLE, ...GEN_STYLES].map((id) => { const x = styleInfo(id); return `<button role="radio" aria-checked="${gen.style === id}" data-style="${id}" class="${gen.style === id ? "on" : ""}" style="--c:${x.color}"><b>${esc(x.name)}</b><small>${esc(x.origin)}${x.bpm ? ` · ${x.bpm} BPM` : ""}</small></button>`; }).join("")}</div>
     <div class="gen-keep-box" ${gen.style === NO_STYLE ? "hidden" : ""}>
     <h3>${L("2. ¿Qué te quedas de tu MIDI?", "2. What do you keep from your MIDI?")} <span class="hint">${L("· lo demás lo escribo yo en el estilo", "· I write the rest in the style")}</span></h3>
-    <div class="gen-keep">${Object.entries(R).map(([k, [t, d]]) => `<label class="${has[k] ? "" : "off"}"><input type="checkbox" data-keep="${k}" ${gen.keep.has(k) && has[k] ? "checked" : ""} ${has[k] ? "" : "disabled"}><b>${esc(t)}</b><span>${has[k] ? esc(d) : L("No hay en este trozo de tu MIDI.", "Not in this section of your MIDI.")}</span></label>`).join("")}</div>
+    <div class="gen-keep">${Object.entries(R).map(([k, [t, d]]) => `<label class="${has[k] ? "" : "off"}"><input type="checkbox" data-keep="${k}" ${gen.keep.has(k) && has[k] ? "checked" : ""} ${has[k] ? "" : "disabled"}><b>${esc(t)}</b>${has[k] ? info(d) : `<span>${L("No está en este trozo", "Not in this section")}</span>`}</label>`).join("")}</div>
     </div>
     <p class="hint gen-none-note" ${gen.style === NO_STYLE ? "" : "hidden"}>${L("Sin estilo: uso tu MIDI entero tal cual (todas sus pistas y compases). Elige un estilo si quieres que lo reescriba.", "No style: I use your whole MIDI as is (every track and bar). Pick a style if you want me to rewrite it.")}</p>
     <div class="imp-window">
