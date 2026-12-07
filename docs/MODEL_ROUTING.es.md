@@ -11,16 +11,23 @@ Versión en inglés: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
 | Tarea | Ejemplos en este repo | Modelo | Esfuerzo | Por qué |
 |---|---|---|---|---|
-| Config, hooks, docs | `.claude/settings.json`, una línea del README, `CLAUDE.md` | Haiku 5.5 | low | Mecánico, nada que planificar |
-| Arreglo de un archivo | Etiqueta mal escrita en `web/`, errata en un prompt de `server/assistant.py` | Haiku 5.5 | low | Un solo archivo, arreglo claro |
+| Config, hooks, docs | `.claude/settings.json`, una línea del README, `CLAUDE.md` | Sonnet 5.5 | low | Mecánico, nada que planificar |
+| Arreglo de un archivo | Etiqueta mal escrita en `web/`, errata en un prompt de `server/assistant.py` | Sonnet 5.5 | low | Un solo archivo, arreglo claro |
 | Consultas y preguntas | Dónde `skills.py` elige una skill; qué envía `engine.py` a SuperCollider | Haiku 5.5 | low | La respuesta está en el código; Graphify la encuentra |
-| Renombrados | Renombrar un helper usado en un solo módulo | Haiku 5.5 | low | Mecánico |
+| Renombrados | Renombrar un helper usado en un solo módulo | Sonnet 5.5 | low | Mecánico |
 | Funcionalidad en varios archivos | Nueva opción leída en `server/app.py` y mostrada en `web/` | Sonnet 5.5 | medium | Plan entre archivos, sin diseño profundo |
 | Trabajo de UI | Nuevo panel, botón o estado en `web/` | Sonnet 5.5 | medium | Decisiones locales de diseño y estado |
 | Bug no trivial | Comportamiento que abarca dos o tres módulos | Sonnet 5.5 | high | Seguir el flujo entre módulos antes de editar |
 | Arquitectura | Cómo Maestro planifica y elige skills (`assistant.py`, `skills.py`) | Opus 5.5 | high | Compromisos y decisiones de diseño |
 | Refactor transversal | Cambiar una capa usada por varios módulos del servidor | Opus 5.5 | high | Muchas dependencias que mantener coherentes |
 | Depuración difícil | Un bug que un modelo más barato ya no logró arreglar | Opus 5.5 | high | Hacen falta hipótesis nuevas, no más de lo mismo |
+
+## Roles: Opus orquesta, Sonnet trabaja
+
+- Sonnet es el trabajador por defecto para casi todo: código, docs, capturas, tests. Haiku solo para consultas triviales.
+- Opus solo orquesta: planifica, divide y revisa, y delega con la herramienta Agent toda implementación, consulta, captura o documentación. Se queda solo con arquitectura, refactors transversales y depuración difícil.
+- `.claude/agents/implementer.md` (Sonnet, medium) y `.claude/agents/researcher.md` (Haiku, low, solo lectura) hacen que delegar sea una llamada: `Agent(subagent_type="implementer", prompt=...)`.
+- `.claude/hooks/model_routing.py` refuerza el recordatorio (aviso, nunca bloqueo, para no romper subagentes): inyecta esta tabla al iniciar y en cada prompt, y avisa cuando una sesión principal en Opus usa Edit, Write o un comando de tests/build. Las llamadas de subagentes se ignoran.
 
 ## Escalado
 

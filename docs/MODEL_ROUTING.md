@@ -11,16 +11,23 @@ Spanish version: [MODEL_ROUTING.es.md](MODEL_ROUTING.es.md).
 
 | Task | Examples in this repo | Model | Effort | Why |
 |---|---|---|---|---|
-| Config, hooks, docs | `.claude/settings.json`, a README line, `CLAUDE.md` | Haiku 5.5 | low | Mechanical, nothing to plan |
-| One-file fix | Wrong label in `web/`, typo in a prompt in `server/assistant.py` | Haiku 5.5 | low | Single file, clear fix |
+| Config, hooks, docs | `.claude/settings.json`, a README line, `CLAUDE.md` | Sonnet 5.5 | low | Mechanical, nothing to plan |
+| One-file fix | Wrong label in `web/`, typo in a prompt in `server/assistant.py` | Sonnet 5.5 | low | Single file, clear fix |
 | Lookups and questions | Where `skills.py` picks a skill; what `engine.py` sends to SuperCollider | Haiku 5.5 | low | The answer is in the code; Graphify finds it |
-| Renames | Rename a helper used in one module | Haiku 5.5 | low | Mechanical |
+| Renames | Rename a helper used in one module | Sonnet 5.5 | low | Mechanical |
 | Multi-file feature | New setting read in `server/app.py`, shown in `web/` | Sonnet 5.5 | medium | Plan across files, no deep design |
 | UI work | New panel, button or state in `web/` | Sonnet 5.5 | medium | Local layout and state decisions |
 | Non-trivial bug | Behaviour that spans two or three modules | Sonnet 5.5 | high | Trace across modules before editing |
 | Architecture | How Maestro plans and picks skills (`assistant.py`, `skills.py`) | Opus 5.5 | high | Trade-offs and design choices |
 | Cross-cutting refactor | Changing a layer used by several server modules | Opus 5.5 | high | Many dependents to keep consistent |
 | Hard debugging | A bug a cheaper model already failed to fix | Opus 5.5 | high | Needs new hypotheses, not more of the same |
+
+## Roles: Opus orchestrates, Sonnet works
+
+- Sonnet is the default worker for almost everything: code, docs, screenshots, tests. Haiku is only for trivial lookups.
+- Opus only orchestrates: it plans, splits and reviews, and delegates every implementation, lookup, screenshot or docs subtask with the Agent tool. It keeps for itself only architecture, cross-cutting refactors and hard debugging.
+- `.claude/agents/implementer.md` (Sonnet, medium) and `.claude/agents/researcher.md` (Haiku, low, read-only) make delegation one call: `Agent(subagent_type="implementer", prompt=...)`.
+- `.claude/hooks/model_routing.py` enforces the reminder (warning, never a block, so subagents keep working): it injects this table at session start and on every prompt, and warns when a main session on Opus calls Edit, Write or a test/build command. Subagent calls are ignored.
 
 ## Escalation
 
