@@ -50,7 +50,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft
 /* ----- Cabecera con pentagrama ----- */
 .topbar { position: relative; display: flex; align-items: center; gap: 18px; padding: 12px 20px; flex-wrap: wrap;
   background: var(--card); border-bottom: var(--bw) solid var(--rule);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 9px, rgba(31,28,23,.05) 9px 10px);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 9px, color-mix(in srgb, var(--ink) 6%, transparent) 9px 10px);
   background-size: 100% 50px; background-repeat: no-repeat; background-position: 0 8px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .logo { color: var(--accent); }
@@ -1282,7 +1282,10 @@ dialog.il-dialog[open] { display: flex; }
 .il-filters select { border: var(--bw) solid var(--rule); border-radius: var(--r-pill); padding: 5px 10px; background: var(--card); font-size: 12.5px; }
 .il-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px 1fr; gap: 12px; }
 .il-wrap.has-detail { grid-template-columns: 230px 1fr 380px; }
-.il-side { overflow: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+.il-side { overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; min-height: 0; }
+.il-cats { flex: 1 1 0; min-height: 80px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.il-side > .pg-bar { flex: 0 0 auto; }
+.il-side > .il-special { flex: 0 0 auto; }
 .il-cat { display: flex; align-items: center; gap: 9px; border: 0; background: none; text-align: left; padding: 5px 8px; border-radius: var(--r); cursor: pointer; font-size: 13px; color: var(--ink-2); }
 .il-cat img { width: 30px; height: 30px; border-radius: var(--r-xs); object-fit: cover; flex-shrink: 0; background: var(--sunk); }
 .il-cat span { flex: 1; line-height: 1.2; }
@@ -2317,3 +2320,58 @@ div.check-row { display: flex; margin: 6px 0; }
 .pal-group.cur { display: flex; flex-direction: column; gap: 6px; }
 .pal-ghint { margin: 0 0 2px; }
 #palette > .pal-target { flex: none; }
+
+
+/* ===== 0.36.3 · Bordes suaves: sombreado 3D del color del tema en vez de líneas fuertes ===== */
+:root {
+  --soft: 0 1px 2px color-mix(in srgb, var(--accent) 16%, transparent), 0 4px 14px -4px color-mix(in srgb, var(--accent) 20%, transparent);
+  --soft-on: 0 1px 3px color-mix(in srgb, var(--accent) 34%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
+  --soft-ctl: 0 1px 2px color-mix(in srgb, var(--accent) 26%, transparent), 0 2px 6px -1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.panel, .bar, .track, .explain-box, .msg.assistant, .idea, dialog, fieldset, .plan .sug, .diff-item, .np-item, .bd-preview pre, .pal-block, #gh-section, .sm-item, .sm-pack, .ar-cell, .inst-stage, .tour-card, .mx-strip, .cs-card, .cs-skill, .cs-ref-box, .sk-card, .kn-box, .sk-body, .va-card, .file-pop, .fx-item, .imp-facts div, .imp-track, .gen-keep label, .lp-bar, .lp-card, .il-sf2, .il-eng, .il-wm, .plan, .upd-bar, .upd-notes, .midi-dock[open], dialog label.gi-file, .mn-req, .mn-detail, .sc-part, .sl-state, .sl-src, .sl-combo, .sl-rec, .cs-variants label, .sc-sec, .mem-row, .mem-case, .mem-style, .st-g, .code-fx, .mn-fdetail, .loc-card, .set-card, .lmod-card { border-color: transparent; box-shadow: var(--soft); }
+.midi-dock[open] { box-shadow: var(--soft), 0 24px 48px -24px color-mix(in srgb, var(--accent) 35%, transparent); }
+button:where(:not(.icon-btn, .link, .tab, .primary)), input:where(:not([type=checkbox], [type=radio])), select, textarea, .inst-tabs button, .inst-steps button, .il-filters button, .il-filters select, .il-verlist button, .il-wm-grid button, .il-drop-row input, .il-drop-row select, .il-wm-row input, .va-why input, .dk-chip { border-color: color-mix(in srgb, var(--rule-strong) 55%, transparent); box-shadow: var(--soft-ctl); }
+button.primary { border-color: transparent; box-shadow: var(--soft-on); }
+input:focus, select:focus, textarea:focus { outline: 0; border-color: transparent; box-shadow: var(--soft-on); }
+/* selección activa: resplandor suave, no borde puro */
+.set-tabs button.on, .subtabs button.on, .il-cat.on, .il-verlist button.on, .il-card.on, .doc-tab.active, .theme-card.on, .il-filters button.on, .inst-tabs button.on, .comp.on, .inst-card.on { border-color: transparent; box-shadow: var(--soft-on); }
+.doc-tab { border-color: transparent; }
+.doc-tab.active::before { display: none; }
+.tab.active { border-bottom-color: transparent; box-shadow: 0 6px 8px -6px var(--accent); }
+.il-detail { border-left-color: transparent; box-shadow: -6px 0 10px -8px var(--accent); }
+.set-tabs { border-right-color: transparent; }
+/* instrumentos sin caja */
+.comp, .inst-card, .il-card { border-color: transparent; background: transparent; box-shadow: none; }
+.comp:hover, .inst-card:hover, .il-card:hover { border-color: transparent; background: var(--card); box-shadow: var(--soft); }
+.il-card.on, .comp.on, .inst-card.on { background: var(--card); }
+/* ventana MIDI: sin la línea de color sobre el piano */
+.mk-head { border-bottom: 0; padding-bottom: 2px; }
+.mk-keys { border: 0; box-shadow: var(--soft-ctl); }
+.mk-key.w.on { box-shadow: none; }
+/* modelo local: una sola caja (motor + modelo) */
+.lmod-one { border: 0; border-radius: var(--r); padding: 4px 12px 10px; margin: 8px 0; box-shadow: var(--soft); background: var(--card); }
+.lmod-one .lmod-card { border: 0; box-shadow: none; padding: 8px 0; margin: 0; background: none; }
+.lmod-one .lmod-card + .lmod-card, .lmod-one #lmod-setup + #lmod-panel { border-top: 1px dashed color-mix(in srgb, var(--accent) 25%, transparent); }
+/* cabecera: pentagrama opcional (Ajustes → Aspecto) */
+html[data-staff="off"] .topbar, html[data-theme]:not([data-staff="on"]) .topbar { background-image: none; }
+/* cambiar de tema: sin animación de formas */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; animation-duration: 0s !important; }
+.staff-row { margin: 8px 0 12px; } .staff-row label { display: inline-flex; align-items: center; gap: 10px; }
+.set-tabs button:not(.on), .subtabs button:not(.on), .doc-tab:not(.active), .il-filters button:not(.on) { box-shadow: none; }
+.set-tabs button:not(.on), .subtabs button:not(.on) { border-color: transparent; }
+html button.comp, html button.inst-card, html button.il-card, html .comp, html .inst-card, html .il-card { border-color: transparent; background: transparent; box-shadow: none; }
+html button.comp:hover, html button.inst-card:hover, html button.il-card:hover { background: var(--card); box-shadow: var(--soft); }
+html button.comp.on, html button.inst-card.on, html button.il-card.on { background: var(--card); box-shadow: var(--soft-on); }
+html button.mk-key { box-shadow: none; }
+html .mk-key.w { border-color: #d6d3cc; } html .mk-key.b { border-color: #1d1c1a; }
+html .mk-key.w.on { border-color: var(--accent); }
+#memory[open] { display: flex; flex-direction: column; height: min(820px, 94vh); }
+#memory #mem-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+#memory #mem-body > * { flex: 0 0 auto; }
+#memory .mem-styles, #memory .mem-cases { flex: 1 1 auto !important; min-height: 120px; }
+
+.set-fold { margin: 6px 0; } .set-fold > summary { cursor: pointer; font-weight: 600; padding: 6px 0; color: var(--ink-2); list-style: none; display: flex; align-items: center; gap: 6px; }
+.set-fold > summary::before { content: "▸"; font-size: 11px; transition: transform .1s; } .set-fold[open] > summary::before { transform: rotate(90deg); }
+.set-fold > summary::-webkit-details-marker { display: none; }
+.set-always { margin: 8px 0; }
+fieldset .set-fold { margin-top: 10px; }

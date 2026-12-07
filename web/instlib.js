@@ -184,7 +184,7 @@ function render(loading) {
   const total = S.data.items.length, inst = S.data.items.filter((i) => i.installed && (i.kind === "multi" || i.kind === "kit")).length;
   const cats = S.data.categories.filter((c) => c.n || c.id === "mine").map((c) => `<button class="il-cat${S.view === "lib" && !S.q && S.cat === c.id ? " on" : ""}" data-cat="${c.id}">
       <img src="${IMG}${S.credits[c.photo] ? c.photo : "piano"}.jpg" alt="" loading="lazy"><span>${esc(L(c.es, c.en))}</span><b>${c.n}</b></button>`).join("");
-  const side = `<nav class="il-side">${cats}
+  const side = `<nav class="il-side"><div class="il-cats">${cats}</div>
     <div class="il-side-sep"></div>
     <button class="il-cat il-special${S.view === "import" ? " on" : ""}" data-view="import">${icon("upload", 16)}<span>${L("Añadir tus instrumentos", "Add your own instruments")}</span></button>
     <button class="il-cat il-special${S.view === "engines" ? " on" : ""}" data-view="engines">${icon("plugin", 16)}<span>${L("Motores de synth", "Synth engines")}</span></button></nav>`;
