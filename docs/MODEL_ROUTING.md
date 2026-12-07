@@ -3,12 +3,15 @@
 Pick the cheapest model and the lowest effort that can do the job. Start there, and go up only when the result fails.
 Spanish version: [MODEL_ROUTING.es.md](MODEL_ROUTING.es.md).
 
+The table below is generated from `.claude/model_weights.json`. Change it with the `model-weights` skill (`python3 .claude/skills/model-weights/weights.py set <task-id> <model> <effort>`), never by hand. The same skill shows token usage per model (`weights.py usage`).
+
 ## Effort levels
 
 - `low`: the change is local and the answer sits in one place. Edit or answer directly.
 - `medium`: the change spans a few files, or needs a short plan first.
 - `high`: needs tracing across modules, weighing design options, or checking a subtle behaviour.
 
+<!-- weights:start -->
 | Task | Examples in this repo | Model | Effort | Why |
 |---|---|---|---|---|
 | Config, hooks, docs | `.claude/settings.json`, a README line, `CLAUDE.md` | Sonnet 5.5 | low | Mechanical, nothing to plan |
@@ -21,6 +24,7 @@ Spanish version: [MODEL_ROUTING.es.md](MODEL_ROUTING.es.md).
 | Architecture | How Maestro plans and picks skills (`assistant.py`, `skills.py`) | Opus 5.5 | high | Trade-offs and design choices |
 | Cross-cutting refactor | Changing a layer used by several server modules | Opus 5.5 | high | Many dependents to keep consistent |
 | Hard debugging | A bug a cheaper model already failed to fix | Opus 5.5 | high | Needs new hypotheses, not more of the same |
+<!-- weights:end -->
 
 ## Roles: Opus orchestrates, Sonnet works
 

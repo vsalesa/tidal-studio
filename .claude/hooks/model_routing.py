@@ -8,12 +8,26 @@ Subagent calls carry agent_id, so they are never warned.
 """
 import json, os, re, sys, tempfile
 
-TABLE = (
+BASE = (
     "MODEL ROUTING (docs/MODEL_ROUTING.md): Opus = ORCHESTRATOR ONLY (plan, split, review). "
     "Delegate with the Agent tool: subagent_type 'implementer' (Sonnet) for code, UI, docs, "
     "screenshots, tests; 'researcher' (Haiku) only for trivial lookups. "
     "Only design/architecture or hard debugging stays on Opus. Parallel for independent subtasks."
 )
+
+
+def build_table():
+    """Append the weights from .claude/model_weights.json (single source of truth)."""
+    try:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model_weights.json")
+        cfg = json.load(open(path, encoding="utf-8"))
+        rows = "; ".join("%s=%s/%s" % (t["id"], t["model"], t["effort"]) for t in cfg["tasks"])
+        return BASE + " Weights (task=model/effort): " + rows + "."
+    except Exception:
+        return BASE
+
+
+TABLE = build_table()
 BASH_WORK = re.compile(r"\b(unittest|pytest|npm (run|test|build)|make|sed -i|refresh_screenshots|build)\b")
 
 

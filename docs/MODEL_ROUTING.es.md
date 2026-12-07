@@ -3,12 +3,15 @@
 Elige el modelo más barato y el esfuerzo más bajo que puedan hacer el trabajo. Empieza ahí y sube solo si el resultado falla.
 Versión en inglés: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 
+La tabla de abajo se genera desde `.claude/model_weights.json`. Se cambia con la skill `model-weights` (`python3 .claude/skills/model-weights/weights.py set <id-tarea> <modelo> <esfuerzo>`), nunca a mano. La misma skill muestra el uso de tokens por modelo (`weights.py usage`).
+
 ## Niveles de esfuerzo
 
 - `low`: el cambio es local y la respuesta está en un solo sitio. Edita o responde directamente.
 - `medium`: el cambio afecta a varios archivos, o necesita un plan corto antes.
 - `high`: hay que seguir el flujo entre módulos, valorar opciones de diseño o comprobar un comportamiento delicado.
 
+<!-- weights:start -->
 | Tarea | Ejemplos en este repo | Modelo | Esfuerzo | Por qué |
 |---|---|---|---|---|
 | Config, hooks, docs | `.claude/settings.json`, una línea del README, `CLAUDE.md` | Sonnet 5.5 | low | Mecánico, nada que planificar |
@@ -21,6 +24,7 @@ Versión en inglés: [MODEL_ROUTING.md](MODEL_ROUTING.md).
 | Arquitectura | Cómo Maestro planifica y elige skills (`assistant.py`, `skills.py`) | Opus 5.5 | high | Compromisos y decisiones de diseño |
 | Refactor transversal | Cambiar una capa usada por varios módulos del servidor | Opus 5.5 | high | Muchas dependencias que mantener coherentes |
 | Depuración difícil | Un bug que un modelo más barato ya no logró arreglar | Opus 5.5 | high | Hacen falta hipótesis nuevas, no más de lo mismo |
+<!-- weights:end -->
 
 ## Roles: Opus orquesta, Sonnet trabaja
 

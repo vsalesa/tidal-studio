@@ -1,0 +1,175 @@
+{
+  "_help": "Single source of truth for model routing. Edit with: python3 .claude/skills/model-weights/weights.py set <id> <model> <effort>, then sync.",
+  "models": {
+    "opus": "Opus 5.5",
+    "sonnet": "Sonnet 5.5",
+    "haiku": "Haiku 5.5"
+  },
+  "efforts": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "agents": {
+    "implementer": {
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    "researcher": {
+      "model": "haiku",
+      "effort": "low"
+    }
+  },
+  "tasks": [
+    {
+      "id": "config-docs",
+      "model": "sonnet",
+      "effort": "low",
+      "en": {
+        "task": "Config, hooks, docs",
+        "examples": "`.claude/settings.json`, a README line, `CLAUDE.md`",
+        "why": "Mechanical, nothing to plan"
+      },
+      "es": {
+        "task": "Config, hooks, docs",
+        "examples": "`.claude/settings.json`, una línea del README, `CLAUDE.md`",
+        "why": "Mecánico, nada que planificar"
+      }
+    },
+    {
+      "id": "one-file-fix",
+      "model": "sonnet",
+      "effort": "low",
+      "en": {
+        "task": "One-file fix",
+        "examples": "Wrong label in `web/`, typo in a prompt in `server/assistant.py`",
+        "why": "Single file, clear fix"
+      },
+      "es": {
+        "task": "Arreglo de un archivo",
+        "examples": "Etiqueta mal escrita en `web/`, errata en un prompt de `server/assistant.py`",
+        "why": "Un solo archivo, arreglo claro"
+      }
+    },
+    {
+      "id": "lookups",
+      "model": "haiku",
+      "effort": "low",
+      "en": {
+        "task": "Lookups and questions",
+        "examples": "Where `skills.py` picks a skill; what `engine.py` sends to SuperCollider",
+        "why": "The answer is in the code; Graphify finds it"
+      },
+      "es": {
+        "task": "Consultas y preguntas",
+        "examples": "Dónde `skills.py` elige una skill; qué envía `engine.py` a SuperCollider",
+        "why": "La respuesta está en el código; Graphify la encuentra"
+      }
+    },
+    {
+      "id": "renames",
+      "model": "sonnet",
+      "effort": "low",
+      "en": {
+        "task": "Renames",
+        "examples": "Rename a helper used in one module",
+        "why": "Mechanical"
+      },
+      "es": {
+        "task": "Renombrados",
+        "examples": "Renombrar un helper usado en un solo módulo",
+        "why": "Mecánico"
+      }
+    },
+    {
+      "id": "multi-file-feature",
+      "model": "sonnet",
+      "effort": "medium",
+      "en": {
+        "task": "Multi-file feature",
+        "examples": "New setting read in `server/app.py`, shown in `web/`",
+        "why": "Plan across files, no deep design"
+      },
+      "es": {
+        "task": "Funcionalidad en varios archivos",
+        "examples": "Nueva opción leída en `server/app.py` y mostrada en `web/`",
+        "why": "Plan entre archivos, sin diseño profundo"
+      }
+    },
+    {
+      "id": "ui-work",
+      "model": "sonnet",
+      "effort": "medium",
+      "en": {
+        "task": "UI work",
+        "examples": "New panel, button or state in `web/`",
+        "why": "Local layout and state decisions"
+      },
+      "es": {
+        "task": "Trabajo de UI",
+        "examples": "Nuevo panel, botón o estado en `web/`",
+        "why": "Decisiones locales de diseño y estado"
+      }
+    },
+    {
+      "id": "non-trivial-bug",
+      "model": "sonnet",
+      "effort": "high",
+      "en": {
+        "task": "Non-trivial bug",
+        "examples": "Behaviour that spans two or three modules",
+        "why": "Trace across modules before editing"
+      },
+      "es": {
+        "task": "Bug no trivial",
+        "examples": "Comportamiento que abarca dos o tres módulos",
+        "why": "Seguir el flujo entre módulos antes de editar"
+      }
+    },
+    {
+      "id": "architecture",
+      "model": "opus",
+      "effort": "high",
+      "en": {
+        "task": "Architecture",
+        "examples": "How Maestro plans and picks skills (`assistant.py`, `skills.py`)",
+        "why": "Trade-offs and design choices"
+      },
+      "es": {
+        "task": "Arquitectura",
+        "examples": "Cómo Maestro planifica y elige skills (`assistant.py`, `skills.py`)",
+        "why": "Compromisos y decisiones de diseño"
+      }
+    },
+    {
+      "id": "cross-cutting-refactor",
+      "model": "opus",
+      "effort": "high",
+      "en": {
+        "task": "Cross-cutting refactor",
+        "examples": "Changing a layer used by several server modules",
+        "why": "Many dependents to keep consistent"
+      },
+      "es": {
+        "task": "Refactor transversal",
+        "examples": "Cambiar una capa usada por varios módulos del servidor",
+        "why": "Muchas dependencias que mantener coherentes"
+      }
+    },
+    {
+      "id": "hard-debugging",
+      "model": "opus",
+      "effort": "high",
+      "en": {
+        "task": "Hard debugging",
+        "examples": "A bug a cheaper model already failed to fix",
+        "why": "Needs new hypotheses, not more of the same"
+      },
+      "es": {
+        "task": "Depuración difícil",
+        "examples": "Un bug que un modelo más barato ya no logró arreglar",
+        "why": "Hacen falta hipótesis nuevas, no más de lo mismo"
+      }
+    }
+  ]
+}
