@@ -8,7 +8,7 @@ const TARGETS = [
   [".cs-list", ":scope > button"],
   ["#hist-list", ":scope > li"],
   ["#catalog", ":scope > *"],
-  ["#palette", ":scope > *"],
+  ["#palette .pal-group.cur", ":scope > .pal-block"],
   ["#tracks", ":scope > *"],
   ["#chips", ":scope > button"],
   ["#concepts", ":scope > *"],
@@ -46,7 +46,7 @@ function layout(c, itemSel) {
   c.classList.add("pgd"); barOf(c);
   if (!c.clientHeight || !items.length) { c._pg = null; items.forEach((i) => { i.style.display = ""; }); const b = c.nextElementSibling; if (b && b.classList.contains("pg-bar")) b.style.visibility = "hidden"; return; }
   items.forEach((i) => { i.style.display = ""; });
-  const avail = c.clientHeight, pages = []; let start = 0, top0 = items[0].offsetTop;
+  const head = items[0].offsetTop, avail = c.clientHeight - head, pages = []; let start = 0, top0 = head;
   items.forEach((it, i) => {
     if (it.offsetTop + it.offsetHeight - top0 > avail && i > start) { pages.push([start, i]); start = i; top0 = it.offsetTop; }
   });
