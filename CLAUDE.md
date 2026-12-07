@@ -35,3 +35,7 @@ Rules:
 ## Release rule: refresh ALL screenshots
 
 Every release regenerates ALL screenshots (README EN+ES, `docs/screenshots/`) and the website (gh-pages), not only the new feature's. Use `tools/refresh_screenshots.sh` and follow `docs/RELEASE_CHECKLIST.md`.
+
+## Model routing: Opus orchestrates only
+
+Sonnet does the work (code, docs, screenshots); Haiku only trivial lookups; Opus only plans/reviews and delegates with `Agent(subagent_type="implementer"|"researcher")` (`.claude/agents/`). Hook `.claude/hooks/model_routing.py` reminds on every prompt and warns when Opus edits directly. See `docs/MODEL_ROUTING.md`.
