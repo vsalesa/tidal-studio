@@ -10,7 +10,36 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Token rules: Graphify MCP first for code, Context7 for lib docs (see CLAUDE.md). Model: lookups/small fixes/docs=Haiku|Sonnet low; features=Sonnet medium; architecture/hard debug=Opus high. Run only tests of changed code. README/web and installers only at releases. RELEASE RULE: every release refreshes ALL screenshots (README EN+ES, docs, gh-pages website): tools/refresh_screenshots.sh + docs/RELEASE_CHECKLIST.md.'"
+            "command": "echo 'Token rules: Graphify MCP first for code, Context7 for lib docs (see CLAUDE.md). Model: Sonnet does the work (code/docs/screenshots), Haiku only trivial lookups, Opus only orchestrates and delegates via Agent (implementer/researcher). Run only tests of changed code. README/web and installers only at releases. RELEASE RULE: every release refreshes ALL screenshots (README EN+ES, docs, gh-pages website): tools/refresh_screenshots.sh + docs/RELEASE_CHECKLIST.md.'"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/model_routing.py\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/model_routing.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/model_routing.py\""
           }
         ]
       }
