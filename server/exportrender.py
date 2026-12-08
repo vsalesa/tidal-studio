@@ -13,9 +13,11 @@ y la reproducción en directo no se toca (ni resetCycles, ni setcps, ni hush).
 
 También calcula cuántos ciclos dura la canción entera (el periodo de cada pista según Tidal).
 """
+import ast
 import bisect
 import collections
 import math
+import operator
 import os
 import re
 import threading
@@ -77,6 +79,24 @@ def split_extra(extra):
     return keep, skipped
 
 
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def _arith(expr):
+    """Cuenta sencilla (números, + - * / y paréntesis) sin eval: p. ej. "(140/60/4)"."""
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
+            return -ev(n.operand) if isinstance(n.op, ast.USub) else ev(n.operand)
+        raise ValueError("expresión no admitida")
+    return ev(ast.parse(expr.strip(), mode="eval"))
+
+
 def extra_tempo(extra):
     """Si el código extra fija el tempo con setcps <número o cuenta>, devuelve (cps, True); si lo hace con algo que no sabemos
     leer, (None, True); si no lo toca, (None, False)."""
@@ -87,7 +107,7 @@ def extra_tempo(extra):
         expr = m.group(1)
         if re.fullmatch(r"[0-9.()/*+\- \t]+", expr):
             try:
-                v = float(eval(expr, {"__builtins__": {}}, {}))  # noqa: S307 - solo dígitos y operadores
+                v = float(_arith(expr))
                 if 0.05 < v < 5:
                     val = v
             except Exception:  # noqa: BLE001
