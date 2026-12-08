@@ -2353,8 +2353,6 @@ html button.comp:hover, html button.inst-card:hover, html button.il-card:hover, 
 .mk-head { border-bottom: 0; padding-bottom: 2px; }
 .mk-keys { border: 0; box-shadow: none; }
 html button.mk-key { box-shadow: none; }
-html .mk-key.w { border-color: #d6d3cc; } html .mk-key.b { border-color: #1d1c1a; }
-html .mk-key.w.on { border-color: var(--accent); box-shadow: none; }
 /* modelo local: una sola caja (motor + modelo) */
 .lmod-one { border: 0; border-radius: var(--r); padding: 4px 12px 10px; margin: 8px 0; background: var(--sunk); }
 .lmod-one .lmod-card { border: 0; box-shadow: none; padding: 8px 0; margin: 0; background: none; }
@@ -2390,9 +2388,15 @@ html #set-search, html input[type=search], html .il-search { background: var(--s
 .upd-bar, .audio-bar, .tour-card { border-color: transparent !important; }
 html select:hover, html input:not([type=checkbox]):not([type=radio]):hover, html textarea:hover { background: var(--btn-fill-hi); }
 html *:hover { border-color: transparent !important; }
-html .mk-key.w:hover { border-color: #d6d3cc !important; } html .mk-key.b:hover { border-color: #1d1c1a !important; }
-html .mk-key.w.on, html .mk-key.w.on:hover { border-color: var(--accent) !important; }
 /* selector de temas: siempre con las formas cuadradas de Partitura, sea cual sea el tema activo */
 #look-section button, #look-section input, #look-section select, #look-section .seg, #look-section .theme-card { border-radius: 8px !important; }
 #look-section .theme-prev { border-radius: 6px; }
 #look-section .seg button { border-radius: 0 !important; }
+
+/* piano: las teclas SÍ llevan borde (excepción al aspecto flat), en cualquier tema */
+html button.mk-key { border-width: 1px !important; border-style: solid !important; box-shadow: none !important; border-radius: 0 0 5px 5px; }
+html button.mk-key.w { background: #f8f7f4; border-color: #d6d3cc !important; }
+html button.mk-key.b { background: #1d1c1a; border-color: #1d1c1a !important; }
+html button.mk-key.w:hover { background: #ecebe6; border-color: #d6d3cc !important; }
+html button.mk-key.w.on { background: var(--accent-soft); border-color: var(--accent) !important; box-shadow: inset 0 -5px 0 var(--accent) !important; }
+html button.mk-key.b.on { background: var(--accent); border-color: var(--accent) !important; }
