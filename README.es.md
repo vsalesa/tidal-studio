@@ -7,7 +7,7 @@ en vivo con un profesor de IA ("Maestro") que te acompaña en cada paso, aunque 
 
 **Web: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (presentación, capturas y cómo instalarlo; pulsa ES para verla en español).
 
-**Última versión: 0.36.6** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
+**Última versión: 0.36.8** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/es/estudio.png)
 
@@ -771,13 +771,13 @@ el contraste del texto comprobado, y las fuentes van incluidas (licencias libres
 
 Tidal Studio se instala como **app nativa** con todo dentro (TidalCycles, SuperCollider, los sonidos, Python): se abre en
 su propia ventana, sin Terminal, arranca el motor de sonido en segundo plano y lo para al cerrarla. Descarga el
-instalador para tu sistema (versión 0.36.6; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
+instalador para tu sistema (versión 0.36.8; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | Sistema | Descarga | Después |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.36.6-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/TidalStudio-0.36.6-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.36.6-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/TidalStudio-0.36.6-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.6_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/tidal-studio_0.36.6_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.36.8-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/TidalStudio-0.36.8-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.36.8-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/TidalStudio-0.36.8-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.8_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/tidal-studio_0.36.8_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
 
 ### Tidal Studio se actualiza solo
 
@@ -1283,6 +1283,8 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.35.2** | **Goodput: cuántas respuestas de Maestro llegan a tiempo.** Tarjeta nueva en Monitor → Latencia con el % de peticiones con IA a tiempo (primera señal de vida dentro del objetivo de inicio Y respuesta completa dentro del de final; cancelada = no a tiempo), por proveedor y por día. Los dos objetivos se editan en Ajustes → Límites (provisionales hasta tener 2 semanas de datos). ![Goodput en el Monitor](docs/screenshots/es/monitor-latencia.png) |
 | **0.36.0** | **Ajustes en 10 pestañas, Biblioteca en 3 pestañas, listas paginadas, Skills en pestañas y Límites en subpestañas, sin scroll, y la pantalla principal sin scroll (catálogo, pistas e ideas paginados). Red de agentes (apagada por defecto).** Un router sin IA manda las peticiones claras a especialistas con prompts cortos y su propio motor (primero el modelo local gratis, luego Claude Haiku/Sonnet o tu modelo), con cinco directores por reglas y Maestro como director general y reserva. Tú dices lo que falla y Maestro averigua quién fue; los fallos repetidos se convierten en propuestas de cambiar un motor. Ajustes → Agentes (check, perfiles, motores por rol, umbrales de aprendizaje, gráficas de calidad) y una tarjeta de calidad en el Monitor. |
 | **0.36.1** | **Arreglo: Maestro ya no contesta «Tempo a 120 BPM» a casi cualquier petición.** Con el modelo local gratis encendido, un modelo pequeño obligado a rellenar un contrato JSON solía adivinar «pon el tempo a 120» y la app se lo creía. Ahora el modelo local solo cambia el tempo si tu mensaje habla de tempo/BPM y lleva el número, y solo quita una pista que hayas nombrado; lo demás pasa a Maestro como siempre. Además, los ejemplos de Maestro ya no le enseñan a mandar `bpm: 120` en cada cambio: el tempo se queda donde lo dejaste salvo que pidas otro. Además: las tablas de Latencia e Historial del Monitor van paginadas con flechas, así todo el Monitor cabe en 1366×768 sin scroll; las pestañas de canciones ya no quedan aplastadas bajo la barra superior; y Ajustes → Aspecto muestra el nombre del sistema de diseño de cada tema (parecidos no oficiales, sin logos), con componentes sin borde. Los cursos se abren como lista y detalle, y los conceptos van paginados: nada queda cortado. |
+| **0.36.8** | **El mismo color en todos los botones de la cabecera.** Teclado MIDI, Exportar y Silencio usaban un verde fijo; ahora llevan el mismo relleno del color del tema que Archivo y Cursos por género en todos los temas. Nuevo proyecto, Archivo, Cursos por género, Escuchar, ayuda y el enlace de actualización también siguen al tema, y el interruptor de efectos usa el color del tema. |
+| **0.36.7** | **La pestaña Agentes muestra la red.** Ajustes → Agentes tiene una pestaña Red con el mapa de la red y el motor de cada especialista, y desde ahí se puede arrancar el modelo local. |
 | **0.36.6** | **Export y Hush siguen al tema, y la cabecera sin pentagrama.** Ambos botones tienen ahora el aspecto del botón MIDI en todos los temas, también en Partitura (sin rojo fijo). Las rayas del pentagrama de la cabecera están ocultas por defecto en todos los temas; puedes mostrarlas en Ajustes → Aspecto. El botón del teclado MIDI va junto a Archivo, Nuevo proyecto y Cursos por género, y los iconos están repartidos de forma uniforme. |
 | **0.36.5** | **El piano conserva los bordes de las teclas.** El aspecto flat de la 0.36.4 había quitado los bordes entre las teclas del piano MIDI en los temas. Vuelven en todos los temas; el piano es la única excepción al aspecto sin bordes. |
 | **0.36.4** | **Aspecto «flat».** Fuera los resplandores de la 0.36.3: sin bordes ni sombras permanentes. Botones, campos y elementos seleccionados usan un relleno claro del color del tema, y al pasar el ratón sale un tono más fuerte (tampoco hay borde). Solo las ventanas flotantes mantienen sombra. |
