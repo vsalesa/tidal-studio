@@ -2414,7 +2414,8 @@ html button.mk-key.b.on { background: var(--accent); border-color: var(--accent)
 
 
 /* Export y Hush: mismo aspecto que el botón MIDI en todos los temas (relleno y texto del color del tema, sin rojo fijo) */
-:root:root button.rec-btn:not(.on), :root:root button.outline-danger { background: var(--teal-soft); color: var(--teal); font-weight: 600; border-color: transparent !important; }
-:root:root button.rec-btn:not(.on):hover, :root:root button.outline-danger:hover { background: color-mix(in srgb, var(--teal) 22%, var(--card)); }
+:root:root button.rec-btn:not(.on), :root:root button.outline-danger, :root:root button.midi-btn:not(.on) { background: var(--btn-fill); color: var(--ink); font-weight: inherit; border-color: transparent !important; }
+:root:root button.rec-btn:not(.on):hover, :root:root button.outline-danger:hover, :root:root button.midi-btn:not(.on):hover { background: var(--btn-fill-hi); }
+:root:root button.midi-btn.on { background: var(--accent); color: var(--accent-ink); }
 /* cabecera sin pentagrama salvo que se active en Ajustes → Aspecto */
 html:not([data-staff="on"]) .topbar { background-image: none; }

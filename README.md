@@ -7,7 +7,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.36.6** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.36.8** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -749,13 +749,13 @@ the fonts are bundled (free licences), so it all works offline.
 
 Tidal Studio installs as a **native app** with everything inside (TidalCycles, SuperCollider, the sounds, Python): it
 opens in its own window with no Terminal, starts the sound engine in the background and stops it when you close it.
-Download the installer for your system (version 0.36.6; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
+Download the installer for your system (version 0.36.8; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | System | Download | Then |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.36.6-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/TidalStudio-0.36.6-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.36.6-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/TidalStudio-0.36.6-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.6_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.6/tidal-studio_0.36.6_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.36.8-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/TidalStudio-0.36.8-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.36.8-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/TidalStudio-0.36.8-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.8_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.8/tidal-studio_0.36.8_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
 
 ### Tidal Studio updates itself
 
@@ -1243,6 +1243,8 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.35.2** | **Goodput: how many Maestro answers arrive on time.** New card in Monitor → Latency with the % of AI requests on time (first sign of life within the start target AND the whole answer within the finish target; cancelled = not on time), per provider and per day. Both targets are editable in Settings → Limits (provisional until 2 weeks of data). ![Goodput in the Monitor](docs/screenshots/monitor-latency.png) |
 | **0.36.0** | **Settings in 10 tabs, a 3-tab Library, paged lists, Skills in tabs and Limits sub-tabs, with no scrolling, and the main screen without scroll (paged catalog, tracks and ideas). Agent network (off by default).** A no-AI router sends clear requests to specialists with short prompts and their own engine (free local model first, then Claude Haiku/Sonnet or your model), with five rule-based directors and Maestro as general director and fallback. You report what is wrong and Maestro finds who did it; repeated failures become proposals to change an engine. Settings → Agents (check, presets, per-role engines, learning thresholds, quality charts) and a quality card in the Monitor. |
 | **0.36.1** | **Fix: Maestro no longer answers “Tempo set to 120 BPM” to almost any request.** With the free local model on, a small model forced to fill a JSON contract often guessed “set the tempo to 120”, and the app trusted it. Now the local model can only change the tempo when your message mentions tempo/BPM and has the number in it, and only remove a track you named; anything else goes to Maestro as usual. Maestro's own examples also stopped teaching it to send `bpm: 120` with every change, so the tempo stays where you left it unless you ask. Also: the Monitor's Latency and History tables are paged with arrows, so the whole Monitor fits a 1366×768 screen without scrolling; song tabs are no longer squeezed under the top bar; and Settings → Look shows each theme's design-system name (unofficial look-alikes, no logos), with borderless components. Courses open as a list plus detail and concepts are paged, so nothing gets clipped. |
+| **0.36.8** | **Same colour for every header button.** MIDI keyboard, Export and Hush used a fixed green; they now use the same theme-tinted fill as File and Genre courses in every theme. |
+| **0.36.7** | **Agents tab shows the network.** Settings → Agents has a Network tab with the network map and each specialist's engine, and you can start the local model from there. |
 | **0.36.6** | **Export and Hush follow the theme, and the header has no staff lines.** Both buttons now look like the MIDI button in every theme, Partitura included (no fixed red). The staff lines behind the header are hidden by default in all themes; you can show them in Settings → Look. The MIDI keyboard button now sits with File, New project and Genre courses, and the icons are evenly spaced. |
 | **0.36.5** | **Piano keys keep their borders.** The flat look of 0.36.4 had removed the borders between the keys of the MIDI piano in themes. They are back in every theme; the piano is the one exception to the borderless look. |
 | **0.36.4** | **Flat look.** The soft glows from 0.36.3 are gone: no borders and no permanent shadows. Buttons, fields and selected items use a light fill of the theme colour, and hovering gives a stronger shade (no border on hover either). Only floating windows keep a shadow. |
