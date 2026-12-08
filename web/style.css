@@ -2414,8 +2414,14 @@ html button.mk-key.b.on { background: var(--accent); border-color: var(--accent)
 
 
 /* Export y Hush: mismo aspecto que el botón MIDI en todos los temas (relleno y texto del color del tema, sin rojo fijo) */
-:root:root button.rec-btn:not(.on), :root:root button.outline-danger, :root:root button.midi-btn:not(.on) { background: var(--btn-fill); color: var(--ink); font-weight: inherit; border-color: transparent !important; }
-:root:root button.rec-btn:not(.on):hover, :root:root button.outline-danger:hover, :root:root button.midi-btn:not(.on):hover { background: var(--btn-fill-hi); }
+:root:root button.rec-btn:not(.on), :root:root button.outline-danger, :root:root button.midi-btn:not(.on), :root:root button.wizard-btn, :root:root button.file-btn, :root:root button.course-btn, :root:root button.lang-btn { background: var(--btn-fill); color: var(--ink); font-weight: inherit; border-color: transparent !important; }
+:root:root button.rec-btn:not(.on):hover, :root:root button.outline-danger:hover, :root:root button.midi-btn:not(.on):hover, :root:root button.wizard-btn:hover, :root:root button.file-btn:hover, :root:root button.course-btn:hover, :root:root button.lang-btn:hover { background: var(--btn-fill-hi); }
 :root:root button.midi-btn.on { background: var(--accent); color: var(--accent-ink); }
 /* cabecera sin pentagrama salvo que se active en Ajustes → Aspecto */
 html:not([data-staff="on"]) .topbar { background-image: none; }
+/* botones que seguían el verde fijo: ahora usan el color del tema */
+:root:root .upd-link { color: var(--accent); }
+:root:root .prehear, :root:root .track .actions button.helpbtn { color: var(--ink); background: var(--btn-fill); border-color: transparent !important; }
+:root:root .prehear:hover, :root:root .track .actions button.helpbtn:hover { background: var(--btn-fill-hi); }
+:root:root .prehear.playing { background: var(--accent); color: var(--accent-ink); }
+:root:root .fx-sw.is-on { background: var(--accent); border-color: var(--accent); }
