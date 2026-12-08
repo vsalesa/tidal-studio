@@ -18,7 +18,7 @@ import { mixerHTML, mixCodeHTML, mixBadgeHTML, mixSuffix, mixLine, parseMixLine,
 import { cardCode, cardFromPos } from "./card.js";
 import { initHistory, record, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps } from "./history.js";
 import { arrangeHTML, barsOf, setMask, parseMask, PRESETS as AR_PRESETS } from "./arrange.js";
-import { cycleSecs, fmtTime, songCycles } from "./timefmt.js";
+import { cycleSecs, fmtTime, songCycles, periodLabel } from "./timefmt.js";
 import { controlsFor, controlsHTML, normalizeControls, setParam, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
 import { TYPES as SAMPLE_TYPES, BUILTIN, typeName, typeKind, starterCode, swapSound, PACKS, DIRT_INDEX, guessType, safeName } from "./samples.js";
 import { GROUPS, BLOCKS, LEVELS, blockName, blockDesc, groupName, applyBlock } from "./palette.js";
@@ -3933,62 +3933,103 @@ function importSharedSong() {
     save();
   } catch { /* enlace roto: seguimos con lo que había */ }
 }
-// Exportar a WAV: eliges cuántos ciclos; la app arranca desde el ciclo 0, graba justo ese tiempo y para sola.
+// Exportar a WAV: render aislado. Tidal calcula las notas de ESTA canción (ciclo 0 … n), SuperCollider las toca en órbitas propias
+// y graba solo ese bus: no entra lo que suene en directo y la reproducción en directo ni se toca.
 let exporting = false;
-const EXPORT_TAIL = 1.5;  // segundos extra para que no se corte la reverb ni el eco
-const songLen = () => songCycles(state.tracks.map((t) => { const m = parseMask(t.code); return m && !m.complex ? m.length : 0; }));
+const EXPORT_TAIL = 1.5;  // cola mínima (s); el servidor la alarga si hay reverb o eco (hasta 8 s)
+const maskLen = () => songCycles(state.tracks.map((t) => { const m = parseMask(t.code); return m && !m.complex ? m.length : 0; }));
+const exportTracks = () => state.tracks.filter((t) => audible(t, state)).map((t) => { const mx = mixSuffix(t, state); return { id: t.id, code: t.code + (mx ? " " + mx : "") }; });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function openExport() {
   if (exporting) return;
-  const dlg = $("#exportdlg"), per = cycleSecs(state.bpm), full = songLen();
+  const dlg = $("#exportdlg"), per = cycleSecs(state.bpm);
   const secsFor = (n) => n * per;
+  let full = maskLen(), approx = true, over = false, token = {};   // «≈»: estimación por máscaras hasta que Tidal conteste
   dlg.innerHTML = `<h2>${L("Exportar a WAV", "Export to WAV")}</h2>
-    <p>${L("Elige cuántos ciclos quieres. La app empieza desde el principio, graba y para sola.", "Pick how many cycles you want. The app starts from the top, records and stops by itself.")}</p>
+    <p class="exp-badge" title="${L("Tidal calcula las notas de esta canción y SuperCollider las toca en órbitas propias", "Tidal computes this song's notes and SuperCollider plays them on its own orbits")}">${icon("rec", 12)} ${L("Render aislado: no graba lo que esté sonando", "Isolated render: doesn't record what's playing")}</p>
+    <p>${L("Elige cuántos ciclos quieres. El WAV sale de ESTA canción (pistas que suenan, con mute/solo y mezcla), desde el ciclo 0, sin tocar lo que suena en directo.", "Pick how many cycles you want. The WAV comes from THIS song (audible tracks, with mute/solo and mix), from cycle 0, without touching what's playing live.")}</p>
     <div class="exp-facts">
       <span>${L("1 ciclo", "1 cycle")} (${L("1 compás", "1 bar")}) = <b>${per.toFixed(2)} s</b> ${L("a", "at")} ${Number(state.bpm) || 120} BPM</span>
-      <span>${L("Canción entera", "One full song pass")} = <b>${full}</b> ${full === 1 ? L("ciclo", "cycle") : L("ciclos", "cycles")} = <b>${fmtTime(secsFor(full), 1)}</b>${full === 1 ? ` <small>(${L("sin arreglo: elige tú cuántos", "no arrangement: you choose how many")})</small>` : ""}</span>
+      <span id="exp-full"></span>
+      <details id="exp-break" hidden><summary>${L("Cómo se ha calculado", "How it was computed")}</summary><ul id="exp-rows"></ul></details>
     </div>
     <div class="exp-row"><label>${L("Ciclos", "Cycles")} <input id="exp-n" type="number" min="1" max="999" value="${full > 1 ? full : 4}"></label>
-      <button data-n="1">1 ${L("ciclo", "cycle")}</button><button data-n="${full}">${L("Canción entera", "Full song")}</button><button data-n="${full * 2}">${L("Entera ×2", "Full ×2")}</button></div>
+      <button data-n="1">1 ${L("ciclo", "cycle")}</button><button data-n="full" id="exp-fullbtn">${L("Canción entera", "Full song")}</button><button data-n="full2">${L("Entera ×2", "Full ×2")}</button></div>
     <p id="exp-len"></p>
     <div id="exp-prog" hidden><div class="exp-bar"><i></i></div><p id="exp-status"></p></div>
     <div class="ask-btns"><button data-k="cancel">${L("Cancelar", "Cancel")}</button><button data-k="go" class="primary">${icon("rec", 13)} ${L("Exportar", "Export")}</button></div>`;
-  const n$ = dlg.querySelector("#exp-n");
+  const n$ = dlg.querySelector("#exp-n"), fullEl = dlg.querySelector("#exp-full");
   const nOf = () => Math.max(1, Math.min(999, Math.round(+n$.value || 1)));
-  const upd = () => { dlg.querySelector("#exp-len").innerHTML = L(`Durará <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + ${EXPORT_TAIL} s de cola).`, `It will last <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + ${EXPORT_TAIL} s tail).`); };
-  n$.oninput = upd; upd();
-  dlg.querySelectorAll("button[data-n]").forEach((b) => b.onclick = () => { n$.value = b.dataset.n; upd(); });
-  dlg.querySelector('[data-k="cancel"]').onclick = () => { if (!exporting) dlg.close(); };
-  dlg.querySelector('[data-k="go"]').onclick = () => runExport(dlg, nOf(), secsFor(nOf()) + EXPORT_TAIL);
+  const upd = () => { dlg.querySelector("#exp-len").innerHTML = L(`Durará unos <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + cola de ${EXPORT_TAIL} s o más si hay reverb o eco).`, `It will last about <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + a tail of ${EXPORT_TAIL} s or more with reverb or echo).`); };
+  const showFull = (computing) => {
+    const f = Math.max(1, full);
+    fullEl.innerHTML = computing
+      ? `<span class="exp-spin"></span> ${L("Canción entera: calculando…", "Full song: computing…")} <small>(${L("estimación por máscaras", "mask-based estimate")} ≈ ${f})</small>`
+      : `${L("Canción entera", "One full song pass")} ${approx ? "≈ " : "= "}<b>${f}</b> ${f === 1 ? L("ciclo", "cycle") : L("ciclos", "cycles")} = <b>${fmtTime(secsFor(f), 1)}</b>`
+        + (approx ? ` <small>(${L("estimación: el motor no pudo calcularlo", "estimate: the engine couldn't compute it")})</small>` : "")
+        + (f === 1 && !approx ? ` <small>(${L("sin arreglo: elige tú cuántos", "no arrangement: you choose how many")})</small>` : "")
+        + (over ? ` <small class="exp-warn">${L(`Pasa de 999 ciclos: elige tú cuántos exportar`, `Over 999 cycles: you choose how many to export`)}</small>` : "");
+  };
+  const applyFull = () => { showFull(false); if (full > 1 && !over) n$.value = full; upd(); };
+  showFull(true); upd();
+  dlg.querySelectorAll("button[data-n]").forEach((b) => b.onclick = () => { n$.value = b.dataset.n === "full" ? Math.min(999, full) : b.dataset.n === "full2" ? Math.min(999, full * 2) : b.dataset.n; upd(); });
+  dlg.querySelector('[data-k="cancel"]').onclick = () => { if (!exporting) { token.stop = true; dlg.close(); } };
+  dlg.querySelector('[data-k="go"]').onclick = () => { token.stop = true; runExport(dlg, nOf(), per); };
+  dlg.onclose = () => { token.stop = true; };
   dlg.showModal();
+  // Longitud de la canción según Tidal (periodo de cada pista); si no hay motor, se queda la estimación por máscaras (≈)
+  (async () => {
+    try {
+      const j = await api("/api/export/length", { tracks: exportTracks(), extra: state.extra || "" });
+      for (let i = 0; i < 400 && !token.stop; i++) {
+        const st = await api("/api/export/status?id=" + j.id);
+        if (token.stop) return;
+        if (st.state === "error") throw new Error(st.error);
+        if (st.state === "done") {
+          full = st.cycles; approx = false; over = !!st.over;
+          const rows = dlg.querySelector("#exp-rows");
+          rows.innerHTML = Object.entries(st.tracks || {}).map(([id, i]) => `<li><b>${esc(id)}</b>: ${esc(periodLabel(i, LANG === "en"))}</li>`).join("")
+            + (st.exceeds && st.exceeds.length ? `<li class="exp-warn">${L(`Sin periodo hasta ${st.cap} ciclos (no cuentan): `, `No period up to ${st.cap} cycles (not counted): `)}${esc(st.exceeds.join(", "))}</li>` : "");
+          dlg.querySelector("#exp-break").hidden = false;
+          applyFull();
+          return;
+        }
+        await sleep(600);
+      }
+    } catch (e) { if (!token.stop) { approx = true; showFull(false); } }
+  })();
 }
-async function runExport(dlg, n, secs) {
+async function runExport(dlg, n, per) {
   if (exporting) return;
   if (!state.tracks.length) { toast(L("Añade alguna pista antes de exportar.", "Add a track before exporting.")); return; }
   exporting = true;
   const go = dlg.querySelector('[data-k="go"]'), prog = dlg.querySelector("#exp-prog"), bar = prog.querySelector("i"), st = dlg.querySelector("#exp-status");
-  go.disabled = true; dlg.querySelectorAll("input, button[data-n]").forEach((x) => { x.disabled = true; });
-  const b = $("#btn-rec"); let name;
-  try {
-    const r = await api("/api/record/start", { name: state.name || "cancion", seconds: secs, lang: LANG });
-    name = r.name;
-    await playAll(true);                       // desde el ciclo 0, sin esperar a nadie
-  } catch (e) { api("/api/record/stop", {}).catch(() => {}); exporting = false; go.disabled = false; dlg.querySelectorAll("input, button[data-n]").forEach((x) => { x.disabled = false; }); toast(e.message); return; }
+  const lock = (v) => { go.disabled = v; dlg.querySelectorAll("input, button[data-n]").forEach((x) => { x.disabled = v; }); };
+  lock(true);
+  const b = $("#btn-rec");
+  const fail = (msg) => { exporting = false; lock(false); b.classList.remove("on"); $("#rec-label").textContent = L("Exportar", "Export"); prog.hidden = true; toast(msg); };
+  let job;
+  try { job = await api("/api/export/start", { tracks: exportTracks(), extra: state.extra || "", bpm: state.bpm, cycles: n, name: state.name || "cancion" }); }
+  catch (e) { fail(e.message); return; }
   b.classList.add("on"); prog.hidden = false;
-  const t0 = Date.now();
-  await new Promise((done) => {
-    const iv = setInterval(() => {
-      const el = (Date.now() - t0) / 1000;
-      bar.style.width = Math.min(100, (el / secs) * 100) + "%";
-      st.textContent = L(`Grabando… ${fmtTime(el)} de ${fmtTime(secs)}`, `Recording… ${fmtTime(el)} of ${fmtTime(secs)}`);
-      $("#rec-label").textContent = fmtTime(Math.max(0, secs - el));
-      if (el >= secs + 0.5) { clearInterval(iv); done(); }
-    }, 250);
-  });
-  await api("/api/record/stop", {}).catch(() => {});   // por si el temporizador del servidor no llegó
-  exporting = false; b.classList.remove("on"); $("#rec-label").textContent = L("Exportar", "Export");
-  dlg.close();
-  say(L(`Exportación lista: ${name} — ${n} ${n === 1 ? "ciclo" : "ciclos"}, ${fmtTime(secs, 1)} (carpeta recordings/). Es un WAV de lo que sonaba por la salida de SuperCollider.`, `Export ready: ${name} — ${n} ${n === 1 ? "cycle" : "cycles"}, ${fmtTime(secs, 1)} (recordings/ folder). It's a WAV of whatever came out of SuperCollider.`), state.options,
-    { links: [{ href: `/api/recordings/file?name=${encodeURIComponent(name)}`, label: L("Descargar WAV", "Download WAV") }] });
+  const label = { querying: L("Calculando las notas con Tidal…", "Computing the notes with Tidal…"), rendering: L("Renderizando en SuperCollider…", "Rendering in SuperCollider…") };
+  for (;;) {
+    let s;
+    try { s = await api("/api/export/status?id=" + job.id); } catch (e) { fail(e.message); return; }
+    bar.style.width = Math.round((s.progress || 0) * 100) + "%";
+    st.textContent = `${label[s.state] || ""} ${Math.round((s.progress || 0) * 100)}%` + (s.seconds ? ` · ${fmtTime(s.seconds, 1)}` : "");
+    if (s.state === "error") { fail(s.error || L("La exportación falló.", "The export failed.")); return; }
+    if (s.state === "done") {
+      exporting = false; b.classList.remove("on"); $("#rec-label").textContent = L("Exportar", "Export");
+      dlg.close();
+      const warn = (s.warnings || []).length ? " " + s.warnings.join(" ") : "";
+      say(L(`Exportación lista: ${s.name} — ${n} ${n === 1 ? "ciclo" : "ciclos"} desde el ciclo 0, ${fmtTime(s.seconds, 1)} con la cola (carpeta recordings/). Es un render aislado de esta canción: no lleva nada de lo que sonaba en directo.${warn}`,
+        `Export ready: ${s.name} — ${n} ${n === 1 ? "cycle" : "cycles"} from cycle 0, ${fmtTime(s.seconds, 1)} including the tail (recordings/ folder). It's an isolated render of this song: nothing that was playing live is in it.${warn}`), state.options,
+        { links: [{ href: `/api/recordings/file?name=${encodeURIComponent(s.name)}`, label: L("Descargar WAV", "Download WAV") }] });
+      return;
+    }
+    await sleep(500);
+  }
 }
 
 // ------------------------------------------------------------------ pestañas (varias canciones abiertas a la vez)

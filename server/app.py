@@ -47,6 +47,7 @@ import files as tfiles  # noqa: E402
 import ccdetect  # noqa: E402
 import songimport  # noqa: E402
 import tracklimit  # noqa: E402
+import exportrender  # noqa: E402
 import limits  # noqa: E402
 import midigen  # noqa: E402
 import midilive  # noqa: E402
@@ -1973,6 +1974,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
+            if path == "/api/export/status":
+                body, code = exportrender.api_status(parse_qs(urlparse(self.path).query).get("id", [""])[0])
+                return self._json(body, code)
             if path == "/api/recordings":
                 d = paths.RECORDINGS
                 files = sorted((f for f in os.listdir(d) if f.endswith(".wav")), reverse=True) if os.path.isdir(d) else []
@@ -2799,6 +2803,14 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({"error": en if lang == "en" and en else es}, 400)
             if path == "/api/eval":
                 return self._json(ENGINE.eval(data.get("code", "")))
+            if path == "/api/export/length":
+                return self._json(*exportrender.api_length(data, TIMELINE))
+            if path == "/api/export/start":
+                return self._json(*exportrender.api_start(data, TIMELINE, ENGINE, paths.RECORDINGS, github.slugify))
+            if path == "/api/export/status":
+                return self._json(*exportrender.api_status(data.get("id")))
+            if path == "/api/export/cancel":
+                return self._json({"ok": exportrender.JOBS.cancel(data.get("id") or "")})
             if path == "/api/timeline":
                 return self._json(TIMELINE.query(data.get("tracks") or [], data.get("from", 0), data.get("to", 4)))
             if path == "/api/hush":

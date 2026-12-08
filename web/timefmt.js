@@ -15,3 +15,11 @@ export function songCycles(lengths, cap = 256) {
   for (const l of lengths) { if (l > 0) n = (n * l) / gcd(n, l); if (n >= cap) return cap; }
   return n;
 }
+// Una línea del desglose de longitud: periodo de una pista según Tidal (en: inglés)
+export function periodLabel(info, en = false) {
+  if (!info) return "?";
+  if (info.kind === "period") return en ? `${info.period} ${info.period === 1 ? "cycle" : "cycles"}` : `${info.period} ${info.period === 1 ? "ciclo" : "ciclos"}`;
+  if (info.kind === "random") return en ? "random (not counted)" : "aleatoria (no cuenta)";
+  if (info.kind === "exceeds") return en ? "no period within the limit" : "sin periodo dentro del límite";
+  return en ? `error: ${info.error || ""}` : `error: ${info.error || ""}`;
+}
