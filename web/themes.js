@@ -12,7 +12,7 @@ let list = [PARTITURA];
 const STAFF = "tidal-studio-staff";
 export const currentStaff = () => { try { return localStorage.getItem(STAFF) || "auto"; } catch { return "auto"; } };
 export function applyStaff(v) {
-  if (!["auto", "on", "off"].includes(v)) v = "auto";
+  if (!["auto", "on"].includes(v)) v = "auto";
   try { v === "auto" ? localStorage.removeItem(STAFF) : localStorage.setItem(STAFF, v); } catch {}
   if (v === "auto") delete document.documentElement.dataset.staff; else document.documentElement.dataset.staff = v;
   return v;
@@ -68,7 +68,7 @@ export async function renderThemes(el) {
       "Changes colors, fonts, corners and shadows. The layout, the top bar, the music icons and the instrument photos stay the same.")}
       <br>${L("Temas no oficiales, inspirados en esos sistemas de diseño y sin relación con las marcas que los nombran.", "Unofficial themes inspired by those design systems and not affiliated with the brands they are named after.")}</p>
       <div class="staff-row"><label>${L("Líneas de pentagrama en la cabecera", "Staff lines in the header")}
-        <select id="staff-sel">${[["auto", L("Solo en Partitura", "Only in Partitura")], ["on", L("Siempre", "Always")], ["off", L("Ocultas", "Hidden")]].map(([k, n]) => `<option value="${k}" ${currentStaff() === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+        <select id="staff-sel">${[["auto", L("Ocultas (por defecto)", "Hidden (default)")], ["on", L("Mostrar", "Show")]].map(([k, n]) => `<option value="${k}" ${currentStaff() === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <div class="theme-bar">
         <div class="seg" role="group">${[["all", L("Todos", "All")], ["light", L("Claros", "Light")], ["dark", L("Oscuros", "Dark")]]
           .map(([k, n]) => `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}">${n}</button>`).join("")}</div>
