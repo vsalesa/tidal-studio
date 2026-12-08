@@ -45,7 +45,14 @@ if(\SuperDirt.asClass.isNil) {
             // TIDAL_STUDIO_TRACKS) y la última (índice N) solo para el teclado MIDI, así tocar el piano no le
             // cambia la reverb ni el delay a dN. Cada orbit tiene sus efectos encendidos: más pistas, más CPU.
             ~studioTracks = ("TIDAL_STUDIO_TRACKS".getenv ? "12").asInteger.clip(12, 64);
-            ~dirt.start(57120, 0 ! (~studioTracks + 1));
+            // Además, N orbits de EXPORTACIÓN (índices N+1 … 2N): su salida es un bus de audio privado, no la tarjeta de sonido.
+            // El render aislado de «Exportar a WAV» toca solo en ellas y graba solo ese bus: lo que suene en directo no entra.
+            ~studioExportBase = ~studioTracks + 1;
+            ~studioExportBus = Bus.audio(s, 2);
+            ~dirt.start(57120, (0 ! (~studioTracks + 1)) ++ (~studioExportBus.index ! ~studioTracks));
+            // Grabadora del bus de exportación: escribe a disco desde un instante exacto (DiskOut)
+            SynthDef(\ts_export_rec, { |bus = 0, buf = 0| DiskOut.ar(buf, In.ar(bus, 2)) }).add;
+            s.sync;
             // Instrumentos de la biblioteca (una grabación por nota): ver studio-instruments.scd
             (~studioDir +/+ "studio-instruments.scd").load;
             // Motores de synth opcionales (Mi-UGens, VSTPlugin con Surge XT / Vital): ver studio-engines.scd
@@ -58,6 +65,61 @@ if(\SuperDirt.asClass.isNil) {
                 ("TIDAL_STUDIO_SOUNDS: " ++ names.asArray.collect(_.asString).sort.join(" ")).postln;
             };
             ~studioListSounds.value;
+            // Render aislado (ver server/exportrender.py). El archivo de notas tiene una por línea, separado por tabuladores:
+            // segundos desde el ciclo 0, órbita (de exportación), ciclo, cps, delta y clave=tipo:valor (s texto, i entero, f/n decimal).
+            // Se graba el bus privado desde T0 (marca de tiempo OSC exacta) y cada nota se manda a SuperDirt como /dirt/play
+            // con la marca T0 + segundos: el mismo camino que Tidal, así que suena donde toca respecto a la grabación.
+            ~studioExporting = false;
+            ~studioExportRender = { |evPath, wavPath, dur|
+                var lines, msgs, buf, syn, t0, late = 0, lead = 0.5, addr, now, tgt, err, n = 0;
+                if(~studioExporting == true and: { Main.elapsedTime - ~studioExportAt < (~studioExportDur + 60) }) {
+                    "TIDAL_STUDIO_EXPORT_ERROR:busy".postln;
+                } {
+                    ~studioExporting = true; ~studioExportAt = Main.elapsedTime; ~studioExportDur = dur;
+                    try {
+                        lines = File.readAllString(evPath).split($\n).select { |l| l.size > 0 };
+                        msgs = lines.collect { |l|
+                            var c = l.split($\t), m;
+                            m = ["/dirt/play", "orbit", c[1].asInteger, "cps", c[3].asFloat, "cycle", c[2].asFloat, "delta", c[4].asFloat];
+                            c.copyToEnd(5).do { |kv|
+                                var i = kv.indexOf($=), k = kv.copyRange(0, i - 1), ty = kv[i + 1], raw = kv.copyToEnd(i + 3);
+                                m = m ++ [k, switch(ty, $s, { raw }, $i, { raw.asInteger }, { raw.asFloat })];
+                            };
+                            [c[0].asFloat, m]
+                        };
+                    } { |e| err = e.errorString };
+                    if(err.notNil) {
+                        ~studioExporting = false;
+                        ("TIDAL_STUDIO_EXPORT_ERROR:" ++ err.replace("\n", " ")).postln;
+                    } {
+                        buf = Buffer.alloc(s, 65536, 2);
+                        s.sync;
+                        buf.write(wavPath, "wav", "int24", 0, 0, true);
+                        s.sync;
+                        addr = NetAddr("127.0.0.1", NetAddr.langPort);
+                        // la grabación empieza dentro de 1 s; el ciclo 0 es ese mismo instante
+                        s.makeBundle(1.0, { syn = Synth.tail(RootNode(s), \ts_export_rec, [\bus, ~studioExportBus.index, \buf, buf.bufnum]) });
+                        t0 = Main.elapsedTime + 1.0;
+                        msgs.do { |pair|
+                            tgt = t0 + pair[0];
+                            now = Main.elapsedTime;
+                            if(tgt - lead > now) { (tgt - lead - now).wait };
+                            now = Main.elapsedTime;
+                            if(tgt - now < 0.05) { late = late + 1 };
+                            addr.sendBundle(tgt - now, pair[1]);
+                            n = n + 1;
+                        };
+                        now = Main.elapsedTime;
+                        s.makeBundle(max(0, t0 + dur - now), { syn.free });
+                        (max(0, t0 + dur - now) + 0.6).wait;
+                        buf.close;
+                        s.sync;
+                        buf.free;
+                        ~studioExporting = false;
+                        ("TIDAL_STUDIO_EXPORT_DONE:" ++ wavPath ++ "\t" ++ late.asString ++ "\t" ++ n.asString).postln;
+                    };
+                };
+            };
             // Órdenes del servidor de Tidal Studio por OSC (solo desde este ordenador):
             // recargar un sonido recién instalado, quitarlo, grabar y volver a listar los sonidos.
             OSCdef(\tidalStudio, { |msg, time, addr|
@@ -77,6 +139,8 @@ if(\SuperDirt.asClass.isNil) {
                             "record", { s.record(msg[2].asString); ("Grabando en " ++ msg[2]).postln },
                             "stoprecord", { s.stopRecording; "Grabación terminada".postln },
                             "list", { ~studioListSounds.value },
+                            // Render aislado para «Exportar a WAV»: msg[2] = archivo de notas, msg[3] = WAV, msg[4] = segundos
+                            "exportrender", { ~studioExportRender.(msg[2].asString, msg[3].asString, msg[4].asString.asFloat) },
                             // Instrumentos VST (Surge XT, Vital…): ver studio-engines.scd
                             "vstadd", { ~studioVstAdd.(msg[2], msg[3].asString, msg[4].asString); 2.wait; ~studioListSounds.value },
                             "vsteditor", { ~studioVstEditor.(msg[2]) },
@@ -99,10 +163,11 @@ if(\SuperDirt.asClass.isNil) {
             // en el código el trozo que está sonando. Va al servidor de Tidal Studio por OSC (puerto 57140).
             ~dirt.receiveAction = { |to|
                 { |e|
-                    try {
+                    // Las notas del render de exportación (orbits ≥ ~studioExportBase) no iluminan el código en directo
+                    if((e[\orbit] ? 0) < ~studioExportBase) { try {
                         to.sendMsg("/ts/ev", (e[\orbit] ? 0).asInteger, (e[\cycle] ? -1).asFloat, (e[\delta] ? 0).asFloat,
                             (e[\latency] ? 0).asFloat, (e[\s] ? "").asString, (e[\n] ? e[\note] ? 0).asFloat, (e[\cps] ? 0).asFloat);
-                    };
+                    } };
                 }
             }.value(NetAddr("127.0.0.1", 57140));
             // Estado del audio para el servidor: qué salida usamos, a qué frecuencia y qué salidas hay.

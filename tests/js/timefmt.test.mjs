@@ -21,3 +21,10 @@ test("songCycles: mcm de máscaras", () => {
   assert.equal(songCycles([6, 4]), 12);
   assert.equal(songCycles([997, 991]), 256);
 });
+test("periodLabel: desglose por pista", async () => {
+  const { periodLabel } = await import("../../web/timefmt.js");
+  assert.equal(periodLabel({ kind: "period", period: 3 }), "3 ciclos");
+  assert.equal(periodLabel({ kind: "period", period: 1 }, true), "1 cycle");
+  assert.equal(periodLabel({ kind: "random" }), "aleatoria (no cuenta)");
+  assert.equal(periodLabel({ kind: "error", error: "x" }, true), "error: x");
+});

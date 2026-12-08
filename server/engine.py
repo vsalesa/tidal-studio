@@ -173,6 +173,9 @@ class Engine:
         # Sonidos descargados mientras SuperDirt arrancaba: se cargan en cuanto esté listo
         self.pending_reloads = {}
         self.osc_ready = False
+        # Render aislado (exportrender): SuperCollider avisa con TIDAL_STUDIO_EXPORT_DONE / _ERROR
+        self.export_evt = threading.Event()
+        self.export_result = None
         self.simulation = False
         self.starting = False
         # Notas que están sonando (las manda SuperDirt, ver start_superdirt.scd): para iluminar el código
@@ -276,6 +279,8 @@ class Engine:
                             self._add("studio", f"{e}")
             if source == "sc" and self._audio_line(line):
                 continue
+            if source == "sc" and line.startswith("TIDAL_STUDIO_EXPORT_"):
+                self._export_line(line)
             if source == "sc" and line.startswith("TIDAL_STUDIO_SOUNDS:"):
                 with self.lock:
                     self.sounds = set(line.split(":", 1)[1].split())
@@ -418,6 +423,37 @@ class Engine:
 
     def free_sample(self, name):
         return self.sc_cmd("free", name)
+
+    def _export_line(self, line):
+        line = line.rstrip("\r\n")
+        if line.startswith("TIDAL_STUDIO_EXPORT_DONE:"):
+            parts = line.split(":", 1)[1].split("\t")
+            late = 0
+            try:
+                late = int(float(parts[1])) if len(parts) > 1 else 0
+            except ValueError:
+                pass
+            self.export_result = {"ok": True, "path": parts[0], "late": late}
+            self.export_evt.set()
+        elif line.startswith("TIDAL_STUDIO_EXPORT_ERROR:"):
+            self.export_result = {"ok": False, "error": line.split(":", 1)[1]}
+            self.export_evt.set()
+
+    def export_ready(self):
+        """¿Puede renderizarse un WAV? Hace falta SuperCollider con SuperDirt y sus órdenes OSC listas (no el modo simulación)."""
+        return bool(not self.simulation and self.sclang and self.sclang.poll() is None and self.superdirt_ready and self.osc_ready)
+
+    def export_render(self, events_path, wav_path, seconds):
+        """Pide a SuperCollider el render aislado (ver «exportrender» en start_superdirt.scd). False si no se pudo mandar."""
+        self.export_result = None
+        self.export_evt.clear()
+        return self.sc_cmd("exportrender", events_path, wav_path, f"{seconds:.3f}")
+
+    def export_wait(self, timeout):
+        """Espera a que SuperCollider acabe el render: devuelve {ok, path, late | error} o None si aún no."""
+        if self.export_evt.wait(timeout):
+            return self.export_result
+        return None
 
     def record_start(self, path):
         p = path.replace("\\", "/").replace('"', "")

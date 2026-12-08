@@ -82,11 +82,12 @@ class TimelineQuery:
         self.proc = None
 
     # ---------- consulta ----------
-    def _ask(self, code, a, b, timeout=10.0):
+    def _ask(self, code, a, b, timeout=10.0, typed=False):
         self.counter += 1
         tag = f"q{self.counter}"
         body = "\n".join("  " + l for l in code.replace("\r\n", "\n").split("\n"))
-        payload = (f':{{\ntsQuery "{tag}" ({a}) ({b}) (\n{body}\n  )\n:}}\n'
+        fn = "tsQueryT" if typed else "tsQuery"
+        payload = (f':{{\n{fn} "{tag}" ({a}) ({b}) (\n{body}\n  )\n:}}\n'
                    f'putStrLn "TSDONE\\t{tag}"\n')
         try:
             self.proc.stdin.write(payload.encode("utf-8"))
@@ -110,6 +111,11 @@ class TimelineQuery:
             if line == f"TSEND\t{tag}":
                 ended = True
                 continue
+            if line.startswith("TSEVT\t"):
+                ev = parse_typed_event(line, tag)
+                if ev:
+                    events.append(ev)
+                continue
             if line.startswith("TSEV\t"):
                 ev = parse_event(line, tag)
                 if ev:
@@ -120,6 +126,36 @@ class TimelineQuery:
         if not ended:
             return {"ok": False, "error": "\n".join(errors[:25]) or "error"}
         return {"ok": True, "events": events}
+
+    def define(self, blocks, timeout=20.0):
+        """Manda definiciones (let, import…) al GHCi de la línea de tiempo. Devuelve los mensajes de error (vacío = bien).
+        Hay que llamarlo con self.lock cogido y GHCi arrancado."""
+        errors = []
+        for blk in blocks:
+            self.counter += 1
+            tag = f"d{self.counter}"
+            payload = f":{{\n{blk}\n:}}\nputStrLn \"TSDONE\\t{tag}\"\n"
+            try:
+                self.proc.stdin.write(payload.encode("utf-8"))
+                self.proc.stdin.flush()
+            except OSError:
+                self.close()
+                return errors + ["ghci-closed"]
+            deadline = time.time() + timeout
+            while True:
+                try:
+                    line = self.lines.get(timeout=max(0.05, deadline - time.time()))
+                except queue.Empty:
+                    self.close()
+                    return errors + ["timeout"]
+                if line is None:
+                    self.close()
+                    return errors + ["ghci-closed"]
+                if line == f"TSDONE\t{tag}":
+                    break
+                if line.strip():
+                    errors.append(line)
+        return errors
 
     def query(self, tracks, a, b):
         a = max(0, int(a))
@@ -167,3 +203,35 @@ def parse_event(line, tag):
             except ValueError:
                 values[k] = v
     return {"t0": w0, "t1": w1, "v": values, "pos": pos}
+
+
+def parse_typed_event(line, tag):
+    """Línea TSEVT (ver tidal/Timeline.ghci, tsLineT) → evento con valores tipados.
+    {"w0","w1": arco entero, "p0","p1": trozo, "v": {clave: (tipo, valor)}} con tipo s (texto), f (decimal), i (entero) o n (nota)."""
+    parts = line.split("\t")
+    if len(parts) < 5 or parts[1] != tag or not parts[2]:
+        return None  # sin «whole»: valor continuo
+    try:
+        w0, w1 = (float(x) for x in parts[2].split())
+        p0, p1 = (float(x) for x in parts[3].split())
+    except ValueError:
+        return None
+    values = {}
+    for kv in "\t".join(parts[4:]).split(";"):
+        if "=" not in kv:
+            continue
+        k, v = kv.split("=", 1)
+        t, _, raw = v.partition(":")
+        if t == "s":
+            values[k] = ("s", raw)
+        elif t in ("f", "n"):
+            try:
+                values[k] = (t, float(raw))
+            except ValueError:
+                pass
+        elif t == "i":
+            try:
+                values[k] = ("i", int(raw))
+            except ValueError:
+                pass
+    return {"w0": w0, "w1": w1, "p0": p0, "p1": p1, "v": values}

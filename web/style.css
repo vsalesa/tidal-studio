@@ -1910,6 +1910,11 @@ a.btn { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; 
 .exp-facts { display: grid; gap: 4px; margin: 10px 0; padding: 10px 12px; background: var(--sunk); border-radius: var(--r-sm); font-size: 13px; }
 .exp-facts b { font-family: var(--mono); }
 .exp-bar { height: 8px; border-radius: var(--r-xs); background: var(--sunk); overflow: hidden; margin: 10px 0; }
+.exp-badge { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 3px 10px; border-radius: var(--r-xs); background: var(--sunk); color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.exp-spin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--rule); border-top-color: var(--ink-2); border-radius: 50%; animation: exp-spin 0.8s linear infinite; vertical-align: -1px; }
+@keyframes exp-spin { to { transform: rotate(360deg); } }
+.exp-warn { color: var(--danger); }
+#exp-break ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
 .exp-bar > i { display: block; height: 100%; width: 0; background: var(--danger); transition: width .4s linear; }
 .mn-steps { margin-top: 10px; font-size: 12px; }
 .mn-steps summary { cursor: pointer; font-weight: 600; }
