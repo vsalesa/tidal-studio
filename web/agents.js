@@ -8,6 +8,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const EN = L("es", "en") === "en";
 const name = (x) => (EN ? x.en : x.es);
 const ENG = { local: L("Modelo local (gratis)", "Local model (free)"), haiku: "Claude Haiku", sonnet: "Claude Sonnet", opus: "Claude Opus", maestro: L("Tu modelo (Maestro)", "Your model (Maestro)") };
+const LM_STATE = {
+  off: L("Apagado", "Off"), missing: L("No instalado", "Not installed"), stopped: L("Dormido: carga al usarlo", "Asleep: loads on first use"),
+  loading: L("Cargando…", "Loading…"), ready: L("Listo", "Ready"), error: L("Error", "Error"),
+};
+const localUsable = (lm) => ["ready", "stopped", "loading"].includes(lm && lm.state);
 const PROF = ["balanced", "save", "quality"];
 const LIGHT = { green: L("Va bien", "Doing well"), amber: L("Revisar", "Check it"), red: L("Falla mucho", "Failing"), none: L("Sin datos aún", "No data yet") };
 let timer = null;
@@ -71,7 +76,7 @@ function rolesHTML(d) {
       const r = d.roles.find((x) => x.id === sid), qs = quality[sid] || [];
       const sig = qs.reduce((a, s) => ({ accept: a.accept + s.accept, undo: a.undo + s.undo, complaint: a.complaint + s.complaint }), { accept: 0, undo: 0, complaint: 0 });
       const worst = qs.some((s) => s.status === "red") ? "red" : qs.some((s) => s.status === "amber") ? "amber" : qs.some((s) => s.status === "green") ? "green" : "none";
-      const local = r.engines.includes("local") && d.local_model && d.local_model.state === "off";
+      const local = r.engines.includes("local") && !localUsable(d.local_model);
       return `<div class="ag-role ${r.enabled ? "" : "off"}" data-role="${sid}">
         <label class="check"><input type="checkbox" class="ag-on" ${r.enabled ? "checked" : ""}> <b>${esc(name(r))}</b></label>
         <span class="ag-light ${worst}" title="${LIGHT[worst]}"></span>${signalBar(sig)}
@@ -80,6 +85,24 @@ function rolesHTML(d) {
         <button type="button" class="ag-reset" title="${L("Restablecer lo recomendado", "Reset to recommended")}">↺</button>
         ${local ? `<small class="warn">${L("El modelo local está apagado: este rol usará su siguiente motor.", "The local model is off: this role will use its next engine.")}</small>` : ""}</div>`;
     }).join("")}</div>`).join("");
+}
+
+/** Pestaña Red: el mapa de la red (router → Maestro → departamentos → especialistas) con el motor que usará cada uno ahora mismo. */
+function networkHTML(d) {
+  const lm = d.local_model || {}, usable = localUsable(lm), on = d.settings.enabled;
+  const eff = (r) => { const e = (r.engines || []).find((x) => x !== "local" || usable); return { e: e || "maestro", skipped: (r.engines || [])[0] === "local" && !usable && !!e }; };
+  const act = lm.state === "missing" ? `<button type="button" class="ag-act primary" data-act="lm-install">${L("Instalar modelo local", "Install the local model")}</button>`
+    : !usable ? `<button type="button" class="ag-act primary" data-act="lm-start">${L("Iniciar modelo local", "Start the local model")}</button>` : "";
+  const dot = lm.state === "ready" ? "ok" : usable ? "idle" : lm.state === "error" || lm.state === "missing" ? "bad" : "off";
+  const deps = Object.values(d.departments).map((dep) => `<div class="ag-net-dep"><b>${esc(name(dep))}</b>${dep.specialists.map((sid) => {
+    const r = d.roles.find((x) => x.id === sid), x = eff(r);
+    return `<span class="ag-net-sp ${r.enabled ? "" : "off"}">${esc(name(r))} <i class="ag-chip ${x.e === "local" ? "sp" : "ma"}">${esc(ENG[x.e] || x.e)}${x.skipped ? " ↗" : ""}</i></span>`;
+  }).join("")}</div>`).join("");
+  return `<div class="ag-net ${on ? "" : "off"}">
+    <div class="ag-net-state"><span class="ag-light ${on ? "green" : "none"}"></span><b>${on ? L("Red encendida", "Network on") : L("Red apagada: Maestro responde solo", "Network off: Maestro answers alone")}</b></div>
+    <div class="ag-net-flow"><span>${L("Tu petición", "Your request")}</span>→<span>${L("Router (reglas, sin IA)", "Router (rules, no AI)")}</span>→<span>Maestro (${L("director", "director")})</span>→<span>${L("Departamentos", "Departments")}</span>→<span>${L("Especialistas", "Specialists")}</span></div>
+    <div class="ag-net-deps">${deps}</div>
+    <div class="ag-top"><span class="lmod-dot ${dot}"></span><small>${L("Modelo local", "Local model")}: <b>${esc(LM_STATE[lm.state] || lm.state || "—")}</b>${usable ? "" : " · " + L("los roles con motor local pasan al siguiente motor (↗), por ejemplo Claude", "roles with a local engine move to their next engine (↗), e.g. Claude")}</small>${act}</div></div>`;
 }
 
 function learningHTML(st) {
@@ -103,7 +126,7 @@ export function agentsHTML(d) {
   const st = d.settings, lm = d.local_model || {};
   const pane = {
     setup: `<div class="check-row"><label class="check"><input type="checkbox" id="ag-enabled" ${st.enabled ? "checked" : ""}> <span><b>${L("Red de agentes", "Agent network")}</b></span></label>${info("Un especialista por tarea, con prompt corto y, si puede, el modelo local gratis. Apagada, Maestro responde como siempre (un solo prompt). Encendida, un router sin IA elige un especialista para las peticiones claras; Maestro hace de director: planes, dudas y reserva si un especialista falla. Cada petición la atiende un solo camino.", "One specialist per task, short prompt and, when possible, the free local model. Off, Maestro answers as always (one prompt). On, a no-AI router picks a specialist for clear requests; Maestro is the director: plans, doubts and fallback if a specialist fails. Each request goes through one path only.")}</div>
-    <div class="ag-top"><span class="lmod-dot ${lm.state === "ready" ? "ok" : lm.state === "off" ? "idle" : "warn"}"></span><small>${L("Modelo local", "Local model")}: ${esc(lm.state || "—")} ${lm.enabled ? "" : L("(actívalo en Modelo local para usarlo)", "(turn it on in Local model to use it)")}</small></div>
+    ${networkHTML(d)}
     <div class="ag-profiles">${PROF.map((p) => `<button type="button" class="ag-prof ${st.profile === p ? "on" : ""}" data-p="${p}">${esc(name(d.profiles[p]))}</button>`).join("")}<button type="button" class="ag-prof ${st.profile === "custom" ? "on" : ""}" disabled>${L("Personalizado", "Custom")}</button></div>`,
     roles: `<div id="ag-roles">${rolesHTML(d)}</div>`,
     quality: `${agentsQualityHTML(d)}`,
@@ -140,6 +163,8 @@ export async function renderAgents(el, api) {
     try {
       if (b.classList.contains("ag-prof") && b.dataset.p) return save({ profile: b.dataset.p, apply_profile: true });
       if (b.classList.contains("ag-reset")) { d = await api("/api/agents/reset", { role: b.closest(".ag-role").dataset.role }); return paint(); }
+      if (b.dataset.act === "lm-start") { b.disabled = true; await api("/api/localmodel", { enabled: true }); d = await api("/api/agents"); return paint(); }
+      if (b.dataset.act === "lm-install") { const t = document.querySelector('#set-tabs [data-tab="local"]'); return t && t.click(); }
       if (b.classList.contains("ag-reset-all")) { d = await api("/api/agents/reset", {}); return paint(); }
       if (b.classList.contains("ag-act")) { d = await api("/api/agents/proposal", { id: b.dataset.id, action: b.dataset.act }); return paint(); }
     } catch { /* sin cambios */ }

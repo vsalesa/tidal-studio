@@ -2400,3 +2400,12 @@ html button.mk-key.b { background: #1d1c1a; border-color: #1d1c1a !important; }
 html button.mk-key.w:hover { background: #ecebe6; border-color: #d6d3cc !important; }
 html button.mk-key.w.on { background: var(--accent-soft); border-color: var(--accent) !important; box-shadow: inset 0 -5px 0 var(--accent) !important; }
 html button.mk-key.b.on { background: var(--accent); border-color: var(--accent) !important; }
+/* Agentes → Red: mapa de la red con el motor de cada especialista (plano, sin sombras) */
+.ag-net { display: grid; gap: 10px; margin: 8px 0 12px; }
+.ag-net-state { display: flex; align-items: center; gap: 8px; }
+.ag-net-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.ag-net-flow span { background: var(--accent-soft); border-radius: var(--r-sm); padding: 3px 9px; }
+.ag-net-deps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.ag-net-dep { background: var(--card); border-radius: var(--r-sm); padding: 8px 10px; display: grid; gap: 4px; align-content: start; }
+.ag-net-sp { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; } .ag-net-sp.off { opacity: .5; }
+.ag-net.off .ag-net-deps, .ag-net.off .ag-net-flow { opacity: .6; }
