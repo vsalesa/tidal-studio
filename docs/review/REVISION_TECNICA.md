@@ -38,6 +38,26 @@ The [local route](https://github.com/vsalesa/tidal-studio/blob/2ae1e05d5a085abb9
 
 **Acceptance:** With a stub model, a valid integer BPM is applied exactly, a fractional value does not change tempo through this route, and tempo locks and the deterministic route still behave as before.
 
+## 2026-12-09 · WAV export length and Agent Network labels
+
+**Baseline:** [`main` · `5d1ac1c`](https://github.com/vsalesa/tidal-studio/commit/5d1ac1c379d8e8639f37f969e5868a5151945f5b), v0.36.8. Source review only: no audio was rendered and no model provider was called.
+
+### E-01 · High · “Full song” can select a partial WAV export
+
+[The backend](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/server/exportrender.py#L238-L252) reports the combined track period and whether it is over the limit. [The WAV dialog](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/web/app.js#L3964-L3995) displays a warning but still clamps “Full song” and “Full ×2” to 999 cycles. For example, detected periods of 31 and 37 cycles give a combined period of 1,147; the “Full song” button selects 999. With a 600-cycle arrangement, one pass fits but “Full ×2” also selects 999 rather than 1,200. The export can therefore stop short of what the selected preset promises.
+
+**Proposal:** Disable each full-length preset independently when its length exceeds the limit, while leaving manual length available. If period analysis excludes a track or returns a track error, label the result as partial or unknown rather than exact. See the [length job and per-track results](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/server/exportrender.py#L377-L401).
+
+**Acceptance:** A stubbed 1,147-cycle report disables both full presets; 999 allows one exact pass; 600 allows one pass but not two. A missing or failed period is never presented as an exact full-song length. Manual export of 999 cycles remains possible.
+
+### M-04 · Medium · Agent Network can show the wrong remote model
+
+[The Network tab](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/web/agents.js#L90-L107) skips an unavailable local model but renders the next engine alias using [a fixed display map](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/web/agents.js#L7-L15). A `local → haiku` specialist can therefore show “Claude Haiku” when local is off and the configured provider is OpenAI-compatible. [Backend resolution](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/server/agents.py#L282-L320) applies Claude aliases only to Anthropic or Claude Code; the [OpenAI-compatible path](https://github.com/vsalesa/tidal-studio/blob/5d1ac1c379d8e8639f37f969e5868a5151945f5b/server/llm.py#L182-L196) sends the configured model ID. That makes the card unreliable for comparing local and remote routing. It is not evidence that any actual request was billed.
+
+**Proposal:** Expose the provider and model ID resolved by the backend, without exposing credentials. Distinguish the configured fallback from the engine that actually handled a request, which belongs in the request trace. Keep route ordering and guards unchanged.
+
+**Acceptance:** With local off and an OpenAI-compatible stub configured with a non-Claude model, the displayed fallback matches the model ID sent to the stub. Anthropic and Claude Code labels remain correct, and a request that falls through uses its actual engine in the trace.
+
 ## Maintenance
 
 - Review the current `main` on each pass, even if this documentation branch does not advance alongside the code.
