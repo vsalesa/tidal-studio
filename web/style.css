@@ -2430,3 +2430,8 @@ html:not([data-staff="on"]) .topbar { background-image: none; }
 :root:root .prehear:hover, :root:root .track .actions button.helpbtn:hover { background: var(--btn-fill-hi); }
 :root:root .prehear.playing { background: var(--accent); color: var(--accent-ink); }
 :root:root .fx-sw.is-on { background: var(--accent); border-color: var(--accent); }
+/* teclado de la biblioteca de instrumentos: las teclas conservan su borde */
+:root:root button.key { border-width: 1px !important; border-style: solid !important; box-shadow: none !important; }
+:root:root button.key.w, :root:root button.key.w:hover { border-color: #b9b2a5 !important; }
+:root:root button.key.b, :root:root button.key.b:hover { border-color: #000 !important; }
+:root:root button.key.on.w { border-color: var(--k-melodia) !important; }
