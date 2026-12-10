@@ -58,6 +58,24 @@ The [local route](https://github.com/vsalesa/tidal-studio/blob/2ae1e05d5a085abb9
 
 **Acceptance:** With local off and an OpenAI-compatible stub configured with a non-Claude model, the displayed fallback matches the model ID sent to the stub. Anthropic and Claude Code labels remain correct, and a request that falls through uses its actual engine in the trace.
 
+## 2026-12-10 · WAV export fade in PR #173
+
+**Baseline:** [PR #173](https://github.com/vsalesa/tidal-studio/pull/173), open at review time, head `c0a2704`. Source review and gain calculation only; no live render or listening test.
+
+### W-03 · High · Default Automatic fades musical content, not just the tail
+
+[The backend](https://github.com/vsalesa/tidal-studio/blob/c0a270435cd341e400529377a6237c70726951e9/server/exportrender.py) computes Automatic from the duration of the selected cycles, then applies the cosine fade to the **end of the rendered file**. For 32 cycles at 120 BPM (64 s at four beats per cycle) and the minimum 1.5 s dry tail, the 8 s fade starts 6.5 s before the musical boundary. At that boundary the gain is about 0.084 (−21.5 dB). The file still contains the ending, but the default can make it sound cut off, undermining the intent of isolated full-song export.
+
+**Proposal:** Keep Automatic as the default only if it fades the actual post-song tail. Otherwise default to No fade and leave fades that overlap the music as an explicit choice.
+
+**Acceptance:** Render a dry test with a distinctive transient just before the last cycle boundary. Compare default versus No fade from the same raw render: samples before the musical boundary should be unchanged with the recommended default, while an explicit overlapping fade should still attenuate the marker.
+
+### W-04 · Medium · Fade preview can disagree with the applied result
+
+[The dialog](https://github.com/vsalesa/tidal-studio/blob/c0a270435cd341e400529377a6237c70726951e9/web/app.js) estimates fade using project tempo and the minimum tail. The backend uses effective render CPS and actual WAV length. Four cycles at project tempo 120 BPM preview a 2.0 s Automatic fade; at an effective override of 60 BPM, the same four cycles yield a 2.4 s backend fade. Effect tails can also change the plotted start relative to the file end.
+
+**Acceptance:** Exercise a tempo override and a long effect tail. Use resolved render parameters for the preview where available; otherwise label it as estimated and show the actual applied fade with the result.
+
 ## Maintenance
 
 - Review the current `main` on each pass, even if this documentation branch does not advance alongside the code.
