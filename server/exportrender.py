@@ -322,6 +322,63 @@ def wav_info(path):
                 "width": w.getsampwidth(), "seconds": w.getnframes() / float(w.getframerate() or 1)}
 
 
+FADE_MIN, FADE_MAX, FADE_FRAC = 2.0, 8.0, 0.15   # fade-out automático: 15 % de la canción, entre 2 y 8 s, solo sobre la cola
+FADE_USEFUL_TAIL = 0.25                          # cola mínima (s) para que el fade automático tenga sentido
+
+
+def auto_fade(song_secs, tail_secs):
+    """Fade-out automático: solo sobre la cola real del WAV (lo que hay después del último ciclo), nunca sobre la música.
+    Longitud ideal = 15 % de la canción (2-8 s), recortada a la cola. Sin cola útil (< FADE_USEFUL_TAIL) → 0."""
+    if tail_secs < FADE_USEFUL_TAIL:
+        return 0.0
+    return round(min(max(FADE_MIN, min(FADE_MAX, song_secs * FADE_FRAC)), tail_secs), 2)
+
+
+def resolve_fade(spec, song_secs, total_secs):
+    """spec: None/'auto' → automático (solo cola); 0/'off' → sin fade; número → segundos (puede entrar en la música; máx. la mitad del WAV).
+    song_secs = ciclos / cps efectivo del render; la cola real = total_secs - song_secs."""
+    if spec is None or str(spec).strip().lower() in ("", "auto"):
+        return auto_fade(song_secs, total_secs - song_secs)
+    if str(spec).strip().lower() in ("off", "none", "no"):
+        return 0.0
+    f = float(spec)
+    if not math.isfinite(f) or f <= 0:
+        return 0.0
+    return round(min(f, FADE_MAX * 2, total_secs / 2.0), 2)
+
+
+def wav_fade_out(path, seconds):
+    """Baja el volumen del WAV a cero (curva suave) durante sus últimos «seconds» s. Devuelve los segundos aplicados."""
+    if seconds <= 0:
+        return 0.0
+    with wave.open(path, "rb") as r:
+        params = r.getparams()
+        raw = r.readframes(r.getnframes())
+    ch, width, rate, nfr = params.nchannels, params.sampwidth, params.framerate, params.nframes
+    n = min(nfr, int(round(seconds * rate)))
+    if n < 2 or width not in (1, 2, 3, 4):
+        return 0.0
+    fs = ch * width
+    start = (nfr - n) * fs
+    out = bytearray(raw[:start])
+    for i in range(n):
+        g = 0.5 * (1 + math.cos(math.pi * i / (n - 1)))   # 1 → 0, coseno
+        for c in range(ch):
+            o = start + i * fs + c * width
+            b = raw[o:o + width]
+            if width == 1:
+                out.append(max(0, min(255, int(round((b[0] - 128) * g)) + 128)))
+            else:
+                v = int.from_bytes(b, "little", signed=True)
+                out += int(round(v * g)).to_bytes(width, "little", signed=True)
+    tmp = path + ".tmp"
+    with wave.open(tmp, "wb") as w:
+        w.setparams(params)
+        w.writeframes(bytes(out))
+    os.replace(tmp, path)
+    return round(n / float(rate), 2)
+
+
 def wav_trim_head(path, frames):
     """Quita los primeros «frames» muestras del WAV (si SuperCollider avisa de un adelanto en la grabación)."""
     if frames <= 0:
@@ -400,7 +457,7 @@ class Jobs:
             job.update(state="error", error=f"{type(e).__name__}: {e}")
 
     # ----- render
-    def start_render(self, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits):
+    def start_render(self, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits, fade=None):
         """Devuelve (id, None) o (None, error)."""
         with self.lock:
             act = self.render_active
@@ -409,12 +466,12 @@ class Jobs:
         job = self._new("render")
         with self.lock:
             self.render_active = job["id"]
-        job.update(name="", seconds=0.0, cycles=cycles)
-        th = threading.Thread(target=self._run_render, args=(job, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits), daemon=True)
+        job.update(name="", seconds=0.0, cycles=cycles, fade=0.0)
+        th = threading.Thread(target=self._run_render, args=(job, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits, fade), daemon=True)
         th.start()
         return job["id"], None
 
-    def _run_render(self, job, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits):
+    def _run_render(self, job, tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, base_orbit, n_orbits, fade=None):
         events_path = ""
         try:
             cps, warns = tempo_warnings(tracks, extra, bpm, lang)
@@ -463,6 +520,12 @@ class Jobs:
                 job.update(state="error", error=tr(lang, f"El WAV es más corto de lo esperado ({info['seconds']:.1f} s de {dur:.1f} s).",
                                                     f"The WAV is shorter than expected ({info['seconds']:.1f} s of {dur:.1f} s)."))
                 return
+            fade_s = 0.0
+            try:
+                fade_s = wav_fade_out(wav, resolve_fade(fade, cycles / cps, info["seconds"]))
+            except (OSError, wave.Error, EOFError, ValueError) as e:
+                job["warnings"] = job["warnings"] + [tr(lang, f"No pude aplicar el fade-out: {e}", f"Couldn't apply the fade-out: {e}")]
+            job["fade"] = fade_s
             late = int(res.get("late", 0))
             if late:
                 job["warnings"] = job["warnings"] + [tr(lang, f"{late} notas llegaron tarde a SuperCollider (CPU ocupada): el audio puede tener pequeños desajustes.",
@@ -532,9 +595,14 @@ def api_start(data, tl, engine, rec_dir, slug, jobs=None):
         return {"error": tr(lang, "Ciclos o BPM no válidos.", "Invalid cycles or BPM.")}, 400
     if cycles < 1 or cycles > MAX_CYCLES:
         return {"error": tr(lang, f"Los ciclos deben estar entre 1 y {MAX_CYCLES}.", f"Cycles must be between 1 and {MAX_CYCLES}.")}, 400
+    fade = data.get("fade")
+    try:
+        resolve_fade(fade, 1.0, 100.0)
+    except (TypeError, ValueError):
+        return {"error": tr(lang, "Fade-out no válido.", "Invalid fade-out.")}, 400
     name = slug(data.get("name") or "cancion") + time.strftime("-%Y%m%d-%H%M%S") + ".wav"
     n_orb = int(getattr(engine, "tracks", 12))
-    jid, err = jobs.start_render(tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, n_orb + 1, n_orb)
+    jid, err = jobs.start_render(tl, engine, rec_dir, tracks, extra, bpm, cycles, name, lang, n_orb + 1, n_orb, fade)
     if err:
         return {"error": err}, 409
     return {"id": jid, "name": name}, 200
