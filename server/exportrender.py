@@ -322,18 +322,23 @@ def wav_info(path):
                 "width": w.getsampwidth(), "seconds": w.getnframes() / float(w.getframerate() or 1)}
 
 
-FADE_MIN, FADE_MAX, FADE_FRAC = 2.0, 8.0, 0.15   # fade-out automático: 15 % de la canción, entre 2 y 8 s
+FADE_MIN, FADE_MAX, FADE_FRAC = 2.0, 8.0, 0.15   # fade-out automático: 15 % de la canción, entre 2 y 8 s, solo sobre la cola
+FADE_USEFUL_TAIL = 0.25                          # cola mínima (s) para que el fade automático tenga sentido
 
 
-def auto_fade(song_secs, total_secs):
-    """Fade-out por defecto, calculado: 15 % de la duración de los ciclos elegidos (2-8 s), nunca más de la mitad del WAV."""
-    return round(max(0.0, min(max(FADE_MIN, min(FADE_MAX, song_secs * FADE_FRAC)), total_secs / 2.0)), 2)
+def auto_fade(song_secs, tail_secs):
+    """Fade-out automático: solo sobre la cola real del WAV (lo que hay después del último ciclo), nunca sobre la música.
+    Longitud ideal = 15 % de la canción (2-8 s), recortada a la cola. Sin cola útil (< FADE_USEFUL_TAIL) → 0."""
+    if tail_secs < FADE_USEFUL_TAIL:
+        return 0.0
+    return round(min(max(FADE_MIN, min(FADE_MAX, song_secs * FADE_FRAC)), tail_secs), 2)
 
 
 def resolve_fade(spec, song_secs, total_secs):
-    """spec: None/'auto' → automático; 0/'off' → sin fade; número → segundos (máx. la mitad del WAV)."""
+    """spec: None/'auto' → automático (solo cola); 0/'off' → sin fade; número → segundos (puede entrar en la música; máx. la mitad del WAV).
+    song_secs = ciclos / cps efectivo del render; la cola real = total_secs - song_secs."""
     if spec is None or str(spec).strip().lower() in ("", "auto"):
-        return auto_fade(song_secs, total_secs)
+        return auto_fade(song_secs, total_secs - song_secs)
     if str(spec).strip().lower() in ("off", "none", "no"):
         return 0.0
     f = float(spec)

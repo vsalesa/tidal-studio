@@ -338,43 +338,95 @@ if __name__ == "__main__":
 
 
 class FadeOut(unittest.TestCase):
-    def _wav(self, d, width=2, secs=4, rate=1000):
+    RATE = 1000
+
+    def _wav(self, d, width=2, secs=4, hit=None):
+        """WAV estéreo constante a máximo; «hit» = muestra (frame) donde hay un golpe reconocible (valor distinto)."""
         p = os.path.join(d, "t.wav")
         top = (1 << (8 * width - 1)) - 1
+        enc = lambda v: v.to_bytes(width, "little", signed=True) * 2  # noqa: E731
         with wave.open(p, "wb") as w:
-            w.setnchannels(2); w.setsampwidth(width); w.setframerate(rate)
-            w.writeframes(b"".join(top.to_bytes(width, "little", signed=True) * 2 for _ in range(secs * rate)))
+            w.setnchannels(2); w.setsampwidth(width); w.setframerate(self.RATE)
+            w.writeframes(b"".join(enc(top // 3 if hit is not None and i >= hit and i < hit + 20 else top)
+                                   for i in range(secs * self.RATE)))
         return p, top
 
-    def test_auto_is_computed_from_length(self):
-        self.assertEqual(ex.auto_fade(4, 6), 2.0)           # corto → mínimo
-        self.assertEqual(ex.auto_fade(40, 42), 6.0)         # 15 %
-        self.assertEqual(ex.auto_fade(400, 410), 8.0)       # tope
-        self.assertEqual(ex.auto_fade(40, 3), 1.5)          # nunca más de la mitad del WAV
+    def _read(self, p):
+        with wave.open(p, "rb") as r:
+            return r.readframes(r.getnframes())
+
+    def test_auto_only_on_tail(self):
+        self.assertEqual(ex.auto_fade(64, 1.5), 1.5)      # 15 % = 8 s, pero la cola real es 1,5 s
+        self.assertEqual(ex.auto_fade(40, 20), 6.0)       # 15 % de 40 s
+        self.assertEqual(ex.auto_fade(400, 20), 8.0)      # tope
+        self.assertEqual(ex.auto_fade(10, 20), 2.0)       # mínimo
+        self.assertEqual(ex.auto_fade(40, 0.1), 0.0)      # sin cola útil
+        self.assertEqual(ex.auto_fade(40, 0.0), 0.0)
 
     def test_resolve(self):
         self.assertEqual(ex.resolve_fade("off", 10, 12), 0.0)
         self.assertEqual(ex.resolve_fade(0, 10, 12), 0.0)
         self.assertEqual(ex.resolve_fade(3, 10, 12), 3.0)
-        self.assertEqual(ex.resolve_fade(None, 40, 42), 6.0)
+        self.assertEqual(ex.resolve_fade(None, 64, 65.5), 1.5)
+        self.assertEqual(ex.resolve_fade("auto", 64, 64.0), 0.0)
         with self.assertRaises(ValueError):
             ex.resolve_fade("abc", 10, 12)
 
-    def test_fade_applied(self):
+    def test_regression_32_cycles_120bpm(self):
+        """32 ciclos a 120 BPM (cps 0,5 → 64 s) + 1,5 s de cola: el golpe justo antes del final musical queda intacto con Auto."""
+        rate = self.RATE
+        cps = 120 / 60.0 / 4.0                  # igual que tempo_warnings: 0,5 ciclos/s
+        music_end = 32 / cps
+        self.assertEqual(music_end, 64.0)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.wav")
+            total = int((music_end + 1.5) * rate)
+            hit = int(music_end * rate) - 50    # golpe justo antes del final musical
+            top = 30000
+            frames = b"".join((top // 3 if hit <= i < hit + 20 else top).to_bytes(2, "little", signed=True) * 2 for i in range(total))
+            with wave.open(p, "wb") as w:
+                w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate); w.writeframes(frames)
+            orig = self._read(p)
+            f = ex.resolve_fade("auto", 32 / cps, total / rate)
+            self.assertEqual(f, 1.5)            # solo la cola; antes eran 8 s empezando 6,5 s antes
+            ex.wav_fade_out(p, f)
+            after = self._read(p)
+            m = int(music_end * rate) * 4       # bytes hasta el final musical
+            self.assertEqual(after[:m], orig[:m])                  # música y golpe: mismas muestras exactas
+            self.assertNotEqual(after[m:], orig[m:])               # la cola sí baja
+            # Sin fundido: idéntico a todo el WAV
+            p2 = os.path.join(d, "r2.wav")
+            with wave.open(p2, "wb") as w:
+                w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate); w.writeframes(frames)
+            ex.wav_fade_out(p2, ex.resolve_fade("off", 32 / cps, total / rate))
+            self.assertEqual(self._read(p2), orig)
+            self.assertEqual(after[:m], self._read(p2)[:m])
+            # Personalizado: 8 s sí entran en la música y atenúan el golpe
+            p3 = os.path.join(d, "r3.wav")
+            with wave.open(p3, "wb") as w:
+                w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate); w.writeframes(frames)
+            ex.wav_fade_out(p3, ex.resolve_fade(8, 32 / cps, total / rate))
+            c = self._read(p3)
+            self.assertNotEqual(c[:m], orig[:m])
+            i = hit * 4
+            self.assertLess(abs(int.from_bytes(c[i:i + 2], "little", signed=True)), abs(int.from_bytes(orig[i:i + 2], "little", signed=True)))
+
+    def test_fade_applied_widths(self):
         for width in (2, 3, 4):
             with tempfile.TemporaryDirectory() as d:
                 p, top = self._wav(d, width)
                 self.assertEqual(ex.wav_fade_out(p, 2.0), 2.0)
-                with wave.open(p, "rb") as r:
-                    raw = r.readframes(r.getnframes())
+                raw = self._read(p)
                 fs = 2 * width
                 val = lambda i: abs(int.from_bytes(raw[i * fs:i * fs + width], "little", signed=True))  # noqa: E731
-                self.assertEqual(val(100), top)              # inicio intacto
-                self.assertEqual(val(1999), top)             # justo antes del fade
-                self.assertLess(val(3000), top * 0.6)        # a mitad del fade
-                self.assertEqual(val(3999), 0)               # final en silencio
+                self.assertEqual(val(100), top)
+                self.assertEqual(val(1999), top)
+                self.assertLess(val(3000), top * 0.6)
+                self.assertEqual(val(3999), 0)
 
     def test_no_fade(self):
         with tempfile.TemporaryDirectory() as d:
             p, top = self._wav(d)
+            before = self._read(p)
             self.assertEqual(ex.wav_fade_out(p, 0), 0.0)
+            self.assertEqual(self._read(p), before)

@@ -3971,7 +3971,8 @@ function openExport() {
     const total = secsFor(n) + EXPORT_TAIL;
     if (fmode.value === "off") return 0;
     if (fmode.value === "custom") return Math.max(0, Math.min(+fsec.value || 0, 16, total / 2));
-    return Math.min(Math.max(2, Math.min(8, secsFor(n) * 0.15)), total / 2);
+    // Automático: solo sobre la cola (después del último ciclo); la cola real la conoce el servidor al renderizar
+    return EXPORT_TAIL < 0.25 ? 0 : Math.min(Math.max(2, Math.min(8, secsFor(n) * 0.15)), EXPORT_TAIL);
   };
   const paintFade = () => {
     const n = nOf(), total = secsFor(n) + EXPORT_TAIL, f = fadeFor(n), x = 300 * (1 - f / total);
@@ -3980,7 +3981,9 @@ function openExport() {
     dlg.querySelector("#exp-fsvg").innerHTML = `<path d="${d} Z" class="exp-wave"/>` + (f > 0 ? `<rect x="${x.toFixed(1)}" y="0" width="${(300 - x).toFixed(1)}" height="44" class="exp-fzone"/>` : "");
     dlg.querySelector("#exp-fsecw").hidden = fmode.value !== "custom";
     dlg.querySelector("#exp-fnote").textContent = f > 0
-      ? L(`El volumen baja a cero durante los últimos ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)} % del WAV): cierre calculado sobre ${n} ${n === 1 ? "ciclo" : "ciclos"}.`, `Volume fades to zero over the last ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)}% of the WAV): ending computed from ${n} ${n === 1 ? "cycle" : "cycles"}.`)
+      ? (fmode.value === "auto"
+        ? L(`Estimación: el fundido baja el volumen a cero solo en la cola (≈ ${f.toFixed(1)} s, después del ciclo ${n}); la música no se toca. La duración real se calcula al renderizar y se muestra al terminar.`, `Estimate: the fade takes the volume to zero only over the tail (≈ ${f.toFixed(1)} s, after cycle ${n}); the music is untouched. The real length is computed while rendering and shown at the end.`)
+        : L(`El volumen baja a cero durante los últimos ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)} % del WAV); puede entrar en la música.`, `Volume fades to zero over the last ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)}% of the WAV); it may cut into the music.`))
       : L("Sin fade: el WAV termina tal cual.", "No fade: the WAV ends as recorded.");
   };
   const upd = () => { paintFade(); dlg.querySelector("#exp-len").innerHTML = L(`Durará unos <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + cola de ${EXPORT_TAIL} s o más si hay reverb o eco).`, `It will last about <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + a tail of ${EXPORT_TAIL} s or more with reverb or echo).`); };
