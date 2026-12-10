@@ -3956,11 +3956,34 @@ function openExport() {
     <div class="exp-row"><label>${L("Ciclos", "Cycles")} <input id="exp-n" type="number" min="1" max="999" value="${full > 1 ? full : 4}"></label>
       <button data-n="1">1 ${L("ciclo", "cycle")}</button><button data-n="full" id="exp-fullbtn">${L("Canción entera", "Full song")}</button><button data-n="full2">${L("Entera ×2", "Full ×2")}</button></div>
     <p id="exp-len"></p>
+    <div class="exp-fade">
+      <div class="exp-row"><label>${L("Fade-out final", "Final fade-out")} <select id="exp-fmode"><option value="auto">${L("Automático", "Automatic")}</option><option value="off">${L("Sin fade", "No fade")}</option><option value="custom">${L("Personalizado", "Custom")}</option></select></label>
+        <label id="exp-fsecw" hidden><input id="exp-fsec" type="number" min="0.5" max="16" step="0.5" value="3"> s</label></div>
+      <svg id="exp-fsvg" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p id="exp-fnote"></p>
+    </div>
     <div id="exp-prog" hidden><div class="exp-bar"><i></i></div><p id="exp-status"></p></div>
     <div class="ask-btns"><button data-k="cancel">${L("Cancelar", "Cancel")}</button><button data-k="go" class="primary">${icon("rec", 13)} ${L("Exportar", "Export")}</button></div>`;
   const n$ = dlg.querySelector("#exp-n"), fullEl = dlg.querySelector("#exp-full");
   const nOf = () => Math.max(1, Math.min(999, Math.round(+n$.value || 1)));
-  const upd = () => { dlg.querySelector("#exp-len").innerHTML = L(`Durará unos <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + cola de ${EXPORT_TAIL} s o más si hay reverb o eco).`, `It will last about <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + a tail of ${EXPORT_TAIL} s or more with reverb or echo).`); };
+  const fmode = dlg.querySelector("#exp-fmode"), fsec = dlg.querySelector("#exp-fsec");
+  const fadeFor = (n) => {   // mismo cálculo que el servidor (exportrender.auto_fade)
+    const total = secsFor(n) + EXPORT_TAIL;
+    if (fmode.value === "off") return 0;
+    if (fmode.value === "custom") return Math.max(0, Math.min(+fsec.value || 0, 16, total / 2));
+    return Math.min(Math.max(2, Math.min(8, secsFor(n) * 0.15)), total / 2);
+  };
+  const paintFade = () => {
+    const n = nOf(), total = secsFor(n) + EXPORT_TAIL, f = fadeFor(n), x = 300 * (1 - f / total);
+    let d = "M0 22"; for (let i = 0; i <= 60; i++) { const px = i * 5, g = px <= x ? 1 : 0.5 * (1 + Math.cos(Math.PI * (px - x) / Math.max(1, 300 - x))); d += ` L${px} ${(22 - 20 * g * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)))).toFixed(1)}`; }
+    for (let i = 60; i >= 0; i--) { const px = i * 5, g = px <= x ? 1 : 0.5 * (1 + Math.cos(Math.PI * (px - x) / Math.max(1, 300 - x))); d += ` L${px} ${(22 + 20 * g * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)))).toFixed(1)}`; }
+    dlg.querySelector("#exp-fsvg").innerHTML = `<path d="${d} Z" class="exp-wave"/>` + (f > 0 ? `<rect x="${x.toFixed(1)}" y="0" width="${(300 - x).toFixed(1)}" height="44" class="exp-fzone"/>` : "");
+    dlg.querySelector("#exp-fsecw").hidden = fmode.value !== "custom";
+    dlg.querySelector("#exp-fnote").textContent = f > 0
+      ? L(`El volumen baja a cero durante los últimos ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)} % del WAV): cierre calculado sobre ${n} ${n === 1 ? "ciclo" : "ciclos"}.`, `Volume fades to zero over the last ${f.toFixed(1)} s (${(100 * f / total).toFixed(0)}% of the WAV): ending computed from ${n} ${n === 1 ? "cycle" : "cycles"}.`)
+      : L("Sin fade: el WAV termina tal cual.", "No fade: the WAV ends as recorded.");
+  };
+  const upd = () => { paintFade(); dlg.querySelector("#exp-len").innerHTML = L(`Durará unos <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + cola de ${EXPORT_TAIL} s o más si hay reverb o eco).`, `It will last about <b>${fmtTime(secsFor(nOf()) + EXPORT_TAIL, 1)}</b> (${nOf()} × ${per.toFixed(2)} s + a tail of ${EXPORT_TAIL} s or more with reverb or echo).`); };
   const showFull = (computing) => {
     const f = Math.max(1, full);
     fullEl.innerHTML = computing
@@ -3972,9 +3995,10 @@ function openExport() {
   };
   const applyFull = () => { showFull(false); if (full > 1 && !over) n$.value = full; upd(); };
   showFull(true); upd();
+  fmode.onchange = fsec.oninput = n$.oninput = upd;
   dlg.querySelectorAll("button[data-n]").forEach((b) => b.onclick = () => { n$.value = b.dataset.n === "full" ? Math.min(999, full) : b.dataset.n === "full2" ? Math.min(999, full * 2) : b.dataset.n; upd(); });
   dlg.querySelector('[data-k="cancel"]').onclick = () => { if (!exporting) { token.stop = true; dlg.close(); } };
-  dlg.querySelector('[data-k="go"]').onclick = () => { token.stop = true; runExport(dlg, nOf(), per); };
+  dlg.querySelector('[data-k="go"]').onclick = () => { token.stop = true; runExport(dlg, nOf(), per, fmode.value === "off" ? "off" : fmode.value === "custom" ? +fsec.value || 0 : "auto"); };
   dlg.onclose = () => { token.stop = true; };
   dlg.showModal();
   // Longitud de la canción según Tidal (periodo de cada pista); si no hay motor, se queda la estimación por máscaras (≈)
@@ -3999,17 +4023,17 @@ function openExport() {
     } catch (e) { if (!token.stop) { approx = true; showFull(false); } }
   })();
 }
-async function runExport(dlg, n, per) {
+async function runExport(dlg, n, per, fade = "auto") {
   if (exporting) return;
   if (!state.tracks.length) { toast(L("Añade alguna pista antes de exportar.", "Add a track before exporting.")); return; }
   exporting = true;
   const go = dlg.querySelector('[data-k="go"]'), prog = dlg.querySelector("#exp-prog"), bar = prog.querySelector("i"), st = dlg.querySelector("#exp-status");
-  const lock = (v) => { go.disabled = v; dlg.querySelectorAll("input, button[data-n]").forEach((x) => { x.disabled = v; }); };
+  const lock = (v) => { go.disabled = v; dlg.querySelectorAll("input, select, button[data-n]").forEach((x) => { x.disabled = v; }); };
   lock(true);
   const b = $("#btn-rec");
   const fail = (msg) => { exporting = false; lock(false); b.classList.remove("on"); $("#rec-label").textContent = L("Exportar", "Export"); prog.hidden = true; toast(msg); };
   let job;
-  try { job = await api("/api/export/start", { tracks: exportTracks(), extra: state.extra || "", bpm: state.bpm, cycles: n, name: state.name || "cancion" }); }
+  try { job = await api("/api/export/start", { tracks: exportTracks(), extra: state.extra || "", bpm: state.bpm, cycles: n, fade, name: state.name || "cancion" }); }
   catch (e) { fail(e.message); return; }
   b.classList.add("on"); prog.hidden = false;
   const label = { querying: L("Calculando las notas con Tidal…", "Computing the notes with Tidal…"), rendering: L("Renderizando en SuperCollider…", "Rendering in SuperCollider…") };
@@ -4023,8 +4047,8 @@ async function runExport(dlg, n, per) {
       exporting = false; b.classList.remove("on"); $("#rec-label").textContent = L("Exportar", "Export");
       dlg.close();
       const warn = (s.warnings || []).length ? " " + s.warnings.join(" ") : "";
-      say(L(`Exportación lista: ${s.name} — ${n} ${n === 1 ? "ciclo" : "ciclos"} desde el ciclo 0, ${fmtTime(s.seconds, 1)} con la cola (carpeta recordings/). Es un render aislado de esta canción: no lleva nada de lo que sonaba en directo.${warn}`,
-        `Export ready: ${s.name} — ${n} ${n === 1 ? "cycle" : "cycles"} from cycle 0, ${fmtTime(s.seconds, 1)} including the tail (recordings/ folder). It's an isolated render of this song: nothing that was playing live is in it.${warn}`), state.options,
+      say(L(`Exportación lista: ${s.name} — ${n} ${n === 1 ? "ciclo" : "ciclos"} desde el ciclo 0, ${fmtTime(s.seconds, 1)} con la cola${s.fade ? ` y fade-out de ${s.fade} s` : ""} (carpeta recordings/). Es un render aislado de esta canción: no lleva nada de lo que sonaba en directo.${warn}`,
+        `Export ready: ${s.name} — ${n} ${n === 1 ? "cycle" : "cycles"} from cycle 0, ${fmtTime(s.seconds, 1)} including the tail${s.fade ? ` and a ${s.fade} s fade-out` : ""} (recordings/ folder). It's an isolated render of this song: nothing that was playing live is in it.${warn}`), state.options,
         { links: [{ href: `/api/recordings/file?name=${encodeURIComponent(s.name)}`, label: L("Descargar WAV", "Download WAV") }] });
       return;
     }

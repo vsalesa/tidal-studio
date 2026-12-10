@@ -335,3 +335,46 @@ class Api(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FadeOut(unittest.TestCase):
+    def _wav(self, d, width=2, secs=4, rate=1000):
+        p = os.path.join(d, "t.wav")
+        top = (1 << (8 * width - 1)) - 1
+        with wave.open(p, "wb") as w:
+            w.setnchannels(2); w.setsampwidth(width); w.setframerate(rate)
+            w.writeframes(b"".join(top.to_bytes(width, "little", signed=True) * 2 for _ in range(secs * rate)))
+        return p, top
+
+    def test_auto_is_computed_from_length(self):
+        self.assertEqual(ex.auto_fade(4, 6), 2.0)           # corto → mínimo
+        self.assertEqual(ex.auto_fade(40, 42), 6.0)         # 15 %
+        self.assertEqual(ex.auto_fade(400, 410), 8.0)       # tope
+        self.assertEqual(ex.auto_fade(40, 3), 1.5)          # nunca más de la mitad del WAV
+
+    def test_resolve(self):
+        self.assertEqual(ex.resolve_fade("off", 10, 12), 0.0)
+        self.assertEqual(ex.resolve_fade(0, 10, 12), 0.0)
+        self.assertEqual(ex.resolve_fade(3, 10, 12), 3.0)
+        self.assertEqual(ex.resolve_fade(None, 40, 42), 6.0)
+        with self.assertRaises(ValueError):
+            ex.resolve_fade("abc", 10, 12)
+
+    def test_fade_applied(self):
+        for width in (2, 3, 4):
+            with tempfile.TemporaryDirectory() as d:
+                p, top = self._wav(d, width)
+                self.assertEqual(ex.wav_fade_out(p, 2.0), 2.0)
+                with wave.open(p, "rb") as r:
+                    raw = r.readframes(r.getnframes())
+                fs = 2 * width
+                val = lambda i: abs(int.from_bytes(raw[i * fs:i * fs + width], "little", signed=True))  # noqa: E731
+                self.assertEqual(val(100), top)              # inicio intacto
+                self.assertEqual(val(1999), top)             # justo antes del fade
+                self.assertLess(val(3000), top * 0.6)        # a mitad del fade
+                self.assertEqual(val(3999), 0)               # final en silencio
+
+    def test_no_fade(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, top = self._wav(d)
+            self.assertEqual(ex.wav_fade_out(p, 0), 0.0)
