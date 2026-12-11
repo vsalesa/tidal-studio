@@ -14,14 +14,15 @@ import { FLAVORS, flavorIdea } from "./flavors.js";
 import { diagnose, fixLocal, WISHES, wishLabel } from "./doctor.js";
 import { songBlocksHTML, blockInfo, fxChipHTML, fxSwitch, canBypass } from "./blocks.js";
 import { applyEdit, partOf, WRAPS, ADD_PARAMS, paramRange, effectsOf, elementsOf } from "./edit.js";
-import { mixerHTML, mixCodeHTML, mixBadgeHTML, mixSuffix, mixLine, parseMixLine, audible, setMix, mixOf, dbText } from "./mixer.js";
+import { mixerHTML, mixCodeHTML, mixBadgeHTML, mixSuffix, mixLine, parseMixLine, audible, setMix, mixOf, masterOf, dbText } from "./mixer.js";
+import { mixCardLive } from "./mixcard.js";
 import { cardCode, cardFromPos } from "./card.js";
 import { bindActions, runAction } from "./actions.js";
-import { renderControls, prefetch as a2uiPrefetch, configure as a2uiConfigure } from "./a2ui-adapter.js";
+import { renderControls, renderVariants, ideaTexts, prefetch as a2uiPrefetch, configure as a2uiConfigure } from "./a2ui-adapter.js";
 import { initHistory, record, groupNext, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps, takeNotice as takeUndoNotice } from "./history.js";
 import { arrangeHTML, barsOf, setMask, parseMask, PRESETS as AR_PRESETS } from "./arrange.js";
 import { cycleSecs, fmtTime, songCycles, periodLabel } from "./timefmt.js";
-import { controlsFor, normalizeControls, setParam, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
+import { controlsFor, normalizeControls, setParam, setParamRaw, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
 import { TYPES as SAMPLE_TYPES, BUILTIN, typeName, typeKind, starterCode, swapSound, PACKS, DIRT_INDEX, guessType, safeName } from "./samples.js";
 import { GROUPS, BLOCKS, LEVELS, blockName, blockDesc, groupName, applyBlock } from "./palette.js";
 import { COURSES, courseById, courseFor, courseSounds, finalTracks, maskArr, courseProgress, markStepDone } from "./courses.js";
@@ -32,6 +33,7 @@ const soundOf = (code) => { const m = /(?:^|[\s(#$])(?:s|sound)\s+"\[?\s*([A-Za-
 import { setSkillsTab, skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
 import { md, safe } from "./safe.js";
 import { info, initInfoTips } from "./infotip.js";
+import { optionGains, DEFAULT_PREFS, VOL_STEP, VOL_LIM } from "./loudness.js";
 import { variantsHTML, variantsContext, variantsEnabled, setVariantsEnabled, LETTERS, blindStart, BLIND, recentOptions } from "./variants.js";
 import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked } from "./locks.js";
 import { initListen, recordVote, songContext } from "./listen.js";
@@ -1165,15 +1167,22 @@ function wirePreHear(btn, cambios) {
 // ------------------------------------------------------------------ opciones para escuchar
 // La opción suena en directo sobre la canción, sin límite de tiempo, hasta que paras, eliges o cambias a otra (A/B).
 let audition = null; // { mi, k, prev, wasLive, touched: Set }
-function variantLines(v, touched) {
+// 0.38: preferencias de las opciones (Igualar volumen, Opción sola / En la mezcla) y volumen de cada una (web/loudness.js)
+const VA_PREFS = "tidal-studio-va-prefs";
+function vaPrefs() { try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(VA_PREFS) || "{}") }; } catch { return { ...DEFAULT_PREFS }; } }
+function setVaPrefs(p) { try { localStorage.setItem(VA_PREFS, JSON.stringify(p)); } catch { /* sin almacenamiento */ } }
+const volOf = (m) => ({ prefs: vaPrefs(), gains: optionGains(m, state, vaPrefs()) });
+function variantLines(v, touched, g = { total: 0 }, solo = false) {
   const c = v.cambios, gone = new Set(c.eliminar || []), mine = new Map((c.pistas || []).map((p) => [p.id, p]));
   const lines = [cps(c.bpm ? Math.round(c.bpm) : state.bpm)];
+  // volumen de la opción (dB) solo en las pistas que ella cambia; con 0 dB las líneas son las de siempre
+  const vol = (t) => (g.total ? { ...t, mix: { ...mixOf(t), vol: mixOf(t).vol + g.total } } : t);
   for (const t of state.tracks) {
-    if (gone.has(t.id)) { lines.push(`${t.id} silence`); continue; }
+    if (gone.has(t.id) || (solo && !mine.has(t.id))) { lines.push(`${t.id} silence`); continue; }
     const p = mine.get(t.id);
-    lines.push(trackLine(p ? { ...t, code: p.codigo, muted: false } : t));
+    lines.push(trackLine(p ? vol({ ...t, code: p.codigo, muted: false }) : t));
   }
-  for (const p of mine.values()) if (!state.tracks.some((t) => t.id === p.id)) lines.push(`${p.id} $ ${p.codigo}`);
+  for (const p of mine.values()) if (!state.tracks.some((t) => t.id === p.id)) lines.push(g.total ? trackLine(vol({ id: p.id, code: p.codigo })) : `${p.id} $ ${p.codigo}`);
   // Lo que añadió la opción anterior y esta no tiene, se calla
   for (const id of touched) if (!mine.has(id) && !state.tracks.some((t) => t.id === id)) lines.push(`${id} silence`);
   return lines;
@@ -1185,7 +1194,8 @@ function startAudition(mi, k) {
   const wasLive = audition && audition.mi === mi ? audition.wasLive : live();
   const touched = audition && audition.mi === mi ? audition.touched : new Set();
   const v = m.variantes[k];
-  api("/api/eval", { code: variantLines(v, touched).join("\n\n") }).catch(() => {});
+  const vl = volOf(m);
+  api("/api/eval", { code: variantLines(v, touched, vl.gains[k], vl.prefs.solo).join("\n\n") }).catch(() => {});
   (v.cambios.pistas || []).forEach((p) => touched.add(p.id));
   audition = { mi, k, prev, wasLive, touched };
   refreshVariants();
@@ -1212,7 +1222,7 @@ function refreshVariants() {
     const mi = +box.closest(".msg").dataset.mi;
     const m = state.chat[mi]; if (!m) return;
     const openCodes = [...box.querySelectorAll(".va-code")].map((d) => d.open);
-    box.outerHTML = safe(variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k])));
+    box.outerHTML = safe(renderVariants(m, mi, audition, (k) => variantDiff(m.variantes[k]), volOf(m)));
     const nb = $(`#chat .msg[data-mi="${+mi}"] .variants`);
     if (nb) nb.querySelectorAll(".va-code").forEach((d, i) => { if (openCodes[i]) d.open = true; });
   });
@@ -1268,6 +1278,10 @@ async function pickVariant(mi, k) {
   if (m.soundPick) api("/api/sounds/choice", { role: m.soundPick.role, style: m.soundPick.style, chosen: m.soundPick.sounds[k], others: m.soundPick.sounds }).catch(() => {});
   state.chat.push({ role: "user", content: L(`Me quedo con la opción ${LETTERS[k]}: «${v.titulo}».`, `I'll keep option ${LETTERS[k]}: «${v.titulo}».`) });
   const summary = applyChanges(v.cambios);
+  if (+v.volumen_db) {   // 0.38: el volumen elegido se guarda con la opción: pasa a la mezcla de las pistas que cambia
+    for (const p of v.cambios.pistas || []) { const t = state.tracks.find((x) => x.id === p.id); if (t) t.mix = { ...mixOf(t), vol: Math.max(-40, Math.min(6, mixOf(t).vol + (+v.volumen_db))) }; }
+    changed(); if (live()) playAll();
+  }
   if (v.concepto && !state.learnedMusic.includes(v.concepto)) state.learnedMusic.push(v.concepto);
   // 0.18: lo que pediste, el código de antes y el de después: si te convence, se guarda como caso musical
   const ids = [...(v.cambios.pistas || []).map((p) => p.id), ...(v.cambios.eliminar || [])];
@@ -1365,6 +1379,15 @@ function wireVariants() {
     if (a === "stop") return stopAudition();
     if (a === "ab" && audition && audition.prev != null) return startAudition(mi, audition.prev);
     if (a === "pick") return runAction("variants.pick", { k }, { mi });
+    if (a === "match") { setVaPrefs({ ...vaPrefs(), match: b.checked }); refreshVariants(); if (audition && audition.mi === mi) startAudition(mi, audition.k); return; }
+    if (a === "vol-" || a === "vol+" || a === "vol-apply") {
+      const v = m.variantes[k], cur = +v.volumen_db || 0;
+      v.volumen_db = Math.max(-VOL_LIM, Math.min(VOL_LIM, a === "vol-apply" ? cur + (+b.dataset.db || 0) : cur + (a === "vol+" ? VOL_STEP : -VOL_STEP)));
+      save(); refreshVariants();
+      if (audition && audition.mi === mi && audition.k === k) startAudition(mi, k);   // suena con el volumen nuevo
+      return;
+    }
+    if (a === "solo-on" || a === "solo-off") { setVaPrefs({ ...vaPrefs(), solo: a === "solo-on" }); refreshVariants(); if (audition && audition.mi === mi) startAudition(mi, audition.k); return; }
     if (a === "style") return saveVariantStyle(mi, k, b);
     if (a === "blind") { stopAudition(); blindStart(m); save(); return refreshVariants(); }
     if (a === "unblind") { m.blind.revealed = true; save(); return refreshVariants(); }
@@ -1466,7 +1489,7 @@ function wireFetch() {
 
 function renderIdeas() {
   const list = $("#idea-list");
-  const ideas = state.trying ? state.trying.ideas : currentIdeas();
+  const ideas = ideaTexts(state.trying ? state.trying.ideas : currentIdeas());   // los textos pasan por A2UI (a2ui-adapter.js)
   $("#ideas").style.display = ideas.length || dismissed.length ? "block" : "none";
   list.innerHTML = "";
   if (!ideas.length) list.innerHTML = `<p class="hint">${L("Has descartado las ideas de ahora. Pulsa «Otra idea» o pídele algo distinto a Maestro.", "You dismissed the current ideas. Press «Another idea» or ask Maestro for something different.")}</p>`;
@@ -1800,7 +1823,7 @@ function renderChat() {
     if (m.instrumentos && m.instrumentos.length) el.insertAdjacentHTML("beforeend", `<div class="inst-fetch">${m.instrumentos.map((x) => x.estado === "descargado"
       ? `<span class="ok">${icon("check", 13)} ${L("Instrumento descargado", "Instrument downloaded")}: <b>${esc(L(x.es, x.en))}</b> <code>${esc(x.id)}</code></span>`
       : `<button data-instlib="${esc(x.id)}">${icon("download", 13)} ${x.estado === "error" ? L("Reintentar", "Retry") : L("Descargar", "Download")} ${esc(L(x.es, x.en))}${x.mb ? ` · ${x.mb} MB` : ""}</button>`).join("")}</div>`);
-    if (m.variantes && m.variantes.length) el.insertAdjacentHTML("beforeend", safe(variantsHTML(m, mi, audition, (k) => variantDiff(m.variantes[k]))));
+    if (m.variantes && m.variantes.length) el.insertAdjacentHTML("beforeend", safe(renderVariants(m, mi, audition, (k) => variantDiff(m.variantes[k]), volOf(m))));
     if (m.reto) el.insertAdjacentHTML("beforeend", `<div class="reto"><b>${L("Reto.", "Challenge.")}</b> ${esc(m.reto.replace(/^Reto:\s*/i, ""))}</div>`);
     if (m.changes) el.insertAdjacentHTML("beforeend", `<div class="changes">${esc(m.changes)}</div>`);
     if (m.links && m.links.length) el.insertAdjacentHTML("beforeend", `<div class="links">${m.links.map((a) =>
@@ -2687,6 +2710,21 @@ function ctlApply(mi, mutate) {
   clearTimeout(ctlTimer);
   ctlTimer = setTimeout(() => { if (!live()) return; if (touched === "all") playAll(); else if (touched) playTrack(touched); else evalCode(cps(state.bpm)); }, 180);
 }
+// A/B de la tarjeta de mezcla: alterna entre lo que has dejado y cómo estaba antes de tocarla (mezcla y corte de graves)
+function mixAB(mi, id) {
+  const m = state.chat[mi], snap = m && m.snap; if (!m) return;
+  const master = id === "master", t = master ? null : state.tracks.find((x) => x.id === id);
+  if (!master && !t) return;
+  const put = (mix, code) => {
+    runAction("mix.set", { id, vol: +mix.vol || 0, low: +mix.low || 0, mid: +mix.mid || 0, high: +mix.high || 0 }, { mi });
+    if (t && code != null && code !== t.code) runAction("track.set_code", { id, code }, { mi });
+  };
+  if (m.mixAB) { const mine = m.mixAB; m.mixAB = null; return put(mine.mix, mine.code); }
+  const has = snap && (master ? "master" in snap : (snap.mix && id in snap.mix) || (snap.tracks && id in snap.tracks));
+  if (!has) return;
+  m.mixAB = { mix: { ...(master ? masterOf(state) : mixOf(t)) }, code: t ? t.code : null };
+  put(master ? ("master" in snap ? snap.master || {} : masterOf(state)) : (snap.mix && id in snap.mix ? snap.mix[id] || {} : mixOf(t)), t && snap.tracks && id in snap.tracks ? snap.tracks[id] : null);
+}
 function refreshPanel(mi) {
   const old = document.querySelector(`.ctl-panel[data-m="${+mi}"]`);
   if (old) old.outerHTML = safe(renderControls(state.chat[mi].controles, state, mi));
@@ -2718,6 +2756,7 @@ function wireControls() {
       const id = x.dataset.id || x.closest("[data-id]").dataset.id;
       runAction("mix.set", { id, [x.dataset.mx]: +x.value }, { mi: k.mi });
       out.textContent = x.dataset.mx === "vol" ? dbText(+x.value) : `${+x.value > 0 ? "+" : ""}${+x.value} dB`;
+      if (k.card.dataset.mixcard) mixCardLive(k.card, state, state.chat[k.mi]);   // curva, medidor y «antes» de la tarjeta de mezcla
     } else if (x.dataset.song === "bpm") {
       runAction("transport.set_bpm", { bpm: +x.value }, { mi: k.mi });
       out.textContent = `${Number(state.bpm) || 120} BPM`;
@@ -2761,6 +2800,23 @@ function wireControls() {
       refreshPanel(k.mi);
     }
   }, true);
+  // --- tarjeta de mezcla dinámica (web/mixcard.js): Solo, A/B con el antes, Mantener, Deshacer, corte de graves
+  const mcOf = (el) => { const card = el.closest(".mixcard"); return card ? { card, mi: +card.closest(".ctl-panel").dataset.m, id: card.dataset.id } : null; };
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mc]"); const k = b && mcOf(b); if (!k) return;
+    const m = state.chat[k.mi], a = b.dataset.mc;
+    if (a === "solo") { const t = state.tracks.find((x) => x.id === k.id); if (!t) return; groupNext("card:" + k.mi); runAction("track.solo", { id: t.id, on: !t.solo }, { mi: k.mi }); return refreshPanel(k.mi); }
+    if (a === "keep") { m.mixKept = true; m.mixAB = null; m.snap = null; save(); return refreshPanel(k.mi); }
+    if (a === "undo") { if (m.mixAB) m.mixAB = null; runAction("chat.restore_card", { message: k.mi }); return refreshPanel(k.mi); }
+    if (a === "ab") { mixAB(k.mi, k.id); return refreshPanel(k.mi); }
+  });
+  box.addEventListener("change", (e) => {
+    const x = e.target.closest("[data-mc]"); const k = x && x.tagName !== "BUTTON" && mcOf(x); if (!k) return;
+    const t = state.tracks.find((y) => y.id === k.id); if (!t) return;
+    const on = x.dataset.mc === "cut-hz" || k.card.querySelector('[data-mc="cut-on"]').checked, hz = +k.card.querySelector('[data-mc="cut-hz"]').value;
+    runAction("track.set_code", { id: t.id, code: on ? setParam(t.code, "hpf", hz) : setParamRaw(t.code, "hpf", null) }, { mi: k.mi });
+    refreshPanel(k.mi);
+  });
   box.addEventListener("input", (e) => {
     if (e.target.closest(".ctl.card")) return;
     tourFlag("ctl-move");

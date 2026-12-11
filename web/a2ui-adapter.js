@@ -1,4 +1,5 @@
 import { controlsHTML, PARAMS } from "./controls.js";
+import { variantsHTML } from "./variants.js";
 // Adaptador A2UI -> plantillas de hoy (controlsHTML, card.js). El servidor (server/components.py) traduce el JSON de Maestro
 // a mensajes A2UI v0.9 (catálogo básico + catálogo propio `tidal-studio`); aquí cada componente A2UI se convierte en la
 // "ficha" que las plantillas de siempre ya saben pintar, así que el aspecto y el comportamiento no cambian y las tarjetas
@@ -128,3 +129,41 @@ export function renderControls(controles, state, mi) {
   return controlsHTML(msgs ? a2uiToControls(msgs) : controles, state, mi);
 }
 export const forgetA2UI = () => cache.clear();
+
+// ------------------------------------------------------------------ opciones A/B («variantes») y sugerencias: también por A2UI (0.38)
+// El servidor las traduce a una Card por opción/idea (server/components.py variants_to_a2ui / ideas_to_a2ui) y los TEXTOS salen
+// de ahí; el resto (código, A/B, volumen, ciego) lo pinta variants.js como siempre, así que el aspecto es idéntico.
+// Si el servidor no contesta (o no hay caché todavía), se pinta directo con los textos del chat: nunca queda un hueco.
+const kcache = new Map(), kasked = new Set();
+function askKind(kind, items) {
+  const key = `${kind}:${JSON.stringify(items)}`;
+  if (kcache.has(key) || kasked.has(key)) return kcache.get(key);
+  kasked.add(key);
+  fetch("/api/a2ui", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, batch: [items], lang: langOf() }) })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((d) => kcache.set(key, (d.surfaces && d.surfaces[0] && d.surfaces[0].length) ? d.surfaces[0] : null))
+    .catch(() => kcache.set(key, null));
+  return undefined;
+}
+// Cards del catálogo básico -> lista de {textos}: Card > Column > [Text...]
+function cardTexts(messages) {
+  const s = readSurface(messages);
+  return s.root.map((id) => {
+    const card = s.comps[id], col = card && s.comps[card.child];
+    return ((col && col.children) || []).map((c) => s.comps[c]).filter((c) => c && c.component === "Text").map((c) => textOf(c.text));
+  });
+}
+export const a2uiToVariants = (messages) => cardTexts(messages).map(([titulo, descripcion]) => ({ titulo, descripcion }));
+export const a2uiToIdeas = (messages) => cardTexts(messages).map(([titulo, porque, concepto]) => ({ titulo, porque, concepto }));
+
+export function renderVariants(m, mi, a, diffHTML, vol) {
+  const items = m.variantes.map((v) => ({ titulo: v.titulo, descripcion: v.descripcion || "" }));
+  const msgs = askKind("variantes", items), ui = msgs ? a2uiToVariants(msgs) : [];
+  const mm = ui.length === m.variantes.length ? { ...m, variantes: m.variantes.map((v, k) => ({ ...v, titulo: ui[k].titulo, descripcion: ui[k].descripcion })) } : m;
+  return variantsHTML(mm, mi, a, diffHTML, vol);
+}
+export function ideaTexts(ideas) {
+  const items = ideas.map((i) => ({ titulo: i.titulo, porque: i.porque || "", concepto: i.concepto || "" }));
+  const msgs = items.length ? askKind("sugerencias", items) : null, ui = msgs ? a2uiToIdeas(msgs) : [];
+  return ui.length === ideas.length ? ideas.map((i, k) => ({ ...i, titulo: ui[k].titulo, porque: ui[k].porque, concepto: ui[k].concepto })) : ideas;
+}

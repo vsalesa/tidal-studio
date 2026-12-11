@@ -3,6 +3,8 @@
 // y el alumno elige la que más le gusta; las demás se descartan.
 import { L } from "./i18n.js";
 import { icon } from "./icons.js";
+import { meterHTML } from "./mixcard.js";
+import { VOL_STEP } from "./loudness.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const LETTERS = ["A", "B", "C", "D"];
@@ -35,7 +37,26 @@ export function blindStart(m) {
 }
 const blindOn = (m) => !!(m.blind && !m.blind.revealed);
 
-export function variantsHTML(m, mi, a, diffHTML) {
+// 0.38: volumen de cada opción. vol = { prefs: {match, solo}, gains: [{user, match, total, level, quiet}] } (web/loudness.js).
+// Sin `vol` (o en las opciones antiguas, que no traen volumen) todo se pinta y suena como antes.
+const dbTxt = (v) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} dB`;
+function volHTML(g, mi, k) {
+  return `<span class="va-vol" title="${esc(L("Volumen de esta opción (se guarda con ella al elegirla)", "Volume of this option (saved with it when you pick it)"))}">
+    <button data-va="vol-" data-mi="${mi}" data-k="${k}" aria-label="${esc(L("Bajar volumen", "Volume down"))}">−</button><output>${dbTxt(g.user)}</output>
+    <button data-va="vol+" data-mi="${mi}" data-k="${k}" aria-label="${esc(L("Subir volumen", "Volume up"))}">+</button>${g.level == null ? "" : meterHTML(g.level)}</span>`;
+}
+function quietHTML(g, mi, k) {
+  return g.quiet ? `<div class="va-quiet">⚠ <span>${L("Se oirá muy poco en la mezcla", "Very quiet in the mix")} → +${g.quiet.suggest} dB ${L("sugeridos", "suggested")}</span>
+    <button data-va="vol-apply" data-mi="${mi}" data-k="${k}" data-db="${g.quiet.suggest}">${L("Aplicar", "Apply")}</button></div>` : "";
+}
+function prefsHTML(vol, mi) {
+  const p = vol.prefs;
+  return `<div class="va-prefs"><label class="va-sw"><input type="checkbox" data-va="match" data-mi="${mi}" ${p.match ? "checked" : ""}> <b>${L("Igualar volumen (auto)", "Match loudness (auto)")}</b></label>
+    <p class="hint">${L("Todas las opciones suenan igual de fuerte: comparas el sonido, no el nivel.", "All options play at the same perceived volume: you compare sound, not level.")}</p>
+    <div class="va-seg"><button data-va="solo-on" data-mi="${mi}" class="${p.solo ? "on" : ""}" aria-pressed="${p.solo}">${L("Opción sola", "Solo option")}</button><button data-va="solo-off" data-mi="${mi}" class="${p.solo ? "" : "on"}" aria-pressed="${!p.solo}">${L("En la mezcla", "In mix")}</button></div></div>`;
+}
+
+export function variantsHTML(m, mi, a, diffHTML, vol) {
   if (blindOn(m) && m.picked == null && !m.dismissed) return blindHTML(m, mi, a);
   const picked = m.picked;
   const done = picked != null || m.dismissed;
@@ -52,11 +73,11 @@ export function variantsHTML(m, mi, a, diffHTML) {
       ${v.descripcion ? `<div class="va-desc">${esc(v.descripcion)}</div>` : ""}
       ${criticHTML(v.critica)}
       ${v.suena ? `<div class="va-sounds">${icon("speaker", 12)} ${esc(v.suena)}</div>` : ""}
-      ${done ? (picked === k ? `<div class="va-badge">${icon("check", 12)} ${L("Elegida", "Picked")}</div>` : "")
+      ${done ? (picked === k ? `<div class="va-badge">${icon("check", 12)} ${L("Elegida", "Picked")}${v.volumen_db ? ` · ${dbTxt(+v.volumen_db)}` : ""}</div>` : "")
         : `<div class="va-row">
         <button class="va-play${playing ? " on" : ""}" data-va="play" data-mi="${mi}" data-k="${k}" title="${esc(L("Suena en directo sobre tu canción hasta que pares o cambies de opción", "Plays live over your song until you stop or switch options"))}">${playing ? `${icon("stop", 12)} ${L("Sonando", "Playing")}` : `${icon("speaker", 13)} ${L("Escuchar", "Listen")}`}</button>
         <button class="primary" data-va="pick" data-mi="${mi}" data-k="${k}">${icon("check", 12)} ${L("Elegir esta", "Pick this one")}</button>
-      </div>`}
+      </div>${vol && vol.gains[k] ? `<div class="va-volrow"><span class="va-vl">${L("Volumen", "Volume")}</span>${volHTML(vol.gains[k], mi, k)}</div>${quietHTML(vol.gains[k], mi, k)}` : ""}`}
       ${styleBtn(v, mi, k)}
       <details class="va-code"><summary>${L("Ver el código", "See the code")}</summary>${diffHTML(k)}</details>
     </div>`;
@@ -75,7 +96,7 @@ export function variantsHTML(m, mi, a, diffHTML) {
   return `<div class="variants${done ? " done" : ""}">
     ${done ? `<div class="va-head">${picked != null ? L(`Elegiste la ${LETTERS[picked]}; las demás se descartaron.`, `You picked ${LETTERS[picked]}; the others were discarded.`) : L("Opciones descartadas.", "Options discarded.")}</div>`
       : `<div class="va-head">${L("Suenan en directo sobre tu canción · teclas 1-4 para cambiar, Esc para parar", "They play live over your song · keys 1-4 to switch, Esc to stop")}</div>`}
-    ${cards}${foot}</div>`;
+    ${!done && vol ? prefsHTML(vol, mi) : ""}${cards}${foot}</div>`;
 }
 
 // 0.20.1: cualquier opción (elegida o no) se puede guardar en «Mis estilos» con un clic
