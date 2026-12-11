@@ -139,9 +139,9 @@ _component("opciones", "reply", "Respuestas rápidas (chips).", {"opciones": {"t
 _component("explicacion", "reply", "Desglose del código nuevo trozo a trozo.", {"explicacion": {"type": "array"}}, [], None, "", None,
            ("{explicacion}", "{explicacion}"), "app.js:renderChat", (), "", maestro=False)
 _component("variantes", "reply", "Opciones A/B para escuchar sobre la canción y elegir.", {"variantes": {"type": "array", "minItems": 1}}, [],
-           None, "", None, ("Opciones: {titulos}", "Options: {titulos}"), "variants.js:variantsHTML", ("variants.audition", "variants.pick"), "Card", maestro=False)
+           None, "", None, ("Opciones: {titulos}", "Options: {titulos}"), "a2ui-adapter.js:renderVariants", ("variants.audition", "variants.pick"), "Card", maestro=False)
 _component("sugerencias", "reply", "Ideas de Maestro que se prueban con un clic.", {"sugerencias": {"type": "array"}}, [], None, "", None,
-           ("Ideas: {titulos}", "Ideas: {titulos}"), "app.js:renderIdeas", ("ideas.try", "ideas.keep", "ideas.undo"), "", maestro=False)
+           ("Ideas: {titulos}", "Ideas: {titulos}"), "a2ui-adapter.js:renderIdeas", ("ideas.try", "ideas.keep", "ideas.undo"), "Card", maestro=False)
 _component("plan", "reply", "Plan por pasos que el alumno aprueba.", {"plan": {"type": "object"}}, [], None, "", None,
            ("Plan: {titulos}", "Plan: {titulos}"), "plan.js:planHTML", (), "", maestro=False)
 _component("descargar", "reply", "Samples que Maestro propone descargar.", {"descargar": {"type": "array"}}, [], None, "", None,
@@ -489,13 +489,36 @@ def variants_to_a2ui(variantes, lang="es", surface_id="maestro-variants"):
         comps += [
             {"id": base, "component": "Card", "child": f"{base}c"},
             _column(f"{base}c", [f"{base}t", f"{base}d", f"{base}b"]),
-            _text(f"{base}t", str(v.get("titulo") or "Opción"), "h4"),
+            _text(f"{base}t", str(v.get("titulo") if v.get("titulo") is not None else "Opción"), "h4"),
             _text(f"{base}d", str(v.get("descripcion") or ""), "caption"),
             {"id": f"{base}b", "component": "Row", "children": [f"{base}ba", f"{base}bp"]},
             {"id": f"{base}ba", "component": "Button", "child": f"{base}ta", "action": {"event": {"name": "variants.audition", "context": {"k": k}}}},
             _text(f"{base}ta", lab["audition"]),
             {"id": f"{base}bp", "component": "Button", "variant": "primary", "child": f"{base}tp", "action": {"event": {"name": "variants.pick", "context": {"k": k}}}},
             _text(f"{base}tp", lab["pick"]),
+        ]
+        kids.append(base)
+    v = A2UI_VERSION
+    return [{"version": v, "createSurface": {"surfaceId": surface_id, "catalogId": CATALOG_ID}},
+            {"version": v, "updateComponents": {"surfaceId": surface_id, "components": [_column("root", kids)] + comps}}]
+
+
+def ideas_to_a2ui(ideas, lang="es", surface_id="maestro-ideas"):
+    """Ideas de Maestro («sugerencias», catálogo básico): una Card por idea con título, motivo, concepto y botón Probar
+    (evento ideas.try). web/a2ui-adapter.js lee de aquí los textos con los que pinta la lista de ideas."""
+    if not ideas:
+        return []
+    comps, kids = [], []
+    for k, idea in enumerate(ideas):
+        base = f"i{k}"
+        comps += [
+            {"id": base, "component": "Card", "child": f"{base}c"},
+            _column(f"{base}c", [f"{base}t", f"{base}d", f"{base}g", f"{base}b"]),
+            _text(f"{base}t", str(idea.get("titulo") or ""), "h4"),
+            _text(f"{base}d", str(idea.get("porque") or ""), "caption"),
+            _text(f"{base}g", str(idea.get("concepto") or ""), "caption"),
+            {"id": f"{base}b", "component": "Button", "child": f"{base}tb", "action": {"event": {"name": "ideas.try", "context": {"k": k}}}},
+            _text(f"{base}tb", "Probar" if lang != "en" else "Try"),
         ]
         kids.append(base)
     v = A2UI_VERSION
