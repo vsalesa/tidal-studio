@@ -1,15 +1,117 @@
 #!/usr/bin/env bash
-# Retake all scripted README/website screenshots (EN + ES) from the current app. Usage: tools/refresh_screenshots.sh
+# Retake EVERY README/website screenshot (EN + ES) from the current app, with the fakes of docs/screenshot-tool.
+# Usage: tools/refresh_screenshots.sh [stage ...]     stages: main update github tabs llm memory sync (default: all)
+# It works on a copy of the repo (without .git/.claude), starts the studios it needs on ports 8765+ (set PORT0) and
+# copies the new images into docs/screenshots (and docs/screenshots/es). See docs/screenshot-tool/README.md.
 set -euo pipefail
-SRC=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); mkdir "$T/ts"; tar -C "$SRC" --exclude=.git --exclude=.claude --exclude=__pycache__ --exclude=node_modules -cf - . | tar -C "$T/ts" -xf -; cd "$T/ts"  # no .git or .claude: copying them (2.4 GB per run) filled the cloud disk/time and aborted the run
-mkdir -p data; echo '{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"you/songs"}}' > data/config.json
-TIDAL_GHCI=$PWD/docs/screenshot-tool/fake-ghci TIDAL_SCLANG=$PWD/docs/screenshot-tool/fake-sclang python3 server/app.py --port 8765 --no-browser >/dev/null 2>&1 & SP=$!
-trap 'kill $SP' EXIT; for _ in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done; curl -s -o /dev/null -X POST "http://127.0.0.1:8765/api/samples/upload?name=my_kick&filename=my_kick.wav&type=kick" --data-binary @docs/screenshot-tool/my_kick.wav; cd docs/screenshot-tool; mkdir -p "$T/en" "$T/es/es"
-OUT="$T/en" node scenes.js; LANGS=es OUT="$T/es" node scenes.js
-for s in v031-shots.js v031-more.js v031-loops.js v033.js v033b.js v034.js v0343.js locations.js v035.js v035lat.js themes.js; do OUT="$T/en" node $s; LANGS=es OUT="$T/es" node $s; done
+SRC=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); mkdir "$T/ts"
+tar -C "$SRC" --exclude=.git --exclude=.claude --exclude=__pycache__ --exclude=node_modules -cf - . | tar -C "$T/ts" -xf -   # no .git/.claude: copying them (2.4 GB per run) filled the cloud disk and aborted the run
+cd "$T/ts"; TS=$PWD; TOOL=$TS/docs/screenshot-tool
+PORT0=${PORT0:-8765}; STAGES=${*:-main update github tabs llm memory sync}
+mkdir -p "$T/en" "$T/es/es" "$T/Music"
+PIDS=(); trap 'kill ${PIDS[@]} 2>/dev/null || true' EXIT
+CFG='{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"you/songs"}}'
+
+# start_studio PORT USERDATA [ENV=VAL ...]: a studio with the fake sound engine (data in its own folder)
+start_studio() {
+  local port=$1 ud=$2; shift 2; mkdir -p "$ud"
+  [ -f "$ud/config.json" ] || echo "$CFG" > "$ud/config.json"
+  env TIDAL_STUDIO_USERDATA="$ud" TIDAL_STUDIO_DATA="$ud" TIDAL_GHCI=$TOOL/fake-ghci TIDAL_SCLANG=$TOOL/fake-sclang "$@" \
+    python3 "$TS/server/app.py" --port "$port" --no-browser >"$T/studio-$port.log" 2>&1 & PIDS+=($!)
+  for _ in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:$port/" && return 0; sleep 1; done
+  echo "studio on $port did not start"; tail -5 "$T/studio-$port.log"; return 1
+}
+stop_last() { local p=${PIDS[-1]}; kill "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true; unset 'PIDS[-1]'; sleep 2; }
+# shots PORT script...: run per-feature scripts in English and Spanish against the studio on PORT (a failing scene is reported, not fatal)
+mksongs() {   # songs on disk for the tabs and the GitHub importer (the importer trashes them, so recreate before every run)
+  for n in night-drive rain-loops; do
+    printf -- '-- tidal-studio: {"name": "%s", "bpm": 100}\nsetcps (100/60/4)\nd1 $ s "bd*4"\nd2 $ s "~ cp ~ cp" # room 0.2\nd3 $ n "c2 ~ g2 ~" # s "superpiano"\n' "$n" > "$T/Music/$n.tidal"
+  done
+}
+shots() {
+  local port=$1; shift; cd "$TOOL"
+  for s in "$@"; do
+    mksongs
+    BASE=http://127.0.0.1:$port SONGS=$T/Music L=en OUT="$T/en" node "$s.js" || echo "FAIL $s en"
+    mksongs
+    BASE=http://127.0.0.1:$port SONGS=$T/Music L=es LANGS=es OUT="$T/es" node "$s.js" || echo "FAIL $s es"
+  done
+}
+want() { [[ " $STAGES " == *" $1 "* ]]; }
+UD() { echo "$T/user-$1"; }
+
+if want main; then
+  mkdir -p data; echo "$CFG" > data/config.json
+  start_studio "$PORT0" "$TS/data"
+  curl -s -o /dev/null -X POST "http://127.0.0.1:$PORT0/api/samples/upload?name=my_kick&filename=my_kick.wav&type=kick" --data-binary @"$TOOL/my_kick.wav"
+  cd "$TOOL"; BASE=http://127.0.0.1:$PORT0 OUT="$T/en" node scenes.js; BASE=http://127.0.0.1:$PORT0 LANGS=es OUT="$T/es" node scenes.js
+  shots "$PORT0" v031-shots v031-more v031-loops v033 v033b v034 v0343 locations v035 v035lat themes \
+    v013 v016 v017 v022 v024 v0251 v0261 v027 v0272 v028 v029 v030 v031 v038docs
+  stop_last
+fi
+
+if want update; then   # a studio that believes it runs 0.37.0 and a local Release feed (0.38.0) with a slow installer
+  mkdir -p "$T/rt"; echo 0.37.0 > "$T/rt/VERSION"
+  python3 "$TOOL/fake-release.py" $((PORT0+1)) "$T/rel" >/dev/null 2>&1 & PIDS+=($!); sleep 2
+  export HOME_BAK=$HOME; export HOME=$T/home-update; mkdir -p "$HOME"
+  start_studio $((PORT0+2)) "$(UD update)" TIDAL_STUDIO_RUNTIME="$T/rt" TIDAL_STUDIO_UPDATE_FEED="$T/rel/release.json"
+  shots $((PORT0+2)) app-update
+  stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'; export HOME=$HOME_BAK
+fi
+
+
+if want github; then
+  python3 "$TOOL/fake-github.py" $((PORT0+3)) >/dev/null 2>&1 & PIDS+=($!); sleep 2
+  UDG=$(UD github); mkdir -p "$UDG"
+  echo '{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"victor/canciones","folder":"songs","api_url":"http://127.0.0.1:'$((PORT0+3))'"}}' > "$UDG/config.json"
+  start_studio $((PORT0+4)) "$UDG"
+  curl -s -o /dev/null -X POST "http://127.0.0.1:$((PORT0+4))/api/github/save" -H 'Content-Type: application/json' \
+    -d '{"project":{"name":"Night drive","bpm":100,"tracks":[{"id":"d1","name":"Kick","kind":"percusion","code":"s \"bd*4\""}]}}'
+  shots $((PORT0+4)) ghimport
+  stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+fi
+
+if want tabs; then
+  start_studio $((PORT0+5)) "$(UD tabs)"
+  shots $((PORT0+5)) tabs
+  stop_last
+fi
+
+if want llm; then   # a fake OpenAI-compatible LLM with fixed replies
+  python3 "$TOOL/fake-llm.py" $((PORT0+6)) & PIDS+=($!); sleep 1
+  LLMCFG='{"provider":"openai","openai":{"base_url":"http://127.0.0.1:'$((PORT0+6))'/v1","api_key":"x","model":"fake","stream":false},"github":{"token":"demo","repo":"you/songs"}}'
+  mkdir -p "$(UD llm)"; echo "$LLMCFG" > "$(UD llm)/config.json"
+  start_studio $((PORT0+7)) "$(UD llm)"
+  shots $((PORT0+7)) v014 v015 v020 v021
+  stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+fi
+
+if want memory; then   # v018/v0201/v025: empty data folders
+  start_studio $((PORT0+8)) "$(UD memory)"
+  shots $((PORT0+8)) v018 v0201
+  stop_last
+  mkdir -p "$T/userdata-v025/songs"
+  start_studio $((PORT0+9)) "$T/userdata-v025"
+  shots $((PORT0+9)) v025
+  stop_last
+fi
+
+if want sync; then   # v019: a second computer that gets its memory back from (fake) GitHub, plus another person's shared memory
+  python3 "$TOOL/fake-github-sync.py" $((PORT0+10)) >/dev/null 2>&1 & PIDS+=($!); sleep 2
+  SCFG='{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"victor/canciones","api_url":"http://127.0.0.1:'$((PORT0+10))'"}}'
+  for w in syncA syncB; do mkdir -p "$(UD $w)"; echo "$SCFG" > "$(UD $w)/config.json"; done
+  start_studio $((PORT0+11)) "$(UD syncA)"
+  ( cd "$TOOL"; BASE=http://127.0.0.1:$((PORT0+11)) L=en OUT="$T/en" node v018.js none || true ); sleep 40
+  stop_last
+  start_studio $((PORT0+12)) "$(UD syncB)"
+  curl -s -o /dev/null "http://127.0.0.1:$((PORT0+12))/api/memory" || true; sleep 15   # let the second computer pull its memory first
+  shots $((PORT0+12)) v019
+  stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+fi
+
+# copy: every image that already exists in docs/screenshots, plus the new ones of 0.38
 for f in "$T"/en/*.png; do if [ -f "$SRC/docs/screenshots/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/"; fi; done
 for f in "$T"/es/es/*.png; do if [ -f "$SRC/docs/screenshots/es/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/es/"; fi; done
-# New scenes are not in docs/screenshots yet: copy them too (0.38)
-for n in chat-mix-card chat-options-volume; do cp "$T/en/$n.png" "$SRC/docs/screenshots/"; done
-for n in chat-tarjeta-mezcla chat-opciones-volumen; do cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/"; done
-echo "Done. Review git status, then follow docs/RELEASE_CHECKLIST.md"
+for n in chat-mix-card chat-options-volume models-per-role components-status; do [ -f "$T/en/$n.png" ] && cp "$T/en/$n.png" "$SRC/docs/screenshots/" || true; done
+for n in chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes; do [ -f "$T/es/es/$n.png" ] && cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/" || true; done
+echo "Done. Output kept in $T. Review git status, then follow docs/RELEASE_CHECKLIST.md"

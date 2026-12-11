@@ -58,4 +58,31 @@ async function shot(page, name, lang) {
   console.log('saved', file);
 }
 
-module.exports = { chromium, open, shot, sunday, T, BASE };
+// Many lists are paged (tracks, blocks, cards...): flip the pager that holds `sel` until it is visible
+async function reveal(page, sel) {
+  for (let i = 0; i < 10; i++) {
+    const loc = page.locator(sel).first();
+    if (!(await loc.count())) return false;
+    if (await loc.isVisible()) return true;
+    const moved = await loc.evaluate((el) => {
+      let c = el.parentElement;
+      while (c && !(c.nextElementSibling && c.nextElementSibling.classList.contains('pg-bar'))) c = c.parentElement;
+      const n = c && c.nextElementSibling.querySelector('[data-pg="1"]');
+      if (!n || n.disabled) return false; n.click(); return true;
+    });
+    if (!moved) return false;
+    await page.waitForTimeout(250);
+  }
+  return false;
+}
+const showTrack = (page, id) => reveal(page, `#tracks .track[data-id="${id}"]`);
+// Genre courses dialog: pick the course in the list (paged) and press Start
+async function startCourse(page, id) {
+  await page.click('#btn-courses'); await page.waitForSelector(`#courses [data-start="${id}"]`, { state: 'attached', timeout: 8000 });
+  const n = await page.evaluate((id) => [...document.querySelectorAll('#courses .cs-detail > *')].findIndex((c) => c.querySelector(`[data-start="${id}"]`)), id);
+  await reveal(page, `#courses .cs-list button:nth-child(${n + 1})`);
+  await page.click(`#courses .cs-list button:nth-child(${n + 1})`); await page.waitForTimeout(300);
+  await page.click(`#courses [data-start="${id}"]`);
+  await page.waitForSelector('#course-dock:not([hidden]) .cs-step', { timeout: 8000 }); await page.waitForTimeout(1200);
+}
+module.exports = { chromium, open, shot, sunday, T, BASE, reveal, showTrack, startCourse };
