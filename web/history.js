@@ -67,12 +67,23 @@ export function flushPending(state) { if (timer) { clearTimeout(timer); timer = 
 
 export const canUndo = () => H.idx > 0 || !!timer;
 export const canRedo = () => H.idx < H.list.length - 1;
-export const entries = () => H.list.map((e, i) => ({ ...e, i, current: i === H.idx }));
+export const entries = () => H.list.map((e, i) => ({ ...e, i, current: i === H.idx, undoable: isUndoable(e) }));
 // Devuelve la foto a la que hay que volver (o null)
+// 0.38: un paso de una versión más nueva (kind desconocido, o foto ilegible) no se puede deshacer: se avisa y no se mueve nada
+const KINDS = new Set(["song"]);
+let notice = "";
+export const isUndoable = (e) => !!e && (!e.kind || KINDS.has(e.kind));
+export const takeNotice = () => { const n = notice; notice = ""; return n; };
 export function go(i) {
   if (i < 0 || i >= H.list.length) return null;
+  let snap = null;
+  if (isUndoable(H.list[i])) { try { snap = JSON.parse(H.list[i].song); } catch { snap = null; } }
+  if (!snap || !Array.isArray(snap.tracks)) {
+    notice = L("Ese paso viene de otra versión de la app y no se puede deshacer.", "That step comes from another version of the app and can't be undone.");
+    return null;
+  }
   H.idx = i; persist();
-  return JSON.parse(H.list[i].song);
+  return snap;
 }
 export function undo(state) { flushPending(state); return canUndo() ? go(H.idx - 1) : null; }
 export function redo(state) { flushPending(state); return canRedo() ? go(H.idx + 1) : null; }

@@ -1,0 +1,209 @@
+{
+  "name": "Chat completo",
+  "bpm": 124,
+  "projectId": "p1700000000004",
+  "tracks": [
+    {
+      "id": "d1",
+      "name": "Bombo",
+      "kind": "percusion",
+      "code": "s \"bd*4\""
+    }
+  ],
+  "chat": [
+    {
+      "role": "user",
+      "content": "Hazme un house"
+    },
+    {
+      "role": "assistant",
+      "content": "Mira estos controles",
+      "controles": [
+        {
+          "tipo": "deslizador",
+          "pista": "d1",
+          "param": "lpf",
+          "min": 200,
+          "max": 8000,
+          "valor": 1200,
+          "etiqueta": "Brillo",
+          "explica": "Más alto, más brillo"
+        },
+        {
+          "tipo": "bpm",
+          "min": 70,
+          "max": 160
+        },
+        {
+          "tipo": "selector",
+          "pista": "d1",
+          "que": "sonido",
+          "opciones": [
+            "bd",
+            "808bd",
+            "clubkick"
+          ],
+          "etiqueta": "Bombo"
+        },
+        {
+          "tipo": "pasos",
+          "pista": "d1",
+          "pasos": 16,
+          "sonidos": [
+            "bd",
+            "sn",
+            "hh"
+          ]
+        },
+        {
+          "tipo": "cada",
+          "pista": "d2"
+        },
+        {
+          "tipo": "azar",
+          "pista": "d2",
+          "funcion": "degradeBy"
+        },
+        {
+          "tipo": "swing",
+          "pista": "d2"
+        }
+      ],
+      "opciones": [
+        "Más graves",
+        "Más rápido"
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "Más controles",
+      "controles": [
+        {
+          "tipo": "euclides",
+          "pista": "d3"
+        },
+        {
+          "tipo": "filtro_mov",
+          "pista": "d4"
+        },
+        {
+          "tipo": "notas",
+          "pista": "d5"
+        },
+        {
+          "tipo": "acordes",
+          "pista": "d4"
+        },
+        {
+          "tipo": "mezcla"
+        },
+        {
+          "tipo": "tarjeta",
+          "pista": "d2",
+          "foco": "lpf"
+        },
+        {
+          "tipo": "tarjeta",
+          "pista": "cancion"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "Dos opciones",
+      "variantes": [
+        {
+          "titulo": "A",
+          "descripcion": "x",
+          "concepto": "contraste",
+          "cambios": {
+            "pistas": [
+              {
+                "id": "d1",
+                "nombre": "Bombo",
+                "tipo": "percusion",
+                "codigo": "s \"bd*4\""
+              }
+            ]
+          }
+        },
+        {
+          "titulo": "B",
+          "descripcion": "x",
+          "concepto": "contraste",
+          "cambios": {
+            "pistas": [
+              {
+                "id": "d1",
+                "nombre": "Bombo",
+                "tipo": "percusion",
+                "codigo": "s \"bd*4\""
+              }
+            ]
+          }
+        }
+      ],
+      "picked": 0,
+      "pickSnap": {
+        "bpm": 124,
+        "tracks": []
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "Te propongo",
+      "sugerencias": [
+        {
+          "titulo": "Quitar el bombo 4 compases",
+          "porque": "contraste",
+          "concepto": "silencio",
+          "cambios": {
+            "pistas": []
+          }
+        }
+      ],
+      "explicacion": [
+        {
+          "parte": "s",
+          "texto": "el sonido"
+        }
+      ],
+      "reto": "Cambia bd*4 por bd*2",
+      "agente": {
+        "id": "ev1",
+        "undone": false
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "Plan",
+      "plan": {
+        "titulo": "Plan",
+        "pasos": [
+          {
+            "titulo": "Bombo",
+            "hecho": false
+          }
+        ]
+      },
+      "descargas": [
+        {
+          "nombre": "kick",
+          "busy": false
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "content": "Proyecto abierto."
+    },
+    {
+      "role": "user",
+      "content": "Me quedo con la opción A."
+    }
+  ],
+  "options": [
+    "Sí",
+    "No"
+  ]
+}

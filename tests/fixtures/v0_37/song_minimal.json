@@ -1,0 +1,13 @@
+{
+  "name": "",
+  "bpm": 90,
+  "tracks": [
+    {
+      "id": "d1",
+      "name": "Caja",
+      "kind": "percusion",
+      "code": "s \"sn*2\""
+    }
+  ],
+  "projectId": "p1700000000002"
+}

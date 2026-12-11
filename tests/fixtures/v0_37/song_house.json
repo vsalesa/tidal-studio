@@ -1,0 +1,49 @@
+{
+  "name": "Casa de domingo",
+  "bpm": 124,
+  "style": "house",
+  "projectId": "p1700000000001",
+  "extra": "let kick = \"bd*4\"",
+  "tracks": [
+    {
+      "id": "d1",
+      "name": "Bombo",
+      "kind": "percusion",
+      "code": "s \"bd*4\" # gain 1.1 # mask \"<1 1 0 1>\""
+    },
+    {
+      "id": "d2",
+      "name": "Hats",
+      "kind": "percusion",
+      "code": "every 4 (fast 2) $ s \"~ hh*2 ~ hh\" # lpf 6000 # room 0.2 # mask \"<0 1 1 1>\""
+    },
+    {
+      "id": "d3",
+      "name": "Bajo",
+      "kind": "bajo",
+      "code": "n \"0 ~ 7 5\" # s \"superfm\" # lpf 800 # mask \"<1 1 1 0>\"",
+      "mix": {
+        "vol": -2,
+        "low": 1,
+        "mid": 0,
+        "high": 0
+      }
+    },
+    {
+      "id": "d4",
+      "name": "Acordes",
+      "kind": "armonia",
+      "code": "n \"c'min7 f'maj7\" # s \"superpiano\" # delay 0.3 # delaytime 0.25",
+      "muted": true
+    },
+    {
+      "id": "d5",
+      "name": "Lead",
+      "kind": "melodia",
+      "code": "jux rev $ n \"0 2 4 7\" # s \"supersaw\" # crush 6",
+      "lock": {
+        "ritmo": true
+      }
+    }
+  ]
+}

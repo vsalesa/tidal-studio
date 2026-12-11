@@ -26,6 +26,7 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from engine import Engine, find_ghci, find_sclang  # noqa: E402
+import migrate  # noqa: E402
 from timeline import TimelineQuery  # noqa: E402
 from llm import chat_completion, LLMError, LLMTimeout, LLMCancelled, claude_cli  # noqa: E402
 from assistant import (build_messages, DETAIL_LEVELS, parse_reply, build_explain, parse_explain,
@@ -2339,9 +2340,26 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/songs/local/load":
                 songfiles.configure(load_config())
                 try:
-                    return self._json(songfiles.load(str(data.get("slug") or "")))
+                    return self._json(songfiles.load(str(data.get("slug") or ""), migrate.query_arc_from(TIMELINE)))
                 except ValueError as e:
                     return self._err(str(e), data.get("lang") or "es", 404)
+            if path == "/api/songs/local/migrate-undo":  # 0.38: «Deshacer» del aviso de migración (restaura la copia v0.37)
+                songfiles.configure(load_config())
+                try:
+                    return self._json({"song": songfiles.undo_migration(str(data.get("slug") or ""))})
+                except ValueError as e:
+                    return self._err(str(e), data.get("lang") or "es", 404)
+            if path == "/api/songs/migrate":  # 0.38: proyecto del navegador (con chat) -> formato actual, con copia antes
+                proj = data.get("project")
+                if not isinstance(proj, dict):
+                    return self._err("Falta el proyecto|Missing project", data.get("lang") or "es")
+                new, rep = migrate.migrate_browser_project(proj, os.path.join(paths.SONGS, ".migrations"), migrate.query_arc_from(TIMELINE))
+                return self._json({"project": new, "report": rep})
+            if path == "/api/songs/migrate-undo":
+                old = migrate.browser_backup(data.get("id"), os.path.join(paths.SONGS, ".migrations"))
+                if old is None:
+                    return self._err("No hay copia que restaurar|There is no backup to restore", data.get("lang") or "es", 404)
+                return self._json({"project": old})
             if path == "/api/backups/create":
                 try:
                     return self._json({"ok": True, "backup": backup.create("manual", APP_VERSION), "backups": backup.list_all()})

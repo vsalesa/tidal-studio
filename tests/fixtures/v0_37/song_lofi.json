@@ -1,0 +1,32 @@
+{
+  "name": "Lo-fi lluvia",
+  "bpm": 78,
+  "style": "lofi",
+  "projectId": "p1700000000003",
+  "master": {
+    "vol": 0,
+    "low": 0,
+    "mid": 0,
+    "high": -1
+  },
+  "tracks": [
+    {
+      "id": "d1",
+      "name": "Batería",
+      "kind": "percusion",
+      "code": "swingBy (1/3) 4 $ s \"bd ~ sn ~\" # shape 0.2"
+    },
+    {
+      "id": "d2",
+      "name": "Textura",
+      "kind": "textura",
+      "code": "slow 4 $ s \"superpad\" # lpf (range 300 2000 $ slow 8 sine) # room 0.6 # size 0.8"
+    },
+    {
+      "id": "d3",
+      "name": "Bajo",
+      "kind": "bajo",
+      "code": "degradeBy 0.2 $ n \"0(3,8)\" # s \"superfm\" # mask \"<1 0 1 1>\""
+    }
+  ]
+}
