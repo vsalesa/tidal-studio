@@ -6,5 +6,6 @@ Rule (Victor, 2026-12-02): **every release refreshes ALL screenshots** (README E
 2. Retake the scenes that have their own script (`tabs.js`, `v0*.js`, `ghimport.js`) when their UI changed.
 3. New feature: add its graphical section screenshot (English).
 4. Update README EN/ES and `docs/index.html` (What's new table, version links).
-5. Bump `packaging/VERSION` on main (publishes the Release).
-6. Sync gh-pages: `git archive origin/main docs | tar -x --strip-components=1` in a worktree on `origin/gh-pages`, keep `.nojekyll`, push.
+5. Security gate: latest `Security` run on main is green and `alertas-resumen` shows 0 CodeQL alerts (see CLAUDE.md). Fix before releasing.
+6. Bump `packaging/VERSION` on main (publishes the Release).
+7. Sync gh-pages: `git archive origin/main docs | tar -x --strip-components=1` in a worktree on `origin/gh-pages`, keep `.nojekyll`, push.

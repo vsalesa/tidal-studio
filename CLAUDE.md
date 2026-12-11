@@ -39,3 +39,8 @@ Every release regenerates ALL screenshots (README EN+ES, `docs/screenshots/`) an
 ## Model routing: Opus orchestrates only
 
 Sonnet does the work (code, docs, screenshots); Haiku only trivial lookups; Opus only plans/reviews and delegates with `Agent(subagent_type="implementer"|"researcher")` (`.claude/agents/`). Hook `.claude/hooks/model_routing.py` reminds on every prompt and warns when Opus edits directly. See `docs/MODEL_ROUTING.md`.
+
+## Security alerts: always take them into account
+
+Claude's token cannot read code-scanning alerts (403), so the Security workflow publishes them: the `alertas` / `alertas-resumen` artifacts of the latest `Security` run on main (`gh api repos/vsalesa/tidal-studio/actions/runs?event=push`, then `/runs/<id>/artifacts`). The `export-alerts` job FAILS if CodeQL has any open alert.
+Before opening a PR for code changes and before any release, read the latest summary. A CodeQL alert is fixed first (or dismissed with a reason in `.github/security/dismissals.json`); never ignore a red Security run. Scorecard alerts are reported, not blocking.
