@@ -26,10 +26,12 @@ export function mixCardModel(c, state, m) {
   const snap = m && m.snap;
   const was = !snap ? null : master ? ("master" in snap ? { vol: 0, low: 0, mid: 0, high: 0, ...(snap.master || {}) } : null)
     : (snap.mix && c.pista in snap.mix ? { vol: 0, low: 0, mid: 0, high: 0, ...(snap.mix[c.pista] || {}) } : null);
+  // «tocada»: cualquier cambio hecho desde la tarjeta (mezcla, corte de graves, código) deja huella en m.snap
+  const touched = !!snap && (master ? "master" in snap : (snap.mix && c.pista in snap.mix) || (snap.tracks && c.pista in snap.tracks));
   const others = state.tracks.filter((x) => x.id !== (t && t.id));
   const level = master ? sumDb(state.tracks.filter((x) => !x.muted).map((x) => trackLoudness(x.code, mixOf(x).vol + mix.vol)))
     : trackLoudness(code, mix.vol + ((state.master && state.master.vol) || 0));
-  return { master, t, mix, was, level, code, cut: typeof cut === "number" ? cut : 0, solo: !!(t && t.solo), kept: !!(m && m.mixKept),
+  return { master, t, mix, was, touched, level, code, cut: typeof cut === "number" ? cut : 0, solo: !!(t && t.solo), kept: !!(m && m.mixKept),
     ab: !!(m && m.mixAB), others: others.length };
 }
 
@@ -75,9 +77,9 @@ export function mixCardHTML(c, state, ci, m) {
       <span class="hint" title="${esc(L("Escribe # hpf en el código de la pista", "Writes # hpf in the track's code"))}">${L("quita el retumbo", "removes sub rumble")}</span></div>`}
     <div class="mc-actions">
       ${k.master ? "" : `<button data-mc="solo" class="${k.solo ? "on" : ""}" aria-pressed="${k.solo}">${L("Solo", "Solo")}</button>`}
-      <button data-mc="ab" class="${k.ab ? "on" : ""}" aria-pressed="${k.ab}" ${k.was || k.ab ? "" : "disabled"} title="${esc(L("Alterna entre tu mezcla y cómo estaba antes", "Switch between your mix and how it was before"))}">${k.ab ? L("Sonando: antes", "Playing: before") : L("A/B con el antes", "A/B with before")}</button>
+      <button data-mc="ab" class="${k.ab ? "on" : ""}" aria-pressed="${k.ab}" ${k.touched || k.ab ? "" : "disabled"} title="${esc(L("Alterna entre tu mezcla y cómo estaba antes", "Switch between your mix and how it was before"))}">${k.ab ? L("Sonando: antes", "Playing: before") : L("A/B con el antes", "A/B with before")}</button>
       <button data-mc="keep" class="primary" ${k.kept ? "disabled" : ""}>${k.kept ? L("Mantenida", "Kept") : L("Mantener", "Keep")}</button>
-      <button data-mc="undo" ${k.was || k.ab ? "" : "disabled"}>${L("Deshacer", "Undo")}</button></div>
+      <button data-mc="undo" ${k.touched || k.ab ? "" : "disabled"}>${L("Deshacer", "Undo")}</button></div>
     <p class="ctl-ex mc-note">${L("Suena en directo · mismos valores que la pestaña Mezcla", "Plays live · same values as the Mix tab")}</p></div>`;
 }
 
@@ -92,6 +94,6 @@ export function mixCardLive(card, state, m) {
   const was = card.querySelector("[data-was]");
   if (was) was.textContent = k.was ? `${L("antes", "was")} ${dbText(k.was.vol)}` : "";
   const ab = card.querySelector('[data-mc="ab"]'), un = card.querySelector('[data-mc="undo"]');
-  if (ab) ab.disabled = !(k.was || k.ab);
-  if (un) un.disabled = !(k.was || k.ab);
+  if (ab) ab.disabled = !(k.touched || k.ab);
+  if (un) un.disabled = !(k.touched || k.ab);
 }

@@ -33,7 +33,7 @@ const soundOf = (code) => { const m = /(?:^|[\s(#$])(?:s|sound)\s+"\[?\s*([A-Za-
 import { setSkillsTab, skillsLineHTML, skillsDialogHTML, chooseHTML, countUse, decisionsHTML, traceHTML } from "./skills.js";
 import { md, safe } from "./safe.js";
 import { info, initInfoTips } from "./infotip.js";
-import { optionGains, DEFAULT_PREFS, VOL_STEP, VOL_LIM } from "./loudness.js";
+import { optionGains, prefsFor, DEFAULT_PREFS, VOL_STEP, VOL_LIM } from "./loudness.js";
 import { variantsHTML, variantsContext, variantsEnabled, setVariantsEnabled, LETTERS, blindStart, BLIND, recentOptions } from "./variants.js";
 import { guardChanges, blockedText, lockRowHTML, toggleLock, isLocked, mixLocked } from "./locks.js";
 import { initListen, recordVote, songContext } from "./listen.js";
@@ -1171,7 +1171,7 @@ let audition = null; // { mi, k, prev, wasLive, touched: Set }
 const VA_PREFS = "tidal-studio-va-prefs";
 function vaPrefs() { try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(VA_PREFS) || "{}") }; } catch { return { ...DEFAULT_PREFS }; } }
 function setVaPrefs(p) { try { localStorage.setItem(VA_PREFS, JSON.stringify(p)); } catch { /* sin almacenamiento */ } }
-const volOf = (m) => ({ prefs: vaPrefs(), gains: optionGains(m, state, vaPrefs()) });
+const volOf = (m) => { const prefs = prefsFor(m, vaPrefs().solo); return { prefs, gains: optionGains(m, state, prefs) }; };
 function variantLines(v, touched, g = { total: 0 }, solo = false) {
   const c = v.cambios, gone = new Set(c.eliminar || []), mine = new Map((c.pistas || []).map((p) => [p.id, p]));
   const lines = [cps(c.bpm ? Math.round(c.bpm) : state.bpm)];
@@ -1379,7 +1379,7 @@ function wireVariants() {
     if (a === "stop") return stopAudition();
     if (a === "ab" && audition && audition.prev != null) return startAudition(mi, audition.prev);
     if (a === "pick") return runAction("variants.pick", { k }, { mi });
-    if (a === "match") { setVaPrefs({ ...vaPrefs(), match: b.checked }); refreshVariants(); if (audition && audition.mi === mi) startAudition(mi, audition.k); return; }
+    if (a === "match") { m.vaMatch = b.checked; save(); refreshVariants(); if (audition && audition.mi === mi) startAudition(mi, audition.k); return; }
     if (a === "vol-" || a === "vol+" || a === "vol-apply") {
       const v = m.variantes[k], cur = +v.volumen_db || 0;
       v.volumen_db = Math.max(-VOL_LIM, Math.min(VOL_LIM, a === "vol-apply" ? cur + (+b.dataset.db || 0) : cur + (a === "vol+" ? VOL_STEP : -VOL_STEP)));
@@ -1858,7 +1858,7 @@ function renderChat() {
   }
 }
 function say(content, options = [], extra = {}) {
-  state.chat.push({ role: "assistant", content, ...extra });
+  state.chat.push({ role: "assistant", content, ...(extra.variantes ? { vaMatch: true } : {}), ...extra });   // vaMatch: igualar volumen activo por defecto solo en opciones nuevas
   state.options = options;
   save(); renderChat();
 }

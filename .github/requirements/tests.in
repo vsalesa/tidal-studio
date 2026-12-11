@@ -1,2 +1,4 @@
 hypothesis==6.170.28
 numpy
+jsonschema   # test-only: tests/test_components.py validates A2UI messages against the vendored schema
+referencing

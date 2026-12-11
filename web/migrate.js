@@ -35,7 +35,8 @@ export function showNotice(rep, onUndo, doc = document) {
   }
   const x = doc.createElement("button"); x.type = "button"; x.className = "mn-close"; x.textContent = "×"; x.title = L("Cerrar", "Close"); x.onclick = () => el.remove();
   el.appendChild(x);
-  doc.body.appendChild(el);
+  const tabs = doc.getElementById && doc.getElementById("doc-tabs");   // barra plana bajo las pestañas: empuja el contenido, no tapa ningún botón
+  if (tabs && tabs.insertAdjacentElement) tabs.insertAdjacentElement("afterend", el); else doc.body.appendChild(el);
   return el;
 }
 

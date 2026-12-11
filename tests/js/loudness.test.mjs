@@ -74,6 +74,15 @@ test("las opciones 0.37 (sin volumen) se pintan y se cargan: mismo HTML sin volu
   assert.equal(withVol.includes("va-vol"), m.picked == null);   // elegida/terminada: sin controles de volumen
 });
 
+test("Igualar volumen solo se activa en mensajes nuevos: un chat 0.37 suena como antes", () => {
+  const old = fx("v0_37/chat_all_controls.json").chat.find((x) => x.variantes && x.variantes.length);
+  assert.equal(Ld.prefsFor(old).match, false);
+  assert.ok(Ld.optionGains(old, state, Ld.prefsFor(old)).every((g) => g.total === 0), "0 dB en todas: mismo sonido que en 0.37");
+  assert.equal(Ld.prefsFor({ ...old, vaMatch: true }).match, true);       // mensaje nuevo
+  assert.equal(Ld.prefsFor({ ...old, vaMatch: false }).match, false);     // el alumno lo apagó
+  assert.equal(Ld.prefsFor({ ...old, v: 1 }).match, false, "migrado (v:1) pero antiguo: sigue apagado");
+});
+
 test("las opciones nuevas llevan Escuchar, volumen −/+, Elegir y los interruptores", () => {
   const m = { variantes: [opt(loud), opt(quiet)] };
   const h = variantsHTML(m, 2, null, () => "", { prefs: { match: true, solo: false }, gains: Ld.optionGains(m, state, { match: true }) });
