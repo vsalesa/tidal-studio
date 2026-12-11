@@ -127,11 +127,12 @@ _component("tarjeta", "card", "Tarjeta configuradora con todos los valores de un
            {"tipo": "tarjeta", "pista": "d2", "foco": "lpf"}, TARJ_NOTE, 5,
            ("Tarjeta de {pista}: todos sus valores", "Card for {pista}: all its values"),
            "card.js:cardHTML", ("track.set_code", "mix.set", "transport.set_bpm", "track.open_card"), "TrackCard")
-# Reservada para la tarjeta de mezcla dinámica (medidores, curva de EQ, espectro, corte de graves, Solo, A/B, Mantener, Deshacer).
-# Todavía no se acepta en "controles" (maestro=False): quien la construya solo tiene que cambiarlo a True y escribir `example`/`note`.
-_component("tarjeta_mezcla", "card", "Tarjeta de mezcla dinámica de una pista (reservada, aún sin pintor).", {"pista": _TRACK}, ["pista"],
-           None, "", None, ("Tarjeta de mezcla de {pista}", "Mix card for {pista}"), "card.js:mixCardHTML",
-           ("mix.set", "track.solo", "variants.pick", "chat.restore_card"), "MixCard", maestro=False)
+MIX_NOTE = ': TARJETA DE MEZCLA enfocada en UNA pista (o en el master con "pista": "master"): fader de volumen con medidor, ecualizador de 3 bandas con su curva, espectro estimado, corte de graves, Solo, A/B contra el antes, Mantener y Deshacer; todo suena en vivo y cambia los mismos valores de la Mezcla. Úsala cuando el alumno hable del NIVEL o del TONO de una pista («el bajo suena fuerte y embarrado», «no se oyen los hats», «está muy apagado», «demasiado brillante»). Si ya sabes cuánto bajar o subir, aplícalo en "mezcla_db" de esa pista y pon la tarjeta para que lo afine él.'
+_component("tarjeta_mezcla", "card", "Tarjeta de mezcla dinámica de una pista o del master: volumen con medidor, EQ de 3 bandas con curva, espectro estimado, corte de graves, Solo, A/B, Mantener y Deshacer.",
+           {"pista": {"type": "string", "x-track": True, "x-track-extra": ["master", "cancion", "song"]}, "foco": {"enum": ["vol", "eq", "corte"]}}, ["pista"],
+           {"tipo": "tarjeta_mezcla", "pista": "d4"}, MIX_NOTE, 6,
+           ("Mezcla de {pista}: volumen, ecualizador y corte de graves en la pestaña Mezcla", "Mix of {pista}: volume, EQ and low cut in the Mix tab"),
+           "mixcard.js:mixCardHTML", ("mix.set", "track.solo", "track.set_param", "chat.restore_card"), "MixCard")
 # Partes de la respuesta que NO van en "controles" (su prompt está en VARIANTS_PROMPT, PLAN_PROMPT…; aquí solo se registran).
 _component("opciones", "reply", "Respuestas rápidas (chips).", {"opciones": {"type": "array", "items": _STR}}, [], None, "", None,
            ("Opciones: {opciones}", "Options: {opciones}"), "app.js:renderChat", (), "", maestro=False)
@@ -298,7 +299,8 @@ _CUSTOM = {
     "MixStrips": ("Tiras de volumen y silencio de todas las pistas.", {"explica": _DYN_STR}),
     "TrackCard": ("Tarjeta configuradora de UNA pista (una sola pieza; la pinta card.js).", {"track": {"type": "string"}, "focus": {"type": "string"}, "code": _BIND}),
     "SongCard": ("Tarjeta de la canción: tempo, master y volumen de cada pista.", {"bpm": _BIND, "focus": {"type": "string"}}),
-    "MixCard": ("Tarjeta de mezcla dinámica de una pista (reservada).", {"track": {"type": "string"}, "code": _BIND}),
+    "MixCard": ("Tarjeta de mezcla dinámica de una pista o del master (volumen, EQ de 3 bandas, corte de graves, Solo, A/B).",
+                {"track": {"type": "string"}, "focus": {"enum": ["vol", "eq", "corte"]}, "mix": _BIND, "code": _BIND}),
 }
 
 
@@ -426,6 +428,15 @@ def _tr_custom(i, c, model, lang):
             out["code"] = {"path": _track_path(c, "code")}
         if c.get("foco"):
             out["focus"] = str(c["foco"])[:30]
+        return [out]
+    if t == "tarjeta_mezcla":
+        master = c.get("pista") in ("master", "cancion", "song")
+        out.update(component="MixCard", track="master" if master else c["pista"],
+                   mix={"path": "/master" if master else _track_path(c, "mix")})
+        if not master:
+            out["code"] = {"path": _track_path(c, "code")}
+        if c.get("foco"):
+            out["focus"] = c["foco"]
         return [out]
     out["component"] = _CUSTOM_OF[t]
     ok = _CUSTOM[out["component"]][1]   # solo propiedades que el catálogo declara para ese componente
