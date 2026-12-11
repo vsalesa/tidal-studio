@@ -18,6 +18,8 @@ PY_SERIES="${PY_SERIES:-3.12}"
 WORK="$(cygpath -u "${RUNNER_TEMP:-$REPO/.build}")/tidal-studio-build"
 DIST="$REPO/dist"
 log() { echo -e "\n\033[1;32m==> $*\033[0m"; }
+# unzip is not in Git Bash on current runners; use the bundled Python (overwrites existing files).
+unzip_to() { "$RT/python/python.exe" -c 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$(cygpath -w "$1")" "$(cygpath -w "$2")"; }
 mkdir -p "$RT" "$WORK" "$DIST"
 
 # ------------------------------------------------------------------ Python (standalone build)
@@ -43,7 +45,7 @@ if ! ls "$RT"/SuperCollider/sclang.exe >/dev/null 2>&1; then
   mkdir -p "$WORK/sc"
   if [ -n "$ZIP" ]; then
     curl -fL --retry 6 --retry-delay 15 --retry-all-errors -o "$WORK/sc.zip" "$ZIP"
-    unzip -q "$WORK/sc.zip" -d "$WORK/sc"
+    unzip_to "$WORK/sc.zip" "$WORK/sc"
     SCDIR="$(dirname "$(find "$WORK/sc" -name sclang.exe | head -1)")"
     cp -a "$SCDIR" "$RT/SuperCollider"
   elif [ -n "$EXE" ]; then
@@ -73,7 +75,7 @@ if [ ! -f "$RT/tidal.env" ] || [ ! -f "$RT/ghc/bin/ghc.exe" ]; then
   if [ ! -f "$WORK/cabal/cabal.exe" ]; then
     curl -fL --retry 3 -o "$WORK/cabal.zip" \
       "https://downloads.haskell.org/~cabal/cabal-install-$CABAL_VERSION/cabal-install-$CABAL_VERSION-x86_64-windows.zip"
-    mkdir -p "$WORK/cabal" && unzip -oq "$WORK/cabal.zip" -d "$WORK/cabal"
+    mkdir -p "$WORK/cabal" && unzip_to "$WORK/cabal.zip" "$WORK/cabal"
   fi
   CABAL="$WORK/cabal/cabal.exe"
   export CABAL_DIR="$(cygpath -w "$WORK/cabal-home")"
