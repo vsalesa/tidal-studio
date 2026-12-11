@@ -18,7 +18,7 @@ function sunday(lang, extra = {}) {
 }
 
 async function open(browser, { lang = 'en', state = null, local = {}, routes = {}, path = '/', wait = 1200, viewport } = {}) {
-  const ctx = await browser.newContext({ viewport: viewport || { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: lang === 'es' ? 'es-ES' : 'en-US' });
+  const ctx = await browser.newContext({ viewport: viewport || { width: 1440, height: 900 }, deviceScaleFactor: +process.env.DSF || 2, locale: lang === 'es' ? 'es-ES' : 'en-US' });
   await ctx.addInitScript(([lang, state, local]) => {
     if (sessionStorage.getItem('__seeded')) return;
     sessionStorage.setItem('__seeded', '1');
@@ -29,7 +29,7 @@ async function open(browser, { lang = 'en', state = null, local = {}, routes = {
     for (const [k, v] of Object.entries(local)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, [lang, state, local]);
   const page = await ctx.newPage();
-  page.on('pageerror', (e) => console.error('pageerror', e.message));
+  page.on('pageerror', (e) => console.error('pageerror', e.message, (e.stack || '').split('\n').slice(1, 3).join(' ')));
   for (const [pat, fn] of Object.entries(routes)) {
     await page.route('**' + pat + '*', async (route) => {
       let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch {}

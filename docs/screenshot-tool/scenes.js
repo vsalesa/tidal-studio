@@ -30,6 +30,20 @@ async function studioWithHat(b, lang, opts = {}) {
   await page.waitForTimeout(1500);
   return { page, ctx };
 }
+
+// 0.38: tarjeta de mezcla dinámica y volumen de las opciones A/B (respuestas fijas de Maestro; las comparte v038.js)
+const mixCardReply = (lang) => () => ({
+  mensaje: T(lang, 'He bajado el bajo y le he quitado graves embarrados. Ajústalo tú: todo suena en directo.', 'I lowered the bass and softened the lows. Fine-tune it yourself: everything plays live.'),
+  opciones: [], controles: [{ tipo: 'tarjeta_mezcla', pista: 'd4' }],
+});
+const hatOptionsReply = (lang) => () => {
+  const v = (t, d, c, code) => ({ titulo: t, descripcion: d, concepto: c, cambios: { pistas: [{ id: 'd6', nombre: T(lang, 'Hi-hat', 'Hi-hat'), tipo: 'percusion', codigo: code }] } });
+  return { mensaje: T(lang, 'Tres hi-hats para probar sobre tu canción.', 'Three hi-hats to try over your song.'), opciones: [],
+    variantes: [
+      v(T(lang, 'Hat cerrado', 'Tight closed hat'), T(lang, 'Semicorcheas, decay corto', '16ths, short decay'), 'hats', 's "hh*16" # gain 0.9 # legato 0.3'),
+      v(T(lang, 'Hat abierto a contratiempo', 'Open hat offbeat'), T(lang, 'Contratiempo, aireado', 'Offbeat, airy'), 'contratiempo', 's "~ oh ~ oh" # gain 0.25'),
+      v(T(lang, 'Shaker suave', 'Soft shaker'), T(lang, 'Suave, humanizado', 'Soft, humanised'), 'groove', 's "[~ sh]*4" # gain 0.7')] };
+};
 const tab = (page, t) => page.click(`.tab[data-tab="${t}"]`);
 
 const scenes = {
@@ -88,6 +102,24 @@ const scenes = {
     const { page } = await open(b, { lang, state: st });
     await page.click('#tracks .track[data-id="d1"] [data-a="controls"]'); await page.waitForTimeout(1200);
     await shot(page, T(lang, 'controles-chat', 'chat-controls'), lang);
+  },
+  async 'chat-mix-card'(b, lang) {
+    const st = sunday(lang); st.selected = 'd4';
+    const { page } = await open(b, { lang, state: st, viewport: { width: 1600, height: 1000 }, routes: { '/api/chat': chatMock(lang, [[/./, mixCardReply(lang)]]) } });
+    await page.fill('#chat-input', T(lang, 'el bajo suena muy fuerte y embarrado', 'the bass is too loud and muddy')); await page.press('#chat-input', 'Enter');
+    await page.waitForSelector('.mixcard'); await page.click('#btn-hide-ideas').catch(() => {}); await page.waitForTimeout(500);
+    await page.locator('.mixcard input[data-mx="vol"]').fill('-5.5'); await page.locator('.mixcard input[data-mx="low"]').fill('-4');
+    await page.evaluate(() => document.querySelector('.msg.assistant:last-child').scrollIntoView({ block: 'start' })); await page.waitForTimeout(500);
+    await shot(page, T(lang, 'chat-tarjeta-mezcla', 'chat-mix-card'), lang);
+  },
+  async 'chat-options-volume'(b, lang) {
+    const { page } = await open(b, { lang, state: sunday(lang), viewport: { width: 1600, height: 1000 }, routes: { '/api/chat': chatMock(lang, [[/./, hatOptionsReply(lang)]]) } });
+    await page.fill('#chat-input', T(lang, 'añade un hi-hat encima', 'add a hi-hat on top')); await page.press('#chat-input', 'Enter');
+    await page.waitForSelector('.va-vol'); await page.click('#btn-hide-ideas').catch(() => {}); await page.waitForTimeout(500);
+    await page.locator('[data-va="play"]').first().click(); await page.waitForTimeout(500);
+    await page.locator('[data-va="vol-"]').first().click(); await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('.msg.assistant:last-child').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);
+    await shot(page, T(lang, 'chat-opciones-volumen', 'chat-options-volume'), lang);
   },
   async 'recipe-jazz'(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang) });
@@ -421,7 +453,7 @@ const scenes = {
     await shot(page, T(lang, 'diagnostico', 'diagnostics'), lang);
   },
 };
-module.exports = { scenes, chatMock, studioWithHat, tab, SK };
+module.exports = { scenes, chatMock, studioWithHat, tab, SK, mixCardReply, hatOptionsReply };
 
 if (require.main === module) (async () => {
   const b = await chromium.launch();
