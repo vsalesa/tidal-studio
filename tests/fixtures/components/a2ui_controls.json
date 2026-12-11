@@ -1,0 +1,304 @@
+[
+ {
+  "version": "v0.9",
+  "createSurface": {
+   "surfaceId": "maestro-controls",
+   "catalogId": "tidal-studio:catalog/1"
+  }
+ },
+ {
+  "version": "v0.9",
+  "updateComponents": {
+   "surfaceId": "maestro-controls",
+   "components": [
+    {
+     "id": "root",
+     "component": "Column",
+     "children": [
+      "w0",
+      "w1",
+      "w2",
+      "w3",
+      "w4",
+      "w5",
+      "w6",
+      "w7",
+      "w8",
+      "w9",
+      "w10",
+      "w11",
+      "w12",
+      "w13",
+      "w14",
+      "w15"
+     ]
+    },
+    {
+     "id": "w0",
+     "component": "Column",
+     "children": [
+      "w0c",
+      "w0e"
+     ]
+    },
+    {
+     "id": "w0c",
+     "component": "Slider",
+     "min": 200,
+     "max": 8000,
+     "value": {
+      "path": "/pistas/d1/lpf"
+     },
+     "label": "Brillo"
+    },
+    {
+     "id": "w0e",
+     "component": "Text",
+     "text": "una frase",
+     "variant": "caption"
+    },
+    {
+     "id": "w1",
+     "component": "Column",
+     "children": [
+      "w1c"
+     ]
+    },
+    {
+     "id": "w1c",
+     "component": "Slider",
+     "min": 0,
+     "max": 1,
+     "value": {
+      "path": "/pistas/d2/room"
+     }
+    },
+    {
+     "id": "w2",
+     "component": "Column",
+     "children": [
+      "w2c"
+     ]
+    },
+    {
+     "id": "w2c",
+     "component": "Slider",
+     "min": 70,
+     "max": 160,
+     "value": {
+      "path": "/bpm"
+     }
+    },
+    {
+     "id": "w3",
+     "component": "Column",
+     "children": [
+      "w3c"
+     ]
+    },
+    {
+     "id": "w3c",
+     "component": "ChoicePicker",
+     "variant": "mutuallyExclusive",
+     "displayStyle": "chips",
+     "options": [
+      {
+       "label": "bd",
+       "value": "bd"
+      },
+      {
+       "label": "808bd",
+       "value": "808bd"
+      },
+      {
+       "label": "clubkick",
+       "value": "clubkick"
+      }
+     ],
+     "value": {
+      "path": "/pistas/d1/sonido"
+     },
+     "label": "Bombo"
+    },
+    {
+     "id": "w4",
+     "component": "Column",
+     "children": [
+      "w4c"
+     ]
+    },
+    {
+     "id": "w4c",
+     "component": "ChoicePicker",
+     "variant": "mutuallyExclusive",
+     "displayStyle": "chips",
+     "options": [
+      {
+       "label": "a",
+       "value": "a"
+      },
+      {
+       "label": "e",
+       "value": "e"
+      },
+      {
+       "label": "i",
+       "value": "i"
+      }
+     ],
+     "value": {
+      "path": "/pistas/d3/vowel"
+     }
+    },
+    {
+     "id": "w5",
+     "fallback": "Secuenciador de d1: 16 pasos con bd, sn, hh",
+     "component": "StepSequencer",
+     "track": "d1",
+     "code": {
+      "path": "/pistas/d1/code"
+     },
+     "steps": 16,
+     "sounds": [
+      "bd",
+      "sn",
+      "hh"
+     ]
+    },
+    {
+     "id": "w6",
+     "fallback": "Cada cuántos compases cambia d1 (every N)",
+     "component": "EveryBars",
+     "track": "d1",
+     "code": {
+      "path": "/pistas/d1/code"
+     }
+    },
+    {
+     "id": "w7",
+     "fallback": "Azar en d1: degradeBy",
+     "component": "RandomDrop",
+     "track": "d1",
+     "code": {
+      "path": "/pistas/d1/code"
+     },
+     "function": "degradeBy"
+    },
+    {
+     "id": "w8",
+     "fallback": "Swing de d2",
+     "component": "Swing",
+     "track": "d2",
+     "code": {
+      "path": "/pistas/d2/code"
+     }
+    },
+    {
+     "id": "w9",
+     "fallback": "Ritmo euclídeo de d3: golpes y pasos",
+     "component": "Euclid",
+     "track": "d3",
+     "code": {
+      "path": "/pistas/d3/code"
+     }
+    },
+    {
+     "id": "w10",
+     "fallback": "Filtro que se mueve en d4",
+     "component": "MovingFilter",
+     "track": "d4",
+     "code": {
+      "path": "/pistas/d4/code"
+     }
+    },
+    {
+     "id": "w11",
+     "fallback": "Escala y octava de d4",
+     "component": "ScaleOctave",
+     "track": "d4",
+     "code": {
+      "path": "/pistas/d4/code"
+     }
+    },
+    {
+     "id": "w12",
+     "fallback": "Tipo de acorde de d5",
+     "component": "ChordType",
+     "track": "d5",
+     "code": {
+      "path": "/pistas/d5/code"
+     }
+    },
+    {
+     "id": "w13",
+     "fallback": "Mezcla: volumen de cada pista",
+     "component": "MixStrips"
+    },
+    {
+     "id": "w14",
+     "fallback": "Tarjeta de d2: todos sus valores",
+     "component": "TrackCard",
+     "track": "d2",
+     "code": {
+      "path": "/pistas/d2/code"
+     },
+     "focus": "lpf"
+    },
+    {
+     "id": "w15",
+     "fallback": "Tarjeta de cancion: todos sus valores",
+     "component": "SongCard",
+     "bpm": {
+      "path": "/bpm"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "version": "v0.9",
+  "updateDataModel": {
+   "surfaceId": "maestro-controls",
+   "path": "/",
+   "value": {
+    "bpm": 100,
+    "pistas": {
+     "d1": {
+      "code": "s \"bd*4\" # lpf 800 # gain 1",
+      "mix": {},
+      "muted": false,
+      "lpf": 800.0,
+      "sonido": [
+       "bd"
+      ]
+     },
+     "d2": {
+      "code": "every 4 (fast 2) $ n \"0 3 5 7\" # s \"superpiano\" # octave 3 # gain 0.8",
+      "mix": {},
+      "muted": false,
+      "room": 0
+     },
+     "d3": {
+      "code": "s \"cp(3,8)\" # vowel \"a\"",
+      "mix": {},
+      "muted": false,
+      "vowel": [
+       "a"
+      ]
+     },
+     "d4": {
+      "code": "n (scale \"minor\" \"0 2 4 7\") # s \"superpiano\" # lpf 1500",
+      "mix": {},
+      "muted": false
+     },
+     "d5": {
+      "code": "n \"c'maj e'min7\" # s \"superpiano\"",
+      "mix": {},
+      "muted": false
+     }
+    },
+    "master": {}
+   }
+  }
+ }
+]

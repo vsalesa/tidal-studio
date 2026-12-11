@@ -39,6 +39,8 @@ import skills as skillset  # noqa: E402
 import knowledge_store as kstore  # noqa: E402
 import plugins as pluginset  # noqa: E402
 from assistant import _extract_json, check_reply, repair_prompt  # noqa: E402
+import components  # noqa: E402
+import tools as toolset  # noqa: E402
 import reality  # noqa: E402
 import net  # noqa: E402
 import llm as llmmod  # noqa: E402
@@ -1277,6 +1279,32 @@ class Handler(SimpleHTTPRequestHandler):
             reply = parse_reply(raw)
             if spec and agents.needs_context(_extract_json(raw)):
                 raise AgentFallback("pide más contexto")
+            # Widgets (components.py): cada control se valida contra su esquema; si falla, UNA corrección a la IA y, si sigue mal,
+            # su texto de reserva (nunca se descarta en silencio; el recuento sale en Ajustes › Agentes)
+            w_bad = [] if reply.get("raw") else components.validate_controls(reply.get("controles"), components.track_ids(sess, reply))
+            w_events, w_fixed = [], False
+            if w_bad:
+                if not spec and not tr.cancel.is_set():
+                    tr.add("step", tr.L(f"Control inválido ({'; '.join(w_bad[0]['errors'][:1])}): se lo pido corregido a la IA",
+                                        f"Invalid control ({'; '.join(w_bad[0]['errors'][:1])}): asking the AI to fix it"))
+                    try:
+                        raw2 = _call(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
+                                                              {"role": "user", "content": components.repair_prompt(w_bad)}],
+                                     max_tokens=rcfg["max_tokens"] or auto_tokens, on_event=_ev if tr.id else None)
+                        req.add_usage("llm", llmmod.take_usage())
+                        if not check_reply(raw2)[0]:
+                            reply2 = parse_reply(raw2)
+                            if not components.validate_controls(reply2.get("controles"), components.track_ids(sess, reply2)):
+                                raw, reply, w_fixed = raw2, reply2, True
+                    except (LLMTimeout, LLMCancelled):
+                        pass
+                    components.note_repair(w_bad, w_fixed)
+                if not w_fixed:
+                    w_fb = components.apply_fallbacks(reply, components.track_ids(sess, reply), data.get("lang") or "es")
+                    for f in w_fb:
+                        tr.add("step", tr.L(f"Control «{f['tipo']}» inválido: lo enseño como texto", f"Control «{f['tipo']}» is invalid: showing it as text"))
+                        w_events.append({"event": "widget_fallback", "component": f["tipo"], "errors": f["errors"][:3], "text": f["text"]})
+                req.note("widgets", invalid=len(w_bad), repaired=w_fixed or None, fallbacks=0 if w_fixed else len(w_bad))
             # Etapa 2 (realidad): parámetros inventados / código roto → se repite una vez con la IA; rangos y enlaces se arreglan solos
             req.begin("reality")
             r_issues, r_tries = ([] if reply.get("raw") else reality.find_issues(reply)), 0
@@ -1351,6 +1379,11 @@ class Handler(SimpleHTTPRequestHandler):
                 pass
         if sess.get("_noted"):
             reply["memoria_nueva"] = sess["_noted"]
+        try:   # eventos con nombres de AG-UI (tools.py): el modelo interno; todavía sin SSE
+            w_events.insert(0, {"event": "a2ui", "messages": components.to_a2ui(reply.get("controles"), sess, data.get("lang") or "es")})
+            reply["eventos"] = toolset.reply_events(reply, thread_id=str(data.get("trace") or ""), widgets=[w for w in w_events if w.get("messages") or w.get("component")])
+        except Exception:  # noqa: BLE001  los eventos nunca rompen el chat
+            pass
         apply_style_saves(reply, sess, data.get("lang") == "en")
         agent_info = self._agent_record(cfg, decision, call if spec else None, req, last, reply, sess, schema_ok)
         return self._json({**reply, **extras, **({"agente": agent_info} if agent_info else {}), "skills": skills_report(sk, raw), "monitor": req.id,
@@ -2125,6 +2158,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
+            if path == "/api/tools":   # registro de acciones: esquemas JSON (web/actions.js tiene los manejadores)
+                return self._json({"actions": toolset.action_catalog(), "events": list(toolset.EVENT_TYPES)})
+            if path == "/api/components":   # registro de componentes + recuento de reparaciones y textos de reserva (Ajustes › Agentes)
+                return self._json(components.overview())
             if path == "/api/trace":
                 q = parse_qs(urlparse(self.path).query)
                 with _traces_lock:
@@ -2204,6 +2241,12 @@ class Handler(SimpleHTTPRequestHandler):
                         _datarepo["check"] = r.get("check") or _datarepo["check"]
                         _datarepo["last_restore"] = {k: v for k, v in r.items() if k != "check"} | {"ts": time.time()}
                 return self._json(datarepo_status(load_config()))
+            if path == "/api/a2ui":   # controles de Maestro (JSON guardado) -> mensajes A2UI; "batch" = varias listas a la vez
+                song = data.get("song") if isinstance(data.get("song"), dict) else {}
+                lang = "en" if data.get("lang") == "en" else "es"
+                batch = data.get("batch") if isinstance(data.get("batch"), list) else [data.get("controles") or []]
+                return self._json({"surfaces": [components.to_a2ui([c for c in (b if isinstance(b, list) else []) if isinstance(c, dict)][:12], song, lang)
+                                                for b in batch[:60]]})
             if path.startswith("/api/agents"):
                 return self._agents_post(path, data)
             if path == "/api/localmodel/install":

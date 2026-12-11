@@ -1,0 +1,115 @@
+[
+ {
+  "tipo": "deslizador",
+  "pista": "d1",
+  "param": "lpf",
+  "min": 200,
+  "max": 8000,
+  "paso": 1,
+  "valor": 1200,
+  "etiqueta": "Brillo",
+  "explica": "una frase"
+ },
+ {
+  "tipo": "deslizador",
+  "pista": "d2",
+  "param": "room",
+  "min": 0,
+  "max": 1,
+  "paso": 0.01,
+  "valor": null,
+  "etiqueta": "",
+  "explica": ""
+ },
+ {
+  "tipo": "bpm",
+  "min": 70,
+  "max": 160,
+  "etiqueta": ""
+ },
+ {
+  "tipo": "selector",
+  "pista": "d1",
+  "que": "sonido",
+  "opciones": [
+   "bd",
+   "808bd",
+   "clubkick"
+  ],
+  "etiqueta": "Bombo",
+  "explica": ""
+ },
+ {
+  "tipo": "selector",
+  "pista": "d3",
+  "que": "param",
+  "param": "vowel",
+  "opciones": [
+   "a",
+   "e",
+   "i"
+  ],
+  "etiqueta": "",
+  "explica": ""
+ },
+ {
+  "tipo": "pasos",
+  "pista": "d1",
+  "pasos": 16,
+  "sonidos": [
+   "bd",
+   "sn",
+   "hh"
+  ],
+  "explica": ""
+ },
+ {
+  "tipo": "cada",
+  "pista": "d1",
+  "explica": ""
+ },
+ {
+  "tipo": "azar",
+  "pista": "d1",
+  "funcion": "degradeBy",
+  "explica": ""
+ },
+ {
+  "tipo": "swing",
+  "pista": "d2",
+  "explica": ""
+ },
+ {
+  "tipo": "euclides",
+  "pista": "d3",
+  "explica": ""
+ },
+ {
+  "tipo": "filtro_mov",
+  "pista": "d4",
+  "explica": ""
+ },
+ {
+  "tipo": "notas",
+  "pista": "d4",
+  "explica": ""
+ },
+ {
+  "tipo": "acordes",
+  "pista": "d5",
+  "explica": ""
+ },
+ {
+  "tipo": "mezcla"
+ },
+ {
+  "tipo": "tarjeta",
+  "pista": "d2",
+  "foco": "lpf"
+ },
+ {
+  "tipo": "tarjeta",
+  "pista": "cancion",
+  "foco": ""
+ }
+]
