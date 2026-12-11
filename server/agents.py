@@ -19,6 +19,7 @@ import unicodedata
 
 import guard
 import llm as llmmod
+import providers
 
 # ------------------------------------------------------------------ catálogo
 DEPARTMENTS = {
@@ -283,11 +284,13 @@ def engine_cfg(cfg, engine):
     """Copia de la configuración con el modelo del motor. «maestro» = tu modelo configurado. En proveedores sin
     alias de Claude (OpenAI-compatible) el motor se queda con tu modelo: nunca inventa nombres de modelo."""
     c = copy.deepcopy(cfg)
-    if engine in CLAUDE_ALIAS:
-        if c.get("provider") == "claudecode":
-            c.setdefault("claudecode", {})["model"] = CLAUDE_ALIAS[engine]
-        elif c.get("provider") == "anthropic":
-            c.setdefault("anthropic", {})["model"] = ANTHROPIC_IDS[engine]
+    p = c.get("provider")
+    if engine in providers.ROLES and p in providers.PROVIDERS:
+        # 0.38: mapa rol -> modelo por proveedor (Ajustes → Modelos por rol). De serie: alias/ids de Claude en
+        # claudecode y anthropic; en OpenAI-compatible, tu modelo (nunca se inventa un nombre)
+        model = providers.model_for(c, engine, p)
+        if model:
+            c.setdefault(p, {})["model"] = model
     return c
 
 

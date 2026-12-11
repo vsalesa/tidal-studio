@@ -17,6 +17,7 @@ import json
 import re
 
 import guard
+import providers
 import score as scoremod
 import tracklimit
 
@@ -448,7 +449,7 @@ def repair_json(text):
 
 
 def _extract_json(text, repair=True):
-    text = text.strip()
+    text = providers.strip_reasoning(text).strip()   # 0.38: sin <think>…</think> delante del JSON
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
     if fence:
         text = fence.group(1)
