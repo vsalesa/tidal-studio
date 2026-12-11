@@ -2245,6 +2245,10 @@ class Handler(SimpleHTTPRequestHandler):
                 song = data.get("song") if isinstance(data.get("song"), dict) else {}
                 lang = "en" if data.get("lang") == "en" else "es"
                 batch = data.get("batch") if isinstance(data.get("batch"), list) else [data.get("controles") or []]
+                if data.get("kind") in ("variantes", "sugerencias"):   # opciones A/B y sugerencias: también pasan por A2UI
+                    conv = components.variants_to_a2ui if data["kind"] == "variantes" else components.ideas_to_a2ui
+                    return self._json({"surfaces": [conv([x for x in (b if isinstance(b, list) else []) if isinstance(x, dict)][:8], lang)
+                                                    for b in batch[:60]]})
                 return self._json({"surfaces": [components.to_a2ui([c for c in (b if isinstance(b, list) else []) if isinstance(c, dict)][:12], song, lang)
                                                 for b in batch[:60]]})
             if path.startswith("/api/agents"):
