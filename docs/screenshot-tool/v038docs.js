@@ -1,8 +1,10 @@
 // Screens of older sections of the README that no other script takes (File menu, errors, ideas, mix badges, token savings, instrument
 // library, courses...). OUT=../screenshots LANGS=en,es SONGS=<folder with live-set.tidal> node v038docs.js [scene ...]
 const { chromium, open, shot, sunday, T, reveal, showTrack, startCourse } = require('./lib');
-const fs = require('fs');
-const SONGS = process.env.SONGS || '/tmp/claude-0/music';
+const fs = require('fs'), os = require('os');
+// Private scratch dir (not a fixed name in the shared temp dir); SONGS may still be given by the caller
+const SCRATCH = process.env.SONGS ? null : fs.mkdtempSync(require('path').join(os.tmpdir(), 'ts-shots-'));
+const SONGS = process.env.SONGS || SCRATCH;
 const tab = (page, t) => page.click(`.tab[data-tab="${t}"]`);
 
 const blank = { bpm: 120, name: '', step: 'libre', tracks: [], chat: [], options: [], ideas: [], learnedMusic: [], offline: false };
@@ -123,7 +125,7 @@ const scenes = {
   async 'import-audio'(b, lang) {
     const path = require('path'), os = require('os');
     const MID = fs.readFileSync(path.join(__dirname, '..', '..', 'examples', 'sunset-groove.mid')).toString('base64');
-    const wav = path.join(os.tmpdir(), 'sunset-groove.wav'); fs.copyFileSync(path.join(__dirname, 'my_kick.wav'), wav);
+    const wav = path.join(SCRATCH || fs.mkdtempSync(path.join(os.tmpdir(), 'ts-shots-')), 'sunset-groove.wav'); fs.copyFileSync(path.join(__dirname, 'my_kick.wav'), wav);
     let polls = 0; const HOLD = 4;
     const routes = {
       '/api/import/audio': () => ({ id: 'job1' }),
