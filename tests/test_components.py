@@ -271,6 +271,11 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(r["surfaces"]), 2)
         self.assertEqual(r["surfaces"][1], [])
         self.assertIn("updateComponents", r["surfaces"][0][1])
+        v = self.post("/api/a2ui", {"kind": "variantes", "batch": [[{"titulo": "A", "descripcion": "x"}]]})
+        self.assertEqual(v["surfaces"][0], C.variants_to_a2ui([{"titulo": "A", "descripcion": "x"}]))
+        i = self.post("/api/a2ui", {"kind": "sugerencias", "batch": [[{"titulo": "T", "porque": "P", "concepto": "C"}], []]})
+        self.assertEqual(len(i["surfaces"][0]), 2)
+        self.assertEqual(i["surfaces"][1], [])
 
 
 # ------------------------------------------------------------------ A2UI contra el esquema vendido
@@ -318,6 +323,9 @@ class A2UI(unittest.TestCase):
         self.assertEqual(self.errors(C.to_a2ui(CONTROLS, SONG, "en")), [])
         var = [{"titulo": "A", "descripcion": "x"}, {"titulo": "B", "descripcion": ""}]
         self.assertEqual(self.errors(C.variants_to_a2ui(var)), [])
+        ideas = [{"titulo": "Claps", "porque": "backbeat", "concepto": "Backbeat"}, {"titulo": "Jazz?", "porque": "", "concepto": ""}]
+        self.assertEqual(self.errors(C.ideas_to_a2ui(ideas, "en")), [])
+        self.assertEqual(C.ideas_to_a2ui([]), [])
 
     def test_every_custom_component_has_a_text_fallback_and_is_exercised(self):
         used = set()
