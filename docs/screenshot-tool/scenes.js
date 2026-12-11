@@ -136,6 +136,20 @@ const scenes = {
     await page.evaluate(() => document.querySelector('.msg.assistant:last-child').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);
     await shot(page, T(lang, 'chat-opciones-volumen', 'chat-options-volume'), lang);
   },
+  async 'models-per-role'(b, lang) {
+    const { page } = await open(b, { lang, state: sunday(lang) });
+    await page.click('#btn-settings'); await page.waitForTimeout(600);
+    await page.click('#set-tabs [data-tab=agents]'); await page.waitForTimeout(1200);
+    await page.evaluate(() => document.querySelector('#models-card').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
+    await shot(page, T(lang, 'modelos-por-rol', 'models-per-role'), lang);
+  },
+  async 'components-status'(b, lang) {
+    const { page } = await open(b, { lang, state: sunday(lang) });
+    await page.click('#btn-settings'); await page.waitForTimeout(600);
+    await page.click('#set-tabs [data-tab=agents]'); await page.waitForTimeout(1200);
+    await page.evaluate(() => document.querySelector('#components-card').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
+    await shot(page, T(lang, 'estado-componentes', 'components-status'), lang);
+  },
   async 'recipe-jazz'(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang) });
     await page.click('#flavors button[data-f="jazz"]'); await page.waitForTimeout(1500);

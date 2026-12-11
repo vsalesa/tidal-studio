@@ -3,7 +3,7 @@
 //   OUT=../screenshots node v016.js          (inglés)     LANGS=es OUT=../screenshots node v016.js
 // Necesita el estudio con TIDAL_DIRT_SAMPLES apuntando a unos samples (para medirlos) y el LLM de pruebas que
 // contesta con opciones cuando el mensaje habla de «options/opciones».
-const { chromium, open, shot, sunday, T } = require('./lib');
+const { chromium, open, shot, sunday, T, showTrack } = require('./lib');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765';
 
 const post = (p, body) => fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
@@ -48,7 +48,7 @@ const scenes = {
     const { page } = await open(b, { lang, state: song(lang) });
     // Seleccionar «bass1» dentro de la pista d4 abre la tarjeta de cambiar sonido
     const ta = page.locator('.track[data-id="d4"] textarea');
-    await ta.scrollIntoViewIfNeeded();
+    await showTrack(page, 'd4'); await ta.scrollIntoViewIfNeeded();
     const pos = await ta.evaluate((el) => { const i = el.value.indexOf('bass1'); el.focus(); el.setSelectionRange(i, i + 5); return i; });
     const box = await ta.boundingBox();
     await page.mouse.click(box.x + 40, box.y + 10, { clickCount: 1 }).catch(() => {});

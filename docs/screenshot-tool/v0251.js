@@ -2,16 +2,17 @@
 //   OUT=../screenshots LANGS=en,es node v0251.js
 const { chromium, open, shot, sunday, T } = require('./lib');
 
+const openLimits = async (page) => {
+  await page.click('#btn-settings'); await page.waitForSelector('#settings[open]'); await page.waitForTimeout(400);
+  await page.click('#set-tabs [data-tab=limits]'); await page.waitForSelector('#limits-settings input[data-lim]', { state: 'attached' }); await page.waitForTimeout(500);
+};
 const scenes = {
   async 'tracks-setting'(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang) });
-    await page.evaluate(() => document.querySelector('#btn-settings').click());
-    await page.waitForSelector('#settings[open]'); await page.waitForTimeout(400);
+    await openLimits(page);
     await page.evaluate(() => {
-      document.querySelectorAll('#settings details').forEach((d) => { d.open = false; });
-      const d = document.querySelector('#limits-section'); d.open = true;
       const i = document.querySelector('#tracks-count'); i.value = 16; i.dispatchEvent(new Event('input'));
-      d.querySelector('summary').scrollIntoView({ block: 'start' });
+      document.querySelector('#limits-section').scrollIntoView({ block: 'start' });
       const cpu = document.querySelector('#tracks-cpu'); cpu.style.outline = '3px solid #e0a43a'; cpu.style.outlineOffset = '3px';
     });
     await page.waitForTimeout(300);
@@ -19,13 +20,10 @@ const scenes = {
   },
   async 'limits-setting'(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang) });
-    await page.evaluate(() => document.querySelector('#btn-settings').click());
-    await page.waitForSelector('#limits-settings input[data-lim]', { state: 'attached' }); await page.waitForTimeout(300);
+    await openLimits(page);
     await page.evaluate(() => {
-      document.querySelectorAll('#settings details').forEach((d) => { d.open = false; });
-      const d = document.querySelector('#limits-section'); d.open = true;
       const i = document.querySelector('input[data-lim="inv_samples"]'); i.value = 300; i.dispatchEvent(new Event('input'));
-      d.querySelector('summary').scrollIntoView({ block: 'start' });
+      document.querySelector('#limits-settings').scrollIntoView({ block: 'start' });
     });
     await page.waitForTimeout(300);
     await shot(page, T(lang, 'limites', 'limits-setting'), lang);

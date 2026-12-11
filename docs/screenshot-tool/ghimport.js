@@ -22,7 +22,7 @@ const { chromium, open, shot, sunday, T } = require('./lib.js');
   console.log('opened from GitHub', await tabsTxt(), '| chip:', await chip());
   if (process.env.OUT) await shot(page, lang === 'es' ? 'github-ruta-remota' : 'github-remote-path', lang);
   // 2. Settings → GitHub
-  await page.click('#btn-settings'); await page.waitForTimeout(400);
+  await page.click('#btn-settings'); await page.waitForTimeout(400); await page.click('#set-tabs [data-tab=data]'); await page.waitForTimeout(400);
   await page.$eval('#gh-section', (d) => { d.open = true; d.scrollIntoView(); });
   await page.waitForTimeout(300);
   if (process.env.OUT) await shot(page, lang === 'es' ? 'github-ajustes' : 'github-settings', lang);

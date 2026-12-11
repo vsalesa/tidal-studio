@@ -3,7 +3,7 @@
 //   Arranca el estudio con un LLM compatible con OpenAI de prueba (stream: false) que contesta con
 //   {"skills": ["music-evaluate", "hook-writer"], "decisiones": [...]} y luego:
 //   BASE=http://127.0.0.1:8781 OUT=../screenshots LANGS=en node v021.js
-const { chromium, open, shot, sunday, T } = require('./lib');
+const { chromium, open, shot, sunday, T, reveal } = require('./lib');
 
 async function ask(page, text) {
   const n = await page.locator('#chat .msg').count();
@@ -17,11 +17,12 @@ const scenes = {
     const { page } = await open(b, { lang, state: sunday(lang, { chat: [] }) });
     await page.click('#btn-skills'); await page.waitForTimeout(1200);
     const c = page.locator('#skills-body .sk-card[data-name="music-evaluate"]');
-    await page.locator('#skills-body .kn-box').scrollIntoViewIfNeeded();
-    await page.evaluate(() => { const k = document.querySelector('#skills-body .kn-box'); k.closest('#skills-body').scrollTop = k.offsetTop - 120; });
+    await page.click('[data-sktab="index"]'); await page.waitForTimeout(500);
     await page.waitForTimeout(300);
     console.log('cards:', await page.locator('#skills-body .sk-card').count(), 'eval:', await c.count());
     await shot(page, T(lang, 'skills-indice', 'skills-index'), lang);
+    await page.click('[data-sktab="skills"]'); await page.waitForTimeout(500);
+    await reveal(page, '#skills-body .sk-card[data-name="prosody-checker"]');
     await page.locator('#skills-body .sk-card[data-name="prosody-checker"]').scrollIntoViewIfNeeded();
     await shot(page, T(lang, 'skills-incluidas', 'skills-bundled'), lang);
   },

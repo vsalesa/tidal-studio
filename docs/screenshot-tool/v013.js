@@ -3,7 +3,7 @@
 // El estudio tiene que estar arrancado con fake-sclang (ver README.md): la salida MIDI se simula mandando
 // al servidor los mismos OSC que mandaría studio-midi.scd.
 const dgram = require('dgram');
-const { chromium, open, shot, sunday, T } = require('./lib');
+const { chromium, open, shot, sunday, T, reveal } = require('./lib');
 
 function osc(address, ...args) {
   const pad = (b) => Buffer.concat([b, Buffer.alloc(4 - (b.length % 4))]);
@@ -31,7 +31,7 @@ const scenes = {
   },
   async replace(b, lang) {
     const { page } = await open(b, { lang, state: sunday(lang) });
-    await page.evaluate(() => document.querySelector('#tracks .track[data-id="d5"]')?.scrollIntoView({ block: 'start' }));
+    await reveal(page, '#tracks .track[data-id="d5"]');
     await selectIn(page, '#tracks .track[data-id="d5"] textarea', 'superpiano');
     await shot(page, T(lang, 'cambiar-instrumento', 'replace-sound'), lang);
     await page.fill('.rp-q', T(lang, 'organo', 'organ')); await page.waitForTimeout(900);
