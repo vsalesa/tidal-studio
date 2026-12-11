@@ -1,0 +1,46 @@
+{
+ "bpm": 100,
+ "master": null,
+ "tracks": [
+  {
+   "id": "d1",
+   "name": "Bombo",
+   "kind": "percusion",
+   "code": "s \"bd*4\" # lpf 800 # gain 1",
+   "muted": false,
+   "mix": null
+  },
+  {
+   "id": "d2",
+   "name": "Bajo",
+   "kind": "bajo",
+   "code": "every 4 (fast 2) $ n \"0 3 5 7\" # s \"superpiano\" # octave 3 # gain 0.8",
+   "muted": false,
+   "mix": null
+  },
+  {
+   "id": "d3",
+   "name": "Palmas",
+   "kind": "percusion",
+   "code": "s \"cp(3,8)\" # vowel \"a\"",
+   "muted": false,
+   "mix": null
+  },
+  {
+   "id": "d4",
+   "name": "Melodia",
+   "kind": "melodia",
+   "code": "n (scale \"minor\" \"0 2 4 7\") # s \"superpiano\" # lpf 1500",
+   "muted": false,
+   "mix": null
+  },
+  {
+   "id": "d5",
+   "name": "Acordes",
+   "kind": "armonia",
+   "code": "n \"c'maj e'min7\" # s \"superpiano\"",
+   "muted": false,
+   "mix": null
+  }
+ ]
+}

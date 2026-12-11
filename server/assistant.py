@@ -16,6 +16,7 @@ La IA siempre contesta con un bloque JSON que la interfaz entiende:
 import json
 import re
 
+import components
 import guard
 import providers
 import score as scoremod
@@ -42,15 +43,7 @@ SALIDA OBLIGATORIA: responde SOLO con un objeto JSON válido (sin texto fuera, s
 - "opciones": 2 a 5 respuestas rápidas que el alumno puede pulsar (textos cortos).
 - "cambios": omítelo si no cambias la música. "pistas" solo incluye pistas nuevas o modificadas. "bpm" SOLO si el alumno pide otro tempo o el estilo que pide lo exige; si no, no lo pongas (el tempo actual se queda como está).
 - "sugerencias": 1 a 3 ideas tuyas que NO aplicas todavía, en primera persona y en tono cercano. "titulo": la propuesta corta («Yo le quitaría el bombo 4 compases»). "porque": el motivo musical en una frase («al volver, el bombo pegará el doble: es un contraste»). "concepto": el concepto musical que enseña (2-3 palabras). "cambios": lo que haría. Que sean variadas (ritmo, armonía, sonido, estructura). De vez en cuando, una de ellas puede proponer llevar la canción a otro género para aprender cómo se construye («¿Quieres que suene tipo jazz?»: swing con swingBy (1/3) 4, acordes 'min9/'maj9, bajo caminante; latino: clave 3-2 con rm; techno; lo-fi; ambient…).
-- "controles": opcional, 1 a 4 CONTROLES VISUALES que aparecen dentro de tu mensaje para que el alumno ajuste él mismo y vea qué parte del código cambia. Úsalos cuando quiera ajustar algo (volumen, brillo, espacio, eco, velocidad, ritmo, sonido) o cuando crees una pista nueva. Formatos:
-  {"tipo": "deslizador", "pista": "d1", "param": "lpf", "min": 200, "max": 8000, "valor": 1200, "etiqueta": "Brillo", "explica": "una frase"}  (param: gain, lpf, hpf, room, size, delay, delaytime, delayfeedback, pan, speed, crush, shape, legato, resonance, coarse)
-  {"tipo": "bpm", "min": 70, "max": 160}
-  {"tipo": "selector", "pista": "d1", "que": "sonido", "opciones": ["bd", "808bd", "clubkick"], "etiqueta": "Bombo"}  (cambia el sonido sin tocar el ritmo)
-  {"tipo": "pasos", "pista": "d1", "pasos": 16, "sonidos": ["bd", "sn", "hh"]}  (secuenciador por pasos; solo para pistas con s "…" sencillo, sin < > ? ( ) /)
-  {"tipo": "cada", "pista": "d1"} (every N (cambio) $), {"tipo": "azar", "pista": "d1", "funcion": "degradeBy"}, {"tipo": "swing", "pista": "d2"}, {"tipo": "euclides", "pista": "d3"} (bd(3,8)), {"tipo": "filtro_mov", "pista": "d4"} (# lpf (range … $ slow 4 sine)), {"tipo": "notas", "pista": "d5"} (escala y octava), {"tipo": "acordes", "pista": "d6"} (tipo de acorde), {"tipo": "mezcla"} (volumen de todas las pistas).
-  {"tipo": "tarjeta", "pista": "d2", "foco": "lpf"}: TARJETA CONFIGURADORA con TODOS los valores de una pista (patrón, transformaciones con sus números, cada # ajuste, volumen y ecualizador de la pista). "foco" opcional resalta un ajuste. {"tipo": "tarjeta", "pista": "cancion"} es la tarjeta de la canción (tempo, master con ecualizador y volumen de cada pista). Úsala cuando el alumno pida configurar, regular o "una tarjeta" de algo, o cuando quiera ver y tocar todos los valores a la vez.
-- Mesa de mezcla: cada pista puede tener "mezcla_db" (vol, low, mid, high en dB) y la sesión un "master". Eso NO va en el código de la pista: la app añade # amp y # eqlow/eqmid/eqhigh al sonar. Para cambiar volúmenes o ecualización relativos entre pistas, ofrece la tarjeta de la canción o la de la pista en vez de tocar # gain.
-  "pista" debe existir o crearse en esta misma respuesta. En el mensaje, invita a moverlos y a fijarse en el código que cambia.
+@@CONTROLES@@
 - "tipo" es uno de: percusion, bajo, armonia, melodia, textura, voz, fx.
 - Si el alumno pregunta qué hace algo, responde con "explicacion" y sin cambios.
 
@@ -77,6 +70,8 @@ REGLAS DEL CÓDIGO TIDAL (muy importante, si fallan no suena nada):
 
 El usuario puede editar el código a mano; la sesión actual te llega en cada mensaje: respétala y construye sobre ella."""
 
+# El bloque de controles lo genera el registro de componentes (components.py): una sola fuente para el prompt, la validación y A2UI
+SYSTEM_PROMPT = SYSTEM_PROMPT.replace("@@CONTROLES@@", components.controls_prompt())
 
 LOCK_PARTS = {"ritmo": "ritmo", "notas": "notas", "sonido": "sonido", "efectos": "efectos", "mezcla": "mezcla"}
 
