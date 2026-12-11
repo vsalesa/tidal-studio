@@ -75,6 +75,7 @@ import agentquality  # noqa: E402
 import localmodel  # noqa: E402
 import localsetup  # noqa: E402
 import capabilities  # noqa: E402
+import aiexport  # noqa: E402
 import datarepo  # noqa: E402
 import songindex  # noqa: E402
 import score as scoremod  # noqa: E402
@@ -637,6 +638,13 @@ def sync_compare():
         counts[p_["action"]] = counts.get(p_["action"], 0) + 1
     return {"plan": [{k: v for k, v in p_.items() if k != "path"} for p_ in plan], "counts": counts, "remote_bad": bad,
             "folder": folder, "repo": github.where(cfg).get("repo")}
+
+
+_aiexport = {"last_push": None, "last_save": None}
+
+
+def aiexport_run(days, text):
+    return aiexport.build(LEDGER, AGENTS, load_config(), days, text, APP_VERSION)
 
 
 _datarepo = {"last_push": None, "last_restore": None, "check": None, "error": ""}
@@ -1961,6 +1969,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(agents_public(load_config()))
             if path == "/api/datarepo":
                 return self._json(datarepo_status())
+            if path == "/api/aiexport":   # 0.38.1: vista previa de la exportación del uso de IA (sin ficheros)
+                q = parse_qs(urlparse(self.path).query)
+                _f, summ = aiexport_run(q.get("days", ["30"])[0], (q.get("text") or ["full"])[0])
+                return self._json({"summary": summ, "files": {k: len(v) for k, v in _f.items()}, **_aiexport,
+                                   "repo_enabled": datarepo.settings(load_config())["enabled"]})
             if path == "/api/security":
                 return self._json(guard.status())
             if path == "/api/capabilities":
@@ -2211,6 +2224,19 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if path.startswith("/api/midi/"):
                 return self._midi(path, data)
+            if path in ("/api/aiexport/save", "/api/aiexport/push"):
+                files, summ = aiexport_run(data.get("days", 30), data.get("text", "full"))
+                if path.endswith("/save"):
+                    folder = aiexport.save_local(files, os.path.join(paths.USER, "exports"))
+                    _aiexport["last_save"] = {"ts": time.time(), "folder": folder, "requests": summ["requests"]}
+                    return self._json({"ok": True, "folder": folder, "summary": summ})
+                try:
+                    r = aiexport.push(load_config(), files, summ)
+                except Exception as e:  # noqa: BLE001
+                    r = {"error": str(e)}
+                if r.get("ok"):
+                    _aiexport["last_push"] = {"ts": r["ts"], "unchanged": r["unchanged"], "commit_url": r["commit_url"], "requests": summ["requests"]}
+                return self._json({**r, "summary": summ})
             if path.startswith("/api/datarepo"):
                 cfg = load_config()
                 if path == "/api/datarepo/settings":
