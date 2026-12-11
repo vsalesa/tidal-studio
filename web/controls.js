@@ -187,6 +187,7 @@ export const fromPos = (c, p) => (PARAMS[c.param]?.log ? c.min * Math.pow(c.max 
 export function controlsHTML(ctrls, state, mi) {
   const tr = (id) => state.tracks.find((t) => t.id === id);
   const rows = ctrls.map((c, ci) => {
+    if (c.tipo === "__texto") return `<div class="ctl off" data-c="${ci}">${esc(c.texto)}</div>`;   // texto de reserva (a2ui-adapter.js): el renderer no conoce el componente
     if (c.tipo === "tarjeta" && isSongCard(c)) return cardHTML(c, null, state, ci);
     const t = c.pista ? tr(c.pista) : null;
     if (c.tipo === "tarjeta" && t) return cardHTML(c, t, state, ci);

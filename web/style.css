@@ -2456,3 +2456,10 @@ html:not([data-staff="on"]) .topbar { background-image: none; }
 .md-table td { padding: 3px 6px 3px 0; } .md-in { width: 100%; box-sizing: border-box; }
 .md-src { font-size: .8em; opacity: .7; } .md-src.custom { color: var(--accent, #3b82f6); opacity: 1; }
 .md-opts input { width: 8em; }
+/* Ajustes › Agentes: componentes y acciones del chat (components-status.js), vista plana */
+.cs-stats { margin: 4px 0 8px; font-size: 13px; } .cs-stats small { display: block; opacity: .7; margin-top: 2px; }
+.cs-h { margin: 12px 0 4px; } .cs-h small { opacity: .6; font-weight: normal; margin-left: 6px; }
+.cs-grid { display: grid; gap: 1px; font-size: 12px; max-height: 260px; overflow: auto; }
+.cs-row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 70px minmax(120px, 1.5fr) minmax(70px, .8fr) 60px; gap: 8px; padding: 2px 4px; border-bottom: 1px solid var(--line, #3a3a44); }
+.cs-acts .cs-row { grid-template-columns: minmax(150px, 1.6fr) 60px 70px 70px; }
+.cs-row.off { opacity: .55; } .cs-head { opacity: .65; position: sticky; top: 0; background: var(--panel, inherit); }

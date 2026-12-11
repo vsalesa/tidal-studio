@@ -16,10 +16,12 @@ import { songBlocksHTML, blockInfo, fxChipHTML, fxSwitch, canBypass } from "./bl
 import { applyEdit, partOf, WRAPS, ADD_PARAMS, paramRange, effectsOf, elementsOf } from "./edit.js";
 import { mixerHTML, mixCodeHTML, mixBadgeHTML, mixSuffix, mixLine, parseMixLine, audible, setMix, mixOf, dbText } from "./mixer.js";
 import { cardCode, cardFromPos } from "./card.js";
-import { initHistory, record, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps, takeNotice as takeUndoNotice } from "./history.js";
+import { bindActions, runAction } from "./actions.js";
+import { renderControls, prefetch as a2uiPrefetch, configure as a2uiConfigure } from "./a2ui-adapter.js";
+import { initHistory, record, groupNext, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps, takeNotice as takeUndoNotice } from "./history.js";
 import { arrangeHTML, barsOf, setMask, parseMask, PRESETS as AR_PRESETS } from "./arrange.js";
 import { cycleSecs, fmtTime, songCycles, periodLabel } from "./timefmt.js";
-import { controlsFor, controlsHTML, normalizeControls, setParam, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
+import { controlsFor, normalizeControls, setParam, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
 import { TYPES as SAMPLE_TYPES, BUILTIN, typeName, typeKind, starterCode, swapSound, PACKS, DIRT_INDEX, guessType, safeName } from "./samples.js";
 import { GROUPS, BLOCKS, LEVELS, blockName, blockDesc, groupName, applyBlock } from "./palette.js";
 import { COURSES, courseById, courseFor, courseSounds, finalTracks, maskArr, courseProgress, markStepDone } from "./courses.js";
@@ -45,6 +47,7 @@ import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
 import { renderAgents, agentChipHTML } from "./agents.js";
 import { renderModels } from "./models.js";
+import { renderComponentsStatus } from "./components-status.js";
 import { renderCapabilities } from "./capabilities.js";
 import { renderSecurity } from "./security.js";
 import { renderDataRepo } from "./datarepo.js";
@@ -1358,10 +1361,10 @@ function wireVariants() {
     const b = e.target.closest("[data-va]"); if (!b) return;
     const mi = +b.dataset.mi, k = +b.dataset.k, a = b.dataset.va;
     const m = state.chat[mi]; if (!m || !m.variantes) return;
-    if (a === "play") return audition && audition.mi === mi && audition.k === k ? stopAudition() : startAudition(mi, k);
+    if (a === "play") return audition && audition.mi === mi && audition.k === k ? stopAudition() : runAction("variants.audition", { k }, { mi });
     if (a === "stop") return stopAudition();
     if (a === "ab" && audition && audition.prev != null) return startAudition(mi, audition.prev);
-    if (a === "pick") return pickVariant(mi, k);
+    if (a === "pick") return runAction("variants.pick", { k }, { mi });
     if (a === "style") return saveVariantStyle(mi, k, b);
     if (a === "blind") { stopAudition(); blindStart(m); save(); return refreshVariants(); }
     if (a === "unblind") { m.blind.revealed = true; save(); return refreshVariants(); }
@@ -1493,9 +1496,10 @@ function renderIdeas() {
     if (dz) dz.onclick = (e) => { e.stopPropagation(); dismissIdea(idea); };
     el.querySelector(".row").onclick = (e) => {
       const a = e.target.closest("button")?.dataset.a;
-      if (a === "try") tryIdea(ideas, i);
-      if (a === "keep") keepIdea();
-      if (a === "undo") undoIdea();
+      const iid = String(ideaKey(idea) || idea.titulo);
+      if (a === "try") runAction("ideas.try", { id: iid });
+      if (a === "keep") runAction("ideas.keep", { id: iid });
+      if (a === "undo") runAction("ideas.undo", { id: iid });
     };
     list.appendChild(el);
   });
@@ -1801,7 +1805,7 @@ function renderChat() {
     if (m.changes) el.insertAdjacentHTML("beforeend", `<div class="changes">${esc(m.changes)}</div>`);
     if (m.links && m.links.length) el.insertAdjacentHTML("beforeend", `<div class="links">${m.links.map((a) =>
       `<a href="${esc(a.href)}" target="_blank" rel="noopener">${icon("link", 14)} ${esc(a.label)}</a>`).join("")}</div>`);
-    if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", safe(controlsHTML(m.controles, state, mi)));
+    if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", safe(renderControls(m.controles, state, mi)));
     if (m.skills) el.insertAdjacentHTML("beforeend", skillsLineHTML(m.skills));
     if (m.agente || m.agentes_pregunta || m.agentes_propuesta) el.insertAdjacentHTML("beforeend", agentsLineHTML(m));
     if (m.trace && m.trace.events && m.trace.events.length) el.insertAdjacentHTML("beforeend", traceHTML(m.trace));
@@ -2073,6 +2077,7 @@ async function askLLM(opts = {}) {
     let controles = normalizeControls(r.controles, state.tracks);
     const lastUser = (state.chat.filter((m) => m.role === "user").pop() || {}).content || "";
     if (!opts.planStep && !controles.length && CTL_RE.test(lastUser) && selectedTrack()) controles = controlsFor(selectedTrack(), { bpm: /bpm|tempo|velocidad|speed/i.test(lastUser), samples: server.samples || [] });
+    await a2uiPrefetch(controles);   // A2UI de los controles (server/components.py) listo antes de pintar la tarjeta
     countUse(r.skills);
     if (r.variantes && r.variantes.length) {
       stopAudition();
@@ -2665,17 +2670,18 @@ function refreshCards(except) {
   document.querySelectorAll("#chat .ctl-panel").forEach((panel) => {
     const mi = +panel.dataset.m;
     if (mi === except || panel.contains(document.activeElement) || !state.chat[mi] || !state.chat[mi].controles) return;
-    panel.outerHTML = safe(controlsHTML(state.chat[mi].controles, state, mi));
+    panel.outerHTML = safe(renderControls(state.chat[mi].controles, state, mi));
   });
 }
 function ctlApply(mi, mutate) {
   const m = state.chat[mi];
-  if (!m) return;
+  if (mi != null && !m) return;   // sin mensaje (acción lanzada fuera de una tarjeta): se aplica igual, sin «Restaurar»
   const pre = snapNow();
   const touched = mutate();
-  noteSnap(m, pre);
+  if (m) noteSnap(m, pre);
   refreshCards(mi);
   if (touched) touched.explain = null;
+  if (m) groupNext("card:" + mi);   // varios toques seguidos en la misma tarjeta = UN paso de deshacer (history.js)
   save(); renderTracks(); renderBlocks(); renderMixer();
   syncCodeTab();
   clearTimeout(ctlTimer);
@@ -2683,7 +2689,7 @@ function ctlApply(mi, mutate) {
 }
 function refreshPanel(mi) {
   const old = document.querySelector(`.ctl-panel[data-m="${+mi}"]`);
-  if (old) old.outerHTML = safe(controlsHTML(state.chat[mi].controles, state, mi));
+  if (old) old.outerHTML = safe(renderControls(state.chat[mi].controles, state, mi));
 }
 function wireControls() {
   const box = $("#chat");
@@ -2698,7 +2704,7 @@ function wireControls() {
     if (c.tipo === "mezcla") return;
     const t = state.tracks.find((x) => x.id === c.pista); if (!t) return;
     const vals = { ...extVals(ctl), ...override };
-    ctlApply(mi, () => { t.code = extApply(c, t, vals); return t; });
+    runAction("track.set_code", { id: t.id, code: extApply(c, t, vals) }, { mi });
     if (rerender) return refreshPanel(mi);
     ctl.querySelector(".ctl-code").textContent = extState(c, t).chip;
   };
@@ -2710,17 +2716,16 @@ function wireControls() {
     const x = e.target, out = x.nextElementSibling;
     if (x.dataset.mx) {
       const id = x.dataset.id || x.closest("[data-id]").dataset.id;
-      let touched = null;
-      ctlApply(k.mi, () => { touched = setMix(state, id, x.dataset.mx, +x.value); return touched || "all"; });
+      runAction("mix.set", { id, [x.dataset.mx]: +x.value }, { mi: k.mi });
       out.textContent = x.dataset.mx === "vol" ? dbText(+x.value) : `${+x.value > 0 ? "+" : ""}${+x.value} dB`;
     } else if (x.dataset.song === "bpm") {
-      ctlApply(k.mi, () => { state.bpm = +x.value; $("#bpm").value = state.bpm; return null; });
+      runAction("transport.set_bpm", { bpm: +x.value }, { mi: k.mi });
       out.textContent = `${Number(state.bpm) || 120} BPM`;
     } else if (x.dataset.key) {
       const t = state.tracks.find((y) => y.id === k.id); if (!t) return;
       let v = +x.value;
       if (x.dataset.log) { const [mn, mxv] = x.dataset.log.split("|").map(Number); v = cardFromPos({ log: true, min: mn, max: mxv }, v); }
-      ctlApply(k.mi, () => { t.code = applyEdit(t.code, x.dataset.key, x.dataset.num ? "num" : "set", v); return t; });
+      runAction("track.set_code", { id: t.id, code: applyEdit(t.code, x.dataset.key, x.dataset.num ? "num" : "set", v) }, { mi: k.mi });
       out.textContent = fmt(v);
       if (x.dataset.num) { const w = x.closest(".card-wrap")?.querySelector("input[type=text]"); const p = partOf(t.code, x.dataset.key.replace(/#\d+$/, "")); if (w && p) w.value = p.text; }
     }
@@ -2732,9 +2737,10 @@ function wireControls() {
     const x = e.target, t = state.tracks.find((y) => y.id === k.id);
     if (x.type === "range") return; // ya aplicado mientras se movía
     if (!t) return;
-    if (x.dataset.key) ctlApply(k.mi, () => { try { t.code = applyEdit(t.code, x.dataset.key, "set", x.value); } catch { /* nada */ } return t; });
-    else if (x.dataset.addwrap && x.value) ctlApply(k.mi, () => { t.code = applyEdit(t.code, "|root", "addWrap", x.value); return t; });
-    else if (x.dataset.addparam && x.value) { const p = x.value; ctlApply(k.mi, () => { t.code = applyEdit(t.code, x.dataset.addparam, "addParam", p, fmt(p === "lpf" ? 2000 : p === "room" || p === "delay" ? 0.3 : CTL_PARAMS[p].def)); return t; }); }
+    const edit = (fn) => { let code; try { code = fn(); } catch { code = t.code; } runAction("track.set_code", { id: t.id, code }, { mi: k.mi }); };
+    if (x.dataset.key) edit(() => applyEdit(t.code, x.dataset.key, "set", x.value));
+    else if (x.dataset.addwrap && x.value) edit(() => applyEdit(t.code, "|root", "addWrap", x.value));
+    else if (x.dataset.addparam && x.value) { const p = x.value; edit(() => applyEdit(t.code, x.dataset.addparam, "addParam", p, fmt(p === "lpf" ? 2000 : p === "room" || p === "delay" ? 0.3 : CTL_PARAMS[p].def))); }
     else return;
     refreshPanel(k.mi);
   });
@@ -2745,13 +2751,13 @@ function wireControls() {
     if (b.dataset.fx) {
       e.stopPropagation();
       const t = state.tracks.find((y) => y.id === k.id); if (!t) return;
-      ctlApply(k.mi, () => { t.code = applyEdit(t.code, b.dataset.fx, "toggle"); return t; });
+      runAction("track.set_code", { id: t.id, code: applyEdit(t.code, b.dataset.fx, "toggle") }, { mi: k.mi });
       return refreshPanel(k.mi);
     }
     if (b.dataset.del) {
       e.stopPropagation();
       const t = state.tracks.find((y) => y.id === k.id); if (!t) return;
-      ctlApply(k.mi, () => { t.code = applyEdit(t.code, b.dataset.del, "del"); return t; });
+      runAction("track.set_code", { id: t.id, code: applyEdit(t.code, b.dataset.del, "del") }, { mi: k.mi });
       refreshPanel(k.mi);
     }
   }, true);
@@ -2764,7 +2770,7 @@ function wireControls() {
       const r = e.target, out = r.nextElementSibling;
       if (c.tipo === "mezcla") {
         const t = state.tracks.find((x) => x.id === r.dataset.id); if (!t) return;
-        ctlApply(mi, () => { t.code = setParam(t.code, "gain", +r.value); return t; });
+        runAction("track.set_param", { id: t.id, param: "gain", value: +r.value }, { mi });
         out.textContent = fmt(+r.value); return;
       }
       out.textContent = c.tipo === "azar" ? `${Math.round(r.value * 100)} %` : fmt(+r.value);
@@ -2774,7 +2780,7 @@ function wireControls() {
     const mi = +r.closest(".ctl-panel").dataset.m, ci = +r.closest(".ctl").dataset.c;
     const c = state.chat[mi].controles[ci];
     if (c.tipo === "bpm") {
-      ctlApply(mi, () => { state.bpm = +r.value; $("#bpm").value = state.bpm; return null; });
+      runAction("transport.set_bpm", { bpm: +r.value }, { mi });
       r.nextElementSibling.textContent = `${Number(state.bpm) || 120} BPM`;
       r.closest(".ctl").querySelector(".ctl-code").textContent = `setcps (${Number(state.bpm) || 120}/60/4)`;
       return;
@@ -2783,7 +2789,7 @@ function wireControls() {
     let v = fromPos(c, r.value);
     const P = CTL_PARAMS[c.param];
     if (P.log) v = v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10;
-    ctlApply(mi, () => { t.code = setParam(t.code, c.param, v); return t; });
+    runAction("track.set_param", { id: t.id, param: c.param, value: v }, { mi });
     r.nextElementSibling.textContent = fmt(v);
     r.closest(".ctl").querySelector(".ctl-code").textContent = `# ${c.param} ${fmt(v)}`;
   });
@@ -2798,20 +2804,13 @@ function wireControls() {
     const panel = e.target.closest(".ctl-panel"); if (!panel) return;
     const mi = +panel.dataset.m, m = state.chat[mi];
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.a === "ctl-reset") {
-      if (!m.snap) return;
-      if (m.snap.bpm !== undefined) { state.bpm = m.snap.bpm; $("#bpm").value = state.bpm; }
-      state.tracks.forEach((t) => { if (m.snap.tracks[t.id] !== undefined) t.code = m.snap.tracks[t.id]; if (m.snap.muted && m.snap.muted[t.id] !== undefined) t.muted = m.snap.muted[t.id]; if (m.snap.mix && m.snap.mix[t.id] !== undefined) t.mix = m.snap.mix[t.id]; });
-      if ("master" in m.snap) state.master = m.snap.master;
-      m.snap = null; save(); changed(); if (live()) playAll(); return refreshPanel(mi);
-    }
+    if (b.dataset.a === "ctl-reset") { runAction("chat.restore_card", { message: mi }); return refreshPanel(mi); }
     const ctl = b.closest(".ctl"); if (!ctl || ctl.classList.contains("card")) return;
     const c = m.controles[+ctl.dataset.c];
     if (ctl.classList.contains("ext")) {
       if (c.tipo === "mezcla" && b.dataset.k === "mute") {
         const t = state.tracks.find((x) => x.id === b.dataset.o); if (!t) return;
-        const pre = snapNow();
-        t.muted = !t.muted; noteSnap(m, pre); changed(); if (live()) (t.muted ? silenceId(t.id) : playTrack(t));
+        runAction("track.mute", { id: t.id, on: !t.muted }, { mi });
         return refreshPanel(mi);
       }
       const grp = b.closest(".ctl-opts[data-k]");
@@ -2821,20 +2820,63 @@ function wireControls() {
     const t = state.tracks.find((x) => x.id === c.pista); if (!t) return;
     if (c.tipo === "selector" && b.dataset.o) {
       const o = b.dataset.o;
-      ctlApply(mi, () => {
-        if (c.que === "sonido") { const [nm, vv] = o.split(":"); const cur = ctl.querySelector(".ctl-opts button.on")?.dataset.o?.split(":")[0]; const code = swapSound(t.code, nm, vv ? +vv : null, cur); if (code) { noteSoundChange(t, t.code); t.code = code; } }
-        else t.code = setParam(t.code, c.param, isNaN(+o) ? o : +o);
-        return t;
-      });
+      if (c.que === "sonido") { const [nm, vv] = o.split(":"); const cur = ctl.querySelector(".ctl-opts button.on")?.dataset.o?.split(":")[0]; const code = swapSound(t.code, nm, vv ? +vv : null, cur); if (code) { noteSoundChange(t, t.code); runAction("track.set_code", { id: t.id, code }, { mi }); } }
+      else runAction("track.set_param", { id: t.id, param: c.param, value: isNaN(+o) ? o : +o }, { mi });
       return refreshPanel(mi);
     }
     if (c.tipo === "pasos" && b.classList.contains("seq-cell")) {
       const g = gridFrom(t.code, c.pasos); if (!g || g.complex) return;
       const i = +b.dataset.i, r = b.dataset.r;
       g.cells[i] = g.cells[i] === r ? null : r;
-      ctlApply(mi, () => { t.code = gridToCode(t.code, g.cells); return t; });
+      runAction("track.set_code", { id: t.id, code: gridToCode(t.code, g.cells) }, { mi });
       return refreshPanel(mi);
     }
+  });
+}
+
+// ------------------------------------------------------------------ acciones (web/actions.js) y A2UI (web/a2ui-adapter.js)
+function refreshPending() {   // tarjetas que esperaban su A2UI del servidor
+  document.querySelectorAll("#chat .ctl-panel[data-pending]").forEach((p) => {
+    const mi = +p.dataset.m;
+    if (state.chat[mi] && state.chat[mi].controles) p.outerHTML = safe(renderControls(state.chat[mi].controles, state, mi));
+  });
+}
+function restoreCard(mi) {   // «Restaurar»: deshace solo lo que cambió ese mensaje
+  const m = state.chat[mi];
+  if (!m || !m.snap) return;
+  if (m.snap.bpm !== undefined) { state.bpm = m.snap.bpm; $("#bpm").value = state.bpm; }
+  state.tracks.forEach((t) => { if (m.snap.tracks[t.id] !== undefined) t.code = m.snap.tracks[t.id]; if (m.snap.muted && m.snap.muted[t.id] !== undefined) t.muted = m.snap.muted[t.id]; if (m.snap.mix && m.snap.mix[t.id] !== undefined) t.mix = m.snap.mix[t.id]; });
+  if ("master" in m.snap) state.master = m.snap.master;
+  m.snap = null; save(); changed(); if (live()) playAll();
+}
+function initActions() {
+  a2uiConfigure({
+    onReady: refreshPending, lang: () => LANG,
+    song: () => ({ bpm: state.bpm, master: state.master || null, tracks: state.tracks.map((t) => ({ id: t.id, code: t.code, mix: t.mix || null, muted: !!t.muted })) }),
+  });
+  bindActions({
+    get state() { return state; },
+    edit: ctlApply,
+    setBpm: (n) => { state.bpm = n; $("#bpm").value = n; },
+    mute: (mi, id, on) => {
+      const t = state.tracks.find((x) => x.id === id), m = state.chat[mi]; if (!t) return;
+      const pre = snapNow();
+      t.muted = !!on; if (m) noteSnap(m, pre);
+      changed(); if (live()) (t.muted ? silenceId(t.id) : playTrack(t));
+    },
+    solo: (id, on) => { const t = state.tracks.find((x) => x.id === id); if (!t) return; t.solo = !!on; changed(); replayMix(null); },
+    openCard,
+    resetMix: (id) => {
+      if (!id) { state.master = null; state.tracks.forEach((x) => { x.mix = null; }); changed(); return replayMix(null); }
+      const t = id === "master" ? null : state.tracks.find((x) => x.id === id);
+      for (const b of ["vol", "low", "mid", "high"]) setMix(state, id, b, 0);
+      changed(); replayMix(t);
+    },
+    audition: startAudition, pickVariant, restoreCard,
+    ideas: {
+      try: (id) => { const ideas = currentIdeas(); const i = ideas.findIndex((x) => String(ideaKey(x) || x.titulo) === id); if (i >= 0) tryIdea(ideas, i); },
+      keep: () => keepIdea(), undo: () => undoIdea(),
+    },
   });
 }
 
@@ -3804,6 +3846,7 @@ async function openSettings() {
   renderLocalModel($("#lmod-settings"), api);
   renderAgents($("#agents-settings"), api);
   renderModels($("#models-settings"), api);
+  renderComponentsStatus($("#components-status"), api);
   renderCapabilities($("#cap-settings"), api);
   renderSecurity($("#sec-settings"), api);
   renderAudioSettings($("#audio-settings"));
@@ -5305,6 +5348,7 @@ function init() {
   wireMidi();
   wireLoops();
   wireLibrary();
+  initActions();
   wireControls();
   wireArrange();
   initTimeline({
