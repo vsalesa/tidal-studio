@@ -145,3 +145,42 @@ class Files(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Remote(unittest.TestCase):
+    def test_remote_migrates_in_memory_with_backup(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        p = fixtures()[0][1]
+        slug_data = {k: v for k, v in p.items() if k != "projectId"}   # song.json de GitHub sin id
+        new, rep = migrate.migrate_remote(slug_data, "casa", d)
+        self.assertTrue(rep["migrated"] and rep["backupId"])
+        self.assertEqual(new["v"], migrate.CURRENT)
+        self.assertNotIn("projectId", new)
+        self.assertEqual(codes(new), codes(p))
+        self.assertEqual(migrate.browser_backup(rep["backupId"], d), {**slug_data, "projectId": "gh-casa"})
+        again, rep2 = migrate.migrate_remote(new, "casa", d)
+        self.assertFalse(rep2["migrated"])
+
+    def test_remote_newer_and_github_load_song(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        new, rep = migrate.migrate_remote({"v": 9, "tracks": []}, "x", d)
+        self.assertTrue(rep["newer"])
+        import base64, github
+        raw = json.dumps(fixtures()[0][1]).encode()
+        calls = []
+        orig, orig_cfg, orig_paths = github._req, github._cfg, github._paths
+        github._cfg = lambda c: {"branch": "main", "folder": "songs", "repo": "u/r"}
+        github._paths = lambda g, s: ("songs/" + s, "repos/u/r")
+        github._req = lambda g, m, path, **k: {"content": base64.b64encode(raw).decode()} if "song.json" in path else None
+        old_sd = github.paths.SONGS
+        github.paths.SONGS = d
+        try:
+            data = github.load_song({}, "casa")
+        finally:
+            github._req, github._cfg, github._paths = orig, orig_cfg, orig_paths
+            github.paths.SONGS = old_sd
+        self.assertTrue(data["migration"]["migrated"])
+        self.assertEqual(data["v"], migrate.CURRENT)
+        self.assertTrue(os.path.isfile(os.path.join(d, ".migrations", fixtures()[0][1]["projectId"] + ".v0.37.bak.json")))

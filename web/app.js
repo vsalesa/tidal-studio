@@ -2417,6 +2417,23 @@ function showMigrationNotice(report, id) {
     save(); renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons();
   });
 }
+function showGithubNotice(report) {   // GitHub y repositorio privado: Deshacer = tus pistas y BPM de antes (copia local v0.37)
+  showNotice(report, async () => {
+    const old = await undoProject(api, report.backupId);
+    state.tracks = (old.tracks || []).map((t) => ({ ...t })); state.bpm = old.bpm || state.bpm; state.v = 0;
+    save(); renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons();
+  });
+}
+// Pestañas restauradas (tabState): se migran en cuanto se pueden, sobre el mismo objeto de estado
+function migrateTabState(s) {
+  if ((s.v || 0) >= FORMAT_V || !s.tracks.length) return;
+  migrateProject(api, cleanProject(s)).then((mig) => {
+    if (!mig.report || !mig.data) return;
+    Object.assign(s, cleanProject(mig.data), { trying: null });
+    if (s === state) save();
+    showMigrationNotice(mig.report, s.projectId);
+  });
+}
 const cleanProject = (d) => {
   const o = { ...d, v: Number.isInteger(d && d.v) ? d.v : 0, bpm: Math.max(40, Math.min(220, Math.round(Number(d && d.bpm)) || 120)) };
   if (Array.isArray(o.tracks)) o.tracks = o.tracks.map((t, i) => ({ ...t, id: /^d\d{1,2}$/.test(t && t.id) ? t.id : "d" + (i + 1) }));
@@ -3432,8 +3449,11 @@ async function openGitHubSong(slug, ref) {
   fileHandle = null;
   // Una versión antigua se abre como copia para no pisar la actual
   if (ref) { state.projectId = "p" + Date.now(); state.name = `${state.name} (${ref.slice(0, 7)})`; }
+  state.v = local && !clash ? (Number.isInteger(local.data.v) ? local.data.v : 0) : FORMAT_V;   // el chat del navegador puede ser de 0.37
   const regen = data.score ? await adoptScore(state, data.score) : [];
   restoreHistory(state, null); tabOpened();
+  if (data.migration) showGithubNotice(data.migration);
+  if (state.v < FORMAT_V) migrateTabState(state);
   $("#newproj").close(); renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons(); if (live()) playAll();
   if (regen.length) sysMsg(L(`La partitura (song.musicxml) manda sobre la melodía, los acordes y el bajo: he regenerado ${regen.join(", ")} a partir de ella.`, `The score (song.musicxml) leads the melody, chords and bass: I regenerated ${regen.join(", ")} from it.`));
   sysMsg(ref ? L(`Abierta la versión ${ref.slice(0, 7)} de «${slug}». Si la guardas en GitHub, pasará a ser la versión más nueva.`, `Opened version ${ref.slice(0, 7)} of «${slug}». If you save it to GitHub, it becomes the newest version.`)
@@ -4097,6 +4117,7 @@ function tabState(id) {
   if (!p) return null;
   const s = { ...FRESH(), ...cleanProject(p.data), projectId: id, trying: null };
   docs.set(id, { state: s, handle: null, hist: null });
+  migrateTabState(s);
   return s;
 }
 // ¿Tiene cambios sin guardar en su archivo? (fileText lee «state», así que lo cambiamos un momento)
