@@ -438,12 +438,16 @@ You can also switch between **Option only** and **In the mix**.
 
 ### Models per role: works the same with any provider
 
-Settings → AI & models has a **Models per role** card: which model answers each role (Maestro with your model, plus the fast,
+Settings → Agents has a **Models per role** card: which model answers each role (Maestro with your model, plus the fast,
 balanced and maximum ones used by the agent network), with Claude (your subscription or API key), an OpenAI-compatible service
 or the local model. Leave a role empty to use the default. You also see the context window, HTTP retries, JSON repairs and
 whether structured JSON is on. If the prompt does not fit the window, Maestro trims the skills first, then the session state and the
 history; your instructions and your message are never touched. Maestro behaves the same whichever provider you connect.
 The **Components** status view (Settings) lists the components and actions Maestro can use.
+
+| Models per role (Settings → Agents) | Components and actions |
+|---|---|
+| ![Models per role](docs/screenshots/models-per-role.png) | ![Components status view](docs/screenshots/components-status.png) |
 
 ### Songs from older versions are updated when you open them
 

@@ -449,12 +449,16 @@ También puedes alternar entre **Opción sola** y **En la mezcla**.
 
 ### Modelos por rol: funciona igual con cualquier proveedor
 
-Ajustes → IA y modelos tiene una tarjeta **Modelos por rol**: qué modelo atiende cada rol (Maestro con tu modelo, más el rápido, el
+Ajustes → Agentes tiene una tarjeta **Modelos por rol**: qué modelo atiende cada rol (Maestro con tu modelo, más el rápido, el
 equilibrado y el máximo que usa la red de agentes), con Claude (tu suscripción o clave de API), un servicio compatible con OpenAI
 o el modelo local. Deja un rol vacío para usar el de serie. También ves la ventana de contexto, los reintentos HTTP, las reparaciones de JSON y
 si el JSON estructurado está activo. Si el prompt no cabe en la ventana, Maestro recorta primero las skills, luego el estado de la sesión y el
 historial; tus instrucciones y tu mensaje no se tocan. Maestro se comporta igual con el proveedor que conectes.
 La vista de estado de **Componentes** (Ajustes) lista los componentes y acciones que Maestro puede usar.
+
+| Modelos por rol (Ajustes → Agentes) | Componentes y acciones |
+|---|---|
+| ![Modelos por rol](docs/screenshots/es/modelos-por-rol.png) | ![Vista de estado de componentes](docs/screenshots/es/estado-componentes.png) |
 
 ### Las canciones de versiones anteriores se actualizan al abrirlas
 
