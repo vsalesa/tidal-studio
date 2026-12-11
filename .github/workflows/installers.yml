@@ -68,11 +68,14 @@ jobs:
           }
           WANT="$(key "$GITHUB_SHA")" || { echo "could not read this commit's tree; building"; exit 0; }
           echo "content key of $GITHUB_SHA: $WANT"
-          NEED='TidalStudio-Linux TidalStudio-Windows TidalStudio-macOS-AppleSilicon'
+          # Apple Silicon first: only its installer is required (it is uploaded after its smoke test passed).
+          # Linux / Windows / Intel may be missing; the release job lists them in the notes.
+          NEED='TidalStudio-macOS-AppleSilicon'
           # filter the conclusion here: the API's ?status=success filter lags and missed a run that had
-          # finished green 25 s earlier (0.10.0), so that release was built again
+          # finished green 25 s earlier (0.10.0), so that release was built again.
+          # "failure" is accepted too: a run whose Linux/Windows/Intel job failed still holds a tested Apple Silicon pkg
           gh api "repos/$REPO/actions/workflows/installers.yml/runs?event=push&per_page=60" \
-            --jq '.workflow_runs[] | select(.head_branch != "main" and .conclusion == "success")
+            --jq '.workflow_runs[] | select(.head_branch != "main" and (.conclusion == "success" or .conclusion == "failure"))
                   | "\(.id) \(.head_sha) \(.head_branch)"' |
           while read -r RUN SHA BRANCH; do
             [ "$(key "$SHA" 2>/dev/null)" = "$WANT" ] || continue
@@ -334,30 +337,33 @@ jobs:
   release:
     permissions: { contents: write, actions: read }   # the only job that creates releases and uploads assets
     needs: [reuse, macos, linux, windows]
-    # with reuse the build jobs are skipped, so "all needs succeeded" can't be the rule any more
+    # Apple Silicon first: publish as soon as the macOS job has finished, whatever Linux / Windows / Intel did.
+    # needs.macos.result covers the whole matrix (it is 'failure' if only Intel failed), so the real gate is the
+    # "Download the Apple Silicon installer" step below, which fails when that artifact does not exist.
+    # With reuse the build jobs are skipped; the same step then checks the reused run's artifact.
     if: >-
       !cancelled() &&
       (startsWith(github.ref, 'refs/tags/v') || inputs.publish || github.ref == 'refs/heads/main') &&
       needs.reuse.result == 'success' &&
-      (needs.reuse.outputs.run_id != '' ||
-       (needs.macos.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success'))
+      (needs.reuse.outputs.run_id != '' || needs.macos.result != 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Download the installers built in this run
-        if: needs.reuse.outputs.run_id == ''
+      - name: Download the Apple Silicon installer (required)
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
-          merge-multiple: true
-      - name: Download the installers of the reused branch build
-        if: needs.reuse.outputs.run_id != ''
+          name: TidalStudio-macOS-AppleSilicon
+          run-id: ${{ needs.reuse.outputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Download the other installers that exist
+        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           pattern: TidalStudio-*
           merge-multiple: true
-          run-id: ${{ needs.reuse.outputs.run_id }}
+          run-id: ${{ needs.reuse.outputs.run_id || github.run_id }}
           github-token: ${{ github.token }}
       - name: Publish the GitHub Release
         env:
@@ -375,6 +381,18 @@ jobs:
             python3 tools/release_notes.py "$1" "${head[@]}" > "$2"
           }
           NOTES="$RUNNER_TEMP/notes.md"
+          # Installers that did not make it (Apple Silicon is guaranteed by the download step above).
+          MISSING=""
+          # Intel is only built for tags / when asked (see "Skip Intel unless asked"), so only then is it expected
+          if [[ "$GITHUB_REF" == refs/tags/v* || "${{ inputs.intel }}" == "true" ]]; then
+            ls dist/*macOS-Intel.pkg >/dev/null 2>&1 || MISSING="$MISSING macOS-Intel"
+          fi
+          ls dist/*.deb >/dev/null 2>&1 || MISSING="$MISSING Linux(.deb)"
+          ls dist/*.exe >/dev/null 2>&1 || MISSING="$MISSING Windows(Setup.exe)"
+          if [ -n "$MISSING" ]; then
+            echo "::warning::Release $TAG published without:$MISSING"
+            { echo "### Release published without:$MISSING"; echo "Apple Silicon is available; the missing installers will be added to this release when their build is fixed."; } >> "$GITHUB_STEP_SUMMARY"
+          fi
           # A release needs (new) notes when its body is empty, is only GitHub's bare PR-title list
           # ("## What's Changed"), or is a copy of another version's notes ("What's new in X" with X != tag).
           needs_notes() {
@@ -389,11 +407,21 @@ jobs:
             # Main never re-publishes (notes of older releases are handled by the independent "notes" job).
             if gh release view "$TAG" >/dev/null 2>&1; then
               echo "Release $TAG already exists. Bump packaging/VERSION on main to publish a new one."
+              # A platform that failed earlier and was fixed (re-run of this job after re-running that platform's
+              # job): add only the assets the release does not have yet, never replace published ones.
+              have="$(gh release view "$TAG" --json assets -q '.assets[].name')"
+              for f in dist/*; do
+                [ -e "$f" ] || continue
+                grep -qxF "$(basename "$f")" <<<"$have" || { echo "Adding missing asset $f"; gh release upload "$TAG" "$f"; }
+              done
               exit 0
             fi
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             notes_for "$TAG" "$NOTES" "$GITHUB_SHA"
+            if [ -n "$MISSING" ]; then
+              printf '\n> **Not available yet in this release:**%s. Apple Silicon is available; the others will be added when their build is fixed.\n' "$MISSING" >> "$NOTES"
+            fi
             gh release create "$TAG" --target "$GITHUB_SHA" --title "Tidal Studio $TAG" --notes-file "$NOTES"
           elif needs_notes "$TAG"; then
             notes_for "$TAG" "$NOTES" ""
