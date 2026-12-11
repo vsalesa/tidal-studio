@@ -15,6 +15,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 import github
+import migrate
 import pathsafe
 import paths
 import score as scoremod
@@ -177,6 +178,19 @@ def write(song):
             pass
     d = _p(folder)
     os.makedirs(d, exist_ok=True)
+    if "song.json" in files:  # lo que esta versión no conoce (canción de una versión más nueva) se conserva
+        try:
+            cur = _read_json(os.path.join(d, "song.json")) or {}
+            new = json.loads(files["song.json"])
+            if isinstance(cur, dict) and migrate.version_of(cur) > migrate.CURRENT:
+                new = {**cur, **new, "v": migrate.version_of(cur)}
+            else:
+                for k, v in cur.items():
+                    if k not in new and k not in ("tracks", "name", "bpm", "style", "extra", "projectId", "migration"):
+                        new[k] = v
+            files["song.json"] = json.dumps(new, ensure_ascii=False, indent=2)
+        except (ValueError, TypeError):
+            pass
     for fname, text in files.items():
         tmp = os.path.join(d, fname + ".tmp")
         with open(tmp, "w", encoding="utf-8") as f:
@@ -214,7 +228,7 @@ def list_local():
     return out
 
 
-def load(folder):
+def load(folder, query_arc=None):
     """Lo mismo que devuelve github.load_song, pero desde tu disco."""
     if not re.match(r"^[a-z0-9][a-z0-9-]{0,70}$", str(folder or "")):
         raise ValueError("canción desconocida")
@@ -222,6 +236,11 @@ def load(folder):
     data = _read_json(os.path.join(d, "song.json"))
     if not isinstance(data, dict):
         raise ValueError("canción desconocida")
+    # 0.38: se migra AL ABRIR (copia primero; si falla, se abre sin tocar y con aviso)
+    migrated, report = migrate.migrate_file(os.path.join(d, "song.json"), query_arc)
+    if isinstance(migrated, dict):
+        data = migrated
+    data["migration"] = report
     xp = os.path.join(d, "song.musicxml")
     if os.path.isfile(xp):
         try:
@@ -252,3 +271,13 @@ def rename(pid, new_name):
         json.dump(meta, f, ensure_ascii=False, indent=2)
     os.replace(tmp, os.path.join(dst, "song.json"))
     return new
+
+
+def undo_migration(folder):
+    """Restaura la copia v0.37 de una canción abierta y migrada. Devuelve la canción restaurada o lanza ValueError."""
+    if not re.match(r"^[a-z0-9][a-z0-9-]{0,70}$", str(folder or "")):
+        raise ValueError("canción desconocida|unknown song")
+    data = migrate.undo_file(os.path.join(_p(folder), "song.json"))
+    if data is None:
+        raise ValueError("No hay copia que restaurar|There is no backup to restore")
+    return data

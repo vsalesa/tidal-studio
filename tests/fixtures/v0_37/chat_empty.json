@@ -1,0 +1,14 @@
+{
+  "name": "Sin chat",
+  "bpm": 100,
+  "projectId": "p1700000000005",
+  "tracks": [
+    {
+      "id": "d1",
+      "name": "Bombo",
+      "kind": "percusion",
+      "code": "s \"bd\""
+    }
+  ],
+  "chat": []
+}

@@ -16,7 +16,7 @@ import { songBlocksHTML, blockInfo, fxChipHTML, fxSwitch, canBypass } from "./bl
 import { applyEdit, partOf, WRAPS, ADD_PARAMS, paramRange, effectsOf, elementsOf } from "./edit.js";
 import { mixerHTML, mixCodeHTML, mixBadgeHTML, mixSuffix, mixLine, parseMixLine, audible, setMix, mixOf, dbText } from "./mixer.js";
 import { cardCode, cardFromPos } from "./card.js";
-import { initHistory, record, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps } from "./history.js";
+import { initHistory, record, flushPending, undo as histUndo, redo as histRedo, go as histGo, entries as histEntries, canUndo, canRedo, resetHistory, stashHistory, restoreHistory, setUndoSteps, takeNotice as takeUndoNotice } from "./history.js";
 import { arrangeHTML, barsOf, setMask, parseMask, PRESETS as AR_PRESETS } from "./arrange.js";
 import { cycleSecs, fmtTime, songCycles, periodLabel } from "./timefmt.js";
 import { controlsFor, controlsHTML, normalizeControls, setParam, getParam, fmt, fixNegatives, fromPos, gridFrom, gridToCode, PARAMS as CTL_PARAMS, extApply, extState } from "./controls.js";
@@ -58,6 +58,7 @@ import { initSoundLab } from "./soundlab.js";
 import { initMemory, openMemory } from "./memory.js";
 import { initStorage, openStorage } from "./storage.js";
 import { initLocations, openLocations } from "./locations.js";
+import { FORMAT_V, showNotice, migrateProject, undoProject } from "./migrate.js";
 import { initReplace, replaceSound } from "./replace.js";
 import { initLoops, mountLoops, loadLoops, loadFiles, filesFromDrop, isFileDrag, stopLoop, loopCodeFor, loopKindFor } from "./loops.js";
 import { steps as builderSteps, defaultsFor, compose, SLOTS, STRUCTURE_EXPLAIN, EFFECTS } from "./builder.js";
@@ -105,6 +106,7 @@ function load() {
 function save() {
   try {
     if (!state.projectId) state.projectId = "p" + Date.now();
+    for (const m of state.chat) if (m && m.v == null) m.v = Number.isInteger(state.v) ? state.v : FORMAT_V;   // 0.38: versión de formato en cada mensaje
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
     // También en «Mis proyectos» (solo si tiene algo)
     if (state.tracks.length || state.name) {
@@ -157,6 +159,11 @@ async function recoverLocalSongs() {
           tracks: (d.tracks || []).map((t) => ({ ...t })), projectId: id, github: null, file: null, chat: [], trying: null,
           ...(d.score && d.score.parts ? { score: d.score } : {}) } });
       added++;
+      if (d.migration && (d.migration.migrated || d.migration.newer)) showNotice(d.migration, async () => {   // 0.38: Deshacer = copia v0.37 de ese archivo
+        const old = (await api("/api/songs/local/migrate-undo", { slug: s.slug })).song;
+        const cur = listProjects(), q = cur.find((x) => x.id === id);
+        if (q && old) { q.data = { ...q.data, tracks: (old.tracks || []).map((t) => ({ ...t })), bpm: old.bpm || q.data.bpm, v: 0 }; localStorage.setItem(PROJ_KEY, JSON.stringify(cur)); }
+      });
     } catch { /* una canción ilegible no para las demás */ }
   }
   if (added) {
@@ -684,7 +691,7 @@ function renderHistoryButtons() {
   if (r) r.disabled = !canRedo();
 }
 async function restoreSong(snap, how) {
-  if (!snap) return;
+  if (!snap) { const n = takeUndoNotice(); if (n) toastSoft(n); return; }
   const before = new Set(state.tracks.map((t) => t.id));
   state.bpm = snap.bpm; $("#bpm").value = state.bpm;
   state.master = snap.master; state.name = snap.name || state.name; $("#proj-name").value = state.name || "";
@@ -2403,12 +2410,19 @@ function adoptPlan(p, applyAll) {
 // ------------------------------------------------------------------ proyectos
 // Un proyecto guardado o bajado de GitHub es un dato externo: antes de dibujarlo, el BPM es un número y las pistas tienen ids dN
 // (así nada de lo que venga en el archivo acaba como HTML en las plantillas de abajo).
+function showMigrationNotice(report, id) {
+  showNotice(report, async () => {   // Deshacer: vuelve la copia v0.37 (con su chat) y se reabre
+    const old = await undoProject(api, id);
+    state = { ...FRESH(), ...cleanProject(old), projectId: id, trying: null };
+    save(); renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons();
+  });
+}
 const cleanProject = (d) => {
-  const o = { ...d, bpm: Math.max(40, Math.min(220, Math.round(Number(d && d.bpm)) || 120)) };
+  const o = { ...d, v: Number.isInteger(d && d.v) ? d.v : 0, bpm: Math.max(40, Math.min(220, Math.round(Number(d && d.bpm)) || 120)) };
   if (Array.isArray(o.tracks)) o.tracks = o.tracks.map((t, i) => ({ ...t, id: /^d\d{1,2}$/.test(t && t.id) ? t.id : "d" + (i + 1) }));
   return o;
 };
-const FRESH = () => ({ lang: LANG, bpm: 120, tracks: [], extra: "", file: null, selected: null, style: "", step: "estilo", chat: [], options: [], ideas: [],
+const FRESH = () => ({ v: FORMAT_V, lang: LANG, bpm: 120, tracks: [], extra: "", file: null, selected: null, style: "", step: "estilo", chat: [], options: [], ideas: [],
   trying: null, learnedMusic: state.learnedMusic || [], lastError: "", offline: state.offline, projectId: "p" + Date.now(), name: "" });
 
 function renderAll() {
@@ -2591,9 +2605,11 @@ function openProjects(tab = "local") {
       if (busy) return busyMsg();
       const p = listProjects().find((x) => x.id === id);
       if (!p) return;
+      const mig = await migrateProject(api, cleanProject(p.data));   // 0.38: se migra al abrir (copia primero; si falla, se abre tal cual)
       openTabSlot();
-      state = { ...FRESH(), ...cleanProject(p.data), projectId: id, trying: null };
+      state = { ...FRESH(), ...cleanProject(mig.data), projectId: id, trying: null };
       restoreHistory(state, null); tabOpened();
+      if (mig.report) showMigrationNotice(mig.report, id);
       renderAll(); renderBlocks(); renderMixer(true); renderArrange(); renderHistoryButtons(); if (live()) playAll();
       sysMsg(L(`Proyecto «${state.name}» abierto.`, `Project «${state.name}» opened.`));
     }
@@ -5285,6 +5301,10 @@ function init() {
   wireBlocks();
   wireMixer();
   initHistory(state); renderHistoryButtons();
+  if (state.tracks.length && (state.v || 0) < FORMAT_V) migrateProject(api, cleanProject(state)).then((mig) => {   // sesión de una versión anterior
+    if (!mig.report || !mig.data || mig.data === state) return;
+    state = { ...state, ...cleanProject(mig.data), trying: null }; save(); showMigrationNotice(mig.report, state.projectId);
+  });
   $("#btn-undo").onclick = doUndo;
   $("#btn-redo").onclick = doRedo;
   $("#btn-history").onclick = openHistory;
