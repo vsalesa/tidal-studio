@@ -68,6 +68,7 @@ import router  # noqa: E402
 import gateway  # noqa: E402
 import guard  # noqa: E402
 import agents  # noqa: E402
+import providers  # noqa: E402
 import agentquality  # noqa: E402
 import localmodel  # noqa: E402
 import localsetup  # noqa: E402
@@ -208,6 +209,7 @@ def load_config():
                     cfg[k] = v
         except Exception as e:  # config corrupta: seguimos con la de por defecto
             print(f"[config] No se pudo leer config.json: {e}")
+    providers.upgrade_config(cfg)   # 0.38: mapa rol -> modelo; las claves antiguas siguen valiendo y las desconocidas se conservan
     # Variables de entorno opcionales
     if os.environ.get("OPENAI_API_KEY") and not cfg["openai"]["api_key"]:
         cfg["openai"]["api_key"] = os.environ["OPENAI_API_KEY"]
@@ -1198,6 +1200,7 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 tr.add(kind, text)
         llmmod.set_cancel(tr.cancel)
+        llmmod.set_json_mode(True)       # 0.38: salida estructurada (JSON mode) donde el proveedor la tiene
         llmmod.take_usage()
         req.begin("llm")
         try:
@@ -1223,10 +1226,11 @@ class Handler(SimpleHTTPRequestHandler):
             req.begin("schema")
             errs, repaired = check_reply(raw)
             tries = 0
-            while errs and tries < (0 if spec else 2) and not tr.cancel.is_set():
+            max_repairs = providers.repairs(cfg)   # 0.38: un modelo local lento solo tiene una reparación
+            while errs and tries < (0 if spec else max_repairs) and not tr.cancel.is_set():
                 tries += 1
-                tr.add("step", tr.L(f"Formato inválido ({'; '.join(errs[:2])}): se lo pido corregido a la IA ({tries}/2)",
-                                    f"Invalid format ({'; '.join(errs[:2])}): asking the AI to fix it ({tries}/2)"))
+                tr.add("step", tr.L(f"Formato inválido ({'; '.join(errs[:2])}): se lo pido corregido a la IA ({tries}/{max_repairs})",
+                                    f"Invalid format ({'; '.join(errs[:2])}): asking the AI to fix it ({tries}/{max_repairs})"))
                 try:
                     raw2 = _call(cfg, system, messages + [{"role": "assistant", "content": raw[:6000]},
                                                                     {"role": "user", "content": repair_prompt(errs)}],
@@ -1331,6 +1335,7 @@ class Handler(SimpleHTTPRequestHandler):
                 reply["instrumentos"] = inst_items
         finally:
             llmmod.set_cancel(None)
+            llmmod.set_json_mode(False)
             tr.finish()
             try:
                 lyr = req.layers.get("llm") or {}
@@ -1914,6 +1919,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(backups_status())
             if path == "/api/config":
                 return self._json(public_config(load_config()))
+            if path == "/api/models":    # 0.38: tabla «Modelos por rol» del proveedor actual (y de los demás)
+                c_ = load_config()
+                return self._json({"current": providers.role_table(c_), "all": {p_: providers.role_table(c_, p_) for p_ in providers.PROVIDERS}})
             if path == "/api/localmodel":
                 return self._json(localmodel.RUNTIME.status(load_config()))
             if path == "/api/agents":
@@ -2244,6 +2252,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if isinstance(data.get("limits"), dict):
                     cfg["limits"] = limits.clean(data["limits"])
                     limits.apply(cfg)
+                if isinstance(data.get("models"), dict):
+                    providers.clean_models(data["models"], cfg)   # 0.38: Modelos por rol (rol -> modelo, ventana, tope)
                 if "ai_timeout" in data:
                     cfg["ai_timeout"] = max(30, min(1800, int(float(data["ai_timeout"]))))
                 if isinstance(data.get("router"), dict):

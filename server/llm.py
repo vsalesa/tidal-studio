@@ -20,6 +20,11 @@ import urllib.error
 import urllib.request
 
 import net
+import promptfit
+import providers
+
+
+ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 
 
 class LLMError(Exception):
@@ -51,6 +56,105 @@ def _cancelled():
 def _check_cancel():
     if _cancelled():
         raise LLMCancelled("Cancelado")
+
+
+def set_json_mode(on):
+    """Maestro espera un objeto JSON: app.py lo activa para la petición de chat (salida estructurada si el proveedor la tiene)."""
+    _local.json_mode = bool(on)
+
+
+def _json_mode():
+    return bool(getattr(_local, "json_mode", False))
+
+
+# «response_format» / esquema que un servidor ya rechazó (se recuerda para no volver a pedirlo)
+_NO_FORMAT = set()
+RETRY_CODES = (429, 500, 502, 503, 504, 529)
+_FORMAT_REJECT = re.compile(r"response_format|json_object|json_schema|output_config|json mode|grammar", re.I)
+
+
+def _sleep(seconds, ev):
+    """Reposo que se corta al cancelar. True si se canceló."""
+    if ev is None:
+        time.sleep(seconds)
+        return False
+    return ev.wait(seconds)
+
+
+def _open(req, timeout, pol=None, ev=None):
+    """net.urlopen con reintentos y reposo creciente en 429/5xx y cortes de conexión; se corta al cancelar."""
+    pol = pol or getattr(_local, "policy", None) or {"attempts": 1, "base": 1.0}
+    ev = ev if ev is not None else getattr(_local, "cancel", None)
+    n = 0
+    while True:
+        if ev is not None and ev.is_set():
+            raise LLMCancelled("Cancelado")
+        try:
+            return net.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_CODES or n + 1 >= pol["attempts"]:
+                raise
+            try:
+                delay = float(e.headers.get("Retry-After")) if e.headers and e.headers.get("Retry-After") else None
+            except (TypeError, ValueError):
+                delay = None
+            why = f"HTTP {e.code}"
+            e.close()
+        except urllib.error.URLError as e:
+            if isinstance(e.reason, TimeoutError) or not isinstance(e.reason, ConnectionError) or n + 1 >= pol["attempts"]:
+                raise
+            delay, why = None, "conexión cortada / connection dropped"
+        delay = min(30.0, delay if delay is not None else pol["base"] * (2 ** n))
+        n += 1
+        log(f"  {why}: reintento / retry {n}/{pol['attempts'] - 1} en/in {delay:.1f}s")
+        if _sleep(delay, ev):
+            raise LLMCancelled("Cancelado")
+
+
+def _cancellable(fn):
+    """Ejecuta una llamada bloqueante en otro hilo para poder cortarla al cancelar (la conexión se abandona)."""
+    ev = getattr(_local, "cancel", None)
+    if ev is None:
+        return fn(None)
+    box = {}
+
+    def work():
+        try:
+            box["v"] = fn(ev)
+        except BaseException as e:  # noqa: BLE001  se relanza en el hilo que llamó
+            box["e"] = e
+    t = _threading.Thread(target=work, daemon=True)
+    t.start()
+    while t.is_alive():
+        t.join(0.15)
+        if ev.is_set():
+            raise LLMCancelled("Cancelado")
+    if "e" in box:
+        raise box["e"]
+    return box["v"]
+
+
+class _watch:
+    """Mientras se lee un stream: si se cancela, cierra la conexión para que la lectura bloqueada termine."""
+    def __init__(self, resp):
+        self.resp, self.done, self.ev = resp, _threading.Event(), getattr(_local, "cancel", None)
+
+    def __enter__(self):
+        if self.ev is not None:
+            _threading.Thread(target=self._run, daemon=True).start()
+        return self
+
+    def _run(self):
+        while not self.done.wait(0.25):
+            if self.ev.is_set():
+                try:
+                    self.resp.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                return
+
+    def __exit__(self, *a):
+        self.done.set()
 
 
 DEFAULT_TIMEOUT = 300  # segundos que la IA puede estar SIN mandar nada (si va respondiendo, no se corta)
@@ -165,9 +269,12 @@ def _post(url, headers, body, timeout=120):
     req.add_header("User-Agent", "tidal-studio/0.1")
     for k, v in headers.items():
         req.add_header(k, v)
+    pol = getattr(_local, "policy", None)
     try:
-        with net.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        def go(ev):
+            with _open(req, timeout, pol, ev) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        return _cancellable(go)
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")[:500]
         raise LLMError(f"La IA respondió con error {e.code}: {detail}")
@@ -179,7 +286,31 @@ def _post(url, headers, body, timeout=120):
         raise LLMTimeout("La IA tardó demasiado en responder")
 
 
+def _structured_ok(cfg, provider, key):
+    return _json_mode() and providers.structured_mode(cfg, provider) != "off" and key not in _NO_FORMAT
+
+
+def _with_format_fallback(key, run):
+    """run(fmt): con salida estructurada y, si el servidor la rechaza (400/422 por response_format…), sin ella una vez."""
+    try:
+        return run(True)
+    except LLMError as e:
+        m = str(e)
+        if re.search(r"error 4(00|22)\b", m) and _FORMAT_REJECT.search(m):
+            _NO_FORMAT.add(key)
+            log(f"  {key}: el servidor no admite salida estructurada, sigo sin ella / structured output not supported, continuing without")
+            return run(False)
+        raise
+
+
 def _openai(cfg, system, messages, max_tokens, on_event=None):
+    key = "openai:" + str(cfg["openai"].get("base_url"))
+    if not _structured_ok(cfg, "openai", key):
+        return _openai_call(cfg, system, messages, max_tokens, on_event, False)
+    return _with_format_fallback(key, lambda fmt: _openai_call(cfg, system, messages, max_tokens, on_event, fmt))
+
+
+def _openai_call(cfg, system, messages, max_tokens, on_event, fmt):
     c = cfg["openai"]
     base = c["base_url"].rstrip("/")
     url = base + "/chat/completions" if not base.endswith("/chat/completions") else base
@@ -194,6 +325,9 @@ def _openai(cfg, system, messages, max_tokens, on_event=None):
         "max_tokens": max_tokens,
         "temperature": cfg.get("temperature", 0.7),
     }
+    if fmt:
+        # JSON mode: OpenAI, DeepSeek, Ollama, llama.cpp (gramática JSON)… Si el servidor no lo conoce, se reintenta sin él
+        body["response_format"] = {"type": "json_object"}
     timeout = timeout_for(cfg, "openai")
     if c.get("stream", True) is not False:
         # En streaming el tiempo de espera cuenta SIN noticias de la IA, no el total: una respuesta larga no se corta
@@ -218,6 +352,15 @@ class _NoStream(Exception):
     pass
 
 
+def _guard_iter(resp):
+    """Itera un stream; si la conexión se cerró porque se canceló, lo dice como cancelación y no como fallo de red."""
+    try:
+        yield from resp
+    except (OSError, ValueError, AttributeError):
+        _check_cancel()
+        raise
+
+
 def _openai_stream(url, headers, body, on_event, timeout):
     body = dict(body, stream=True, stream_options={"include_usage": True})
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST")
@@ -227,7 +370,7 @@ def _openai_stream(url, headers, body, on_event, timeout):
         req.add_header(k, v)
     text, usage = [], None
     try:
-        with net.urlopen(req, timeout=timeout) as resp:
+        with _open(req, timeout) as resp, _watch(resp):
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if "event-stream" not in ctype:
                 # el servidor no hace streaming: devolvió la respuesta entera
@@ -238,7 +381,7 @@ def _openai_stream(url, headers, body, on_event, timeout):
                     return msg.get("content") or ""
                 except (ValueError, KeyError, IndexError, TypeError):
                     raise _NoStream()
-            for raw in resp:
+            for raw in _guard_iter(resp):
                 _check_cancel()
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
@@ -280,6 +423,12 @@ def _openai_stream(url, headers, body, on_event, timeout):
 
 
 def _anthropic(cfg, system, messages, max_tokens, on_event=None):
+    if not _structured_ok(cfg, "anthropic", "anthropic"):
+        return _anthropic_call(cfg, system, messages, max_tokens, on_event, False)
+    return _with_format_fallback("anthropic", lambda fmt: _anthropic_call(cfg, system, messages, max_tokens, on_event, fmt))
+
+
+def _anthropic_call(cfg, system, messages, max_tokens, on_event, fmt):
     c = cfg["anthropic"]
     headers = {
         "x-api-key": c["api_key"],
@@ -308,15 +457,17 @@ def _anthropic(cfg, system, messages, max_tokens, on_event=None):
         "messages": clean,
         # Los modelos actuales de Claude razonan solos (thinking adaptativo) y no aceptan
         # "temperature"; "effort" bajo hace que el chat responda rápido.
-        "max_tokens": max(max_tokens, 8000),
+        "max_tokens": max(max_tokens, 1),     # el mínimo por proveedor lo pone providers.output_budget
         "output_config": {"effort": c.get("effort", "low")},
     }
+    if fmt:   # salida estructurada de Claude: un objeto JSON (los campos de Maestro los valida assistant.check_reply)
+        body["output_config"]["format"] = {"type": "json_schema", "schema": providers.REPLY_SCHEMA}
     if on_event and "haiku-4" not in str(c["model"]) and "3-" not in str(c["model"]):
         # Con alguien mirando, pedimos el razonamiento resumido y lo vamos pasando según llega
         body["thinking"] = {"type": "adaptive", "display": "summarized"}
         data = _anthropic_stream(headers, body, on_event, timeout_for(cfg, "anthropic"))
     else:
-        data = _post("https://api.anthropic.com/v1/messages", headers, body, timeout_for(cfg, "anthropic"))
+        data = _post(ANTHROPIC_URL, headers, body, timeout_for(cfg, "anthropic"))
         _cache_note(data.get("usage"), on_event)
     if data.get("stop_reason") == "refusal":
         raise LLMError("Claude no ha querido responder a esta petición. Prueba a reformularla.")
@@ -330,15 +481,15 @@ def _anthropic_stream(headers, body, on_event, timeout=180):
     """Messages API en streaming (SSE): pasa el razonamiento (thinking_delta) a on_event y devuelve el
     mensaje completo con la misma forma que la respuesta normal."""
     body = dict(body, stream=True)
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode("utf-8"), method="POST")
+    req = urllib.request.Request(ANTHROPIC_URL, data=json.dumps(body).encode("utf-8"), method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("User-Agent", "tidal-studio/0.1")
     for k, v in headers.items():
         req.add_header(k, v)
     blocks, stop = {}, None
     try:
-        with net.urlopen(req, timeout=timeout) as resp:
-            for raw in resp:
+        with _open(req, timeout) as resp, _watch(resp):
+            for raw in _guard_iter(resp):
                 _check_cancel()
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
@@ -740,6 +891,16 @@ def chat_completion(cfg, system, messages, max_tokens=1500, on_event=None):
     mientras responde, para enseñarlo en el chat."""
     p = cfg["provider"]
     _check_cancel()
+    # 0.38: un presupuesto de salida por proveedor, el prompt recortado a la ventana del modelo y reintentos HTTP según el proveedor
+    max_tokens = providers.output_budget(cfg, max_tokens)
+    system, messages, fitted = promptfit.fit(cfg, system, messages, max_tokens)
+    if fitted["trimmed"]:
+        n = fitted["window"]
+        log(f"  prompt recortado a la ventana de {n} tokens / trimmed to the {n}-token window: {fitted['before']} -> {fitted['after']}"
+            + (f" · {fitted['dropped_messages']} mensajes antiguos fuera" if fitted["dropped_messages"] else ""))
+        if on_event:
+            on_event("step", f"Prompt recortado para la ventana de {n} tokens / Prompt trimmed to fit the {n}-token window")
+    _local.policy = providers.policy(cfg)
     _call_begin()
     ok = False
     try:
@@ -751,7 +912,7 @@ def chat_completion(cfg, system, messages, max_tokens=1500, on_event=None):
             else:
                 r = _openai(cfg, system, messages, max_tokens, on_event)
             ok = True
-            return r
+            return providers.strip_reasoning(r)
         finally:
             _call_end(ok)
     except LLMError as e:
