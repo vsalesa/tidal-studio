@@ -17,9 +17,11 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 import paths
+import llm
 
 DEFAULT_MODEL = "qwen2.5-1.5b-instruct-q4_k_m"
 CTX = 2048              # tokens de contexto del modelo (Ajustes → Límites)
@@ -80,6 +82,7 @@ class Runtime:
         self.lock = threading.RLock()
         self.proc = None
         self.port = 0
+        self.no_json_mode = False
         self.state = "off"          # off · missing · stopped · loading · ready · error
         self.error = ""
         self.model_id = DEFAULT_MODEL
@@ -226,11 +229,13 @@ class Runtime:
                     pass
 
     # ------------------------------------------------------------ uso
-    def chat(self, cfg, messages, schema=None, max_tokens=200):
+    def chat(self, cfg, messages, schema=None, max_tokens=200, json_mode=False):
         """Una respuesta JSON del modelo. Devuelve (texto, ms) o lanza RuntimeError (la Pasarela sigue sin modelo)."""
         if not self.start(cfg):
             raise RuntimeError(self.error or "modelo local no disponible")
         body = {"messages": messages, "temperature": 0, "max_tokens": max_tokens, "stream": False}
+        if json_mode and not schema and not self.no_json_mode:
+            body["response_format"] = {"type": "json_object"}     # llama.cpp: gramática JSON
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "intent", "strict": True, "schema": schema}}
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}/v1/chat/completions", data=json.dumps(body).encode(),
@@ -238,8 +243,20 @@ class Runtime:
         t0 = time.time()
         self.stats["calls"] += 1
         try:
-            with urllib.request.urlopen(req, timeout=float(TIMEOUT)) as r:
-                data = json.loads(r.read().decode("utf-8"))
+            def go(ev):   # reintenta 503 (cargando) / 5xx y se puede cancelar (0.38)
+                with llm._open(req, float(TIMEOUT), {"attempts": 2, "base": 0.5}, ev) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            data = llm._cancellable(go)
+        except llm.LLMCancelled:
+            self.stats["calls"] -= 1
+            raise
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 422) and "response_format" in body and not schema:
+                self.no_json_mode = True       # este llama-server no admite JSON mode: se recuerda y se repite sin él
+                self.stats["calls"] -= 1
+                return self.chat(cfg, messages, schema, max_tokens, False)
+            self.stats["errors"] += 1
+            raise RuntimeError(f"modelo local: HTTP {e.code}")
         except socket.timeout:
             self.stats["timeouts"] += 1
             raise RuntimeError("el modelo local tardó demasiado")
@@ -265,7 +282,7 @@ class Runtime:
         self.stats["tokens_in"] = self.stats.get("tokens_in", 0) + self.last_usage[0]
         self.stats["tokens_out"] = self.stats.get("tokens_out", 0) + self.last_usage[1]
         try:
-            return data["choices"][0]["message"]["content"], ms
+            return llm.providers.strip_reasoning(data["choices"][0]["message"]["content"] or ""), ms
         except (KeyError, IndexError, TypeError):
             raise RuntimeError("respuesta vacía del modelo local")
 

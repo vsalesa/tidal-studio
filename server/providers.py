@@ -159,7 +159,38 @@ def context_window(cfg, provider=None):
     model = model_for(cfg, "maestro", p)
     if "[1m]" in model.lower():
         return 1000000
+    if kind(cfg, p) == "local":
+        return local_n_ctx(cfg) or CONTEXT_DEFAULT["local"]
     return CONTEXT_DEFAULT[kind(cfg, p)]
+
+
+_PROBE = {}   # base_url -> (momento, n_ctx o 0)
+
+
+def local_n_ctx(cfg):
+    """El n_ctx REAL del servidor local, si se sabe: el modelo que lanza la app (localmodel.CTX) o, en un llama-server
+    ajeno, lo que dice su /props (se mira una vez por minuto). 0 = no se sabe (entonces vale el valor de serie)."""
+    import sys
+    import time
+    base = str(((cfg or {}).get("openai") or {}).get("base_url") or "").rstrip("/")
+    lm = sys.modules.get("localmodel")
+    if lm and getattr(lm.RUNTIME, "port", 0) and f":{lm.RUNTIME.port}/" in base + "/":
+        return int(lm.CTX)
+    hit = _PROBE.get(base)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    n = 0
+    try:
+        import json
+        import urllib.request
+        root = re.sub(r"/v1(/chat/completions)?$", "", base)
+        with urllib.request.urlopen(root + "/props", timeout=1) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        n = int(((d.get("default_generation_settings") or {}).get("n_ctx")) or d.get("n_ctx") or 0)
+    except Exception:  # noqa: BLE001  no es llama-server o no contesta: no se sabe
+        n = 0
+    _PROBE[base] = (time.time(), n)
+    return n
 
 
 def output_budget(cfg, requested, provider=None):

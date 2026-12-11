@@ -57,9 +57,9 @@ def _cut_state(text, keep_chars):
     return "\n".join(out) + CUT_STATE
 
 
-def fit(cfg, system, messages, max_tokens, provider=None):
+def fit(cfg, system, messages, max_tokens, provider=None, window=None):
     """(system, messages, informe). `system` es un texto o la lista [instrucciones, skills]. No modifica lo recibido."""
-    window = providers.context_window(cfg, provider)
+    window = window or providers.context_window(cfg, provider)
     parts = [x for x in (system if isinstance(system, (list, tuple)) else [system]) if x]
     core = parts[0] if parts else ""
     skills = "".join(parts[1:])
