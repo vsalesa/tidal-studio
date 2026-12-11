@@ -171,7 +171,7 @@ jobs:
           if pgrep -fl "/Users/Shared/TidalStudio/|scsynth|sclang|ghc-9"; then echo "processes left running after quit"; exit 1; fi
           echo "clean shutdown"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.gate.outputs.skip != 'true'
         with:
           name: TidalStudio-macOS-${{ matrix.label }}
@@ -237,7 +237,7 @@ jobs:
           sleep 3
           if pgrep -fl "/opt/tidal-studio/|scsynth|sclang|ghc-9"; then echo "processes left running"; exit 1; fi
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: TidalStudio-Linux
           path: dist/*.deb
@@ -299,7 +299,7 @@ jobs:
           sleep 3
           if tasklist | grep -iE "sclang|scsynth|ghc"; then echo "processes left running"; exit 1; fi
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: TidalStudio-Windows
           path: dist/*Setup.exe
