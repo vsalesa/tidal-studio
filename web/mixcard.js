@@ -72,13 +72,13 @@ export function mixCardHTML(c, state, ci, m) {
       <div class="mc-bands">${BANDS.slice().reverse().map(([b]) => `<label><span class="mc-bl">${B[b]}</span><span class="mc-bh">${Hz[b]}</span>${slider(b, EQ_MIN, EQ_MAX, k.mix[b], `${sgn(k.mix[b])} dB`)}</label>`).join("")}</div></div>
     ${k.master ? "" : `<div class="card-sec mc-cut${hot("corte")}"><label class="mc-sw"><input type="checkbox" data-mc="cut-on" ${k.cut > 0 ? "checked" : ""}> <b>${L("Corte de graves", "Low cut")}</b></label>
       <select data-mc="cut-hz" aria-label="${esc(L("Frecuencia del corte", "Cut frequency"))}">${CUT_HZ.map((f) => `<option value="${f}" ${(k.cut > 0 ? k.cut : 35) === f ? "selected" : ""}>${f} Hz</option>`).join("")}</select>
-      <span class="hint">${L("quita el retumbo; escribe # hpf en el código de la pista", "removes sub rumble; writes # hpf in the track's code")}</span></div>`}
+      <span class="hint" title="${esc(L("Escribe # hpf en el código de la pista", "Writes # hpf in the track's code"))}">${L("quita el retumbo", "removes sub rumble")}</span></div>`}
     <div class="mc-actions">
       ${k.master ? "" : `<button data-mc="solo" class="${k.solo ? "on" : ""}" aria-pressed="${k.solo}">${L("Solo", "Solo")}</button>`}
       <button data-mc="ab" class="${k.ab ? "on" : ""}" aria-pressed="${k.ab}" ${k.was || k.ab ? "" : "disabled"} title="${esc(L("Alterna entre tu mezcla y cómo estaba antes", "Switch between your mix and how it was before"))}">${k.ab ? L("Sonando: antes", "Playing: before") : L("A/B con el antes", "A/B with before")}</button>
       <button data-mc="keep" class="primary" ${k.kept ? "disabled" : ""}>${k.kept ? L("Mantenida", "Kept") : L("Mantener", "Keep")}</button>
       <button data-mc="undo" ${k.was || k.ab ? "" : "disabled"}>${L("Deshacer", "Undo")}</button></div>
-    <p class="ctl-ex">${L("Los cambios suenan en directo y son los mismos valores de la pestaña Mezcla. Deshacer vuelve a como estaba al abrir la tarjeta.", "Changes play live and are the same values as the Mix tab. Undo goes back to how it was when the card opened.")}</p></div>`;
+    <p class="ctl-ex mc-note">${L("Suena en directo · mismos valores que la pestaña Mezcla", "Plays live · same values as the Mix tab")}</p></div>`;
 }
 
 // Repinta lo que depende de los valores (curva, medidor, «antes», salidas) sin tocar los controles que se están moviendo

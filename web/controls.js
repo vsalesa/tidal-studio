@@ -130,6 +130,7 @@ export function normalizeControls(list, tracks) {
     if (!c || typeof c !== "object") continue;
     if (c.tipo === "mezcla") { out.push({ tipo: "mezcla" }); continue; }
     if (c.tipo === "tarjeta") { if (isSongCard(c) || ids.has(c.pista)) out.push({ tipo: "tarjeta", pista: isSongCard(c) ? "cancion" : c.pista, foco: typeof c.foco === "string" ? c.foco.slice(0, 30) : "" }); continue; }
+    if (c.tipo === "tarjeta_mezcla") { const master = ["master", "cancion", "song"].includes(c.pista); if (master || ids.has(c.pista)) out.push({ tipo: "tarjeta_mezcla", pista: master ? "master" : c.pista, ...(["vol", "eq", "corte"].includes(c.foco) ? { foco: c.foco } : {}) }); continue; }
     if (c.tipo === "bpm") { out.push({ tipo: "bpm", min: clamp(c.min ?? 60, 40, 200), max: clamp(c.max ?? 180, 60, 220), etiqueta: c.etiqueta || "" }); continue; }
     if (!ids.has(c.pista)) continue;
     if (c.tipo === "deslizador" && PARAMS[c.param]) {

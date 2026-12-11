@@ -14,10 +14,10 @@ const note = (kind, what) => { SAFE_STATS[kind]++; if (SAFE_STATS.last.length < 
 
 const TEXT_TAGS = new Set(["p", "br", "strong", "b", "em", "i", "code", "pre", "ul", "ol", "li", "a", "blockquote", "span"]);
 const UI_TAGS = new Set([...TEXT_TAGS, "div", "button", "label", "input", "select", "option", "optgroup", "textarea", "small", "sub", "sup", "table", "thead", "tbody", "tr", "td", "th",
-  "h1", "h2", "h3", "h4", "details", "summary", "hr", "audio", "svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "text", "defs", "title", "use", "kbd", "mark", "del", "ins", "img"]);
+  "h1", "h2", "h3", "h4", "h5", "details", "summary", "hr", "output", "audio", "svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "text", "defs", "title", "use", "kbd", "mark", "del", "ins", "img"]);
 const BASE_ATTRS = new Set(["class", "title", "role", "colspan", "rowspan"]);
 const UI_ATTRS = new Set(["type", "value", "min", "max", "step", "checked", "disabled", "selected", "placeholder", "name", "for", "open", "readonly", "maxlength", "rows", "cols", "spellcheck", "tabindex",
-  "viewbox", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "x2", "y1", "y2", "width", "height", "points", "transform", "opacity", "xmlns", "preload", "controls", "src", "alt", "text-anchor", "font-size", "id"]);
+  "viewbox", "preserveaspectratio", "d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "x2", "y1", "y2", "width", "height", "points", "transform", "opacity", "xmlns", "preload", "controls", "src", "alt", "text-anchor", "font-size", "id"]);
 const SAFE_URI = /^(?:https?:|mailto:|#|\/(?!\/)|blob:|[\w./-]+$)/i;   // sin javascript:, data:, vbscript: ni //host
 const BAD_STYLE = /url\s*\(|expression|javascript|@import|behavior|binding|\\/i;
 

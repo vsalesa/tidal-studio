@@ -2457,9 +2457,69 @@ html:not([data-staff="on"]) .topbar { background-image: none; }
 .md-src { font-size: .8em; opacity: .7; } .md-src.custom { color: var(--accent, #3b82f6); opacity: 1; }
 .md-opts input { width: 8em; }
 /* Ajustes › Agentes: componentes y acciones del chat (components-status.js), vista plana */
-.cs-stats { margin: 4px 0 8px; font-size: 13px; } .cs-stats small { display: block; opacity: .7; margin-top: 2px; }
-.cs-h { margin: 12px 0 4px; } .cs-h small { opacity: .6; font-weight: normal; margin-left: 6px; }
-.cs-grid { display: grid; gap: 1px; font-size: 12px; max-height: 260px; overflow: auto; }
-.cs-row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 70px minmax(120px, 1.5fr) minmax(70px, .8fr) 60px; gap: 8px; padding: 2px 4px; border-bottom: 1px solid var(--line, #3a3a44); }
-.cs-acts .cs-row { grid-template-columns: minmax(150px, 1.6fr) 60px 70px 70px; }
-.cs-row.off { opacity: .55; } .cs-head { opacity: .65; position: sticky; top: 0; background: var(--panel, inherit); }
+.cmp-stats { margin: 4px 0 8px; font-size: 13px; } .cmp-stats small { display: block; opacity: .7; margin-top: 2px; }
+.cmp-h { margin: 12px 0 4px; } .cmp-h small { opacity: .6; font-weight: normal; margin-left: 6px; }
+.cmp-grid { display: grid; gap: 1px; font-size: 12px; max-height: 260px; overflow: auto; }
+.cmp-row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 70px minmax(120px, 1.5fr) minmax(70px, .8fr) 60px; gap: 8px; padding: 2px 4px; border-bottom: 1px solid var(--line, #3a3a44); }
+.cmp-acts .cmp-row { grid-template-columns: minmax(150px, 1.6fr) 60px 70px 70px; }
+.cmp-row.off { opacity: .55; } .cmp-head { opacity: .65; position: sticky; top: 0; background: var(--panel, inherit); }
+
+/* ===== 0.38 · Tarjeta de mezcla dinámica y volumen de las opciones A/B (plano: relleno, sin bordes ni sombras en reposo) ===== */
+.mixcard { background: var(--sunk); border-color: transparent; }
+.mixcard .ctl-top { align-items: center; gap: 8px; }
+.mc-tag { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+.mc-vol { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: end; }
+.mc-fader { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-fader input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.mc-fader .mc-db { font-family: var(--mono); font-size: 20px; font-weight: 700; min-width: 5.5ch; text-align: right; }
+.mc-was { grid-column: 1; font-size: 11.5px; color: var(--ink-3); font-family: var(--mono); min-height: 1em; }
+.mc-vol [data-meter] { grid-column: 2; grid-row: 1 / span 2; }
+.mc-meter { display: flex; flex-direction: column-reverse; gap: 2px; height: 38px; width: 8px; }
+.mc-meter i { flex: 1; background: color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 1px; }
+.mc-meter i.on { background: var(--teal); } .mc-meter i.mid { background: var(--gold); } .mc-meter i.hot { background: var(--danger); }
+.mc-est { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+.mc-curve { width: 100%; height: 84px; display: block; background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: var(--r-xs); }
+.mc-grid { stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mc-zero { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mc-hz { font-size: 7px; fill: var(--ink-3); }
+.mc-spec { fill: color-mix(in srgb, var(--gold) 38%, transparent); stroke: none; }
+.mc-eq { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.mc-dot { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mc-bands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mc-bands label { display: grid; grid-template-columns: 1fr auto; align-items: center; font-size: 11px; color: var(--ink-3); min-width: 0; }
+.mc-bands .mc-bl { font-weight: 600; color: var(--ink-2); }
+.mc-bands .mc-bh { grid-column: 1 / -1; grid-row: 2; font-family: var(--mono); font-size: 10px; }
+.mc-bands input { grid-column: 1 / -1; grid-row: 3; width: 100%; min-width: 0; margin: 2px 0 0; accent-color: var(--accent); }
+.mc-bands output { grid-row: 1; grid-column: 2; font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+.mc-cut { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mc-sw { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.mc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-actions button { padding: 4px 12px; font-size: 12.5px; }
+.mixcard.kept { opacity: .8; }
+
+/* opciones A/B con volumen */
+.va-prefs { background: var(--sunk); border-radius: var(--r-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.va-prefs .va-sw { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.va-prefs .hint { margin: 0; font-size: 11.5px; }
+.va-seg { display: inline-flex; gap: 2px; align-self: flex-start; }
+.va-seg button { padding: 3px 10px; font-size: 12px; }
+.va-seg button.on { background: var(--btn-fill-hi); font-weight: 600; }
+.va-vol { display: inline-flex; align-items: center; gap: 4px; }
+.va-vol button { padding: 2px 8px; font-size: 13px; min-width: 26px; justify-content: center; }
+.va-vol output { font-family: var(--mono); font-size: 12px; min-width: 7ch; text-align: center; }
+.va-vol .mc-meter { flex-direction: row; height: 8px; width: 40px; align-self: center; }
+.va-vol .mc-meter i { height: 100%; }
+.va-row .va-sp { flex: 1; }
+.va-quiet { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding: 4px 8px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--gold) 22%, var(--card)); font-size: 12px; }
+.va-quiet button { padding: 2px 10px; font-size: 12px; }
+.va-volrow { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+.va-volrow .va-vl { min-width: 5.5ch; }
+.mixcard { gap: 4px; }
+.mixcard .card-sec { padding-top: 4px; gap: 2px; }
+.mixcard .mc-curve { height: 64px; }
+.mixcard .mc-note { margin: 0; font-size: 11px; }
+.mixcard .mc-actions button { padding: 3px 9px; }
+.mc-meter { height: 30px; width: 10px; }
+/* Ajustes › Agentes lleva ahora varias tarjetas: la de agentes ya no se encoge a 0 de alto (se solapaba con la siguiente) */
+.set-pane[data-pane="agents"] #agents-card, .set-pane[data-pane="agents"] #agents-settings { flex: 0 0 auto; min-height: auto; }
+.cmp-row code { background: none; padding: 0; }
