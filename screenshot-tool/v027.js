@@ -43,7 +43,7 @@ const scenes = {
       '/api/ledger': () => ({ baseline: [{ version: '0.26.3', requests: 40, without_llm: 11, share_without_llm: 0.275, llm_calls: 31, tokens_per_llm_request: 3400, tokens_cached: 52000, ms_p50: 5200, ms_p95: 9100, local_ms_p95: 38 },
         { version: '0.27.0', requests: 14, without_llm: 5, share_without_llm: 0.357, llm_calls: 9, tokens_per_llm_request: 2750, tokens_cached: 18000, ms_p50: 4300, ms_p95: 7800, local_ms_p95: 22 }], recent: [] }) } });
     await page.click('#btn-monitor'); await page.waitForSelector('#monitor[open]'); await page.waitForTimeout(1800);
-    await page.click('[data-step$=":sections"]'); await page.click('.mn-secrow'); await page.waitForTimeout(300);
+    await page.click('[data-mtab="trace"]'); await page.waitForTimeout(300); await page.click('[data-step$=":sections"]'); await page.click('.mn-secrow'); await page.waitForTimeout(300);
     await page.evaluate(() => document.querySelector('.mn-steps')?.scrollIntoView({ block: 'start' }));
     await shot(page, T(lang, 'monitor-rastro', 'monitor-trace'), lang);
   },

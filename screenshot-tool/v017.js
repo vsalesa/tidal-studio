@@ -3,17 +3,9 @@
 // en la partitura.
 //   OUT=../screenshots node v017.js          (inglés)     LANGS=es OUT=../screenshots node v017.js
 // Necesita el paquete del Groove MIDI Dataset en references/ (o internet) para el baterista real.
-const { chromium, open, shot, T } = require('./lib');
+const { chromium, open, shot, T, startCourse, reveal } = require('./lib');
 
 const blank = { bpm: 120, name: '', step: 'libre', tracks: [], chat: [], options: [], ideas: [], learnedMusic: [], offline: false };
-async function startCourse(page, id) {
-  await page.click('#btn-courses').catch(async () => { await page.evaluate(() => document.querySelector('[data-courses], #btn-courses')?.click()); });
-  await page.waitForSelector(`#courses [data-start="${id}"]`, { timeout: 8000 });
-  await page.locator(`#courses [data-start="${id}"]`).scrollIntoViewIfNeeded();
-  await page.click(`#courses [data-start="${id}"]`);
-  await page.waitForSelector('#course-dock:not([hidden]) .cs-step', { timeout: 8000 });
-  await page.waitForTimeout(1200);
-}
 async function apply(page, n) {
   for (let i = 0; i < n; i++) {
     await page.click('#course-dock [data-cs="apply"]'); await page.waitForTimeout(900);
@@ -25,8 +17,8 @@ const scenes = {
   async list(b, lang) {
     const { page } = await open(b, { lang, state: blank });
     await page.click('#btn-courses'); await page.waitForTimeout(700);
-    await page.locator('#courses [data-start="reggae"]').scrollIntoViewIfNeeded();
-    await page.evaluate(() => { const c = document.querySelector('#courses .cs-card:has([data-start="reggae"])'); c && c.scrollIntoView({ block: 'start' }); });
+    const n = await page.evaluate(() => [...document.querySelectorAll('#courses .cs-detail > *')].findIndex((c) => c.querySelector('[data-start="reggae"]')));
+    await reveal(page, `#courses .cs-list button:nth-child(${n + 1})`); await page.click(`#courses .cs-list button:nth-child(${n + 1})`);
     await page.waitForTimeout(400);
     console.log('courses:', await page.locator('#courses .cs-card').count(), 'new:', await page.locator('#courses .cs-new').count());
     await shot(page, T(lang, 'cursos-nuevos', 'new-courses'), lang);

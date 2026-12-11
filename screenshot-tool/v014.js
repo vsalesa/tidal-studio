@@ -36,7 +36,7 @@ const scenes = {
     await shot(page, T(lang, 'opciones-bloqueadas', 'options-locked'), lang);
     await page.click('[data-va="blind"]'); await page.waitForTimeout(400);
     await page.locator('[data-va="play"]').first().click(); await page.waitForTimeout(300);
-    await page.fill('.va-why input', T(lang, 'tiene más groove', 'more groove'));
+    await page.fill('.variants.blind input[name=why]', T(lang, 'tiene más groove', 'more groove'));
     await shot(page, T(lang, 'ab-ciegas', 'blind-ab'), lang);
     await page.locator('[data-va="vote"]').first().click(); await page.waitForTimeout(700);
     await shot(page, T(lang, 'ab-ciegas-resultado', 'blind-ab-result'), lang);
@@ -51,7 +51,8 @@ const scenes = {
     await shot(page, T(lang, 'monitor-rag', 'rag-monitor'), lang);
     await page.locator('.mn-req').nth(1).click(); await page.waitForTimeout(300);
     await page.locator('.mn-node[data-layer="rules"]').click(); await page.waitForTimeout(300);
-    await page.click('.mn-limits-box summary'); await page.waitForTimeout(300);
+    await page.click('[data-mtab="limits"]'); await page.waitForTimeout(300);
+    if (!(await page.locator('.mn-limits-box[open]').count())) await page.click('.mn-limits-box summary'); await page.waitForTimeout(300);
     await page.evaluate(() => document.querySelector('.mn-limits-box').scrollIntoView({ block: 'end' }));
     await shot(page, T(lang, 'monitor-limites', 'rag-limits'), lang);
   },

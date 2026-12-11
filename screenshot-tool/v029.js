@@ -25,7 +25,7 @@ function monitor(lang) {
   o = await open(b, { lang, state: sunday(lang), routes: { '/api/monitor': () => monitor(lang), '/api/ledger': () => ({ baseline: [], recent: [] }) } });
   await o.page.click('#btn-monitor'); await o.page.waitForSelector('#monitor[open]'); await o.page.waitForTimeout(1800);
   await o.page.click('.mn-req >> nth=0'); await o.page.waitForTimeout(400);
-  await o.page.click('[data-step$=":capability"]'); await o.page.waitForTimeout(400);
+  await o.page.click('[data-mtab="trace"]'); await o.page.waitForTimeout(300); await o.page.click('[data-step$=":capability"]'); await o.page.waitForTimeout(400);
   await shot(o.page, T(lang, 'monitor-capacidad', 'monitor-capability'), lang);
   await b.close();
 })();

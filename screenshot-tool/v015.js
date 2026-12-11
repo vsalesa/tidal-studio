@@ -3,7 +3,7 @@
 //   OUT=../screenshots node v015.js          (inglés)     LANGS=es OUT=../screenshots node v015.js
 // Necesita el estudio con un LLM de pruebas compatible con OpenAI que conteste con «cambios.partitura»
 // (melodía en t6 y bajo en d4).
-const { chromium, open, shot, sunday, T } = require('./lib');
+const { chromium, open, shot, sunday, T, reveal } = require('./lib');
 
 async function ask(page, text) {
   const n = await page.locator('#chat .msg').count();
@@ -20,18 +20,19 @@ const scenes = {
     let s = await saved(page);
     const t6 = s.tracks.find((t) => t.id === 't6');
     console.log('t6:', t6 && t6.code, '| fromScore', t6 && t6.fromScore, '| parts', s.score && s.score.parts.map((p) => p.id + '>' + p.track).join(','));
-    await page.evaluate(() => document.querySelector('.track[data-id="t6"]')?.scrollIntoView({ block: 'center' }) || window.scrollTo(0, 0));
+    await reveal(page, '.track[data-id="t6"]');
     await shot(page, T(lang, 'partitura-maestro', 'score-maestro'), lang);
     await page.click('#btn-score'); await page.waitForTimeout(900);
     console.log('score parts in dialog:', await page.locator('#score .sc-part').count());
     await shot(page, T(lang, 'partitura', 'score'), lang);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     // editar a mano la pista: aparece la barra «Llevar a la partitura / código libre»
+    await reveal(page, '.track[data-id="t6"] textarea');
     const ta = page.locator('.track[data-id="t6"] textarea');
     await ta.fill('note "<[c5 e5 g5 a5] [g5 e5 d5 c5]>" # s "superpiano" # room 0.3 # legato 1');
     await ta.dispatchEvent('change'); await page.waitForTimeout(800);
     console.log('score bar:', await page.locator('.track[data-id="t6"] .sc-bar').count());
-    await page.evaluate(() => document.querySelector('.track[data-id="t6"]')?.scrollIntoView({ block: 'center' }) || window.scrollTo(0, 0));
+    await reveal(page, '.track[data-id="t6"]');
     await shot(page, T(lang, 'partitura-editada', 'score-edited'), lang);
     await page.click('.track[data-id="t6"] [data-sc="push"]'); await page.waitForTimeout(800);
     s = await saved(page);

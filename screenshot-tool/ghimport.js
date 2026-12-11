@@ -5,7 +5,7 @@ const { chromium, open, shot, sunday, T } = require('./lib.js');
 (async () => {
   const b = await chromium.launch();
   const lang = process.env.L || 'en';
-  const SONGS = process.env.SONGS || '/tmp/claude-0/home/Music';
+  const SONGS = process.env.SONGS || require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'ts-shots-'));
   // A local copy of «Night drive» that was opened from disk (same project as the one on GitHub)
   const night = { ...sunday(lang), projectId: 'p-night', name: 'Night drive', bpm: 100, tracks: sunday(lang).tracks.slice(0, 2),
     file: { path: SONGS + '/night-drive.tidal', name: 'night-drive.tidal', hash: '' } };
@@ -22,7 +22,7 @@ const { chromium, open, shot, sunday, T } = require('./lib.js');
   console.log('opened from GitHub', await tabsTxt(), '| chip:', await chip());
   if (process.env.OUT) await shot(page, lang === 'es' ? 'github-ruta-remota' : 'github-remote-path', lang);
   // 2. Settings → GitHub
-  await page.click('#btn-settings'); await page.waitForTimeout(400);
+  await page.click('#btn-settings'); await page.waitForTimeout(400); await page.click('#set-tabs [data-tab=data]'); await page.waitForTimeout(400);
   await page.$eval('#gh-section', (d) => { d.open = true; d.scrollIntoView(); });
   await page.waitForTimeout(300);
   if (process.env.OUT) await shot(page, lang === 'es' ? 'github-ajustes' : 'github-settings', lang);
