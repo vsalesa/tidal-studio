@@ -133,3 +133,18 @@ jobs:
         run: gh api --paginate "repos/${{ github.repository }}/code-scanning/alerts?state=open&per_page=100&ref=${{ github.ref }}" | jq -s 'add // []' > alertas.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: alertas, path: alertas.json }
+      - name: Gate - CodeQL must have found nothing
+        # Writes a readable summary (run page + `alertas-resumen.md` artifact) and FAILS if any open alert comes from CodeQL.
+        # Scorecard (repo-settings) alerts are listed but do not fail the run.
+        run: |
+          {
+            echo "## Code-scanning alerts ($(date -u +%F))"
+            echo "| Tool | Severity | Rule | Location |"; echo "|---|---|---|---|"
+            jq -r '.[] | "| \(.tool.name) | \(.rule.security_severity_level // .rule.severity) | \(.rule.id) | \(.most_recent_instance.location.path // "-"):\(.most_recent_instance.location.start_line // "-") |"' alertas.json
+            echo; echo "CodeQL open: $(jq '[.[]|select(.tool.name=="CodeQL")]|length' alertas.json) / Total open: $(jq length alertas.json)"
+          } | tee alertas-resumen.md >> "$GITHUB_STEP_SUMMARY"
+          n=$(jq '[.[]|select(.tool.name=="CodeQL")]|length' alertas.json)
+          if [ "$n" -gt 0 ]; then echo "::error::CodeQL has $n open alert(s), see alertas-resumen.md"; exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: alertas-resumen, path: alertas-resumen.md }
