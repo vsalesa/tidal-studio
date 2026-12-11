@@ -47,6 +47,7 @@ export const FROM_A2UI = {
   ChordType: ext("acordes"),
   MixStrips: () => ({ tipo: "mezcla" }),
   TrackCard: (c) => ({ tipo: "tarjeta", pista: c.track, foco: c.focus || "" }),
+  MixCard: (c) => ({ tipo: "tarjeta_mezcla", pista: c.track, foco: c.focus || undefined }),
   SongCard: (c) => ({ tipo: "tarjeta", pista: "cancion", foco: c.focus || "" }),
 };
 
