@@ -22,7 +22,7 @@ export function initHistory(state) {
 }
 function push(song, label) {
   H.list = H.list.slice(0, H.idx + 1);
-  H.list.push({ song, label, at: Date.now() });
+  H.list.push({ song, label, at: clock() });
   if (H.list.length > MAX) H.list = H.list.slice(-MAX);
   H.idx = H.list.length - 1;
   persist();
@@ -50,20 +50,40 @@ export function describe(prevS, nextS) {
   return out.slice(0, 3).join(" · ") + (out.length > 3 ? " …" : "") || L("cambio", "change");
 }
 
+// Agrupar por tarjeta: los toques del usuario sobre UNA tarjeta de Maestro (varias piezas, arrastres rápidos con pausas
+// de menos de GROUP_MS) forman UN solo paso de historial. groupNext(clave) marca el siguiente record(); sin marca, un
+// record() normal corta el grupo.
+export const GROUP_MS = 4000;
+let nextGroup = null, pendingGroup = null;
+export function groupNext(key) { nextGroup = key || null; }
+let clock = () => Date.now();
+export function setClock(fn) { clock = fn; }   // solo para las pruebas
+
+function commit(state, onChange) {
+  timer = null;
+  if (H.projectId !== state.projectId) { H = { projectId: state.projectId, list: [], idx: -1 }; }
+  const now = songOf(state), cur = H.list[H.idx], g = pendingGroup;
+  pendingGroup = null;
+  if (cur && cur.song === now) return;
+  if (g && cur && cur.g === g && H.idx > 0 && H.idx === H.list.length - 1 && clock() - cur.at < GROUP_MS) {
+    // misma tarjeta, seguido: se reescribe el paso actual en vez de añadir otro
+    cur.song = now; cur.at = clock(); cur.label = describe(H.list[H.idx - 1].song, now);
+    persist();
+  } else {
+    push(now, cur ? describe(cur.song, now) : L("Inicio", "Start"));
+    if (g) { H.list[H.idx].g = g; persist(); }
+  }
+  if (onChange) onChange();
+}
+
 // Llamar cada vez que se guarda: agrupa los cambios rápidos (mover un deslizador) en una sola entrada
 export function record(state, onChange) {
   if (paused) return;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    timer = null;
-    if (H.projectId !== state.projectId) { H = { projectId: state.projectId, list: [], idx: -1 }; }
-    const now = songOf(state), cur = H.list[H.idx];
-    if (cur && cur.song === now) return;
-    push(now, cur ? describe(cur.song, now) : L("Inicio", "Start"));
-    if (onChange) onChange();
-  }, 700);
+  pendingGroup = nextGroup; nextGroup = null;
+  timer = setTimeout(() => commit(state, onChange), 700);
 }
-export function flushPending(state) { if (timer) { clearTimeout(timer); timer = null; if (H.projectId !== state.projectId) H = { projectId: state.projectId, list: [], idx: -1 }; const now = songOf(state), cur = H.list[H.idx]; if (!cur || cur.song !== now) push(now, cur ? describe(cur.song, now) : L("Inicio", "Start")); } }
+export function flushPending(state) { if (timer) { clearTimeout(timer); commit(state, null); } }
 
 export const canUndo = () => H.idx > 0 || !!timer;
 export const canRedo = () => H.idx < H.list.length - 1;
