@@ -46,7 +46,10 @@ jobs:
   # On a push to main, look for an earlier successful build of the same shipped files (normally the
   # merged PR's branch build). PR builds and release builds are the same build, so its installers are
   # release-ready: reuse them and skip the 3 build jobs. Nothing found -> output empty -> build as usual.
-  # "Same shipped files" = same git tree, ignoring top-level entries that never go into an installer.
+  # "Same shipped files" = same content key: the top-level git tree minus entries that never go into an installer
+  # (docs, tests, tools, examples, ROADMAP.md, every top-level *.md, .github, .claude). The workflow YAML only
+  # orchestrates; the build itself is defined by packaging/ scripts + app files (server/, web/, ...), so a
+  # workflow-only or docs-only change reuses the last tested build instead of rebuilding.
   reuse:
     runs-on: ubuntu-latest
     outputs:
@@ -59,11 +62,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          IGNORE='docs ROADMAP.md tests tools examples'
+          IGNORE='docs tests tools examples .github .claude'
           key() {  # content key of a commit: top-level tree entries minus the ignored ones
             gh api "repos/$REPO/git/trees/$(gh api "repos/$REPO/commits/$1" --jq .commit.tree.sha)" \
               --jq '.tree[] | "\(.path) \(.sha)"' | while read -r p h; do
-                case " $IGNORE " in *" $p "*) ;; *) echo "$p $h" ;; esac
+                case " $IGNORE " in *" $p "*) continue ;; esac
+                case "$p" in *.md) continue ;; esac
+                echo "$p $h"
               done | sort | sha256sum | cut -d' ' -f1
           }
           WANT="$(key "$GITHUB_SHA")" || { echo "could not read this commit's tree; building"; exit 0; }
