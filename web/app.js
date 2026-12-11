@@ -44,6 +44,7 @@ import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js
 import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
 import { renderAgents, agentChipHTML } from "./agents.js";
+import { renderModels } from "./models.js";
 import { renderCapabilities } from "./capabilities.js";
 import { renderSecurity } from "./security.js";
 import { renderDataRepo } from "./datarepo.js";
@@ -3802,6 +3803,7 @@ async function openSettings() {
   renderThemes($("#theme-settings"));
   renderLocalModel($("#lmod-settings"), api);
   renderAgents($("#agents-settings"), api);
+  renderModels($("#models-settings"), api);
   renderCapabilities($("#cap-settings"), api);
   renderSecurity($("#sec-settings"), api);
   renderAudioSettings($("#audio-settings"));
