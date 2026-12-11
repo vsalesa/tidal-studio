@@ -7,7 +7,7 @@ en vivo con un profesor de IA ("Maestro") que te acompaña en cada paso, aunque 
 
 **Web: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (presentación, capturas y cómo instalarlo; pulsa ES para verla en español).
 
-**Última versión: 0.36.9** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
+**Última versión: 0.38.0** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/es/estudio.png)
 
@@ -428,6 +428,41 @@ actualizan solas cuando cambias algo en otro sitio.
 |---|---|
 | ![Controles en el chat](docs/screenshots/es/controles-chat.png) | ![Tarjeta configuradora](docs/screenshots/es/tarjeta-configuradora.png) |
 
+### Una tarjeta de mezcla que Maestro construye para ti
+
+Dile a Maestro «el bajo suena muy fuerte y embarrado» y te responde con una **tarjeta de mezcla** de esa pista dentro del chat:
+volumen, un EQ de 3 bandas con espectro estimado y un corte de graves opcional. Todo suena en directo mientras lo mueves, y la tarjeta tiene
+**Solo**, **A/B con el anterior**, **Mantener** y **Deshacer**, para comparar con y sin el cambio y volver atrás cuando quieras.
+La tarjeta es un componente que Maestro elige de un registro de componentes conocidos (no puede inventarse controles), y lo que haces
+con ella pasa por las mismas acciones que la pestaña Mezcla.
+
+![Tarjeta de mezcla en el chat](docs/screenshots/es/chat-tarjeta-mezcla.png)
+
+### Volumen en cada opción e Igualar volumen
+
+Cuando Maestro te ofrece las opciones A, B y C, la que suena más fuerte suele parecer «mejor» solo por eso. Cada opción tiene ahora su propio
+**volumen** (– / +) junto a Escuchar, e **Igualar volumen (auto)** hace que todas suenen igual de fuerte para que compares el sonido, no el nivel.
+Si una opción se oiría muy poco en tu mezcla, Maestro te lo dice y te sugiere cuántos dB subir (**Aplicar**).
+También puedes alternar entre **Opción sola** y **En la mezcla**.
+
+![Volumen por opción e Igualar volumen](docs/screenshots/es/chat-opciones-volumen.png)
+
+### Modelos por rol: funciona igual con cualquier proveedor
+
+Ajustes → IA y modelos tiene una tarjeta **Modelos por rol**: qué modelo atiende cada rol (Maestro con tu modelo, más el rápido, el
+equilibrado y el máximo que usa la red de agentes), con Claude (tu suscripción o clave de API), un servicio compatible con OpenAI
+o el modelo local. Deja un rol vacío para usar el de serie. También ves la ventana de contexto, los reintentos HTTP, las reparaciones de JSON y
+si el JSON estructurado está activo. Si el prompt no cabe en la ventana, Maestro recorta primero las skills, luego el estado de la sesión y el
+historial; tus instrucciones y tu mensaje no se tocan. Maestro se comporta igual con el proveedor que conectes.
+La vista de estado de **Componentes** (Ajustes) lista los componentes y acciones que Maestro puede usar.
+
+### Las canciones de versiones anteriores se actualizan al abrirlas
+
+Las canciones guardadas con la 0.37 o anteriores se actualizan al formato nuevo **al cargarse** (desde disco, GitHub, una pestaña restaurada o una copia).
+Tidal Studio guarda antes una **copia de seguridad**, muestra una barra («Canción actualizada al formato 0.38… Copia guardada») con un botón **Deshacer**, y
+rechaza cualquier cambio que alterara cómo suena la canción. Una canción guardada con una versión más nueva también se abre; lo que esta versión no
+conoce se conserva y se ignora.
+
 ### Pestaña Mezcla
 
 Mesa con fader de volumen (dB) y **ecualizador** de 3 bandas (graves 200 Hz, medios 1 kHz, agudos 4 kHz) en cada pista,
@@ -771,13 +806,13 @@ el contraste del texto comprobado, y las fuentes van incluidas (licencias libres
 
 Tidal Studio se instala como **app nativa** con todo dentro (TidalCycles, SuperCollider, los sonidos, Python): se abre en
 su propia ventana, sin Terminal, arranca el motor de sonido en segundo plano y lo para al cerrarla. Descarga el
-instalador para tu sistema (versión 0.36.9; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
+instalador para tu sistema (versión 0.38.0; las nuevas aparecen en la [última versión](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | Sistema | Descarga | Después |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.36.9-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/TidalStudio-0.36.9-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.36.9-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/TidalStudio-0.36.9-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.9_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/tidal-studio_0.36.9_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.38.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/TidalStudio-0.38.0-macOS-AppleSilicon.pkg) | [Pasos en Mac](#lo-más-fácil-el-instalador-para-mac-con-todo-dentro) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.38.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/TidalStudio-0.38.0-Windows-x64-Setup.exe) | [Pasos en Windows](#windows-el-instalador-con-todo-dentro) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.38.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/tidal-studio_0.38.0_amd64.deb) | [Pasos en Linux](#linux-ubuntu-2204-debian-12-el-paquete-deb) |
 
 ### Tidal Studio se actualiza solo
 
@@ -1283,6 +1318,8 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.35.2** | **Goodput: cuántas respuestas de Maestro llegan a tiempo.** Tarjeta nueva en Monitor → Latencia con el % de peticiones con IA a tiempo (primera señal de vida dentro del objetivo de inicio Y respuesta completa dentro del de final; cancelada = no a tiempo), por proveedor y por día. Los dos objetivos se editan en Ajustes → Límites (provisionales hasta tener 2 semanas de datos). ![Goodput en el Monitor](docs/screenshots/es/monitor-latencia.png) |
 | **0.36.0** | **Ajustes en 10 pestañas, Biblioteca en 3 pestañas, listas paginadas, Skills en pestañas y Límites en subpestañas, sin scroll, y la pantalla principal sin scroll (catálogo, pistas e ideas paginados). Red de agentes (apagada por defecto).** Un router sin IA manda las peticiones claras a especialistas con prompts cortos y su propio motor (primero el modelo local gratis, luego Claude Haiku/Sonnet o tu modelo), con cinco directores por reglas y Maestro como director general y reserva. Tú dices lo que falla y Maestro averigua quién fue; los fallos repetidos se convierten en propuestas de cambiar un motor. Ajustes → Agentes (check, perfiles, motores por rol, umbrales de aprendizaje, gráficas de calidad) y una tarjeta de calidad en el Monitor. |
 | **0.36.1** | **Arreglo: Maestro ya no contesta «Tempo a 120 BPM» a casi cualquier petición.** Con el modelo local gratis encendido, un modelo pequeño obligado a rellenar un contrato JSON solía adivinar «pon el tempo a 120» y la app se lo creía. Ahora el modelo local solo cambia el tempo si tu mensaje habla de tempo/BPM y lleva el número, y solo quita una pista que hayas nombrado; lo demás pasa a Maestro como siempre. Además, los ejemplos de Maestro ya no le enseñan a mandar `bpm: 120` en cada cambio: el tempo se queda donde lo dejaste salvo que pidas otro. Además: las tablas de Latencia e Historial del Monitor van paginadas con flechas, así todo el Monitor cabe en 1366×768 sin scroll; las pestañas de canciones ya no quedan aplastadas bajo la barra superior; y Ajustes → Aspecto muestra el nombre del sistema de diseño de cada tema (parecidos no oficiales, sin logos), con componentes sin borde. Los cursos se abren como lista y detalle, y los conceptos van paginados: nada queda cortado. |
+| **0.38.0** | **Cimientos.** Maestro funciona igual con cualquier proveedor (Ajustes → Modelos por rol, prompts según la ventana de contexto, JSON estructurado, reintentos HTTP y cancelación); componentes y acciones salen de registros y se dibujan con A2UI, con una vista de estado de Componentes; Maestro puede responder con una [tarjeta de mezcla](#una-tarjeta-de-mezcla-que-maestro-construye-para-ti); [cada opción A/B tiene su volumen e Igualar volumen](#volumen-en-cada-opción-e-igualar-volumen); y [las canciones de versiones anteriores se actualizan al abrirlas](#las-canciones-de-versiones-anteriores-se-actualizan-al-abrirlas) con copia de seguridad y Deshacer. |
+| **0.37.0** | **Exportar a WAV con fundido de salida calculado** en los últimos segundos; Automático solo funde la cola real, nunca la música. |
 | **0.36.9** | **Las teclas del piano conservan su borde en la biblioteca de instrumentos.** Las teclas del teclado de la biblioteca habían perdido el contorno con el aspecto plano; vuelven a tenerlo en todos los temas. |
 | **0.36.8** | **El mismo color en todos los botones de la cabecera.** Teclado MIDI, Exportar y Silencio usaban un verde fijo; ahora llevan el mismo relleno del color del tema que Archivo y Cursos por género en todos los temas. Nuevo proyecto, Archivo, Cursos por género, Escuchar, ayuda y el enlace de actualización también siguen al tema, y el interruptor de efectos usa el color del tema. |
 | **0.36.7** | **La pestaña Agentes muestra la red.** Ajustes → Agentes tiene una pestaña Red con el mapa de la red y el motor de cada especialista, y desde ahí se puede arrancar el modelo local. |

@@ -7,7 +7,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.36.9** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.38.0** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -417,6 +417,41 @@ act on the **current** version of the song and refresh themselves when you chang
 |---|---|
 | ![Chat controls](docs/screenshots/chat-controls.png) | ![Configurator card](docs/screenshots/configurator-card.png) |
 
+### A mix card Maestro builds for you
+
+Tell Maestro «the bass is too loud and muddy» and it answers with a **mix card** for that track right in the chat: volume, a
+3-band EQ with an estimated spectrum and an optional low cut. Everything plays live while you move it, and the card has
+**Solo**, **A/B with before**, **Keep** and **Undo**, so you can compare with and without the change and go back at any time.
+The card is a component Maestro picks from a registry of known components (it can't invent controls), and what you do
+with it goes through the same actions as the Mix tab.
+
+![Mix card in the chat](docs/screenshots/chat-mix-card.png)
+
+### Volume for every option, and Match loudness
+
+When Maestro offers options A, B and C, the louder one usually sounds «better» only because it is louder. Each option now has its own
+**volume** (– / +) next to Listen, and **Match loudness (auto)** makes them all sound equally loud so you compare the sound, not the level.
+If an option would be almost inaudible in your mix, Maestro tells you and suggests how many dB to add (**Apply**).
+You can also switch between **Option only** and **In the mix**.
+
+![Volume per option and Match loudness](docs/screenshots/chat-options-volume.png)
+
+### Models per role: works the same with any provider
+
+Settings → AI & models has a **Models per role** card: which model answers each role (Maestro with your model, plus the fast,
+balanced and maximum ones used by the agent network), with Claude (your subscription or API key), an OpenAI-compatible service
+or the local model. Leave a role empty to use the default. You also see the context window, HTTP retries, JSON repairs and
+whether structured JSON is on. If the prompt does not fit the window, Maestro trims the skills first, then the session state and the
+history; your instructions and your message are never touched. Maestro behaves the same whichever provider you connect.
+The **Components** status view (Settings) lists the components and actions Maestro can use.
+
+### Songs from older versions are updated when you open them
+
+Songs saved with 0.37 or earlier are updated to the new format **when they load** (from disk, GitHub, a restored tab or a backup).
+Tidal Studio keeps a **backup** first, shows a bar («Song updated to 0.38 format… Backup kept») with an **Undo** button, and
+refuses any change that would alter how the song sounds. A song saved by a newer version still opens; what this version does not
+know is kept and ignored.
+
 ### Mix tab
 
 A mixing desk with a volume fader (dB) and a 3-band **equalizer** (lows 200 Hz, mids 1 kHz, highs 4 kHz) for every track,
@@ -749,13 +784,13 @@ the fonts are bundled (free licences), so it all works offline.
 
 Tidal Studio installs as a **native app** with everything inside (TidalCycles, SuperCollider, the sounds, Python): it
 opens in its own window with no Terminal, starts the sound engine in the background and stops it when you close it.
-Download the installer for your system (version 0.36.9; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
+Download the installer for your system (version 0.38.0; newer ones appear on the [latest release](https://github.com/vsalesa/tidal-studio/releases/latest)):
 
 | System | Download | Then |
 |---|---|---|
-| **Mac** (Apple Silicon) | [TidalStudio-0.36.9-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/TidalStudio-0.36.9-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
-| **Windows** 10/11 (x64) | [TidalStudio-0.36.9-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/TidalStudio-0.36.9-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
-| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.36.9_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.36.9/tidal-studio_0.36.9_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
+| **Mac** (Apple Silicon) | [TidalStudio-0.38.0-macOS-AppleSilicon.pkg](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/TidalStudio-0.38.0-macOS-AppleSilicon.pkg) | [Mac steps](#easiest-the-all-in-one-mac-installer) |
+| **Windows** 10/11 (x64) | [TidalStudio-0.38.0-Windows-x64-Setup.exe](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/TidalStudio-0.38.0-Windows-x64-Setup.exe) | [Windows steps](#windows-the-all-in-one-installer) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [tidal-studio_0.38.0_amd64.deb](https://github.com/vsalesa/tidal-studio/releases/download/v0.38.0/tidal-studio_0.38.0_amd64.deb) | [Linux steps](#linux-ubuntu-2204-debian-12-the-deb-package) |
 
 ### Tidal Studio updates itself
 
@@ -1243,6 +1278,8 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.35.2** | **Goodput: how many Maestro answers arrive on time.** New card in Monitor → Latency with the % of AI requests on time (first sign of life within the start target AND the whole answer within the finish target; cancelled = not on time), per provider and per day. Both targets are editable in Settings → Limits (provisional until 2 weeks of data). ![Goodput in the Monitor](docs/screenshots/monitor-latency.png) |
 | **0.36.0** | **Settings in 10 tabs, a 3-tab Library, paged lists, Skills in tabs and Limits sub-tabs, with no scrolling, and the main screen without scroll (paged catalog, tracks and ideas). Agent network (off by default).** A no-AI router sends clear requests to specialists with short prompts and their own engine (free local model first, then Claude Haiku/Sonnet or your model), with five rule-based directors and Maestro as general director and fallback. You report what is wrong and Maestro finds who did it; repeated failures become proposals to change an engine. Settings → Agents (check, presets, per-role engines, learning thresholds, quality charts) and a quality card in the Monitor. |
 | **0.36.1** | **Fix: Maestro no longer answers “Tempo set to 120 BPM” to almost any request.** With the free local model on, a small model forced to fill a JSON contract often guessed “set the tempo to 120”, and the app trusted it. Now the local model can only change the tempo when your message mentions tempo/BPM and has the number in it, and only remove a track you named; anything else goes to Maestro as usual. Maestro's own examples also stopped teaching it to send `bpm: 120` with every change, so the tempo stays where you left it unless you ask. Also: the Monitor's Latency and History tables are paged with arrows, so the whole Monitor fits a 1366×768 screen without scrolling; song tabs are no longer squeezed under the top bar; and Settings → Look shows each theme's design-system name (unofficial look-alikes, no logos), with borderless components. Courses open as a list plus detail and concepts are paged, so nothing gets clipped. |
+| **0.38.0** | **Foundations.** Maestro works the same with any provider (Settings → Models per role, context-aware prompts, structured JSON, HTTP retries and cancel); components and actions come from registries, rendered through A2UI, with a Components status view; Maestro can answer with a [mix card](#a-mix-card-maestro-builds-for-you); [every A/B option has its own volume and Match loudness](#volume-for-every-option-and-match-loudness); and [songs from older versions are updated on load](#songs-from-older-versions-are-updated-when-you-open-them) with a backup and Undo. |
+| **0.37.0** | **Export to WAV with a computed fade-out** over the last seconds; Automatic only fades the real tail, never the music. |
 | **0.36.9** | **Piano keys keep their border in the instrument library.** The keys of the library keyboard had lost their outline in the flat look; they have it again in every theme. |
 | **0.36.8** | **Same colour for every header button.** MIDI keyboard, Export and Hush used a fixed green; they now use the same theme-tinted fill as File and Genre courses in every theme. New project, File, Genre courses, Listen, help and the update link follow the theme too, and the effects switch uses the theme colour. |
 | **0.36.7** | **Agents tab shows the network.** Settings → Agents has a Network tab with the network map and each specialist's engine, and you can start the local model from there. |
