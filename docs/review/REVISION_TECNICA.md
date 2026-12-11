@@ -64,6 +64,8 @@ The [local route](https://github.com/vsalesa/tidal-studio/blob/2ae1e05d5a085abb9
 
 ### W-03 · High · Default Automatic fades musical content, not just the tail
 
+**Status (2026-12-11): addressed in merged [PR #173](https://github.com/vsalesa/tidal-studio/pull/173), tagged v0.37.0.** [Merged backend](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/server/exportrender.py#L325-L347) caps Automatic at the actual post-song tail. The [synthetic regression](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/tests/test_export.py#L375-L415) checks a marker just before the 32-cycle boundary. This status is based on merged code and the regression present in source; no native WAV listening test was run for this review.
+
 [The backend](https://github.com/vsalesa/tidal-studio/blob/c0a270435cd341e400529377a6237c70726951e9/server/exportrender.py) computes Automatic from the duration of the selected cycles, then applies the cosine fade to the **end of the rendered file**. For 32 cycles at 120 BPM (64 s at four beats per cycle) and the minimum 1.5 s dry tail, the 8 s fade starts 6.5 s before the musical boundary. At that boundary the gain is about 0.084 (−21.5 dB). The file still contains the ending, but the default can make it sound cut off, undermining the intent of isolated full-song export.
 
 **Proposal:** Keep Automatic as the default only if it fades the actual post-song tail. Otherwise default to No fade and leave fades that overlap the music as an explicit choice.
@@ -72,9 +74,23 @@ The [local route](https://github.com/vsalesa/tidal-studio/blob/2ae1e05d5a085abb9
 
 ### W-04 · Medium · Fade preview can disagree with the applied result
 
+**Status (2026-12-11): addressed for the Automatic fallback.** The [merged dialog](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/web/app.js#L3970-L3990) labels Automatic as an estimate; [completion](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/web/app.js#L4054-L4061) reports the actual applied fade when nonzero. The Custom preview still uses project tempo and the minimum tail; it does not claim a resolved render duration.
+
 [The dialog](https://github.com/vsalesa/tidal-studio/blob/c0a270435cd341e400529377a6237c70726951e9/web/app.js) estimates fade using project tempo and the minimum tail. The backend uses effective render CPS and actual WAV length. Four cycles at project tempo 120 BPM preview a 2.0 s Automatic fade; at an effective override of 60 BPM, the same four cycles yield a 2.4 s backend fade. Effect tails can also change the plotted start relative to the file end.
 
 **Acceptance:** Exercise a tempo override and a long effect tail. Use resolved render parameters for the preview where available; otherwise label it as estimated and show the actual applied fade with the result.
+
+## 2026-12-11 · Manual cycle count can be replaced during WAV export
+
+**Baseline:** [`main` · `d80a240`](https://github.com/vsalesa/tidal-studio/commit/d80a240ec632309d6868fd190ee936aec59e68d2), the v0.37.0 tag. Reproduced by running the exact browser handlers with a stub DOM and a delayed length response. No browser audio or render was run.
+
+### W-05 · High · A late length result overrides an explicit export length
+
+While the export dialog is still analyzing length, the user can type a cycle count or select **1 cycle**. When the [status handler](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/web/app.js#L3999-L4022) receives a valid count greater than one, `applyFull` replaces the input unconditionally. The [Export handler and request](https://github.com/vsalesa/tidal-studio/blob/d80a240ec632309d6868fd190ee936aec59e68d2/web/app.js#L4004-L4044) use the overwritten value. In the harness, both typing **4** and clicking **1 cycle** were replaced by **32**, and the outgoing request contained `cycles: 32`. At 120 BPM, that turns an intended 8-second musical render into 64 seconds, excluding tails. This is separate from the 999-cycle cap in E-01.
+
+**Proposal:** Track whether the selection is untouched, explicit (typed or **1 cycle**), or derived (**Full song**/**Full ×2**). Late analysis can refresh the length label and an untouched or explicitly derived selection, but must not overwrite an explicit count. Keep the existing over-limit decision separate.
+
+**Acceptance:** Delay the analysis response to 32 cycles. Type 4 or choose 1 before it returns; check the input, duration/fade preview, and `/api/export/start` payload all preserve the explicit choice. Without input, the suggested count may update to 32. For **Full song**/**Full ×2**, update only the derived selection and never silently clamp it. Canceling or starting export must still prevent a late update.
 
 ## Maintenance
 
