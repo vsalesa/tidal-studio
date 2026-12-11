@@ -2,6 +2,7 @@ import { info } from "./infotip.js";
 import { L } from "./i18n.js";
 import { BUILTIN, swapSound, guessType } from "./samples.js";
 import { cardHTML, isSongCard } from "./card.js";
+import { mixCardHTML } from "./mixcard.js";
 // Controles visuales dentro del chat de Maestro ("agentic UI"):
 // deslizadores, BPM, selectores y un secuenciador por pasos que ESCRIBEN el código Tidal mientras los mueves,
 // para que veas qué palabra cambia y aprendas qué hace.
@@ -189,6 +190,7 @@ export function controlsHTML(ctrls, state, mi) {
   const rows = ctrls.map((c, ci) => {
     if (c.tipo === "__texto") return `<div class="ctl off" data-c="${ci}">${esc(c.texto)}</div>`;   // texto de reserva (a2ui-adapter.js): el renderer no conoce el componente
     if (c.tipo === "tarjeta" && isSongCard(c)) return cardHTML(c, null, state, ci);
+    if (c.tipo === "tarjeta_mezcla") return mixCardHTML(c, state, ci, state.chat && state.chat[mi]);   // 0.38: tarjeta de mezcla dinámica (mixcard.js)
     const t = c.pista ? tr(c.pista) : null;
     if (c.tipo === "tarjeta" && t) return cardHTML(c, t, state, ci);
     if (c.pista && !t) return `<div class="ctl off">${L(`La pista ${esc(c.pista)} ya no existe.`, `Track ${esc(c.pista)} no longer exists.`)}</div>`;
