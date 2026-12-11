@@ -30,6 +30,7 @@ async function mixCard(b) {
   assert.ok(evals.some((c) => /# amp 0\.2/.test(c) && /# eqlow \(-8\)/.test(c)), 'live eval carries amp and eqlow');
   assert.strictEqual(await page.inputValue('.mixcard input[data-mx="vol"]'), '-5.5');
   assert.match(await page.textContent('.mixcard [data-was]'), /was/);
+  assert.ok(!(await page.isDisabled('.mixcard [data-mc="undo"]')) && !(await page.isDisabled('.mixcard [data-mc="ab"]')), 'Undo and A/B enabled after changes');
   // the same value shows in the Mix tab
   await page.click('.tab[data-tab="mixer"]'); await page.waitForTimeout(300);
   assert.strictEqual(await page.inputValue('.mx-strip[data-id="d4"] input[data-mx="vol"]'), '-5.5');
@@ -54,6 +55,19 @@ async function mixCard(b) {
   assert.ok(await page.isDisabled('.mixcard [data-mc="keep"]'));
   assert.strictEqual((await track(page, 'd4')).mix.vol, -3);
   console.log('ok mix card');
+}
+
+async function lowCutOnly(b) {
+  const st = sunday('en'); st.selected = 'd4';
+  const { page } = await open(b, { lang: 'en', state: st, routes: { '/api/chat': chatMock('en', [[/./, mixCardReply('en')]]) } });
+  await send(page, 'the bass is muddy');
+  await page.waitForSelector('.mixcard', { timeout: 8000 });
+  assert.ok(await page.isDisabled('.mixcard [data-mc="undo"]'), 'untouched card: Undo disabled');
+  await page.selectOption('.mixcard [data-mc="cut-hz"]', '80'); await page.waitForTimeout(500);
+  assert.ok(!(await page.isDisabled('.mixcard [data-mc="undo"]')) && !(await page.isDisabled('.mixcard [data-mc="ab"]')), 'low cut alone enables Undo and A/B');
+  await page.click('.mixcard [data-mc="undo"]'); await page.waitForTimeout(400);
+  assert.doesNotMatch((await track(page, 'd4')).code, /hpf/);
+  console.log('ok low cut');
 }
 
 async function optionVolume(b) {
@@ -93,7 +107,7 @@ async function optionVolume(b) {
 (async () => {
   const b = await chromium.launch();
   let bad = 0;
-  for (const f of [mixCard, optionVolume]) { try { await f(b); } catch (e) { bad++; console.error('FAIL', f.name, e.message.split('\n').slice(0, 6).join('\n')); } }
+  for (const f of [mixCard, lowCutOnly, optionVolume]) { try { await f(b); } catch (e) { bad++; console.error('FAIL', f.name, e.message.split('\n').slice(0, 6).join('\n')); } }
   await b.close();
   process.exit(bad ? 1 : 0);
 })();

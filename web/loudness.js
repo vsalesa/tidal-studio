@@ -87,6 +87,8 @@ export function quietWarning(optionDb, mixDb) {
   return { diff: Math.round(diff * 10) / 10, suggest: clamp(Math.ceil((TARGET_DIFF - diff) * 2) / 2, 0.5, VOL_LIM) };
 }
 
+// Igualar volumen solo se activa solo en mensajes NUEVOS (llevan vaMatch: true al crearse); un chat anterior a 0.38 suena como antes
+export const prefsFor = (m, solo = false) => ({ match: !!m && m.vaMatch === true, solo: !!solo });
 export const DEFAULT_PREFS = { match: true, solo: false };
 // Volumen de cada opción. `v.volumen_db` es lo que guarda la opción (0.38); las opciones antiguas no lo tienen = 0 dB.
 // prefs: { match, solo }. Con match apagado y sin volumen, total = 0: suena exactamente como antes de 0.38.
