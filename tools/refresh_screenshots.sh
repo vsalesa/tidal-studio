@@ -46,7 +46,7 @@ if want main; then
   curl -s -o /dev/null -X POST "http://127.0.0.1:$PORT0/api/samples/upload?name=my_kick&filename=my_kick.wav&type=kick" --data-binary @"$TOOL/my_kick.wav"
   cd "$TOOL"; BASE=http://127.0.0.1:$PORT0 OUT="$T/en" node scenes.js; BASE=http://127.0.0.1:$PORT0 LANGS=es OUT="$T/es" node scenes.js
   shots "$PORT0" v031-shots v031-more v031-loops v033 v033b v034 v0343 locations v035 v035lat themes \
-    v013 v016 v017 v022 v024 v0251 v0261 v027 v0272 v028 v029 v030 v031 v038docs
+    v013 v016 v017 v022 v024 v0251 v0261 v027 v0272 v028 v029 v030 v031 v0381 v038docs
   stop_last
 fi
 
@@ -112,6 +112,6 @@ fi
 # copy: every image that already exists in docs/screenshots, plus the new ones of 0.38
 for f in "$T"/en/*.png; do if [ -f "$SRC/docs/screenshots/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/"; fi; done
 for f in "$T"/es/es/*.png; do if [ -f "$SRC/docs/screenshots/es/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/es/"; fi; done
-for n in chat-mix-card chat-options-volume models-per-role components-status; do [ -f "$T/en/$n.png" ] && cp "$T/en/$n.png" "$SRC/docs/screenshots/" || true; done
-for n in chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes; do [ -f "$T/es/es/$n.png" ] && cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/" || true; done
+for n in chat-mix-card chat-options-volume models-per-role components-status ai-usage-export; do [ -f "$T/en/$n.png" ] && cp "$T/en/$n.png" "$SRC/docs/screenshots/" || true; done
+for n in chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes uso-ia-maestro; do [ -f "$T/es/es/$n.png" ] && cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/" || true; done
 echo "Done. Output kept in $T. Review git status, then follow docs/RELEASE_CHECKLIST.md"

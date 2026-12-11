@@ -56,3 +56,44 @@ export async function renderDataRepo(el, api) {
   };
   draw();
 }
+
+// 0.38.1 · Uso de IA de Maestro: exportar qué hizo el modelo local, Claude y las reglas, para analizar cuánto se puede pasar al local.
+const PATHS = [["rules", L("Reglas (sin IA)", "Rules (no AI)"), "aix-rules"], ["local", L("Modelo local (gratis)", "Local model (free)"), "aix-local"], ["claude", L("Claude (de pago)", "Claude (paid)"), "aix-claude"]];
+
+export function aiExportHTML(st, opt) {
+  const s = st.summary, bp = s.by_path || {}, files = st.files || {}, n = s.requests;
+  const bar = PATHS.map(([k, name, cls]) => { const v = bp[k]; return v ? `<i class="aix-seg ${cls}" style="width:${Math.max(2, Math.round(v.share * 100))}%" title="${esc(name)} ${v.requests}"></i>` : ""; }).join("");
+  const legend = PATHS.map(([k, name, cls]) => { const v = bp[k] || { requests: 0, share: 0 }; return `<span><b class="aix-dot ${cls}"></b>${name}: ${v.requests} (${Math.round(v.share * 100)}%)</span>`; }).join("");
+  const cands = (s.local_candidates || []).map((c) => `<tr><td>${esc(c.role)}</td><td>${esc(c.engine_now)}</td><td>${c.responses}</td><td>${c.accept_rate ?? "—"}</td><td>${esc(two(c.why))}</td></tr>`).join("");
+  const step = (cls, t, sub) => `<div class="dr-step ${cls}"><b>${t}</b><small>${sub}</small></div>`;
+  const ls = st.last_save, lp = st.last_push;
+  const flow = `<div class="dr-flow">${step(n ? "ok" : "idle", L("1 · Reunir", "1 · Gather"), `${n} ${L("peticiones", "requests")} · ${s.agent_events} ${L("respuestas de agentes", "agent responses")}`)}<span>→</span>
+    ${step("ok", L("2 · Limpiar", "2 · Clean"), opt.text === "none" ? L("sin texto, sin claves", "no text, no keys") : L("claves y correos fuera", "keys and emails removed"))}<span>→</span>
+    ${step(ls ? "ok" : "idle", L("3 · Ficheros", "3 · Files"), ls ? esc(ls.folder.split(/[\\/]/).pop()) : `${Object.keys(files).length} ${L("ficheros", "files")}`)}<span>→</span>
+    ${step(lp ? "ok" : st.repo_enabled ? "idle" : "off", L("4 · Repositorio privado", "4 · Private repo"), lp ? `${lp.unchanged ? L("sin cambios", "no changes") : L("subido", "pushed")} · ${new Date(lp.ts * 1000).toLocaleTimeString()}` : st.repo_enabled ? L("aún no", "not yet") : L("apagado arriba", "off above"))}</div>`;
+  return `${flow}<div class="lmod-card"><div class="aix-bar">${bar || `<i class="aix-seg" style="width:100%"></i>`}</div><small class="lmod-legend aix-legend">${legend}</small>
+    <small class="lmod-legend">${L("Tokens de Claude", "Claude tokens")}: ${(s.claude_tokens?.in || 0)} ${L("entrada", "in")} · ${(s.claude_tokens?.out || 0)} ${L("salida", "out")}</small></div>
+    <h5>${L("Candidatos a pasar al modelo local", "Candidates to move to the local model")}</h5>
+    ${cands ? `<table class="mn-table"><thead><tr><th>${L("Rol", "Role")}</th><th>${L("Motor ahora", "Engine now")}</th><th>${L("Respuestas", "Responses")}</th><th>${L("Aceptación", "Acceptance")}</th><th>${L("Por qué", "Why")}</th></tr></thead><tbody>${cands}</tbody></table>` : `<p class="hint">${L("Aún no hay datos suficientes (hacen falta 10 respuestas por rol).", "Not enough data yet (10 responses per role needed).")}</p>`}
+    ${st.error ? `<p class="hint bad">${esc(two(st.error))}</p>` : ""}${ls ? `<p class="hint">${L("Guardado en", "Saved in")}: <code>${esc(ls.folder)}</code></p>` : ""}${lp && lp.commit_url ? `<p class="hint"><a href="${esc(lp.commit_url)}" target="_blank" rel="noopener">${L("Ver la subida en GitHub", "See the upload on GitHub")}</a></p>` : ""}`;
+}
+
+export async function renderAiExport(el, api) {
+  const opt = { days: 30, text: "full" };
+  let st = null;
+  const load = async () => { try { st = { ...(st || {}), ...(await api(`/api/aiexport?days=${opt.days}&text=${opt.text}`)), error: "" }; } catch (e) { st = { ...(st || {}), error: e.message }; } };
+  const draw = () => {
+    if (!st || !st.summary) { el.textContent = L("No puedo leer el uso de IA.", "Can't read the AI usage."); return; }
+    el.innerHTML = `<h4>${L("Uso de IA de Maestro", "Maestro AI usage")}</h4><p class="hint">${L("Exporta qué hizo cada vía (reglas, modelo local, Claude), con tokens, tiempos, fallos de validación y la calidad de cada rol, para decidir qué trabajo pasar al modelo local. Se puede guardar en una carpeta o subir al repositorio privado de datos (carpeta ai-usage/). Se quitan claves y correos.", "Exports what each path (rules, local model, Claude) did, with tokens, timings, validation failures and each role's quality, to decide what work to move to the local model. Save it to a folder or push it to the private data repository (ai-usage/ folder). Keys and emails are removed.")}</p>
+      <div class="row"><label><span>${L("Periodo", "Period")}</span><select id="aix-days">${[7, 30, 90, 365].map((d) => `<option value="${d}" ${d === opt.days ? "selected" : ""}>${d} ${L("días", "days")}</option>`).join("")}</select></label>
+        <span class="check-row"><label class="check"><input type="checkbox" id="aix-text" ${opt.text === "full" ? "checked" : ""}> <span>${L("Incluir el texto de los mensajes (limpio)", "Include message text (cleaned)")}</span></label>${info("Sin esto solo se guarda la longitud y una huella corta de cada mensaje.", "Without it only each message's length and a short fingerprint are kept.")}</span></div>
+      <div id="aix-panel">${aiExportHTML(st, opt)}</div>
+      <div class="row"><button type="button" id="aix-save">${L("Guardar en carpeta", "Save to folder")}</button><button type="button" id="aix-push" ${st.repo_enabled ? "" : "disabled"}>${L("Subir al repositorio privado", "Push to private repo")}</button></div>`;
+    const reload = async () => { await load(); draw(); };
+    el.querySelector("#aix-days").onchange = (e) => { opt.days = +e.target.value; reload(); };
+    el.querySelector("#aix-text").onchange = (e) => { opt.text = e.target.checked ? "full" : "none"; reload(); };
+    const act = (id, path) => { el.querySelector(id).onclick = async (e) => { e.target.disabled = true; try { const r = await api(path, { days: opt.days, text: opt.text }); await load(); if (r.error) st.error = r.error; } catch (er) { st.error = er.message; } draw(); }; };
+    act("#aix-save", "/api/aiexport/save"); act("#aix-push", "/api/aiexport/push");
+  };
+  await load(); draw();
+}

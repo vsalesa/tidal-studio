@@ -2528,3 +2528,9 @@ html:not([data-staff="on"]) .topbar { background-image: none; }
 /* controles deslizantes de la tarjeta de mezcla: sin recuadro de foco (plano); el foco de teclado se ve en el pulgar */
 .mixcard input[type=range]:focus, .mixcard input[type=range]:focus-visible { outline: 0; background: none; }
 .mixcard input[type=range]:focus-visible { filter: brightness(1.15); }
+
+/* 0.38.1 · exportar uso de IA: barra de reparto por vía (plana) */
+.aix-bar { display: flex; height: 14px; border-radius: var(--r-sm); overflow: hidden; background: var(--bg-2, #2a2a32); margin-bottom: 6px; }
+.aix-seg { display: block; height: 100%; }
+.aix-rules { background: var(--accent-2, #7aa2f7); } .aix-local { background: var(--ok, #4cc38a); } .aix-claude { background: var(--warn, #e0a050); }
+.aix-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; } .aix-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }

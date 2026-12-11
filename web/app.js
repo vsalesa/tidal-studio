@@ -52,7 +52,7 @@ import { renderModels } from "./models.js";
 import { renderComponentsStatus } from "./components-status.js";
 import { renderCapabilities } from "./capabilities.js";
 import { renderSecurity } from "./security.js";
-import { renderDataRepo } from "./datarepo.js";
+import { renderDataRepo, renderAiExport } from "./datarepo.js";
 import { parseTidalFile, metaLine, readMeta, EXTRA_HEADER, baseName } from "./tidalfile.js";
 import { initAppUpdate } from "./appupdate.js";
 import { openImport, importedSummary, INSPIRE_PROMPT, generatedSummary, GEN_AGAIN_CHIP, GEN_SONG_CHIP, GEN_SONG_PROMPT, rememberMidi, hasLastMidi } from "./importsong.js";
@@ -3907,6 +3907,7 @@ async function openSettings() {
   renderSecurity($("#sec-settings"), api);
   renderAudioSettings($("#audio-settings"));
   renderDataRepo($("#dr-settings"), api);
+  renderAiExport($("#aix-settings"), api);
   toggleProvider(); $("#test-msg").textContent = "";
   $("#settings").showModal();
   showSettingsTab((document.querySelector("#set-tabs .on") || {}).dataset?.tab || "ai");
