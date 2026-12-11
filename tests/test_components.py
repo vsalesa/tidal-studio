@@ -42,7 +42,10 @@ INVALID = {
     "acordes": {"tipo": "acordes"},
     "mezcla": {"tipo": "mezcla", "etiqueta": 5},
     "tarjeta": {"tipo": "tarjeta", "pista": "d77"},
+    "tarjeta_mezcla": {"tipo": "tarjeta_mezcla", "pista": "d77", "foco": "brillo"},
 }
+# Tarjetas de mezcla dinámica (0.38): de una pista y del master
+MIXCARDS = [{"tipo": "tarjeta_mezcla", "pista": "d4"}, {"tipo": "tarjeta_mezcla", "pista": "master", "foco": "vol"}]
 
 
 def read(p):
@@ -59,7 +62,7 @@ class Prompt(unittest.TestCase):
         self.assertNotIn("@@CONTROLES@@", assistant.SYSTEM_PROMPT)
         for t in C.CONTROL_TYPES:
             self.assertIn(f'"tipo": "{t}"', C.controls_prompt(), t)
-        self.assertNotIn("tarjeta_mezcla", C.controls_prompt())   # reservada: aún no se pide a Maestro
+        self.assertIn("tarjeta_mezcla", C.controls_prompt())   # 0.38: la tarjeta de mezcla dinámica ya se pide a Maestro
 
     def test_params_match_the_web(self):
         js = read(os.path.join(os.path.dirname(HERE), "web", "controls.js"))
@@ -89,8 +92,7 @@ class Registry(unittest.TestCase):
     def test_the_web_adapter_knows_every_custom_component(self):
         js = read(os.path.join(os.path.dirname(HERE), "web", "a2ui-adapter.js"))
         for name in C._CUSTOM:
-            if name != "MixCard":   # reservada
-                self.assertRegex(js, rf"\b{name}:", name)
+            self.assertRegex(js, rf"\b{name}:", name)
 
 
 class PerType(unittest.TestCase):
@@ -127,10 +129,21 @@ class PerType(unittest.TestCase):
                 self.assertIn(reply["controles_texto"][0], reply["mensaje"])        # el alumno lo ve
         self.assertGreaterEqual(C.stats()["fallbacks"], len(C.CONTROL_TYPES))
 
-    def test_unknown_type_and_reserved_card_are_rejected(self):
+    def test_unknown_type_is_rejected(self):
         self.assertTrue(C.validate_control({"tipo": "hologram"}, TRACKS))
-        self.assertTrue(C.validate_control({"tipo": "tarjeta_mezcla", "pista": "d1"}, TRACKS))
         self.assertTrue(C.validate_control("deslizador", TRACKS))
+
+    def test_mix_card_valid_and_repair(self):
+        for c in MIXCARDS:
+            self.assertEqual(C.validate_control(c, TRACKS), [], c)
+        self.assertEqual(C.validate_control({"tipo": "tarjeta_mezcla", "pista": "cancion"}, TRACKS), [])
+        bad = C.validate_controls([{"tipo": "tarjeta_mezcla", "pista": "d77"}, {"tipo": "tarjeta_mezcla"}, {"tipo": "tarjeta_mezcla", "pista": "d1", "foco": "x"}], TRACKS)
+        self.assertEqual([b["index"] for b in bad], [0, 1, 2])
+        self.assertIn("controles[0]", C.repair_prompt(bad[:1]))
+        reply = {"mensaje": "Hola", "controles": [{"tipo": "tarjeta_mezcla", "pista": "d77"}]}
+        C.apply_fallbacks(reply, TRACKS, "en")
+        self.assertEqual(reply["controles"], [])
+        self.assertIn("Mix of d77", reply["mensaje"])   # texto de reserva, nunca en silencio
 
     def test_track_created_in_the_same_reply_is_valid(self):
         reply = {"cambios": {"pistas": [{"id": "d7", "codigo": 's "bd"'}]}}
@@ -209,7 +222,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(C.stats()["repairs"], 0)
 
     def test_every_type_invalid_then_repaired(self):
-        good = {t: next(c for c in CONTROLS if c["tipo"] == t) for t in C.CONTROL_TYPES}
+        good = {t: next(c for c in CONTROLS + MIXCARDS if c["tipo"] == t) for t in C.CONTROL_TYPES}
         for t in C.CONTROL_TYPES:
             with self.subTest(t):
                 REPLIES[:] = [ai([INVALID[t]]), ai([good[t]], "Corregido")]
@@ -313,16 +326,28 @@ class A2UI(unittest.TestCase):
                 if comp["component"] in C._CUSTOM:
                     used.add(comp["component"])
                     self.assertTrue(comp["fallback"].strip(), comp)
-        self.assertEqual(used, set(C._CUSTOM) - {"MixCard"})
+        for c in MIXCARDS:
+            comp = C.to_a2ui([c], SONG)[1]["updateComponents"]["components"][1]
+            self.assertTrue(comp["fallback"].strip())
+            used.add(comp["component"])
+        self.assertEqual(used, set(C._CUSTOM))
         # un componente propio SIN texto de reserva no vale
         bad = {"version": "v0.9", "updateComponents": {"surfaceId": "s", "components": [{"id": "root", "component": "Swing", "track": "d1"}]}}
         self.assertTrue(self.errors([bad]))
         extra = {"version": "v0.9", "updateComponents": {"surfaceId": "s", "components": [{"id": "root", "component": "Swing", "fallback": "x", "html": "<b>"}]}}
         self.assertTrue(self.errors([extra]))
 
-    def test_mix_card_placeholder_is_in_the_catalog(self):
-        ok = {"version": "v0.9", "updateComponents": {"surfaceId": "s", "components": [{"id": "root", "component": "MixCard", "track": "d1", "fallback": "Mezcla de d1"}]}}
-        self.assertEqual(self.errors([ok]), [])
+    def test_mix_card_is_valid_a2ui_bound_to_song_state(self):
+        for c in MIXCARDS:
+            msgs = C.to_a2ui([c], SONG)
+            self.assertEqual(self.errors(msgs), [], c)
+            comp = msgs[1]["updateComponents"]["components"][1]
+            self.assertEqual(comp["component"], "MixCard")
+            want = "/master" if c["pista"] == "master" else f"/pistas/{c['pista']}/mix"
+            self.assertEqual(comp["mix"], {"path": want})   # el valor no viaja en el componente
+            self.assertNotIn("vol", comp)
+        bad = {"version": "v0.9", "updateComponents": {"surfaceId": "s", "components": [{"id": "root", "component": "MixCard", "track": "d1"}]}}
+        self.assertTrue(self.errors([bad]))   # sin texto de reserva no vale
 
     def test_values_are_bound_to_song_paths_not_stored_in_components(self):
         msgs = C.to_a2ui([CONTROLS[0]], SONG)
