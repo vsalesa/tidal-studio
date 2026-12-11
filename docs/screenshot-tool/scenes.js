@@ -90,7 +90,11 @@ const scenes = {
       codigo: 'every 4 (fast 2) $ s "~ cp ~ cp" # gain 0.8',
       explicacion: [{ fragmento: '$', explicacion: T(lang, 'Separa la transformación de aquello a lo que se aplica.', 'Separates the transformation from what it applies to.') }],
       reto: T(lang, 'Cambia fast 2 por fast 3 y escucha.', 'Change fast 2 for fast 3 and listen.') }) } });
-    await page.click('#tracks .track[data-id="d2"] [data-a="help"]'); await page.waitForTimeout(600);
+    // with an error Maestro opens the help panel by itself (auto), which can repage the tracks: let it settle, open it only if still closed, then page back to d2
+    await showTrack(page, 'd2'); await page.waitForTimeout(1500);
+    // the first click can be lost while the app is still settling (migration bar, selection), so retry until the panel is there
+    for (let i = 0; i < 4 && !(await page.locator('.help-box').count()); i++) { await page.click('#tracks .track[data-id="d2"] [data-a="help"]'); await page.waitForTimeout(900); }
+    await showTrack(page, 'd2');
     await page.click('#tracks .track[data-id="d2"] [data-a="ask"]'); await page.waitForTimeout(1500);
     await shot(page, T(lang, 'ayuda-codigo', 'code-help'), lang);
   },

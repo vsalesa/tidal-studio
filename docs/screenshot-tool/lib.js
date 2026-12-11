@@ -5,7 +5,7 @@ const T = (lang, es, en) => (lang === 'es' ? es : en);
 
 function sunday(lang, extra = {}) {
   return Object.assign({
-    bpm: 124, name: 'Sunday house', style: 'house', step: 'libre', projectId: 'p-sunday', selected: 'd3',
+    v: 1, bpm: 124, name: 'Sunday house', style: 'house', step: 'libre', projectId: 'p-sunday', selected: 'd3',
     tracks: [
       { id: 'd1', name: T(lang, 'Bombo', 'Kick'), kind: 'percusion', code: 's "bd*4" # gain 1.1', muted: false, mix: { vol: 1.5, low: 4, mid: 0, high: 0 } },
       { id: 'd2', name: T(lang, 'Palmas', 'Claps'), kind: 'percusion', code: 's "~ cp ~ cp" # room 0.2', muted: false, mix: { vol: -3, low: 1, mid: 0, high: 3 } },
