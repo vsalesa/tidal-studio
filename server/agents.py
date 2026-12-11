@@ -19,6 +19,7 @@ import unicodedata
 
 import guard
 import llm as llmmod
+import promptfit
 import providers
 
 # ------------------------------------------------------------------ catálogo
@@ -352,12 +353,16 @@ def make_caller(cfg, decision, base_call, local_call, on_switch=None):
 
 def local_chat(cfg, system, messages, max_tokens, runtime):
     """Un especialista en el modelo local (gratis). Devuelve el texto JSON; RuntimeError si no está disponible."""
+    import localmodel
+    window = int(getattr(localmodel, "CTX", 0) or 0) or None   # el n_ctx real con el que la app lanza el modelo
+    max_tokens = max(1, min(int(max_tokens), (window or 8192) // 2))
+    system, messages, _rep = promptfit.fit(cfg, system, messages, max_tokens, window=window)   # 0.38: cabe en n_ctx
     flat = []
     sysm = system if isinstance(system, str) else "\n\n".join(str(x) for x in system if x)
     flat.append({"role": "system", "content": sysm})
     flat.extend(messages)
-    raw, _ms = runtime.chat(cfg, flat, schema=None, max_tokens=max_tokens)
-    return raw
+    raw, _ms = runtime.chat(cfg, flat, schema=None, max_tokens=max_tokens, json_mode=True)
+    return providers.strip_reasoning(raw)
 
 
 def needs_context(reply):

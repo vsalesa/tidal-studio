@@ -8,7 +8,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "server"))
 sys.path.insert(0, os.path.join(HERE, "fakes"))
+import agents  # noqa: E402
 import assistant  # noqa: E402
+import localmodel  # noqa: E402
 import llm  # noqa: E402
 import mock_providers as mp  # noqa: E402
 
@@ -65,6 +67,17 @@ class Matrix(unittest.TestCase):
             first = results["claudecode"]
             for name, got in results.items():
                 self.assertEqual(got, first, f"{name} difiere en «{text}»")
+
+    def test_app_served_local_model_gives_the_same_result(self):
+        rt = localmodel.Runtime()
+        rt.start = lambda cfg, wait=True: True
+        rt.port = self.local.port
+        for text in REQUESTS:
+            system, msgs = assistant.build_messages([{"role": "user", "content": text}], {"bpm": 120, "tracks": []})
+            raw = agents.local_chat({}, [system, ""], msgs, 800, rt)
+            self.assertEqual(assistant.check_reply(raw)[0], [])
+            self.assertEqual(parsed(raw), parsed(self.ask("claudecode", text)))
+        self.assertEqual(self.local.requests[-1]["body"]["response_format"], {"type": "json_object"})
 
     def test_think_is_removed_before_the_json(self):
         raw = self.ask("local", "pon un bombo")

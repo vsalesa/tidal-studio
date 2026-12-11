@@ -101,6 +101,54 @@ class RoleMap(unittest.TestCase):
         self.assertGreaterEqual(providers.output_budget({"provider": "anthropic"}, 100), 8000)
 
 
+class LocalRuntime(unittest.TestCase):
+    def test_n_ctx_known_from_the_launched_model_and_from_props(self):
+        import localmodel
+        old = (localmodel.CTX, localmodel.RUNTIME.port)
+        try:
+            localmodel.CTX, localmodel.RUNTIME.port = 32768, 5599
+            cfg = {"provider": "openai", "openai": {"base_url": "http://127.0.0.1:5599/v1", "model": "m"}}
+            self.assertEqual(providers.context_window(cfg), 32768)
+            localmodel.RUNTIME.port = 0
+            cfg["openai"]["base_url"] = "http://127.0.0.1:1/v1"
+            self.assertEqual(providers.context_window(cfg), 8192)         # no se sabe: 8K
+        finally:
+            localmodel.CTX, localmodel.RUNTIME.port = old
+
+    def test_runtime_chat_retries_strips_think_and_falls_back_from_json_mode(self):
+        import localmodel
+        srv = mp.Mock(think=True, fail=[503], reject_format=True)
+        rt = localmodel.Runtime()
+        rt.start = lambda cfg, wait=True: True
+        rt.port = srv.port
+        try:
+            raw = agents.local_chat({}, ["Instrucciones", ""], [{"role": "user", "content": "sube el tempo"}], 500, rt)
+            self.assertNotIn("<think>", raw)
+            self.assertEqual(json.loads(raw.strip().strip("`").replace("json\n", "", 1))["cambios"]["bpm"], 140)
+            self.assertTrue(rt.no_json_mode)
+            self.assertEqual(len(srv.requests), 3)    # 503, 400 por response_format, y la buena
+        finally:
+            srv.close()
+
+    def test_local_prompt_is_fitted_to_n_ctx(self):
+        import localmodel
+        srv = mp.Mock()
+        rt = localmodel.Runtime()
+        rt.start = lambda cfg, wait=True: True
+        rt.port = srv.port
+        old = localmodel.CTX
+        try:
+            localmodel.CTX = 1024
+            msgs = [{"role": "user", "content": "x" * 600}, {"role": "assistant", "content": "y" * 600}, {"role": "user", "content": "sube el tempo"}]
+            agents.local_chat({}, ["Instrucciones", "skill " * 2000], msgs, 800, rt)
+            sent = json.dumps(srv.requests[0]["body"]["messages"])
+            self.assertLess(promptfit.tokens(sent), 1024)
+            self.assertIn("sube el tempo", sent)
+        finally:
+            localmodel.CTX = old
+            srv.close()
+
+
 class Fit(unittest.TestCase):
     def prompt(self):
         core = "INSTRUCCIONES DE MAESTRO. " * 40
