@@ -254,3 +254,21 @@ def browser_backup(pid, folder):
             return json.load(f)
     except (OSError, ValueError):
         return None
+
+
+def migrate_remote(data, slug, folder, query_arc=None):
+    """Canción bajada de GitHub (o del repositorio privado de datos): se migra en memoria y la copia queda en
+    <folder>/<id>.v0.37.bak.json. El remoto no se toca (la próxima vez que guardes ya va en el formato nuevo).
+    Devuelve (datos, informe); el informe lleva «backupId» para el Deshacer."""
+    if not isinstance(data, dict):
+        return data, _report(0)
+    pid = data.get("projectId") or data.get("id")
+    probe = data if pid else {**data, "projectId": "gh-" + str(slug)}
+    new, rep = migrate_browser_project(probe, folder, query_arc)
+    if rep.get("backup"):
+        rep["backupId"] = _safe_id(probe.get("projectId") or probe.get("id"))
+    if new is probe and probe is not data:
+        new = data
+    elif probe is not data and isinstance(new, dict):
+        new = {k: v for k, v in new.items() if k != "projectId" or pid}
+    return new, rep

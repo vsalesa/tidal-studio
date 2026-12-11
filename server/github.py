@@ -19,6 +19,8 @@ import urllib.parse
 import urllib.request
 
 import migrate
+import os
+import paths
 import net
 
 
@@ -484,6 +486,9 @@ def load_song(cfg, slug, ref=None):
             data["score"] = scoremod.to_json(scoremod.from_musicxml(base64.b64decode(x["content"]).decode("utf-8", "replace")))
         except (ValueError, ET.ParseError):
             data["score_error"] = "song.musicxml"
+    # 0.38: se migra al abrir (copia local primero; el remoto no se reescribe). Si falla, se abre tal cual con aviso.
+    data, report = migrate.migrate_remote(data, slug, os.path.join(paths.SONGS, ".migrations"))
+    data["migration"] = report
     data["github"] = {"slug": slug, "ref": ref or g["branch"], **remote_where(g, slug)}
     return data
 
