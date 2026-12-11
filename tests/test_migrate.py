@@ -143,6 +143,26 @@ class Files(unittest.TestCase):
         self.assertIs(new, p)
 
 
+class Traversal(unittest.TestCase):
+    def test_traversal_ids_stay_inside_folder(self):
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base, True)
+        folder = os.path.join(base, "mig")
+        p = dict(fixtures()[0][1])
+        for evil in ("../x", "../../etc/passwd", "/tmp/abs", "a/../../b"):
+            p["projectId"] = evil
+            new, rep = migrate.migrate_browser_project(p, folder)
+            if rep.get("backup"):
+                self.assertEqual(os.path.dirname(os.path.realpath(rep["backup"])), os.path.realpath(folder))
+            migrate.browser_backup(evil, folder)
+        self.assertEqual(sorted(os.listdir(base)), ["mig"])
+        self.assertIsNone(migrate.browser_backup("../..", folder))
+        for bad in ("../x.json", "/etc/passwd", "a\0b.json", os.path.join(base, "x.txt")):
+            self.assertIsNone(migrate.undo_file(bad))
+            self.assertIsNone(migrate.migrate_file(bad)[0])
+        self.assertRaises(ValueError, migrate._checked, "/etc/passwd")
+
+
 if __name__ == "__main__":
     unittest.main()
 

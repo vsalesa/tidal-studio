@@ -16,6 +16,8 @@ import json
 import os
 import re
 
+import pathsafe
+
 CURRENT = 1
 CURRENT_NAME = "0.38"
 LEGACY_NAME = "0.37"
@@ -169,7 +171,17 @@ def backup_path(path):
     return base + BACKUP_SUFFIX
 
 
+def _checked(path):
+    """Ruta de un song.json (o su copia) resuelta y comprobada: el nombre es solo un archivo dentro de su carpeta."""
+    real = os.path.realpath(str(path))
+    name = os.path.basename(real)
+    if "\0" in str(path) or not re.match(r"^[A-Za-z0-9_.-]+\.json$", name):
+        raise ValueError("Ruta no permitida|Path not allowed")
+    return pathsafe.join(os.path.dirname(real), name)
+
+
 def _atomic_write(path, data):
+    path = _checked(path)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -180,6 +192,7 @@ def migrate_file(path, query_arc=None):
     """Abre una canción en disco (song.json): si es del formato viejo, copia primero y la reescribe migrada.
     Devuelve (datos, informe). Si algo falla (copia incluida) no escribe nada y devuelve los datos tal cual."""
     try:
+        path = _checked(path)
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
@@ -192,11 +205,12 @@ def migrate_file(path, query_arc=None):
         return data, rep
     bak = backup_path(path)
     try:
+        bak = _checked(bak)
         if not os.path.exists(bak):  # la copia original nunca se pisa
             import shutil
-            shutil.copy2(path, bak)
+            shutil.copy2(_checked(path), bak)
         _atomic_write(path, new)
-    except OSError as e:
+    except (OSError, ValueError) as e:
         rep["failed"], rep["migrated"] = True, False
         rep["warnings"].append("write: " + str(e)[:80])
         return data, rep
@@ -208,7 +222,7 @@ def undo_file(path):
     """Devuelve la canción a la copia v0.37 (la copia se conserva). Devuelve los datos restaurados o None."""
     bak = backup_path(path)
     try:
-        with open(bak, encoding="utf-8") as f:
+        with open(_checked(bak), encoding="utf-8") as f:
             data = json.load(f)
         _atomic_write(path, data)
         return data
@@ -234,10 +248,10 @@ def migrate_browser_project(project, folder, query_arc=None):
         return project, rep
     try:
         os.makedirs(folder, exist_ok=True)
-        bak = os.path.join(folder, pid + BACKUP_SUFFIX)
+        bak = pathsafe.join(folder, pid + BACKUP_SUFFIX)
         if not os.path.exists(bak):
             _atomic_write(bak, project)
-    except OSError as e:
+    except (OSError, ValueError) as e:
         rep["failed"], rep["migrated"] = True, False
         rep["warnings"].append("backup: " + str(e)[:80])
         return project, rep
@@ -250,7 +264,7 @@ def browser_backup(pid, folder):
     if not p:
         return None
     try:
-        with open(os.path.join(folder, p + BACKUP_SUFFIX), encoding="utf-8") as f:
+        with open(pathsafe.join(folder, p + BACKUP_SUFFIX), encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return None
