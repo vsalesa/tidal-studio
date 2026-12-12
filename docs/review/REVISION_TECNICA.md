@@ -22,6 +22,8 @@ This review log records evidence, proposed changes, and acceptance criteria. It 
 
 **Acceptance:** Opening another song or making an unrelated request does not record an acceptance. Choosing an option counts only for the selected response and cannot be counted twice.
 
+**2026-12-12 · New consequence, not a separate finding.** [PR #178](https://github.com/vsalesa/tidal-studio/pull/178) lowered the default in-app local-trial threshold from ten to five consecutive successes and the [export's high-acceptance threshold](https://github.com/vsalesa/tidal-studio/blob/e7ab1189e0129c4811d46b959bcda42edd677c30/server/aiexport.py#L153-L183) to five responses and three positive signals. I ran the pinned Python summarizer with five schema-valid Claude events, three implicit accepts and two unanswered. It emitted a local candidate with 100% acceptance (3 positive / 3 signals; coverage 3/5). An otherwise identical no-feedback fixture did not qualify. This is a label on a synthetic export, not an observed role switch. Keep those classifications separate, expose feedback coverage and provenance, and test that unrelated-song/implicit events cannot qualify as deliberate approval.
+
 ### I-01 · High · The SuperCollider DMG is not pinned
 
 The [macOS packaging script](https://github.com/vsalesa/tidal-studio/blob/2ae1e05d5a085abb97055436373c0d79050525a2/packaging/macos/build.sh#L49-L63) selects a DMG from the latest release on a clean build and mounts it after downloading, without checking an expected hash in that code path. Builds from the same commit on different dates could package different SuperCollider versions. A published installer does not establish that the next build is reproducible.
@@ -91,6 +93,26 @@ While the export dialog is still analyzing length, the user can type a cycle cou
 **Proposal:** Track whether the selection is untouched, explicit (typed or **1 cycle**), or derived (**Full song**/**Full ×2**). Late analysis can refresh the length label and an untouched or explicitly derived selection, but must not overwrite an explicit count. Keep the existing over-limit decision separate.
 
 **Acceptance:** Delay the analysis response to 32 cycles. Type 4 or choose 1 before it returns; check the input, duration/fade preview, and `/api/export/start` payload all preserve the explicit choice. Without input, the suggested count may update to 32. For **Full song**/**Full ×2**, update only the derived selection and never silently clamp it. Canceling or starting export must still prevent a late update.
+
+## 2026-12-12 · Exact volume command changes gain on non-volume requests
+
+### M-04 · High · The exact volume route can propose a gain change the user did not ask for
+
+[PR #178](https://github.com/vsalesa/tidal-studio/pull/178) is on `main` at [`e7ab118`](https://github.com/vsalesa/tidal-studio/commit/e7ab1189e0129c4811d46b959bcda42edd677c30); the packaging version there remains 0.38.1. The [gateway](https://github.com/vsalesa/tidal-studio/blob/e7ab1189e0129c4811d46b959bcda42edd677c30/server/gateway.py#L132-L141) takes the [exact-command result](https://github.com/vsalesa/tidal-studio/blob/e7ab1189e0129c4811d46b959bcda42edd677c30/server/router.py#L165-L177) before attempting the local model. [Volume parsing](https://github.com/vsalesa/tidal-studio/blob/e7ab1189e0129c4811d46b959bcda42edd677c30/server/volume.py#L15-L84) recognizes a direction but neither rejects an explicit negation nor requires the remaining tokens to describe volume. Track resolution allows the highest score instead of checking that all named targets refer to the same track.
+
+I verified connector blob hashes and ran the unmodified Python router and the five existing volume tests against synthetic tracks; those five tests pass. The following added cases call the original `router.exact_command`. They inspect the proposed track-code payload; no live session, model or audio was run.
+
+| Input | Expected gain effect | Observed exact-command payload |
+| --- | --- | --- |
+| `do not increase volume of Kick` | None | Kick 1.00 → 1.30 |
+| `raise pitch of Kick` | None | Kick 1.00 → 1.30 |
+| `sube la octava de las trompetas` | None | Trompeta 0.80 → 1.04 |
+| `sube el volumen de d1 kick` (d1 is Trompeta, Kick is d2) | None until the target is clear | d1 0.80 → 1.04 |
+| `sube el volumen de las trompetas` | Trompeta 0.80 → 1.04 | Trompeta 0.80 → 1.04 (positive control) |
+
+**Proposal:** Keep the fast path for affirmative, supported volume phrases with one unambiguous target. Reject negated, non-volume or mixed requests and conflicting ID/name matches before constructing a mutation. A decline must not permit a fallback path to change gain in response to an explicit no-change instruction. Keep lock checks, pattern gain handling, caps and undo.
+
+**Acceptance:** Add the five cases above to a Python regression test, asserting exact changed track and gain for the positive case and no gain payload for the others. Then exercise the original chat boundary with no model, the local model and remote fallback: no case above should save a gain change except the affirmative command. With a locked track, pattern gain and a track at its gain limit, preserve the current decline/message behavior. Undo should restore the affirmative edit exactly. This review changed no production code.
 
 ## Maintenance
 
