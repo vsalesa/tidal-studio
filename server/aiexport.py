@@ -25,7 +25,7 @@ MAX_REQUESTS = 5000
 SCALAR = (int, float, bool)
 # campos de capa que importan para analizar el reparto (el resto de claves con estas palabras también entra)
 LAYER_KEYS = ("status", "ms", "tokens_in", "tokens_out", "cached", "calls", "note", "model", "ttft_ms", "first_text_ms", "gen_ms", "gen_out",
-              "chars", "whole_chars", "tokens_est", "rule", "conf", "cancelled")
+              "chars", "whole_chars", "tokens_est", "rule", "conf", "cancelled", "out_code_est", "out_text_est")
 LAYER_HINT = re.compile(r"valid|repair|fallback|retry|retries|error|reason|schema|accepted|escalat|resp_chars|prompt_chars", re.I)
 
 _SECRETS = [re.compile(p, re.I) for p in (
@@ -101,6 +101,8 @@ def request_rows(ledger, since, text="full", limit=MAX_REQUESTS):
                     "answered_by": r["answered_by"], "provider": r["provider"], "model": (used or {}).get("model"), "outcome": r["outcome"] or "ok",
                     "total_ms": r["total_ms"], "local_path_ms": r["local_ms"], "llm_calls": r["llm_calls"], "tokens_in": r["tokens_in"], "tokens_out": r["tokens_out"],
                     "tokens_cached": r["tokens_cached"], "ttft_ms": r["ttft_ms"], "first_text_ms": r["first_text_ms"], "gen_ms": r["gen_ms"], "gen_out": r["gen_out"],
+                    "out_code_est": (lay.get("llm") or {}).get("out_code_est") if eng == "claude" else None,
+                    "out_text_est": (lay.get("llm") or {}).get("out_text_est") if eng == "claude" else None,
                     "trace_steps": steps, "layers": {k: _layer(v) for k, v in lay.items() if (v or {}).get("status") not in (None, "idle")}})
     return out
 
@@ -182,8 +184,17 @@ def summarize(reqs, events, quality=None, days=30):
             cands.append({"role": x["role"], "engine_now": x["engine"], "responses": x["responses"], "accept_rate": x["accept_rate"], "avg_tokens_out": round(x["tokens_out"] / x["responses"]),
                           "why": "alta aceptación con pocos fallos|high acceptance with few failures" if ok else "respuestas cortas, pocas señales aún|short answers, few signals yet"})
     claude = by_path.get("claude", {})
+    rule_hits = {}
+    for r in reqs:
+        ru = (r.get("layers") or {}).get("rules") or {}
+        if ru.get("status") == "hit" and ru.get("rule"):
+            rule_hits[ru["rule"]] = rule_hits.get(ru["rule"], 0) + 1
+    sp = [r for r in reqs if r.get("out_code_est") is not None and r["engine"] == "claude"]
+    code_t, text_t = sum(r["out_code_est"] for r in sp), sum(r["out_text_est"] or 0 for r in sp)
+    out_split = {"requests": len(sp), "code_tokens_est": code_t, "text_tokens_est": text_t, "code_share": round(code_t / (code_t + text_t), 3) if code_t + text_t else None,
+                 "note": "estimado: los tokens se reparten en proporción a los caracteres de código y de texto|estimated: tokens are split in proportion to code and text characters"}
     return {"format": FORMAT_VERSION, "days": days, "requests": len(reqs), "agent_events": len(events), "by_path": by_path, "by_role_engine": by_role,
-            "local_candidates": cands, "claude_tokens": {"in": claude.get("tokens_in", 0), "out": claude.get("tokens_out", 0)},
+            "local_candidates": cands, "claude_tokens": {"in": claude.get("tokens_in", 0), "out": claude.get("tokens_out", 0)}, "claude_out_split": out_split, "rule_hits": dict(sorted(rule_hits.items(), key=lambda kv: -kv[1])),
             "quality": quality or {}}
 
 
@@ -193,6 +204,12 @@ def summary_md(s, meta):
          "## Reparto por vía", "", "| Vía | Peticiones | % | Tokens ent. | Tokens sal. | p50 total ms | p50 TTFT ms | Errores |", "|---|---|---|---|---|---|---|---|"]
     for k, v in s["by_path"].items():
         L.append(f"| {k} | {v['requests']} | {round(v['share'] * 100)}% | {v['tokens_in']} | {v['tokens_out']} | {v['p50_total_ms']} | {v['p50_ttft_ms']} | {v['errors']} |")
+    if s.get("rule_hits"):
+        L += ["", "## Órdenes resueltas sin IA, por regla", ""] + [f"- {k}: {v}" for k, v in s["rule_hits"].items()]
+    o = s.get("claude_out_split") or {}
+    if o.get("requests"):
+        L += ["", "## Salida de Claude: código y texto (estimado)", "",
+              f"{o['requests']} respuestas: {o['code_tokens_est']} tokens de código ({round((o['code_share'] or 0) * 100)} %) y {o['text_tokens_est']} de texto. Reparto proporcional a los caracteres."]
     L += ["", "## Por rol y motor (red de agentes)", "", "| Rol | Motor | Respuestas | Aceptación | Fallos | JSON malo | Escaladas | Tokens sal. | p50 ms |", "|---|---|---|---|---|---|---|---|---|"]
     for x in s["by_role_engine"]:
         L.append(f"| {x['role']} | {x['engine']} | {x['responses']} | {x['accept_rate']} | {x['bad']} | {x['bad_json']} | {x['escalated']} | {x['tokens_out']} | {x['p50_ms']} |")
@@ -212,6 +229,7 @@ Exportado por Tidal Studio (Ajustes → Repositorio privado de datos → Uso de 
 - `agent-events.jsonl`: una respuesta de la red de agentes por línea: `role`, `engine`, `who` (specialist/maestro), `confidence`, `escalated`,
   `schema_ok` (false = JSON inválido), `tokens_*`, `free_tokens` (modelo local), `feedback` (accept/undo/complaint/praise/ratingN).
 - `summary.json` / `SUMMARY.md`: agregados y `local_candidates` (roles que ya aceptan bien y podrían ir al modelo local).
+- `out_code_est` / `out_text_est` (0.38.2): tokens de salida de Claude que son código Tidal y texto, estimados en proporción a los caracteres (suman `tokens_out`).
 - Los tokens vacíos (null) significan «sin dato», nunca cero.
 """
 
