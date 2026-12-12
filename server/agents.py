@@ -110,7 +110,7 @@ DEFAULTS = {
         "window": 20,
         "max_proposals_per_role_week": 1,
         "attribution_confidence": 0.7,
-        "successes_to_try_local": 10,
+        "successes_to_try_local": 5,
     },
 }
 
@@ -137,7 +137,7 @@ def settings(cfg):
     L["window"] = _num(lr.get("window"), 5, 200, 20)
     L["max_proposals_per_role_week"] = _num(lr.get("max_proposals_per_role_week"), 1, 20, 1)
     L["attribution_confidence"] = _num(lr.get("attribution_confidence"), 0.3, 0.99, 0.7)
-    L["successes_to_try_local"] = _num(lr.get("successes_to_try_local"), 3, 200, 10)
+    L["successes_to_try_local"] = _num(lr.get("successes_to_try_local"), 3, 200, 5)
     roles = raw.get("roles") if isinstance(raw.get("roles"), dict) else {}
     out["roles"] = {}
     for sid in SPECIALISTS:

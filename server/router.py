@@ -18,6 +18,8 @@ import threading
 import time
 import uuid
 
+import volume
+
 LAYERS = [
     {"id": "rules", "es": "Reglas locales", "en": "Local rules"},
     {"id": "index", "es": "Índice de canciones (SQLite)", "en": "Song index (SQLite)"},
@@ -172,7 +174,7 @@ def exact_command(text, session, lang="es"):
     m = _DELETE.match(t)
     if m:
         return cmd_remove_track(m.group(1).lower(), sess, lang)
-    return None
+    return volume.command(t, sess, lang)   # 0.38.2: «sube el volumen de las trompetas» (pista por nombre aproximado), sin IA
 
 
 def index_context(index, text, song_id, n):
