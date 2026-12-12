@@ -89,19 +89,19 @@ class ChatTest(unittest.TestCase):
 
     def test_off_uses_the_normal_maestro(self):
         REPLIES.append(reply("Hecho."))
-        r = self.chat("baja el volumen del bombo")
+        r = self.chat("baja el volumen del bombo, suena fuerte")
         self.assertEqual(len(CALLS), 1)
         self.assertFalse(CALLS[0]["specialist"])
         self.assertNotIn("agente", r)
         self.assertEqual(r["cambios"]["pistas"][0]["id"], "d1")
 
     def test_on_a_specialist_answers_with_a_much_shorter_prompt(self):
-        self.chat("baja el volumen del bombo")        # prompt del Maestro (apagada)
+        self.chat("baja el volumen del bombo, suena fuerte")        # prompt del Maestro (apagada)
         big = CALLS[-1]["system_len"]
         CALLS.clear()
         self.cfg({"enabled": True})
         REPLIES.append(reply("Bajé el volumen."))
-        r = self.chat("baja el volumen del bombo")
+        r = self.chat("baja el volumen del bombo, suena fuerte")
         self.assertEqual(len(CALLS), 1)               # el modelo local no está: salta al siguiente motor sin gastar una llamada
         self.assertTrue(CALLS[0]["specialist"])
         self.assertLess(CALLS[0]["system_len"], big * 0.4)
@@ -120,7 +120,7 @@ class ChatTest(unittest.TestCase):
     def test_invalid_json_falls_back_to_maestro_within_two_calls(self):
         self.cfg({"enabled": True})
         REPLIES.extend(["esto no es json {{{", reply("Lo hago yo.")])
-        r = self.chat("baja el volumen del bombo")
+        r = self.chat("baja el volumen del bombo, suena fuerte")
         self.assertEqual([c["specialist"] for c in CALLS], [True, False])
         self.assertEqual(r["agente"]["who"], "maestro")
         self.assertEqual(r["agente"]["reason"], "fallback")
@@ -129,14 +129,14 @@ class ChatTest(unittest.TestCase):
     def test_needs_context_falls_back(self):
         self.cfg({"enabled": True})
         REPLIES.extend([json.dumps({"mensaje": "no veo la pista", "necesita_contexto": True}), reply("Hecho por Maestro.")])
-        r = self.chat("sube el volumen del bombo")
+        r = self.chat("sube el volumen del bombo, no se oye")
         self.assertEqual([c["specialist"] for c in CALLS], [True, False])
         self.assertEqual(r["agente"]["who"], "maestro")
 
     def test_complaint_is_attributed_to_the_agent_who_did_it(self):
         self.cfg({"enabled": True})
         REPLIES.append(reply("Bajé el volumen.", 's "bd*4" # gain 0.5'))
-        first = self.chat("baja el volumen del bombo")
+        first = self.chat("baja el volumen del bombo, suena fuerte")
         REPLIES.append(reply("Lo subo un poco.", 's "bd*4" # gain 0.8'))
         second = self.chat("el bombo suena mal, no me gusta")
         self.assertEqual(second["agentes_atribuido"]["id"], first["agente"]["id"])

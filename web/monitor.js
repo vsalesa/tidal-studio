@@ -206,7 +206,7 @@ function fitTables(box) {
 
 const RULES = { "my-songs": ["Lista de tus canciones", "List of your songs"], "songs-with-sound": ["Canciones que usan un sonido", "Songs that use a sound"],
   "search-songs": ["Búsqueda en tus canciones", "Search in your songs"], remember: ["Recordar una preferencia", "Remember a preference"], "save-styles": ["Guardar estilos", "Save styles"],
-  "set-tempo": ["Orden exacta: tempo", "Exact command: tempo"], "delete-track": ["Orden exacta: quitar pista", "Exact command: remove track"] };
+  "set-tempo": ["Orden exacta: tempo", "Exact command: tempo"], "delete-track": ["Orden exacta: quitar pista", "Exact command: remove track"], "set-volume": ["Orden exacta: volumen de una pista", "Exact command: track volume"] };
 function detailHTML(id, d) {
   const row = (k, v) => (v == null || v === "" ? "" : `<li><b>${k}</b> ${v}</li>`);
   const src = { index: L("índice de canciones", "song index"), memory: L("memoria", "memory"), command: L("orden exacta (sin IA)", "exact command (no AI)") }[d.source] || d.source;

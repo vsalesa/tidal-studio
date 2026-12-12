@@ -174,11 +174,11 @@ def summarize(reqs, events, quality=None, days=30):
                         "free_tokens": s["free"], "p50_ms": _pct(s["ms"], .5)})
     cands = []
     for x in by_role:
-        if "local" in str(x["engine"]).lower() or x["responses"] < 10:
+        if "local" in str(x["engine"]).lower() or x["responses"] < 5:
             continue
-        ok = x["signals"] >= 5 and (x["accept_rate"] or 0) >= 0.85 and x["bad_json"] == 0
+        ok = x["signals"] >= 3 and (x["accept_rate"] or 0) >= 0.85 and x["bad_json"] == 0
         small = x["responses"] and (x["tokens_out"] / x["responses"]) < 300
-        if ok or (small and x["signals"] < 5):
+        if ok or (small and x["signals"] < 3):
             cands.append({"role": x["role"], "engine_now": x["engine"], "responses": x["responses"], "accept_rate": x["accept_rate"], "avg_tokens_out": round(x["tokens_out"] / x["responses"]),
                           "why": "alta aceptación con pocos fallos|high acceptance with few failures" if ok else "respuestas cortas, pocas señales aún|short answers, few signals yet"})
     claude = by_path.get("claude", {})
