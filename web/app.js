@@ -2154,6 +2154,15 @@ function applyChanges(c) {
     const t = state.tracks.find((x) => x.id === id);
     if (t) { if (t.fromScore) unlinkTrack(state, t); removeTrack(id); notes.push(L(`borrada ${id}`, `deleted ${id}`)); }
   }
+  // 0.38.2: silenciar / activar / solo desde el chat sin IA (cambios.estado = {id: {muted?, solo?}})
+  const soloTouched = [];
+  for (const [id, st] of Object.entries(c.estado || {})) {
+    const t = state.tracks.find((x) => x.id === id);
+    if (!t || !st || typeof st !== "object") continue;
+    if (typeof st.muted === "boolean") { t.muted = st.muted; notes.push(st.muted ? L(`silenciada ${id}`, `muted ${id}`) : L(`activada ${id}`, `unmuted ${id}`)); if (live()) playTrack(t); }
+    if (typeof st.solo === "boolean") { t.solo = st.solo; soloTouched.push(t); notes.push(L(`solo ${id}`, `solo ${id}`)); }
+  }
+  if (soloTouched.length && live()) replayMix(null);
   if (c.score_meta && state.score) { state.score.key = c.score_meta.key || state.score.key; state.score.meter = c.score_meta.meter || state.score.meter; }
   for (const p of c.pistas || []) {
     p.codigo = fixNegatives(p.codigo);

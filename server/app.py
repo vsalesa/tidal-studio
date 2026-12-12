@@ -68,6 +68,7 @@ import inventory  # noqa: E402
 import ledger  # noqa: E402
 import router  # noqa: E402
 import gateway  # noqa: E402
+import outsplit  # noqa: E402
 import guard  # noqa: E402
 import agents  # noqa: E402
 import providers  # noqa: E402
@@ -1393,6 +1394,12 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:  # noqa: BLE001  los eventos nunca rompen el chat
             pass
         apply_style_saves(reply, sess, data.get("lang") == "en")
+        try:   # 0.38.2: cuántos tokens de la salida de Claude son código y cuántos texto (estimado)
+            sp = outsplit.split(reply, (req.layers.get("llm") or {}).get("tokens_out"))
+            if sp:
+                req.detail("llm", **sp)
+        except Exception:  # noqa: BLE001  el rastro nunca rompe el chat
+            pass
         agent_info = self._agent_record(cfg, decision, call if spec else None, req, last, reply, sess, schema_ok)
         return self._json({**reply, **extras, **({"agente": agent_info} if agent_info else {}), "skills": skills_report(sk, raw), "monitor": req.id,
                            **({"command": command} if command else {}),

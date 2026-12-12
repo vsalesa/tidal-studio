@@ -18,6 +18,7 @@ import threading
 import time
 import uuid
 
+import quickcmd
 import volume
 
 LAYERS = [
@@ -174,7 +175,8 @@ def exact_command(text, session, lang="es"):
     m = _DELETE.match(t)
     if m:
         return cmd_remove_track(m.group(1).lower(), sess, lang)
-    return volume.command(t, sess, lang)   # 0.38.2: «sube el volumen de las trompetas» (pista por nombre aproximado), sin IA
+    # 0.38.2: sin IA, pista por nombre aproximado: volumen, silenciar/solo, efectos con paso fijo, tempo relativo, elegir opción
+    return volume.command(t, sess, lang) or quickcmd.command(t, sess, lang)
 
 
 def index_context(index, text, song_id, n):
