@@ -153,7 +153,7 @@ class ResolveTest(unittest.TestCase):
 
     def test_hallucinated_tempo_is_rejected(self):
         """0.36.1: el modelo local devolvía set_tempo 120 para casi cualquier petición («Tempo set to 120 BPM»)."""
-        for text, ev in (("hazme un bajo más funky", "hazme"), ("add a jazzy piano", "add"), ("sube el tempo un poco", "sube el tempo")):
+        for text, ev in (("hazme un bajo más funky", "hazme"), ("add a jazzy piano", "add"), ("make the tempo feel groovier", "the tempo")):
             os.environ["FAKE_REPLY"] = json.dumps({"speech_act": "command", "abstain": False, "intents": [
                 {"type": "set_tempo", "args": {"bpm": 120}, "evidence": ev, "confidence": 0.95}]})
             r = gateway.resolve(text, SESS, self.cfg, "en")

@@ -19,6 +19,9 @@ _TOO_QUIET = re.compile(r"\b(?:demasiado|muy|too)\s+(?:bajo|flojo|suave|quiet|lo
 _BIG = re.compile(r"\b(?:mucho|muchisimo|bastante|a lot|much|way)\b")
 _SMALL = re.compile(r"\b(?:un poco|poquito|poco|algo|slightly|a bit|a little|little)\b")
 _MIXED = re.compile(r"(?:,|;|\by\b|\be\b|\band\b|\bpero\b|\bbut\b|\bporque\b|\bbecause\b|\btambien\b|\balso\b|\bademas\b|\bluego\b|\bthen\b|\?)")
+_FILLER = {"el", "la", "los", "las", "un", "una", "de", "del", "al", "a", "en", "que", "se", "me", "te", "lo", "le", "es", "esta", "esto", "ese", "esa",
+           "pista", "track", "layer", "capa", "volumen", "volume", "of", "the", "it", "its", "bit", "little", "lot", "much", "more", "so", "por", "favor", "please",
+           "mas", "muy", "ya", "pon", "ponlo", "ponle", "dale", "give", "make", "para", "con", "como", "poco", "poquito", "algo", "mucho", "bastante", "demasiado", "too"}
 _GAIN = re.compile(r"#\s*gain\s+(-?\d+(?:\.\d+)?)(?![\w(.])")
 
 
@@ -60,6 +63,17 @@ def find_track(text, tracks):
     return None if tie or best_sc == 0 else best
 
 
+def leftover(t, tr):
+    """Palabras del mensaje (ya sin las de dirección) que no son relleno ni el nombre de la pista: si queda alguna, pide otra cosa y decide Maestro."""
+    names = {_stem(w) for w in re.findall(r"[a-z0-9]+", _norm(tr.get("name")))} | {str(tr.get("id") or "").lower()}
+    left = []
+    for w in re.findall(r"[a-z0-9]+", t):
+        if w in _FILLER or _stem(w) in names or w in names or _stem(w) in _FILLER:
+            continue
+        left.append(w)
+    return left
+
+
 def parse(text, session):
     """→ {"track": pista, "dir": 1|-1, "size": small|normal|big} o None si no es una orden de volumen inequívoca."""
     t = _norm(text).strip()
@@ -78,7 +92,10 @@ def parse(text, session):
     tr = find_track(t, [x for x in (session or {}).get("tracks") or []])
     if not tr:
         return None
-    size = "big" if _BIG.search(t) else "small" if _SMALL.search(t) else "normal"
+    t = _BIG.sub(" ", _SMALL.sub(" ", t))
+    if leftover(t, tr):   # «sube la reverb del bajo», «baja el kick a la izquierda»: no es solo volumen
+        return None
+    size = "big" if _BIG.search(text and _norm(text)) else "small" if _SMALL.search(_norm(text)) else "normal"
     return {"track": tr, "dir": 1 if up else -1, "size": size}
 
 

@@ -2534,3 +2534,4 @@ html:not([data-staff="on"]) .topbar { background-image: none; }
 .aix-seg { display: block; height: 100%; }
 .aix-rules { background: var(--accent-2, #7aa2f7); } .aix-local { background: var(--ok, #4cc38a); } .aix-claude { background: var(--warn, #e0a050); }
 .aix-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; } .aix-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.aix-rule { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; } .aix-rule span { min-width: 120px; } .aix-rule .aix-seg { height: 10px; border-radius: var(--r-sm); flex: none; }
