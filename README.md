@@ -1,4 +1,4 @@
-![Tidal Studio](tidal-studio-heading.png)
+![Tidal Studio](tidal-studio.gif)
 
 # Tidal Studio · learn music with your teacher
 
