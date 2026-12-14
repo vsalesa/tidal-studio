@@ -114,6 +114,18 @@ I verified connector blob hashes and ran the unmodified Python router and the fi
 
 **Acceptance:** Add the five cases above to a Python regression test, asserting exact changed track and gain for the positive case and no gain payload for the others. Then exercise the original chat boundary with no model, the local model and remote fallback: no case above should save a gain change except the affirmative command. With a locked track, pattern gain and a track at its gain limit, preserve the current decline/message behavior. Undo should restore the affirmative edit exactly. This review changed no production code.
 
+## 2026-12-14 · Release publishing does not consume the CodeQL result
+
+### S-01 · Medium · PR #175 adds a Security failure, not a release gate
+
+[PR #175](https://github.com/vsalesa/tidal-studio/pull/175) is open. At [its reviewed head](https://github.com/vsalesa/tidal-studio/blob/22e26dd48faa6a4549b2c3886e055ca614e69a4e/.github/workflows/security.yml#L121-L150), the new zero-open-CodeQL check runs in the export job, which is intentionally skipped on pull requests. The proposed release checklist makes reading a green main run a manual preflight. This is useful, but it does not bind publication to the scan result for the release commit.
+
+On [current main](https://github.com/vsalesa/tidal-studio/commit/af165f5fe31d53e940f74a3e33e65cdf013a7298), the independently triggered [Installers workflow](https://github.com/vsalesa/tidal-studio/blob/af165f5fe31d53e940f74a3e33e65cdf013a7298/.github/workflows/installers.yml#L12-L29) can publish from main, a version tag, or explicit dispatch. Its [publishing job](https://github.com/vsalesa/tidal-studio/blob/af165f5fe31d53e940f74a3e33e65cdf013a7298/.github/workflows/installers.yml#L342-L377) depends on the reuse/build jobs, not on Security. The [latest observed main Security run](https://github.com/vsalesa/tidal-studio/actions/runs/49264553509) was green; source review does not establish that an unsafe release occurred.
+
+**Proposal:** Keep installers building independently. Gate only the publishing job on a successful, completed CodeQL result for the exact release SHA and an explicit zero-open-alert summary, or label #175 as a manual preflight only. Do not equate an absent summary with zero alerts.
+
+**Acceptance:** In a controlled CI check with fixture statuses, verify that a missing, pending, failed, or different-SHA scan prevents publishing, while an exact-SHA completed scan with zero CodeQL alerts permits publication. Scorecard-only alerts should remain informational. Builds for PRs should still run independently.
+
 ## Maintenance
 
 - Review the current `main` on each pass, even if this documentation branch does not advance alongside the code.
