@@ -1,4 +1,8 @@
+![Tidal Studio](tidal-studio-heading.png)
+
 # Tidal Studio · learn music with your teacher
+
+[![Latest release](https://img.shields.io/github/v/release/vsalesa/tidal-studio)](https://github.com/vsalesa/tidal-studio/releases/latest)
 
 **English** · [Español](README.es.md) · [Website](https://vsalesa.github.io/tidal-studio/) · [Roadmap](ROADMAP.md)
 
