@@ -45,9 +45,15 @@ def main():
     if prev:
         cmp = gh(f"repos/{REPO}/compare/{prev}...{head}") or {}
         for c in cmp.get("commits", []):
-            m = re.search(r"\(#(\d+)\)\s*$", c["commit"]["message"].splitlines()[0])
+            line = c["commit"]["message"].splitlines()[0]
+            m = re.search(r"\(#(\d+)\)\s*$", line)
             if m:
-                prs[int(m.group(1))] = c["commit"]["message"].splitlines()[0]
+                prs[int(m.group(1))] = line
+                continue
+            # Rebase-merged PRs (Victor's rule) keep their own commit message, with no "(#N)": ask GitHub which PR owns the commit
+            for pr in gh(f"repos/{REPO}/commits/{c['sha']}/pulls") or []:
+                if pr.get("merged_at"):
+                    prs.setdefault(pr["number"], line)
     en, es = [], []
     for n, line in sorted(prs.items()):
         p = gh(f"repos/{REPO}/pulls/{n}") or {}
