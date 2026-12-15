@@ -11,3 +11,4 @@ Rule (Victor, 2026-12-02): **every release refreshes ALL screenshots** (README E
 
 
 Guards (2026-12-15): the screenshot script is resumable (stable work dir /tmp/tidal-shots, FRESH=1 starts over; copies images after every stage; a COMPLETE run writes docs/screenshots/.version). tests/test_screenshots_stamp.py fails if the stamp differs from packaging/VERSION, and .claude/hooks/screenshots_stale.py reminds Claude on every prompt. Run it detached: `setsid nohup tools/refresh_screenshots.sh &` (a session restart killed a plain background run).
+Release notes (2026-12-15): PRs are rebase-merged, so commits carry no "(#N)"; tools/release_notes.py now asks GitHub which PR owns each commit, and the notes job rewrites bodies that only say "Maintenance release.". Check the Release page shows PR titles after publishing.
