@@ -338,6 +338,7 @@ jobs:
             v="${T#v}"
             if [ -s "packaging/release-notes/$v.md" ]; then cp "packaging/release-notes/$v.md" "$NOTES"; else python3 tools/release_notes.py "$T" > "$NOTES"; fi
             gh release edit "$T" --notes-file "$NOTES" && echo "Notes written for $T"
+            needs_notes "$T" && echo "::warning::Release $T still has placeholder notes after rewriting (no PR found?)" || true
           done
 
   release:
