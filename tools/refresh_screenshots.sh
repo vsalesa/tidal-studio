@@ -33,10 +33,11 @@ mksongs() {   # songs on disk for the tabs and the GitHub importer (the importer
 shots() {
   local port=$1; shift; cd "$TOOL"
   for s in "$@"; do
-    mksongs
-    BASE=http://127.0.0.1:$port SONGS=$T/Music L=en OUT="$T/en" node "$s.js" || echo "FAIL $s en"
-    mksongs
-    BASE=http://127.0.0.1:$port SONGS=$T/Music L=es LANGS=es OUT="$T/es" node "$s.js" || echo "FAIL $s es"
+    # every scene+language is a checkpoint: a killed run resumes from the next one and its images are already copied
+    if [ ! -f "$T/done/shot-$s-en" ]; then mksongs
+      if BASE=http://127.0.0.1:$port SONGS=$T/Music L=en OUT="$T/en" node "$s.js"; then touch "$T/done/shot-$s-en"; else echo "FAIL $s en"; fi; copy_out; fi
+    if [ ! -f "$T/done/shot-$s-es" ]; then mksongs
+      if BASE=http://127.0.0.1:$port SONGS=$T/Music L=es LANGS=es OUT="$T/es" node "$s.js"; then touch "$T/done/shot-$s-es"; else echo "FAIL $s es"; fi; copy_out; fi
   done
 }
 want() { [[ " $STAGES " == *" $1 "* ]] && [ ! -f "$T/done/$1" ]; }
@@ -56,7 +57,9 @@ if want main; then
   mkdir -p data; echo "$CFG" > data/config.json
   start_studio "$PORT0" "$TS/data"
   curl -s -o /dev/null -X POST "http://127.0.0.1:$PORT0/api/samples/upload?name=my_kick&filename=my_kick.wav&type=kick" --data-binary @"$TOOL/my_kick.wav"
-  cd "$TOOL"; BASE=http://127.0.0.1:$PORT0 OUT="$T/en" node scenes.js; BASE=http://127.0.0.1:$PORT0 LANGS=es OUT="$T/es" node scenes.js
+  cd "$TOOL"
+  [ -f "$T/done/scenes-en" ] || { BASE=http://127.0.0.1:$PORT0 OUT="$T/en" node scenes.js && touch "$T/done/scenes-en"; copy_out; }
+  [ -f "$T/done/scenes-es" ] || { BASE=http://127.0.0.1:$PORT0 LANGS=es OUT="$T/es" node scenes.js && touch "$T/done/scenes-es"; copy_out; }
   shots "$PORT0" v031-shots v031-more v031-loops v033 v033b v034 v0343 locations v035 v035lat themes \
     v013 v016 v017 v022 v024 v0251 v0261 v027 v0272 v028 v029 v030 v031 v0381 v038docs
   stop_last
