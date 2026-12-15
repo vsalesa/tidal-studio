@@ -11,6 +11,7 @@ is the spec; applying it is a separate step (see "How to apply" below).
 | `DESIGN_SYSTEM.md` | The full specification: palette, typography, components, states, do / don't. |
 | `tokens.json` | Structured design tokens (colour, type, spacing, radii, shadows, syntax), each marked `measured` or `estimated`. |
 | `theme.css` | Ready-to-use CSS variables for all six Sonic Pi schemes: `sonic-pi-dark`, `sonic-pi-light`, `sonic-pi-high-contrast`, `sonic-pi-mild-dark`, `sonic-pi-phosphor`, `sonic-pi-signal`. |
+| `preview.html` | Self-contained preview of all six themes and their components. Open it directly in a browser (double-click the file); the CSS is embedded, no server or dependencies needed. |
 | `README.md` | This file: what it is and how to apply it. |
 
 ## Where the values come from
