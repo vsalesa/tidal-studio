@@ -61,6 +61,8 @@ import loops  # noqa: E402
 import appupdate  # noqa: E402
 import paths  # noqa: E402
 import backup  # noqa: E402
+import paramversions  # noqa: E402
+import tunables  # noqa: E402
 import songfiles  # noqa: E402
 import instlib  # noqa: E402
 import references  # noqa: E402
@@ -222,14 +224,28 @@ def load_config():
     return cfg
 
 
-def save_config(cfg):
+def save_config(cfg, author="user", message=""):
+    """Guarda config.json de forma atómica (temporal + os.replace: un corte no deja medio archivo) y, si cambió algún
+    ajuste de la tabla `tunables`, apunta una versión de parámetros (autor: user · regla · undo · reset · migration)."""
     with _config_lock:
-        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-            json.dump(cfg, f, indent=2, ensure_ascii=False)
+        tmp = f"{CONFIG_PATH}.{os.getpid()}.{threading.get_ident()}.tmp"
         try:
-            os.chmod(CONFIG_PATH, 0o600)  # guarda claves y tokens: solo tu usuario puede leerlo
-        except OSError:
-            pass
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=2, ensure_ascii=False)
+                f.flush()
+                os.fsync(f.fileno())
+            try:
+                os.chmod(tmp, 0o600)  # guarda claves y tokens: solo tu usuario puede leerlo
+            except OSError:
+                pass
+            os.replace(tmp, CONFIG_PATH)
+        finally:
+            if os.path.exists(tmp):
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+        paramversions.record_cfg(cfg, author, message)
     try:
         apply_live(cfg)
     except Exception as e:  # noqa: BLE001  aplicar no debe impedir guardar
@@ -547,14 +563,28 @@ try:
 except Exception as _e:  # noqa: BLE001  sin disco escribible el estudio sigue funcionando
     print(f"[maestro-data] {_e}")
     SONGS = None
+_pv_backed = []
+
+
+def _backup_before_stamp():
+    """Compat: la columna param_version se añade a bases con datos solo después de una copia (una vez por arranque)."""
+    if not _pv_backed:
+        _pv_backed.append(backup.create("before-param-version", APP_VERSION))
+
+
 try:
-    LEDGER = ledger.Ledger(paths.EXECUTIONS_DB, APP_VERSION)
+    paramversions.init(paths.AUTOTUNE_DB, APP_VERSION)
+    paramversions.ensure_baseline(load_config())
+except Exception as _e:  # noqa: BLE001  sin versiones de parámetros el estudio sigue (todo se sella con v0)
+    print(f"[autotune] {_e}")
+try:
+    LEDGER = ledger.Ledger(paths.EXECUTIONS_DB, APP_VERSION, on_migrate=_backup_before_stamp)
     LEDGER.prune(limits.values(load_config()).get("ledger_days"))
 except Exception as _e:  # noqa: BLE001
     print(f"[ledger] {_e}")
     LEDGER = None
 try:
-    AGENTS = agentquality.Store(paths.AGENTS_DB)
+    AGENTS = agentquality.Store(paths.AGENTS_DB, on_migrate=_backup_before_stamp)
 except Exception as _e:  # noqa: BLE001
     print(f"[agents] {_e}")
     AGENTS = None
@@ -1974,6 +2004,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(localmodel.RUNTIME.status(load_config()))
             if path == "/api/agents":
                 return self._json(agents_public(load_config()))
+            if path == "/api/autotune/versions":   # Autotune etapa A: lista paginada de versiones de parámetros
+                q = parse_qs(urlparse(self.path).query)
+                return self._json(paramversions.list_versions(q.get("page", ["1"])[0], q.get("per", ["20"])[0]))
             if path == "/api/datarepo":
                 return self._json(datarepo_status())
             if path == "/api/aiexport":   # 0.38.1: vista previa de la exportación del uso de IA (sin ficheros)
@@ -2284,6 +2317,15 @@ class Handler(SimpleHTTPRequestHandler):
                                                     for b in batch[:60]]})
                 return self._json({"surfaces": [components.to_a2ui([c for c in (b if isinstance(b, list) else []) if isinstance(c, dict)][:12], song, lang)
                                                 for b in batch[:60]]})
+            if path == "/api/autotune/versions/restore":   # nueva versión que copia la de vN (nada se reescribe)
+                n = int(data.get("n") or 0)
+                v = paramversions.get(n)
+                if not v:
+                    return self._json({"error": "unknown version"}, 404)
+                cfg = load_config()
+                tunables.apply_snapshot(cfg, v["snapshot"])
+                save_config(cfg, "undo", f"restore v{n}")
+                return self._json({"ok": True, "restored": n, "current": paramversions.current_n()})
             if path.startswith("/api/agents"):
                 return self._agents_post(path, data)
             if path == "/api/localmodel/install":
