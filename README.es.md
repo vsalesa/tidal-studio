@@ -809,9 +809,9 @@ modelo y una prueba real, te dice cómo arreglar lo que falla, y **Probar modelo
 |---|---|
 | ![Detección de Claude](docs/screenshots/es/deteccion-claude.png) | ![Diagnóstico](docs/screenshots/es/diagnostico.png) |
 
-### Temas: 152 looks, la misma app
+### Temas: 158 looks, la misma app
 
-**Ajustes › Aspecto** tiene 152 temas. Elige uno y toda la app cambia de look (colores, tipografía, esquinas, forma de los
+**Ajustes › Aspecto** tiene 158 temas. Elige uno y toda la app cambia de look (colores, tipografía, esquinas, forma de los
 botones, bordes, sombras, trazo de los iconos) mientras la estructura, la barra superior, los iconos de música y las
 fotos de instrumentos se quedan exactamente igual. **Partitura** es el de serie. Doce temas **angulares** usan esquinas
 rectas e iconos angulares. Hay filtros de claros y oscuros y un buscador; la elección se recuerda. Los temas se generan

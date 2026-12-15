@@ -791,9 +791,9 @@ a text summary with keys masked. Details in [Setting up the AI](#setting-up-the-
 |---|---|
 | ![Claude detection](docs/screenshots/claude-detect.png) | ![Diagnostics](docs/screenshots/diagnostics.png) |
 
-### Themes: 152 looks, same app
+### Themes: 158 looks, same app
 
-**Settings › Look** has 152 themes. Pick one and the whole app changes look (colors, typeface, corners, button shape,
+**Settings › Look** has 158 themes. Pick one and the whole app changes look (colors, typeface, corners, button shape,
 borders, shadows, icon stroke) while the layout, the top bar, the music icons and the instrument photos stay exactly
 the same. **Partitura** is the default. Twelve **angular** themes use square corners and angular icons. Light and dark
 filters and a search box help you find one; the choice is remembered. Themes are generated from design-system tokens
