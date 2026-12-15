@@ -1,0 +1,37 @@
+# Website sync: every push to main that touches docs/ copies docs/ to the gh-pages branch, so the landing page and
+# README screenshots can never lag behind main again (Victor 2026-12-15). Also runnable by hand.
+name: Pages sync
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 1, path: main }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: gh-pages, path: pages, fetch-depth: 1 }
+      - name: Copy docs/ to gh-pages and push
+        run: |
+          set -euo pipefail
+          rsync -a --delete --exclude=.git --exclude=.nojekyll main/docs/ pages/
+          touch pages/.nojekyll
+          cd pages
+          git config user.name "vsalesa"; git config user.email "728765+vsalesa@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "gh-pages already up to date"; exit 0; fi
+          git commit -m "Sync website with main docs/ ($(git -C ../main rev-parse --short HEAD))"
+          git push origin HEAD:gh-pages
