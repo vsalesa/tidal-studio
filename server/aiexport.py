@@ -3,10 +3,12 @@
 Junta lo que ya se guarda (libro de ejecuciones/Monitor y calidad de la red de agentes) en unos pocos ficheros que se
 pueden dar a Claude, por ejemplo a través del repositorio privado de datos (0.31):
 
-  ai-usage/FORMAT.md         qué significa cada campo (versión del formato: 1)
+  ai-usage/FORMAT.md         qué significa cada campo (versión del formato: 2)
   ai-usage/summary.json      cifras agregadas + «candidatos» a pasar al modelo local (máquina)
   ai-usage/SUMMARY.md        lo mismo para leer de un vistazo
   ai-usage/requests.jsonl    una línea por petición al chat: capas, motor (reglas / local / Claude), tokens, tiempos
+  ai-usage/param-versions.jsonl  una línea por versión de parámetros (v2)
+  ai-usage/tune-changes.jsonl    una línea por cambio de Autotune (v2)
   ai-usage/agent-events.jsonl  una línea por respuesta de la red de agentes, con las señales (aceptar, deshacer, queja)
 
 Privacidad: se quitan claves, tokens, correos y rutas de usuario. El texto del alumno se puede omitir del todo
@@ -19,7 +21,7 @@ import re
 import time
 from datetime import datetime, timezone
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2   # 2 (Autotune): param-versions.jsonl, tune-changes.jsonl y `param_version` en peticiones y eventos; los lectores de v1 los ignoran
 FOLDER = "ai-usage"
 MAX_REQUESTS = 5000
 SCALAR = (int, float, bool)
@@ -82,7 +84,7 @@ def engine_of(layers, answered_by):
 def request_rows(ledger, since, text="full", limit=MAX_REQUESTS):
     with ledger.lock:
         cur = ledger.db.execute("SELECT id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers,steps,"
-                                "local_ms,ttft_ms,first_text_ms,gen_ms,gen_out,outcome FROM executions WHERE ts>=? ORDER BY ts DESC LIMIT ?", (since, int(limit)))
+                                "local_ms,ttft_ms,first_text_ms,gen_ms,gen_out,outcome,param_version FROM executions WHERE ts>=? ORDER BY ts DESC LIMIT ?", (since, int(limit)))
         cols = [c[0] for c in cur.description]
         rows = [dict(zip(cols, r)) for r in cur.fetchall()]
     out = []
@@ -98,7 +100,7 @@ def request_rows(ledger, since, text="full", limit=MAX_REQUESTS):
         eng = engine_of(lay, r["answered_by"])
         used = lay.get("llm") if eng == "claude" else lay.get("local_model") if eng == "local" else {}
         out.append({"id": r["id"], "ts": _iso(r["ts"]), "app_version": r["version"], **_txt(r["text"], text), "engine": eng,
-                    "answered_by": r["answered_by"], "provider": r["provider"], "model": (used or {}).get("model"), "outcome": r["outcome"] or "ok",
+                    "param_version": r["param_version"] or 0, "answered_by": r["answered_by"], "provider": r["provider"], "model": (used or {}).get("model"), "outcome": r["outcome"] or "ok",
                     "total_ms": r["total_ms"], "local_path_ms": r["local_ms"], "llm_calls": r["llm_calls"], "tokens_in": r["tokens_in"], "tokens_out": r["tokens_out"],
                     "tokens_cached": r["tokens_cached"], "ttft_ms": r["ttft_ms"], "first_text_ms": r["first_text_ms"], "gen_ms": r["gen_ms"], "gen_out": r["gen_out"],
                     "out_code_est": (lay.get("llm") or {}).get("out_code_est") if eng == "claude" else None,
@@ -110,7 +112,7 @@ def request_rows(ledger, since, text="full", limit=MAX_REQUESTS):
 def event_rows(agents, since, text="full", limit=MAX_REQUESTS):
     with agents.lock:
         cur = agents.db.execute("SELECT id,ts,request_id,role,dept,engine,who,reason,confidence,tracks,params,text,tokens_in,tokens_out,free_tokens,"
-                                "escalated,schema_ok,ms,applied,net FROM events WHERE ts>=? ORDER BY ts DESC LIMIT ?", (since, int(limit)))
+                                "escalated,schema_ok,ms,applied,net,param_version FROM events WHERE ts>=? ORDER BY ts DESC LIMIT ?", (since, int(limit)))
         cols = [c[0] for c in cur.description]
         evs = [dict(zip(cols, r)) for r in cur.fetchall()]
         fb = {}
@@ -123,7 +125,7 @@ def event_rows(agents, since, text="full", limit=MAX_REQUESTS):
                 return json.loads(v or "[]")
             except ValueError:
                 return []
-        out.append({"id": e["id"], "ts": _iso(e["ts"]), "request_id": e["request_id"], "role": e["role"], "dept": e["dept"], "engine": e["engine"], "who": e["who"],
+        out.append({"id": e["id"], "ts": _iso(e["ts"]), "request_id": e["request_id"], "param_version": e["param_version"] or 0, "role": e["role"], "dept": e["dept"], "engine": e["engine"], "who": e["who"],
                     "reason": scrub(e["reason"])[:120] if e["reason"] else None, "confidence": e["confidence"], "tracks": len(lst(e["tracks"])), "params": lst(e["params"]),
                     **_txt(e["text"], text), "tokens_in": e["tokens_in"], "tokens_out": e["tokens_out"], "free_tokens": e["free_tokens"],
                     "escalated": bool(e["escalated"]), "schema_ok": bool(e["schema_ok"]), "ms": e["ms"], "applied": bool(e["applied"]), "network": bool(e["net"]),
@@ -218,7 +220,7 @@ def summary_md(s, meta):
     return "\n".join(L) + "\n"
 
 
-FORMAT_MD = """# ai-usage · formato 1
+FORMAT_MD = """# ai-usage · formato 2
 
 Exportado por Tidal Studio (Ajustes → Repositorio privado de datos → Uso de IA de Maestro). Todo en UTC.
 
@@ -230,11 +232,22 @@ Exportado por Tidal Studio (Ajustes → Repositorio privado de datos → Uso de 
   `schema_ok` (false = JSON inválido), `tokens_*`, `free_tokens` (modelo local), `feedback` (accept/undo/complaint/praise/ratingN).
 - `summary.json` / `SUMMARY.md`: agregados y `local_candidates` (roles que ya aceptan bien y podrían ir al modelo local).
 - `out_code_est` / `out_text_est` (0.38.2): tokens de salida de Claude que son código Tidal y texto, estimados en proporción a los caracteres (suman `tokens_out`).
+- Formato 2 (Autotune; los lectores del formato 1 ignoran lo nuevo):
+  `param_version` en `requests.jsonl` y `agent-events.jsonl` = número de la versión de parámetros en vigor al responder (0 = antes de las versiones).
+  `param-versions.jsonl`: `n`, `hash`, `parent`, `ts`, `author` (user · id de regla · undo · reset · migration), `message`, `app_version`,
+  `diff` (clave → [antes, después]), `snapshot` (solo los ajustes de la tabla, nunca claves ni tokens) y `label`.
+  `tune-changes.jsonl`: un cambio propuesto por Autotune por línea (`id`, `ts`, `key`, `old`, `new`, `rule`, `source`, `risk`, `status`, `param_version`…); vacío hasta que Autotune se use.
 - Los tokens vacíos (null) significan «sin dato», nunca cero.
 """
 
 
-def build(ledger, agents=None, cfg=None, days=30, text="full", version=""):
+def version_rows(versions):
+    """Versiones de parámetros -> filas del export (ts en ISO)."""
+    return [{"n": v["n"], "hash": v["hash"], "parent": v["parent"], "ts": _iso(v["ts"]), "author": v["author"], "message": v["message"],
+             "app_version": v["app_version"], "diff": v["diff"], "snapshot": v["snapshot"], "label": v["label"]} for v in versions or []]
+
+
+def build(ledger, agents=None, cfg=None, days=30, text="full", version="", versions=None, tune_changes=None):
     """Devuelve ({ruta: texto}, resumen) con todos los ficheros de la exportación. Solo lee."""
     days = max(1, min(int(days or 30), 365))
     text = "none" if text == "none" else "full"
@@ -250,9 +263,17 @@ def build(ledger, agents=None, cfg=None, days=30, text="full", version=""):
     s = summarize(reqs, evs, quality, days)
     meta = {"generated": time.strftime("%Y-%m-%d %H:%M", time.gmtime()) + " UTC", "app_version": version}
     s["generated"], s["app_version"], s["text_mode"] = meta["generated"], meta["app_version"], text
+    if versions is None:
+        import paramversions
+        versions = paramversions.all_versions()
+    pv = version_rows(versions)
+    tc = [{**t, "ts": _iso(t["ts"]) if isinstance(t.get("ts"), (int, float)) else t.get("ts")} for t in (tune_changes or [])]
+    s["param_versions"], s["tune_changes"] = len(pv), len(tc)
     files = {f"{FOLDER}/FORMAT.md": FORMAT_MD, f"{FOLDER}/summary.json": json.dumps(s, ensure_ascii=False, indent=1), f"{FOLDER}/SUMMARY.md": summary_md(s, meta),
              f"{FOLDER}/requests.jsonl": "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in reqs),
-             f"{FOLDER}/agent-events.jsonl": "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in evs)}
+             f"{FOLDER}/agent-events.jsonl": "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in evs),
+             f"{FOLDER}/param-versions.jsonl": "".join(json.dumps(v, ensure_ascii=False) + "\n" for v in pv),
+             f"{FOLDER}/tune-changes.jsonl": "".join(json.dumps(t, ensure_ascii=False) + "\n" for t in tc)}
     return files, s
 
 

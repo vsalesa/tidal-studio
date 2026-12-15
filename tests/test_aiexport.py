@@ -36,7 +36,7 @@ class AiExport(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             led, ag = mk(tmp)
             files, s = aiexport.build(led, ag, {}, 30, "full", "0.38.1")
-            self.assertEqual(sorted(os.path.basename(p) for p in files), ["FORMAT.md", "SUMMARY.md", "agent-events.jsonl", "requests.jsonl", "summary.json"])
+            self.assertEqual(sorted(os.path.basename(p) for p in files), ["FORMAT.md", "SUMMARY.md", "agent-events.jsonl", "param-versions.jsonl", "requests.jsonl", "summary.json", "tune-changes.jsonl"])
             self.assertEqual({k: v["requests"] for k, v in s["by_path"].items()}, {"claude": 1, "local": 1, "rules": 1})
             blob = "".join(files.values())
             self.assertNotIn("sk-abcdefghijklmnop1234", blob)
