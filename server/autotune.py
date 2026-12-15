@@ -76,6 +76,7 @@ class Engine:
         """Valida y guarda ajustes de Autotune. Un preset rellena los valores finos; editar uno fino pasa el preset a «custom»."""
         cfg = self.cfg()
         errs, patch = {}, dict(patch or {})
+        patch.pop("lang", None)   # la interfaz añade «lang» a todo POST; no es un ajuste
         if "notify" in patch and patch["notify"] in PRESETS:
             patch = {**PRESETS[patch["notify"]], **{k: v for k, v in patch.items() if k != "notify"}, "notify": patch["notify"]}
         elif any(k in patch for k in PRESETS["balanced"]) and "notify" not in patch:
@@ -354,10 +355,11 @@ class Engine:
         return picked + [c for i, c in enumerate(cands) if i not in seen]
 
     # ---------------------------------------------------------------- pasada
-    def run(self, trigger="auto", force=False):
-        """Una pasada de Autotune: observar, rulebook, aprendizaje, revisor, puerta y política. Nunca dentro de una petición."""
+    def run(self, trigger="auto", force=False, claimed=False):
+        """Una pasada de Autotune: observar, rulebook, aprendizaje, revisor, puerta y política. Nunca dentro de una petición.
+        `claimed`: quien la lanza ya marcó `running` (así «Ejecutar ahora» se ve en curso antes de que arranque el hilo)."""
         with self.lock:
-            if self.running:
+            if self.running and not claimed:
                 return {"status": "busy"}
             self.running = True
         t0 = time.time()
@@ -776,13 +778,17 @@ class Engine:
 
     # ---------------------------------------------------------------- planificador
     def run_async(self, trigger="manual", force=False):
-        t = threading.Thread(target=self._safe_run, args=(trigger, force), daemon=True)
+        with self.lock:
+            if self.running:
+                return None
+            self.running = True
+        t = threading.Thread(target=self._safe_run, args=(trigger, force, True), daemon=True)
         t.start()
         return t
 
-    def _safe_run(self, trigger, force=False):
+    def _safe_run(self, trigger, force=False, claimed=False):
         try:
-            return self.run(trigger, force)
+            return self.run(trigger, force, claimed)
         except Exception as e:  # noqa: BLE001
             print(f"[autotune] run: {e}")
             self.running = False

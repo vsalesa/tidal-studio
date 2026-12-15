@@ -134,12 +134,17 @@ class Api(unittest.TestCase):
     def test_config_validation_and_preset(self):
         code, r = self.call("/api/autotune/config", {"mode": "bogus"})
         self.assertEqual((code, r["error"]), (400, "invalid"))
+        code, r = self.call("/api/autotune/config", {"mode": "automatic", "lang": "en"})   # la UI añade «lang» a todo POST
+        self.assertEqual(code, 200, r)
+        code, r = self.call("/api/autotune/config", {"mode": "approval"})
         code, r = self.call("/api/autotune/config", {"notify": "detailed"})
         self.assertEqual((code, r["settings"]["card_style"]), (200, "each"))
         code, r = self.call("/api/autotune/config", {"notify": "balanced"})
         self.assertEqual(r["settings"]["card_style"], "digest")
 
     def test_run_change_versions_flow(self):
+        with app.AT.store.lock, app.AT.store.db:   # en el discover completo otro módulo importa app antes y comparte la base: nada de cooldown ni cambios abiertos heredados
+            app.AT.store.db.execute("DELETE FROM tune_changes WHERE key='router.max_tokens'")
         self.call("/api/autotune/config", {"mode": "approval", "llm": "off", "card_min_risk": "low"})
         import time
         for _ in range(100):                                     # una prueba anterior pudo lanzar una pasada con «Run autotune»

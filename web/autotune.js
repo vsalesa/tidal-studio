@@ -8,7 +8,10 @@ const $ = (s, r = document) => r.querySelector(s);
 
 // ------------------------------------------------------------------ ayudas comunes (también las usa el Monitor)
 export const title = (c) => (EN ? c.title_en || c.title_es : c.title_es || c.title_en) || c.key || "";
-export function fmtVal(v) {
+export const AUTO_CAP = 1800;   // tope «automático» de router.max_tokens (server/autotune_metrics.AUTO_CAP)
+export function fmtVal(v, key) {
+  // 0 en max_tokens significa «automático»: mostramos el valor efectivo para que bajar de 0 a 1350 se lea como bajada.
+  if (v === 0 && typeof key === "string" && /(^|\.)max_tokens$/.test(key)) return key === "router.max_tokens" ? `auto (${AUTO_CAP})` : "auto";
   if (v === null || v === undefined || v === "") return "—";
   if (Array.isArray(v)) return v.join(", ");
   if (typeof v === "object") return v.template ? `“${v.template}”` : JSON.stringify(v);
@@ -44,10 +47,29 @@ const canUndo = (c) => ["applied", "observing", "kept"].includes(c.state);
 function changeLine(c) {
   if (c.kind === "recipe") return `<div class="at-diff"><span class="at-key">${L("receta", "recipe")}</span> <span class="at-to">${esc(fmtVal(c.to))}</span></div>`;
   if (!c.key) return "";
-  return `<div class="at-diff"><span class="at-key">${esc(String(c.key).replace(/^agents\.roles\./, "").replace(/^router\./, ""))}</span> <span class="at-from">${esc(fmtVal(c.from))}</span> <span class="at-arrow">→</span> <span class="at-to">${esc(fmtVal(c.to))}</span></div>`;
+  return `<div class="at-diff"><span class="at-key">${esc(String(c.key).replace(/^agents\.roles\./, "").replace(/^router\./, ""))}</span> <span class="at-from">${esc(fmtVal(c.from, c.key))}</span> <span class="at-arrow">→</span> <span class="at-to">${esc(fmtVal(c.to, c.key))}</span></div>`;
 }
+// Textos de las reglas (los genera el servidor en inglés): traducción al español de los conocidos; lo demás queda tal cual.
+const ES_EXPECTED = { "Fewer answers cut off while still being written.": "Menos respuestas cortadas mientras se escriben.", "Fewer cut-off answers.": "Menos respuestas cortadas.",
+  "Fewer tokens reserved per answer; same answers.": "Menos tokens reservados por respuesta; mismas respuestas.", "Fewer undone or rejected answers for this role.": "Menos respuestas deshechas o rechazadas en este rol.",
+  "Fewer wrong local answers.": "Menos respuestas locales equivocadas.", "Free answers from the local model for this role; Maestro stays as fallback.": "Respuestas gratis del modelo local en este rol; Maestro queda de respaldo.",
+  "No remote fallback for this role.": "Sin respaldo remoto en este rol.", "Smaller prompts, faster first token.": "Prompts más pequeños, primer token más rápido.",
+  "More answers stay local.": "Más respuestas se quedan en local.", "Fewer remote calls for volume requests.": "Menos llamadas remotas para el volumen." };
+const ES_PATTERNS = [[/^About (\d+)% fewer tokens reserved per answer \(one step\), same quality\.$/, "Unos $1% menos de tokens reservados por respuesta (un paso), misma calidad."],
+  [/^p95 of output is (\d+) tokens, under (\d+)% of the (\d+) cap, with no truncations\.$/, "El p95 de salida es de $1 tokens, menos del $2% del tope de $3, sin truncamientos."],
+  [/^(\d+) answers filled at least 95% of the (\d+) token cap\.$/, "$1 respuestas llenaron al menos el 95% del tope de $2 tokens."],
+  [/^Local first has accepted (.+) over (\d+) signals\.$/, "Local primero se ha aceptado un $1 en $2 señales."]];
+export function trText(t) {
+  if (EN || !t) return t;
+  if (ES_EXPECTED[t]) return ES_EXPECTED[t];
+  for (const [re, to] of ES_PATTERNS) if (re.test(t)) return t.replace(re, to);
+  return t;
+}
+const ES_METRIC = { gen_out_p95: "salida p95", cap_effective: "tope efectivo", truncations: "truncamientos", goodput_pct: "goodput %", ttft_p50: "primer token p50", tokens_in_p50: "tokens de entrada p50",
+  role_accept: "aceptación del rol", role_bad_json: "JSON incorrecto del rol", local_bad: "locales malas", cancelled_progressing: "canceladas en curso", role_last_n_fails: "fallos recientes", role_last_n_wins: "aciertos recientes", local_declines: "locales rechazadas" };
+const metricName = (m) => (EN ? "" : ES_METRIC[m]) || String(m || "").replace(/_/g, " ");
 function evidenceLine(c) {
-  return (c.evidence || []).slice(0, 3).map((e) => `<span>${esc(String(e.metric || "").replace(/_/g, " "))} <b>${esc(fmtVal(e.value))}</b>${e.n ? ` · n=${esc(e.n)}` : ""}${e.window_days ? ` · ${esc(e.window_days)} ${L("d", "d")}` : ""}</span>`).join("");
+  return (c.evidence || []).filter((e) => e.metric !== "cap_effective").slice(0, 3).map((e) => `<span>${esc(metricName(e.metric))} <b>${esc(fmtVal(e.value))}</b>${e.n ? ` · n=${esc(e.n)}` : ""}${e.window_days ? ` · ${esc(e.window_days)} ${L("d", "d")}` : ""}</span>`).join("");
 }
 function observeBar(c) {
   const o = c.observe; if (!o || !o.total) return "";
@@ -71,8 +93,8 @@ function oneCard(c, { inner = false } = {}) {
     <div class="at-kind">${esc(KINDS()[kind] || kind)} ${stateChip(c.state)}</div>
     <h4>${esc(title(c))}</h4>${changeLine(c)}
     ${evidenceLine(c) ? `<div class="at-ev">${evidenceLine(c)}</div>` : ""}
-    ${c.expected ? `<p class="at-exp">${esc(c.expected)}</p>` : ""}${sp}${observeBar(c)}${note}
-    <div class="at-why" hidden><p>${esc(c.explanation || c.reason || L("Sin explicación guardada.", "No stored explanation."))}</p></div>
+    ${c.expected ? `<p class="at-exp">${esc(trText(c.expected))}</p>` : ""}${sp}${observeBar(c)}${note}
+    <div class="at-why" hidden><p>${esc(trText(c.explanation || c.reason) || L("Sin explicación guardada.", "No stored explanation."))}</p></div>
     <div class="at-foot">${riskChip(c.risk)}${canAct(c) ? muteMenu(c) : ""}<span class="at-acts">${acts}</span></div></article>`;
 }
 export function cardHTML(c) {
@@ -224,7 +246,7 @@ function paramsView() {
   const pages = Math.max(1, Math.ceil(list.length / REG_PAGE)), p = Math.min(ST.regPage, pages); ST.regPage = p;
   return `<table class="at-reg"><thead><tr><th>${L("Parámetro", "Parameter")}</th><th>${L("Ahora", "Current")}</th><th>${L("Recomendado", "Recommended")}</th><th>${L("Riesgo", "Risk")}</th><th></th></tr></thead><tbody>
     ${list.slice((p - 1) * REG_PAGE, p * REG_PAGE).map((e) => `<tr class="${e.frozen ? "frozen" : ""}"><td><code>${esc(e.key)}</code><small class="hint">${esc(e.note || e.metric || "")}</small></td>
-      <td class="${e.value !== e.recommended ? "diff" : ""}">${esc(fmtVal(e.value))}</td><td>${esc(fmtVal(e.recommended))}</td><td>${riskChip(e.risk)}</td>
+      <td class="${e.value !== e.recommended ? "diff" : ""}">${esc(fmtVal(e.value, e.key))}</td><td>${esc(fmtVal(e.recommended, e.key))}</td><td>${riskChip(e.risk)}</td>
       <td class="at-lock">${e.frozen ? `<span title="${L("Congelado: Autotune nunca lo cambia", "Frozen: Autotune never changes it")}">${lockIcon()} ${L("congelado", "frozen")}</span>` : e.value !== e.recommended && e.versioned ? `<button type="button" data-at-resetkey="${esc(e.key)}">${L("Recomendado", "Recommended")}</button>` : ""}</td></tr>`).join("")}</tbody></table>
     ${pagerHTML("reg", p, pages)}`;
 }
@@ -234,7 +256,7 @@ function historyView() {
   const h = ST.hist;
   if (!h) return `<p class="hint">${L("No puedo leer el historial.", "Can't read the history.")}</p>`;
   const pages = Math.max(1, Math.ceil((h.total || 0) / HIST_PAGE));
-  return h.changes && h.changes.length ? `<div class="at-hist">${h.changes.map((c) => `<div class="at-hrow"><span class="at-ht">${esc(title(c))}</span><code>${c.key ? `${esc(fmtVal(c.from))} → ${esc(fmtVal(c.to))}` : ""}</code>${stateChip(c.state)}</div>`).join("")}</div>${pagerHTML("hist", h.page || 1, pages)}`
+  return h.changes && h.changes.length ? `<div class="at-hist">${h.changes.map((c) => `<div class="at-hrow"><span class="at-ht">${esc(title(c))}</span><code>${c.key ? `${esc(fmtVal(c.from, c.key))} → ${esc(fmtVal(c.to, c.key))}` : ""}</code>${stateChip(c.state)}</div>`).join("")}</div>${pagerHTML("hist", h.page || 1, pages)}`
     : `<div class="at-empty"><h4>${L("Sin historial todavía", "No history yet")}</h4><p class="hint">${L("Cada propuesta, cambio y veredicto quedará apuntado aquí.", "Every proposal, change and verdict will be listed here.")}</p></div>`;
 }
 
