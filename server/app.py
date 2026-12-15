@@ -79,6 +79,9 @@ import localmodel  # noqa: E402
 import localsetup  # noqa: E402
 import capabilities  # noqa: E402
 import aiexport  # noqa: E402
+import autotune  # noqa: E402
+import autotune_learn  # noqa: E402
+import tunechanges  # noqa: E402
 import datarepo  # noqa: E402
 import songindex  # noqa: E402
 import score as scoremod  # noqa: E402
@@ -440,6 +443,11 @@ def agents_public(cfg):
             "quality": AGENTS.quality(cfg) if AGENTS else None, "proposals": AGENTS.proposals(limit=30) if AGENTS else []}
 
 
+def M_impact(n, vs):
+    import autotune_metrics
+    return autotune_metrics.impact(LEDGER, AGENTS, n, vs or None, load_config())
+
+
 class AgentFallback(Exception):
     """El especialista no pudo atender la petición: la atiende el Maestro (director general)."""
 
@@ -531,6 +539,17 @@ def update_plugins_on_start():
         print(f"[plugins] {e}")
 
 
+def autotune_loop():
+    """Temporizador de Autotune: cada 10 minutos mira si toca una pasada (diaria/semanal) y avanza las observaciones. Sin datos nuevos no gasta nada."""
+    time.sleep(60)
+    while True:
+        try:
+            AT.tick()
+        except Exception as e:  # noqa: BLE001
+            print(f"[autotune] {e}")
+        time.sleep(600)
+
+
 def app_update_loop():
     """Busca versiones nuevas de Tidal Studio al arrancar (tras 20 s) y luego cada 12 horas."""
     time.sleep(20)
@@ -589,6 +608,17 @@ except Exception as _e:  # noqa: BLE001
     print(f"[agents] {_e}")
     AGENTS = None
 MONITOR = router.Monitor(on_done=LEDGER.record if LEDGER else None)
+# Autotune (etapa B): cambios, aprendizaje del uso y motor. Fuera de la ruta de peticiones; sin disco o sin libro queda apagado (AT = None).
+AT = None
+try:
+    if LEDGER and AGENTS:
+        _tunes = tunechanges.Store(paths.AUTOTUNE_DB)
+        AT = autotune.Engine(_tunes, autotune_learn.Learn(_tunes, APP_VERSION), LEDGER, AGENTS, load_config, save_config, APP_VERSION,
+                             backup=lambda: backup.create("before-tune-changes", APP_VERSION))
+        router.LEARNED_HOOK = AT.serve_learned
+except Exception as _e:  # noqa: BLE001
+    print(f"[autotune] {_e}")
+    AT = None
 # 0.16: medidas de sonido, elecciones y recetas (maestro-data/sounds.db). Los packs comprados se marcan «solo local».
 try:
     SOUNDS = soundlab.Store(paths.SOUNDS_DB)
@@ -675,7 +705,7 @@ _aiexport = {"last_push": None, "last_save": None}
 
 
 def aiexport_run(days, text):
-    return aiexport.build(LEDGER, AGENTS, load_config(), days, text, APP_VERSION)
+    return aiexport.build(LEDGER, AGENTS, load_config(), days, text, APP_VERSION, tune_changes=AT.export_rows() if AT else None)
 
 
 _datarepo = {"last_push": None, "last_restore": None, "check": None, "error": ""}
@@ -1056,9 +1086,13 @@ class Handler(SimpleHTTPRequestHandler):
         """En modo «auto» se aplica y se avisa; en «propose» queda en la bandeja de Agentes."""
         if prop.get("auto") and AGENTS:
             AGENTS.resolve(prop["id"], "approved")
-            save_config(agentquality.apply_engine_change(load_config(), prop["role"], prop["to"]))
-            return {**prop, "status": "approved"}
-        return {**prop, "status": "pending"}
+            save_config(agentquality.apply_engine_change(load_config(), prop["role"], prop["to"]), "R1" if prop.get("kind") == "try_local" else "R2", f"{prop['role']}: {prop['from']} -> {prop['to']}")
+            out = {**prop, "status": "approved"}
+        else:
+            out = {**prop, "status": "pending"}
+        if AT:
+            AT.mirror_proposal(out)
+        return out
 
     def _chat_run(self, cfg, rcfg, req, data, msgs, sess, decision, extras, fallback):
         """Maestro con IA: capas 2-6 del enrutador (índice, biblioteca, skills, LLM, validación)."""
@@ -1175,7 +1209,7 @@ class Handler(SimpleHTTPRequestHandler):
             _s, messages = build_messages(msgs[-4:], agents.role_session(sess, decision))
             system = agents.role_system(decision)
             call = agents.make_caller(cfg, decision, chat_completion,
-                                      lambda c_, sy_, m_, mt_: agents.local_chat(c_, sy_, m_, mt_, localmodel.RUNTIME),
+                                      lambda c_, sy_, m_, mt_: agents.local_chat(c_, (sy_ + AT.few_shot(decision["specialist"])) if AT and isinstance(sy_, str) else sy_, m_, mt_, localmodel.RUNTIME),
                                       on_switch=lambda a_, b_, r_: tr.add("step", tr.L(f"Motor «{a_}» falló ({r_}): pruebo «{b_}»", f"Engine «{a_}» failed ({r_}): trying «{b_}»")))
             tr.add("step", tr.L(f"Lo atiende {sp['es']} ({agents.DEPARTMENTS[sp['dept']]['es']}) con «{decision['engines'][0]}»",
                                 f"{sp['en']} ({agents.DEPARTMENTS[sp['dept']]['en']}) handles it with «{decision['engines'][0]}»"))
@@ -1431,9 +1465,55 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:  # noqa: BLE001  el rastro nunca rompe el chat
             pass
         agent_info = self._agent_record(cfg, decision, call if spec else None, req, last, reply, sess, schema_ok)
+        if AT and (req.layers.get("llm") or {}).get("calls"):   # Autotune: una fila pequeña por respuesta remota (para aprender recetas y ejemplos)
+            AT.learn.observe(req.id, last, sess, reply, data.get("lang"), role=decision.get("specialist") if spec else None, remote=True)
         return self._json({**reply, **extras, **({"agente": agent_info} if agent_info else {}), "skills": skills_report(sk, raw), "monitor": req.id,
                            **({"command": command} if command else {}),
                            **({"trace": tr.public()} if tr.id else {})})
+
+    def _autotune_get(self, path, q):
+        """GET /api/autotune… → (json, http) o None si la ruta no es de este bloque (la etapa A sigue sirviendo /versions)."""
+        one = lambda k, d="": (q.get(k) or [d])[0]  # noqa: E731
+        if path == "/api/autotune":
+            return AT.status(), 200
+        if path == "/api/autotune/cards":
+            return AT.cards(quiet=one("quiet") in ("1", "true"), deliver=one("deliver") in ("1", "true")), 200
+        if path == "/api/autotune/history":
+            return AT.history(one("page", "1"), one("per", "20")), 200
+        if path == "/api/autotune/health":
+            return AT.health(int(one("days", "30") or 30)), 200
+        if path == "/api/autotune/ladder":
+            return AT.ladder(), 200
+        if path == "/api/autotune/recipes":
+            return AT.recipes_view(), 200
+        if path == "/api/autotune/registry":
+            return AT.registry(), 200
+        m_ = re.fullmatch(r"/api/autotune/versions/(\d+)/impact", path)
+        if m_:
+            r_ = M_impact(int(m_.group(1)), one("vs"))
+            return (r_, 200) if r_ else ({"error": "unknown version"}, 404)
+        return None
+
+    def _autotune_post(self, path, data):
+        if path == "/api/autotune/config":
+            return AT.set_config(data)
+        if path == "/api/autotune/run":
+            return AT.run_request(bool(data.get("force"))), 200
+        if path == "/api/autotune/change":
+            return AT.act(str(data.get("id") or ""), str(data.get("action") or ""), data.get("days") or 0, data.get("target"))
+        if path == "/api/autotune/versions/label":
+            return AT.set_label(int(data.get("n") or 0), str(data.get("label") or ""))
+        if path == "/api/autotune/undo-all":
+            return AT.undo_all()
+        if path == "/api/autotune/reset":
+            return AT.reset_to_recommended(data.get("key") or None)
+        if path == "/api/autotune/registry":
+            return AT.registry_set(str(data.get("key") or ""), data.get("value"))
+        if path == "/api/autotune/feedback":
+            return AT.feedback(str(data.get("request_id") or ""), str(data.get("signal") or ""))
+        if path == "/api/autotune/ack":
+            return AT.ack()
+        return None
 
     def _agents_post(self, path, data):
         """/api/agents/config · /feedback · /attribute · /proposal · /reset (0.35)."""
@@ -1473,7 +1553,7 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 cur = {"enabled": bool(cur.get("enabled")), "profile": "balanced"}
             cfg["agents"] = cur
-            save_config(cfg)
+            save_config(cfg, "reset", f"agents reset {sid or 'all'}")
             return self._json(agents_public(cfg))
         if not AGENTS:
             return self._json({"error": "Sin disco escribible"}, 503)
@@ -1492,10 +1572,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({"error": "Propuesta no encontrada"}, 404)
             if act == "approve":
                 cfg = agentquality.apply_engine_change(cfg, res["role"], res["to"])
-                save_config(cfg)
+                save_config(cfg, "R1" if res.get("kind") == "try_local" else "R2", f"{res['role']}: {res['from']} -> {res['to']}")
             elif act == "revert":
                 cfg = agentquality.apply_engine_change(cfg, res["role"], res["from"])
-                save_config(cfg)
+                save_config(cfg, "undo", f"{res['role']}: back to {res['from']}")
+            if AT:
+                AT.sync_from_legacy(res["id"], res["status"])
             return self._json(agents_public(load_config()))
         return self._json({"error": "Ruta no encontrada"}, 404)
 
@@ -2004,6 +2086,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(localmodel.RUNTIME.status(load_config()))
             if path == "/api/agents":
                 return self._json(agents_public(load_config()))
+            if path.startswith("/api/autotune") and AT:
+                r_ = self._autotune_get(path, parse_qs(urlparse(self.path).query))
+                if r_ is not None:
+                    return self._json(r_[0], r_[1])
             if path == "/api/autotune/versions":   # Autotune etapa A: lista paginada de versiones de parámetros
                 q = parse_qs(urlparse(self.path).query)
                 return self._json(paramversions.list_versions(q.get("page", ["1"])[0], q.get("per", ["20"])[0]))
@@ -2326,6 +2412,10 @@ class Handler(SimpleHTTPRequestHandler):
                 tunables.apply_snapshot(cfg, v["snapshot"])
                 save_config(cfg, "undo", f"restore v{n}")
                 return self._json({"ok": True, "restored": n, "current": paramversions.current_n()})
+            if path.startswith("/api/autotune") and path != "/api/autotune/versions/restore":
+                r_ = self._autotune_post(path, data) if AT else ({"error": "Autotune no disponible (sin disco escribible)"}, 503)
+                if r_ is not None:
+                    return self._json(r_[0], r_[1])
             if path.startswith("/api/agents"):
                 return self._agents_post(path, data)
             if path == "/api/localmodel/install":
@@ -2554,6 +2644,19 @@ class Handler(SimpleHTTPRequestHandler):
                 sess["_memory_ctx"] = mctx
                 sess["_noted"] = noted
                 try:
+                    if AT:   # Autotune: frases exactas («Run autotune», «Undo last tune») y quejas sobre recetas; nunca las interpreta un LLM
+                        ph = None
+                        try:
+                            AT.on_user_message(last_txt)
+                            ph = AT.chat_phrase(last_txt, data.get("lang"))
+                        except Exception as e_:  # noqa: BLE001
+                            print(f"[autotune] {e_}")
+                        if ph:
+                            if ph[1] == "run":
+                                AT.run_async("manual")
+                            req.end("rules", "hit", hits=1, note="local", rule="autotune-" + ph[1], source="autotune", reply=router.preview(ph[0]["mensaje"]), conf=1.0)
+                            req.end("validate", "skip")
+                            return self._json({**ph[0], "monitor": req.id})
                     # Capa 1: lo que se puede contestar con tus propios datos no gasta ni un token
                     req.begin("rules")
                     ans = router.local_answer(last_txt, SONGS, data.get("lang")) if rcfg["local_answers"] else None
@@ -2571,6 +2674,8 @@ class Handler(SimpleHTTPRequestHandler):
                     if isinstance(gw, dict):   # el modelo local miró el mensaje y no actúa solo: se anota y sigue hacia Claude
                         req.note("gateway", **gw["trace"])
                     elif gw and gw[1] >= rcfg["confidence"]:
+                        if AT and (str(gw[3]).startswith("recipe:") or gw[3] == "answer-cache"):
+                            AT.served(req.id, gw[3], last_txt, sess, gw[0], data.get("lang"))
                         req.note("gateway", **{k: v for k, v in gw[5].items() if v is not None})
                         req.end("rules", "hit", hits=gw[2], note="local", rule=gw[3], source=gw[4], reply=router.preview(gw[0].get("mensaje")),
                                 conf=round(gw[1], 2))
@@ -2616,6 +2721,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._chat(cfg, rcfg, req, data, msgs, sess)
                 finally:
                     req.finish()
+                    if AT:
+                        AT.after_reply()   # hilo de fondo: ¿toca una pasada de Autotune? (la respuesta ya se ha enviado)
 
             if path == "/api/explain":
                 cfg = load_config()
@@ -3119,6 +3226,8 @@ def main():
     threading.Thread(target=update_plugins_on_start, daemon=True).start()
     threading.Thread(target=index_skills_on_start, daemon=True).start()
     threading.Thread(target=app_update_loop, daemon=True).start()
+    if AT:
+        threading.Thread(target=autotune_loop, daemon=True).start()
     _live["backup"] = bool(MEMORY and memory_cfg().get("backup") and github.configured(load_config()))
     appupdate.GITHUB_TOKEN = pluginset.GITHUB_TOKEN = ((load_config().get("github") or {}).get("token") or "").strip()
     if _live["backup"]:
