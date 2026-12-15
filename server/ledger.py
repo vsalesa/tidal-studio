@@ -83,6 +83,20 @@ class Ledger:
         except Exception as e:  # noqa: BLE001
             print(f"[ledger] {e}")
 
+    def record_autotune(self, text, tokens_in, tokens_out, provider, total_ms, ok=True, rid=None):
+        """Coste del propio Autotune (revisor LLM): answered_by='autotune'. No cuenta en goodput, latencia ni línea base de usuario."""
+        try:
+            import uuid
+            with self.lock, self.db:
+                self.db.execute("INSERT OR REPLACE INTO executions(id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,provider,layers,"
+                                "steps,local_ms,outcome,param_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                (rid or "at-" + uuid.uuid4().hex[:10], time.time(), self.version, str(text or "")[:160], "autotune", int(total_ms or 0), 1,
+                                 tokens_in, tokens_out, 0, provider, json.dumps({"llm": {"status": "hit" if ok else "error", "calls": 1, "tokens_in": tokens_in,
+                                                                                         "tokens_out": tokens_out, "note": provider}}), "[]", 0,
+                                 "ok" if ok else "error", paramversions.current_n()))
+        except Exception as e:  # noqa: BLE001
+            print(f"[ledger] {e}")
+
     def prune(self, days=None):
         days = days or DAYS
         with self.lock, self.db:
@@ -131,7 +145,7 @@ class Ledger:
         import router
         since = time.time() - max(1, int(days)) * 86400
         with self.lock:
-            rows = self.db.execute("SELECT ts,answered_by,layers FROM executions WHERE ts>=? ORDER BY ts", (since,)).fetchall()
+            rows = self.db.execute("SELECT ts,answered_by,layers FROM executions WHERE ts>=? AND COALESCE(answered_by,'')!='autotune' ORDER BY ts", (since,)).fetchall()
         by = {}
         for ts, ans, lay in rows:
             try:
@@ -153,7 +167,7 @@ class Ledger:
         since = time.time() - days * 86400
         with self.lock:
             rows = self.db.execute("SELECT provider,version,total_ms,ttft_ms,first_text_ms,gen_ms,gen_out FROM executions "
-                                   "WHERE ts>=? AND llm_calls>0 OR (ts>=? AND provider='local')", (since, since)).fetchall()
+                                   "WHERE COALESCE(answered_by,'')!='autotune' AND (ts>=? AND llm_calls>0 OR (ts>=? AND provider='local'))", (since, since)).fetchall()
         by = {}
         for prov, ver, total, ttft, ftext, gms, gout in rows:
             by.setdefault((prov or "?", ver or "?"), []).append((total, ttft, ftext, gms, gout))
@@ -174,9 +188,9 @@ class Ledger:
         tuvo streaming (sin TTFT) solo se le exige el objetivo de final y se cuenta aparte (`no_ttft`). Por proveedor y por día."""
         since = time.time() - days * 86400
         with self.lock:
-            rows = self.db.execute("SELECT ts,provider,total_ms,ttft_ms,outcome FROM executions WHERE ts>=? AND (llm_calls>0 OR provider='local') ORDER BY ts",
+            rows = self.db.execute("SELECT ts,provider,total_ms,ttft_ms,outcome FROM executions WHERE ts>=? AND COALESCE(answered_by,'')!='autotune' AND (llm_calls>0 OR provider='local') ORDER BY ts",
                                    (since,)).fetchall()
-            first = self.db.execute("SELECT MIN(ts) FROM executions WHERE llm_calls>0 OR provider='local'").fetchone()[0]
+            first = self.db.execute("SELECT MIN(ts) FROM executions WHERE COALESCE(answered_by,'')!='autotune' AND (llm_calls>0 OR provider='local')").fetchone()[0]
         a, b = SLO_START_MS, SLO_FINISH_MS
 
         def ok(total, ttft, outc):
@@ -203,7 +217,7 @@ class Ledger:
         """Línea base por versión: respuestas, % sin IA, llamadas y tokens por respuesta, latencia p50/p95."""
         with self.lock:
             rows = self.db.execute("SELECT version,answered_by,total_ms,llm_calls,tokens_in,tokens_out,tokens_cached,local_ms "
-                                   "FROM executions ORDER BY ts").fetchall()
+                                   "FROM executions WHERE COALESCE(answered_by,'')!='autotune' ORDER BY ts").fetchall()
         by, loc = {}, {}
         for v, ans, ms, calls, tin, tout, cached, lms in rows:
             by.setdefault(v or "?", []).append((ans, ms or 0, calls or 0, tin, tout, cached))
