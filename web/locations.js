@@ -83,6 +83,24 @@ async function render() {
     </section>`;
 }
 
+// Renombra la canción abierta (también la carpeta en GitHub si ya está subida). Lo usan este diálogo y la pestaña (doble clic).
+export async function renameSong(raw) {
+  const name = cleanName(raw), st = ctx.getState();
+  if (!name) throw new Error("Escribe un nombre.|Type a name.");
+  const gh = st.github && st.github.slug ? st.github : null;
+  let extra = "";
+  if (gh && slugOf(name) !== gh.slug) {
+    const w = ctx.server().ghWhere || {};
+    const r = await ctx.api("/api/github/relocate", { src: { repo: gh.repo, branch: w.branch, folder: gh.path.split("/").slice(0, -1).join("/") || w.folder, slug: gh.slug },
+      slug: slugOf(name), project: { ...ctx.projectPayload(), name } });
+    st.github = ctx.ghFrom(r);
+    extra = ` GitHub: ${r.remote}.`;
+  }
+  st.name = name; document.querySelector("#proj-name").value = name;
+  ctx.save();
+  return L(`Renombrada a «${name}».`, `Renamed to «${name}».`) + extra;
+}
+
 const val = (id) => dlg.querySelector(id).value.trim();
 // El nombre acaba en plantillas HTML de toda la app: se quitan los caracteres de marcado desde el origen
 const cleanName = (v) => String(v).replace(/[<>&"'`]/g, "").trim().slice(0, 120);
@@ -99,20 +117,7 @@ async function onClick(e) {
   if (a === "rename") {
     const name = cleanName(val("#loc-name"));
     if (!name) { note = { err: true, text: L("Escribe un nombre.", "Type a name.") }; return render(); }
-    return run(L("Renombrando…", "Renaming…"), async () => {
-      const gh = st.github && st.github.slug ? st.github : null;
-      let extra = "";
-      if (gh && slugOf(name) !== gh.slug) {
-        const w = ctx.server().ghWhere || {};
-        const r = await ctx.api("/api/github/relocate", { src: { repo: gh.repo, branch: w.branch, folder: gh.path.split("/").slice(0, -1).join("/") || w.folder, slug: gh.slug },
-          slug: slugOf(name), project: { ...ctx.projectPayload(), name } });
-        st.github = ctx.ghFrom(r);
-        extra = L(` GitHub: ${r.remote}.`, ` GitHub: ${r.remote}.`);
-      }
-      st.name = name; document.querySelector("#proj-name").value = name;
-      ctx.save();
-      return L(`Renombrada a «${name}».`, `Renamed to «${name}».`) + extra;
-    });
+    return run(L("Renombrando…", "Renaming…"), () => renameSong(name));
   }
   if (a === "move") {
     return run(L("Moviendo en GitHub…", "Moving on GitHub…"), async () => {

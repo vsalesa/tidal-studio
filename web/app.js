@@ -63,7 +63,7 @@ import { initLibrary, openLibrary, loadLibrary } from "./library.js";
 import { initSoundLab } from "./soundlab.js";
 import { initMemory, openMemory } from "./memory.js";
 import { initStorage, openStorage } from "./storage.js";
-import { initLocations, openLocations } from "./locations.js";
+import { initLocations, openLocations, renameSong } from "./locations.js";
 import { FORMAT_V, showNotice, migrateProject, undoProject } from "./migrate.js";
 import { initReplace, replaceSound } from "./replace.js";
 import { initLoops, mountLoops, loadLoops, loadFiles, filesFromDrop, isFileDrag, stopLoop, loopCodeFor, loopKindFor } from "./loops.js";
@@ -4246,12 +4246,37 @@ function tabWhere(s) {
   return L("En este navegador (Mis proyectos)", "In this browser (My projects)");
 }
 const tabIcon = (s) => s && s.github && (s.github.slug || s.github.pending) ? "cloud" : s && s.file ? "file" : s && s.course ? "course" : "melodia";
+let tabEditing = false;   // mientras se escribe el nombre en la pestaña, la barra no se repinta
+// Doble clic en la pestaña: el nombre pasa a ser un campo; Intro guarda (y renombra también en GitHub), Esc cancela
+async function editTabName(i) {
+  if (tabEditing || i < 0 || i >= tabs.ids.length) return;
+  if (i !== tabs.active) { await switchTab(i); if (tabs.active !== i) return; }
+  const el = $("#doc-tabs").querySelector(`.doc-tab[data-i="${i}"] .dt-name`); if (!el) return;
+  tabEditing = true;
+  const old = state.name || "", inp = document.createElement("input");
+  inp.className = "dt-edit"; inp.value = old || tabTitle(state); inp.maxLength = 120; inp.setAttribute("aria-label", L("Nombre de la canción", "Song name"));
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = async (ok) => {
+    if (done) return; done = true;
+    const v = inp.value.trim();
+    tabEditing = false;
+    if (ok && v && v !== old) {
+      try { toastSoft(await renameSong(v)); } catch (e) { { const [es, en] = String(e.message || e).split("|"); toast(L(es, en || es)); } }
+    }
+    delete $("#doc-tabs").dataset.html; renderTabs();
+  };
+  inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); };
+  inp.onblur = () => finish(true);
+  inp.onpointerdown = (e) => e.stopPropagation();
+  inp.ondblclick = (e) => e.stopPropagation();
+}
 function renderTabs() {
-  const bar = $("#doc-tabs"); if (!bar) return;
+  const bar = $("#doc-tabs"); if (!bar || tabEditing) return;
   syncTab();
   const html = tabs.ids.map((id, i) => {
     const s = tabState(id), on = i === tabs.active, dirty = dirtyOf(s);
-    return `<div class="doc-tab ${on ? "active" : ""} ${dirty ? "dirty" : ""}" role="tab" aria-selected="${on}" data-i="${i}" title="${esc(tabTitle(s) + " — " + tabWhere(s))}">
+    return `<div class="doc-tab ${on ? "active" : ""} ${dirty ? "dirty" : ""}" role="tab" aria-selected="${on}" data-i="${i}" title="${esc(tabTitle(s) + " — " + tabWhere(s) + " · " + L("doble clic para renombrar", "double-click to rename"))}">
       ${icon(tabIcon(s), 14)}<span class="dt-name">${esc(tabTitle(s))}</span>
       ${dirty ? `<span class="dirty-dot" title="${esc(L("Cambios sin guardar", "Unsaved changes"))}"></span>` : ""}
       <button class="dt-close" data-close-tab="${i}" title="${esc(L("Cerrar pestaña", "Close tab"))}" aria-label="${esc(L("Cerrar pestaña", "Close tab"))}">${icon("close", 12)}</button></div>`;
@@ -4361,6 +4386,7 @@ function initTabs() {
     if (e.button !== 0 || e.target.closest("[data-close-tab]")) return;
     const t = e.target.closest(".doc-tab"); if (t) { const i = +t.dataset.i; setTimeout(() => switchTab(i), 0); }
   };
+  bar.ondblclick = (e) => { const t = e.target.closest(".doc-tab"); if (t && !e.target.closest("[data-close-tab]")) editTabName(+t.dataset.i); };
   bar.onauxclick = (e) => { const t = e.target.closest(".doc-tab"); if (t && e.button === 1) { e.preventDefault(); closeTab(+t.dataset.i); } };
   bar.onmousedown = (e) => { if (e.button === 1) e.preventDefault(); };
   // Alt+1…9 salta a esa pestaña; Ctrl+Alt+←/→ a la anterior o la siguiente

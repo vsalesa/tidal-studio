@@ -1465,6 +1465,7 @@ dialog.il-dialog[open] { display: flex; }
 .doc-tab.active { background: var(--paper); border-color: var(--rule); color: var(--ink); font-weight: 600; margin-bottom: -1px; height: 32px; }
 .doc-tab.active::before { content: ""; position: absolute; left: 10px; right: 10px; top: -1px; height: 2px; border-radius: var(--r-xs); background: var(--accent); }
 .doc-tab .dt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-tab .dt-edit { flex: 1; min-width: 0; height: 22px; padding: 0 6px; font: inherit; border: none; border-radius: var(--r-xs); background: var(--sunk); color: var(--ink); }
 .doc-tab .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 .doc-tab .dt-close { padding: 3px; border: none; background: none; border-radius: var(--r-xs); color: var(--ink-3); flex: none; }
 .doc-tab .dt-close:hover { background: var(--rule); color: var(--ink); }
