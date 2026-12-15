@@ -28,12 +28,19 @@ palette. Editor/syntax colours belong to each scheme. The Classic/Pro
 icon set and the global filters (hue rotation, hue spread, monochrome,
 invert) are independent axes in Sonic Pi, not extra themes.
 The dark scheme is the primary one: pure black ground, deeppink accent,
-blue / gold / orange / green signal colours, Hack monospace everywhere.
+blue / gold / orange / green signal colours.
 
-Values marked **estimated** (spacing, radii, shadows, exact font sizes) are
-adaptations: Sonic Pi is a native Qt app, so those numbers are chosen to
-reproduce its look — a grid of rectangles, hairline borders, flat surfaces —
-on Tidal Studio's surfaces, including ones Sonic Pi does not have.
+Typography, radii, button-chip, kicker and shadow rules marked
+**measured** were validated on 2026-12-15 against the published
+sonic-pi.net CSS: two typographic voices (system-ui prose/UI, Hack for
+code only), scale 56/30/22/19/15/13/11 with code 13px and editor base
+18px; radii 4/8/999px (pill on toggles, chapter chips, find bar);
+outline button-chip (2px border, no fill; pink fill only
+primary/selected; hover tints border and text); kicker 11px/700
+uppercase tracking 0.1em in the second colour; popovers shadowless,
+shadow only on the video play button. Remaining **estimated** values
+(spacing, line heights) are adaptations for Tidal Studio surfaces
+Sonic Pi does not have.
 
 ## How to apply (instructions for Claude)
 
@@ -55,8 +62,10 @@ the default theme or any behaviour.
    Dark, mid-green in Phosphor, blue in Signal and High Contrast).
 4. Apply the component rules, not just the palette:
    - Transport / primary actions (Play, Stop) take the solid pink fill
-     with white label; secondary controls stay grey, turn blue on hover,
-     pink when pressed or selected.
+     with white label. Secondary controls are outline button-chips:
+     2px border, no fill; hover tints border and text pink without
+     filling; pink fill only when pressed or selected. Toggles,
+     chapter chips and the find bar are the pill family (999px).
    - Editor: black background, white default text, pink caret and
      selection, syntax colours from the `--sp-syntax-*` variables
      (keywords gold, functions and symbols pink, numbers blue, strings
@@ -68,16 +77,22 @@ the default theme or any behaviour.
    - Sliders: pink handle on grey track. Scrollbars: dark thumb,
      blue on hover.
    - Shape: square panes, hairline borders, no floating cards, no
-     shadows except true overlays. Primary/chosen controls have the
-     top-right and bottom-left corners cut at 45° (`--sp-cut*`
-     variables, edge stripe across each cut; see DESIGN_SYSTEM.md
-     §4). Never pill-shaped.
-   - Type: one monospace face for code and chrome alike
-     (`--sp-font-mono` / `--sp-font-ui`). Keep editor zoom controls.
+     shadows (popovers included; only the video play button casts
+     one). Radii 4/8px, pill 999px only on toggles/chapter
+     chips/find bar. Primary/chosen controls have the top-right and
+     bottom-left corners cut at 45° (`--sp-cut*` variables, edge
+     stripe across each cut; see DESIGN_SYSTEM.md §4).
+   - Type: two voices — `--sp-font-ui` is system-ui for prose/chrome,
+     `--sp-font-mono` (Hack) for code only. Scale
+     56/30/22/19/15/13/11, code 13px, editor base 18px; keep editor
+     zoom controls. Section labels use the kicker (11px/700
+     uppercase, tracking 0.1em, second colour).
 5. Accessibility: focus ring always visible (2px, `--sp-focus-ring`);
    do not rely on colour alone where Sonic Pi pairs it with a label or
-   position. Check text contrast when mapping: pink and blue are fills
-   and large-text colours first; body text stays `--sp-foreground`.
+   position. Contrast (measured on white): pink text 3.64:1, string
+   green 2.02:1, light keyword orange 2.33:1 — use them as
+   fill/signal, never as small text in the light scheme; body text
+   stays `--sp-foreground`.
 6. Verify all six schemes render, the theme switch persists like the
    existing themes, and nothing outside theming changed. Screenshot
    editor, transport, tabs and log in each scheme for review.
@@ -94,8 +109,8 @@ rooms and classrooms at once: a pure black (or pure white) ground, grey
 chrome in two steps, and deeppink reserved for what matters — transport,
 selection, caret, scope, the current buffer. Blue means hover and
 numbers, gold means keywords, green means strings, orange means data.
-Everything is monospace, rectangular and flat; colour, not shadow or
-weight, carries the hierarchy. See `DESIGN_SYSTEM.md` for the full spec.
+Two type voices — system-ui prose, Hack code — rectangular and flat;
+colour, not shadow or weight, carries the hierarchy. See `DESIGN_SYSTEM.md` for the full spec.
 
 ## Licences
 

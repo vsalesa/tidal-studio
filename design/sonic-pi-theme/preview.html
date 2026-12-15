@@ -16,9 +16,12 @@
  *
  * Colour values were read from Sonic Pi's published theme definitions
  * (app/gui/model/sonicpitheme.cpp, darkTheme() / lightTheme()) on
- * 2026-12-15. Spacing, radii and shadows are adaptations: Sonic Pi is a
- * native Qt app, so those are estimated to match its look, and are
- * marked as such in tokens.json / DESIGN_SYSTEM.md.
+ * 2026-12-15. Typography, radii, button-chip, kicker and shadow rules
+ * were validated against the published sonic-pi.net CSS the same day:
+ * two voices (system-ui prose/UI, Hack code only), scale
+ * 56/30/22/19/15/13/11, code 13px, editor 18px; radii 4/8/999px;
+ * outline button-chip; popover shadow none. Remaining estimated
+ * values are marked in tokens.json / DESIGN_SYSTEM.md.
  *
  * This is an original theme specification inspired by Sonic Pi's
  * design. It contains no Sonic Pi code, assets, icons or fonts.
@@ -127,13 +130,19 @@
   --sp-tooltip-background: #5e5e5e;
   --sp-tooltip-foreground: #ffffff;
 
-  /* Typography: one mono face for code and chrome alike */
+  /* Typography: two voices — system-ui prose/UI, Hack code only (measured, sonic-pi.net) */
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
 
@@ -146,8 +155,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -156,7 +166,13 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 [data-theme="sonic-pi-light"] {
@@ -246,10 +262,16 @@
 
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
 
@@ -261,8 +283,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -271,7 +294,13 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 /* Additional Sonic Pi schemes (v5): High Contrast, Mild Dark, Phosphor,
@@ -360,10 +389,16 @@
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -374,8 +409,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -384,14 +420,26 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -402,8 +450,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -412,7 +461,13 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 /* Mild Dark — Low-contrast dark scheme (community-derived in Sonic Pi): soft charcoal ground, muted salmon accent, VS Code-ish syntax. */
@@ -493,10 +548,16 @@
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -507,8 +568,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -517,14 +579,26 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -535,8 +609,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -545,7 +620,13 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 /* Phosphor — Green-CRT dark scheme: near-black green ground, phosphor-green text and accent, amber as the only second hue. */
@@ -626,10 +707,16 @@
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -640,8 +727,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -650,14 +738,26 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -668,8 +768,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -678,7 +779,13 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 /* Signal — High-contrast blue-and-gold dark scheme: pure black ground, white text, blue primary accent, gold secondary. */
@@ -759,10 +866,16 @@
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -773,8 +886,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -783,14 +897,26 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
   --sp-disabled-opacity: 0.45;
   --sp-font-mono: "Menlo", "Bitstream Vera Sans Mono", monospace;
   --sp-font-ui: "Menlo", "Bitstream Vera Sans Mono", monospace;
-  --sp-font-size-editor: 15px;
+  --sp-font-size-editor: 18px;
   --sp-font-size-ui: 13px;
   --sp-font-size-small: 11px;
-  --sp-font-size-title: 16px;
+  --sp-font-size-display: 56px;
+  --sp-font-size-h1: 30px;
+  --sp-font-size-h2: 22px;
+  --sp-font-size-h3: 19px;
+  --sp-font-size-body: 15px;
+  --sp-font-size-code: 13px;
+  --sp-font-size-title: 22px;
   --sp-line-height-editor: 1.45;
   --sp-line-height-ui: 1.4;
   --sp-space-xs: 4px;
@@ -801,8 +927,9 @@
   --sp-pane-gap: 2px;
   --sp-control-padding: 6px 12px;
   --sp-radius-none: 0px;
-  --sp-radius-sm: 3px;
-  --sp-radius-md: 6px;
+  --sp-radius-sm: 4px;
+  --sp-radius-md: 8px;
+  --sp-radius-pill: 999px; /* toggles, chapter chips, find bar */
   --sp-cut-sm: 6px;   /* segmented chosen button */
   --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
   --sp-cut-md: 9px;   /* site/primary buttons, active list item */
@@ -811,18 +938,24 @@
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
-  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --sp-shadow-popover: none; /* measured: popovers carry no shadow */
+  --sp-shadow-video-play: 0 4px 16px rgba(0, 0, 0, 0.6); /* the one shadow: video play */
+  --sp-chip-border-width: 2px;   /* outline button-chip: no fill by default */
+  --sp-chip-background: transparent;
+  --sp-kicker-size: 11px;
+  --sp-kicker-weight: 700;
+  --sp-kicker-tracking: 0.1em;
 }
 
 *{box-sizing:border-box}
-body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#111;color:#eee}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#111;color:#eee;font-size:15px}
 header{padding:16px 20px;border-bottom:1px solid #333}
-header h1{font-size:18px;margin:0 0 6px}
+header h1{font-size:30px;margin:0 0 6px}
 header p{margin:0;color:#aaa;font-size:13px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #333;align-items:center}
 .toolbar button{--cut:7px;--edge:#444;background-color:#222;color:#eee;border:1px solid var(--edge);padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));background-image:linear-gradient(225deg,var(--edge) calc(var(--cut)*0.7071 + 1px),transparent 0),linear-gradient(45deg,var(--edge) calc(var(--cut)*0.7071 + 1px),transparent 0);background-origin:border-box}
 .toolbar button[aria-pressed="true"]{--edge:#ff1493;background-color:#ff1493;color:#fff}
-h2{font-size:14px;margin:20px 20px 8px;color:#ccc}
+h2{font-size:22px;margin:20px 20px 8px;color:#ccc}
 .stage{margin:0 20px 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:0 20px 24px}
 .panel{background:var(--sp-background);color:var(--sp-foreground);font-family:var(--sp-font-ui);font-size:var(--sp-font-size-ui);line-height:var(--sp-line-height-ui);border:1px solid var(--sp-border-strong);overflow:hidden}
@@ -833,11 +966,11 @@ h2{font-size:14px;margin:20px 20px 8px;color:#ccc}
    The border is drawn across each cut as a stripe in the edge colour,
    which follows hover/pressed; clip-path would otherwise shave it off.
    A focus ring is clipped away with the corners, so focus is underlined. */
-.btn{--cut:var(--sp-cut-md);--edge:var(--sp-button-border);background-color:var(--sp-button-background);color:var(--sp-button-foreground);border:1px solid var(--edge);padding:var(--sp-control-padding);font:inherit;border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));background-image:linear-gradient(225deg,var(--edge) calc(var(--cut)*0.7071 + 1px),transparent 0),linear-gradient(45deg,var(--edge) calc(var(--cut)*0.7071 + 1px),transparent 0);background-origin:border-box;cursor:pointer}
-.btn:hover{--edge:var(--sp-hover);background-color:var(--sp-hover);color:var(--sp-selected-text)}
+.btn{--cut:var(--sp-cut-md);--edge:var(--sp-button-border);background-color:var(--sp-chip-background);color:var(--sp-foreground);border:var(--sp-chip-border-width) solid var(--edge);padding:var(--sp-control-padding);font:inherit;border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));background-image:linear-gradient(225deg,var(--edge) calc(var(--cut)*0.7071 + 2px),transparent 0),linear-gradient(45deg,var(--edge) calc(var(--cut)*0.7071 + 2px),transparent 0);background-origin:border-box;cursor:pointer}
+.btn:hover{--edge:var(--sp-accent);color:var(--sp-accent)}
 .btn:active,.btn.pressed{--edge:var(--sp-pressed);background-color:var(--sp-pressed);color:var(--sp-selected-text)}
 .btn.primary{--edge:var(--sp-accent);background-color:var(--sp-accent);color:var(--sp-accent-text)}
-.btn.primary:hover{--edge:var(--sp-hover);background-color:var(--sp-hover)}
+.btn.primary:hover{--edge:var(--sp-accent);color:var(--sp-accent-text)}
 .btn:focus-visible{--edge:var(--sp-focus-ring);outline:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .btn[disabled]{opacity:var(--sp-disabled-opacity);cursor:default}
 .tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--sp-surface)}
@@ -856,7 +989,7 @@ h2{font-size:14px;margin:20px 20px 8px;color:#ccc}
 .row{display:flex;gap:16px;padding:12px;background:var(--sp-surface);flex-wrap:wrap;align-items:center}
 label{font-size:var(--sp-font-size-small);color:var(--sp-foreground)}
 input[type=range]{accent-color:var(--sp-slider);width:140px}
-.log{background:var(--sp-log-background);color:var(--sp-log-foreground);padding:10px 12px;font-size:var(--sp-font-size-small);display:flex;flex-direction:column;gap:6px}
+.log{background:var(--sp-log-background);color:var(--sp-log-foreground);padding:10px 12px;font-family:var(--sp-font-mono);font-size:var(--sp-font-size-small);display:flex;flex-direction:column;gap:6px}
 .chip{display:inline-block;padding:1px 8px;color:var(--sp-log-chip-foreground);margin-right:6px}
 .chip.info{background:var(--sp-log-info-background)} .chip.cue{background:var(--sp-log-accent-background)}
 .chip.data{background:var(--sp-log-data-background)} .chip.blue{background:var(--sp-log-blue-background)}
@@ -865,9 +998,17 @@ input[type=range]{accent-color:var(--sp-slider);width:140px}
 .scope svg{display:block;width:100%;height:44px}
 a{color:var(--sp-link)}
 .states{display:flex;gap:8px;padding:12px;background:var(--sp-surface);flex-wrap:wrap;align-items:center}
-.states .btn.hover-demo{--edge:var(--sp-hover);background-color:var(--sp-hover);color:var(--sp-selected-text)}
+.states .btn.hover-demo{--edge:var(--sp-accent);color:var(--sp-accent)}
 .states .btn.focus-demo{--edge:var(--sp-focus-ring);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 small.note{color:var(--sp-foreground-muted)}
+/* Kicker (measured): 11px/700 uppercase, tracking .1em, second colour */
+.kicker{font-size:var(--sp-kicker-size);font-weight:var(--sp-kicker-weight);text-transform:uppercase;letter-spacing:var(--sp-kicker-tracking);color:var(--sp-blue);padding:10px 12px 0;background:var(--sp-surface)}
+/* Pill radius 999px is specific: toggles, chapter chips, find bar */
+.toggle,.chapter-chip{border:2px solid var(--sp-button-border);background:transparent;color:var(--sp-foreground);border-radius:var(--sp-radius-pill);padding:3px 12px;font:inherit;font-size:var(--sp-font-size-ui);cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--sp-accent);border-color:var(--sp-accent);color:var(--sp-accent-text)}
+.toggle:hover,.chapter-chip:hover{border-color:var(--sp-accent);color:var(--sp-accent)}
+.findbar{border:2px solid var(--sp-button-border);border-radius:var(--sp-radius-pill);padding:3px 12px;color:var(--sp-foreground-muted);font-family:var(--sp-font-mono);font-size:var(--sp-font-size-code)}
+code{font-family:var(--sp-font-mono);font-size:var(--sp-font-size-code)}
 
 </style>
 </head>
@@ -893,6 +1034,7 @@ const THEMES = [
 function panel(id,label){
   return `<section class="panel" data-theme="${id}">
   <div class="name">${label} · data-theme="${id}"</div>
+  <div class="kicker">Live coding · kicker</div>
   <div class="transport">
     <button class="btn primary">&#9654; Run</button>
     <button class="btn">&#9632; Stop</button>
@@ -919,6 +1061,13 @@ function panel(id,label){
     <div><span class="chip cue">cue</span><span class="chip data">/beat</span>bd sn</div>
     <div><span class="chip blue">level</span>-6 dB</div>
     <div><span class="chip error">error</span>pattern not found</div>
+  </div>
+  <div class="row">
+    <button class="toggle" aria-pressed="true">toggle on</button>
+    <button class="toggle" aria-pressed="false">toggle off</button>
+    <span class="chapter-chip">chapter chip</span>
+    <span class="findbar">find: bd</span>
+    <span>prose 15px · <code>code 13px</code></span>
   </div>
   <div class="states">
     <button class="btn">normal</button>

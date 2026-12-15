@@ -5,10 +5,11 @@ Extracted 2026-12-15 from Sonic Pi's published theme definitions
 [sonic-pi-net/sonic-pi](https://github.com/sonic-pi-net/sonic-pi/blob/dev/app/gui/model/sonicpitheme.cpp))
 and its official site and tutorial ([sonic-pi.net](https://sonic-pi.net/code.html)).
 
-**Measured** = value read from Sonic Pi's theme source.
-**Estimated** = adaptation for Tidal Studio (Sonic Pi is a native Qt app;
-spacing, radii and shadows have no direct source values, so they are chosen
-to reproduce its look). Every token in `tokens.json` carries this mark.
+**Measured** = value read from Sonic Pi's theme source, or — for
+typography, radii, button-chip, kicker and shadows — from the published
+sonic-pi.net CSS, validated 2026-12-15. **Estimated** = adaptation for
+Tidal Studio surfaces Sonic Pi does not have. Every token in
+`tokens.json` carries this mark.
 
 This is an original specification inspired by Sonic Pi's visual system.
 No Sonic Pi code, assets, icons or fonts are included. Licences: Sonic Pi
@@ -28,9 +29,10 @@ Hack (its GUI font) MIT / Bitstream Vera.
   Blue = hover / number / second channel. Gold = keyword. Green = string.
   Orange = data / editor controls. Grey = chrome and comments. Red = error.
   The same colour always means the same thing, in editor, log and chrome.
-- **Monospace everywhere.** Code, log, help and buttons share one mono
-  face. That is a large part of the identity; a proportional UI font
-  would break it.
+- **Two typographic voices.** Prose and UI chrome speak system-ui;
+  Hack monospace is reserved for code (editor, inline code, log). The
+  contrast between the two is the identity — mono everywhere is not
+  what sonic-pi.net does (validated against its published CSS).
 - **Rectangles and hairlines.** Panes butt against each other, tabs are
   square, surfaces are flat. Separation comes from background steps
   (black → #1e1e1e → #5e5e5e) and 1px borders, never from shadows or
@@ -64,6 +66,12 @@ Usage: black ground first, grey chrome second, pink last and least.
 A screen in this theme should read as mostly black, some grey, a few
 pink and signal-colour marks. Body text is `#ededed`/`#ffffff`; pink and
 blue are fills, traces and large or short text, not paragraphs.
+
+**Contrast note (measured on white):** pink `#ff1493` as text is
+3.64:1, string green `#61ce3c` 2.02:1, light-scheme keyword orange
+`#ff8c00` 2.33:1. In Tidal Studio use these as fill/signal — and in
+code, where the scheme already sets them at editor size — never as
+small text in the light scheme. Body text stays foreground.
 
 ### 2.2 Light scheme (measured)
 
@@ -104,22 +112,30 @@ blue `#4c83ff` level, and the one inversion: red `#ff0000` text on white
 for errors in the dark scheme. Dense rows, no card chrome, no icons
 needed — colour plus position carries the meaning, text carries the rest.
 
-## 3. Typography
+## 3. Typography (measured, sonic-pi.net CSS)
 
-- **Family (measured):** Hack on all platforms, for editor, log, help
-  and chrome. Fallbacks: Menlo, Bitstream Vera Sans Mono, monospace.
-  Hack is open source (MIT / Bitstream Vera); bundle under its licence
-  or use fallbacks. Do not substitute a proportional font for chrome.
-- **Sizes (estimated):** editor 15px default with user zoom (Sonic Pi
-  ships Size + / Size − controls; keep equivalent zoom), UI 13px,
-  small/status 11px, titles 16px. Line height 1.45 editor, 1.4 UI.
-- **Weight (estimated):** regular 400 almost everywhere; bold 700
-  sparingly. Hierarchy comes from colour and position, not weight.
-- **Case:** control labels as plain words (Run, Stop, Save, Record).
-  No letter-spaced uppercase micro-labels; that is a different design
-  language.
+Two voices:
 
-## 4. Spacing, shape, elevation (spacing estimated; cut corners measured)
+- **Prose / UI (measured):** `system-ui` stack
+  (`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+  Arial, sans-serif`). Headings, help, buttons and chrome speak this.
+- **Code (measured):** Hack, for editor, inline code and log only.
+  Fallbacks: Menlo, Bitstream Vera Sans Mono, monospace. Hack is open
+  source (MIT / Bitstream Vera); bundle under its licence or use
+  fallbacks.
+- **Scale (measured):** 56 / 30 / 22 / 19 / 15 / 13 / 11 px — display,
+  h1, h2, h3/lead, body 15, compact UI 13, small 11. Inline code and
+  code blocks 13px. **Editor base 18px** with user zoom (Sonic Pi
+  ships Size + / Size − controls; keep equivalent zoom). Line height
+  1.45 editor, 1.4 UI (estimated).
+- **Weight:** regular 400, bold 700 for headings and kicker.
+  Hierarchy still comes mostly from colour and position.
+- **Kicker (measured component):** eyebrow label above a heading —
+  11px, weight 700, uppercase, letter-spacing 0.1em, in the second
+  colour (blue role). It is the one letter-spaced uppercase element;
+  control labels stay plain words (Run, Stop, Save, Record).
+
+## 4. Spacing, shape, elevation (spacing estimated; cut corners, radii and shadows measured)
 
 - 4px base unit; 4 / 8 / 12 / 16 / 24px steps. Controls padded
   6px × 12px. Panes separated by hairlines with a 2px gap at most.
@@ -145,13 +161,16 @@ needed — colour plus position carries the meaning, text carries the rest.
   belongs to chosen/primary/segmented things. For Tidal Studio's
   transport and primary buttons, use the cut (9px) — that is the
   recognisable Sonic Pi silhouette.
-- Radius: 0 on panes, editor, log and cut shapes. 3px maximum on
-  inputs. 6px on dialogs/popovers only where not cut. Never
-  pill-shaped.
+- Radius (measured, sonic-pi.net CSS): **4 / 8 / 999px**. 4px on
+  inputs and small controls; 8px on ordinary chips and on
+  dialogs/popovers where not cut; **999px pill is real and specific**
+  — toggles, chapter chips and the find bar. 0 on panes, editor, log
+  and cut shapes. Pill is not a general card radius.
 - Borders: 1px hairlines (`#1e1e1e` outer, `#0d0d0d` internal in dark;
   white button borders in dark scheme are measured and part of the look).
-- Shadows: none on surfaces. One soft shadow for true overlays only:
-  `0 4px 16px rgba(0,0,0,0.6)` dark, `rgba(0,0,0,0.25)` light.
+- Shadows (measured): none on surfaces and **none on popovers**.
+  The one shadowed element is the video play button; do not spread
+  that shadow to overlays or cards.
 - Density: compact and information-first. The log and editor are the
   product; chrome stays thin.
 
@@ -163,13 +182,23 @@ grouped together, **top-right and bottom-left corners cut at 45°**
 (9px cut, §4). In Tidal Studio: Play/Stop and each view's primary
 action take the accent fill. Nothing else competes with them.
 
-### Secondary controls, grouped by colour
-Classic Sonic Pi colour-codes control groups: pink = play controls,
-orange = editor controls (text size etc.), blue = info/help/preferences.
-Apply the same grouping logic: a control's colour says which family it
-belongs to, consistently across views. Default state is grey
-(`#5e5e5e` fill, white text); colour appears on hover (blue), press and
-selection (pink), or as the group's identity where the original does so.
+### Button-chip (secondary controls, measured)
+The default button is an **outline chip: 2px border, no fill**.
+Pink (accent) fill is reserved for primary and selected. **Hover
+tints border and text with the accent; it does not fill.** Pressed
+and selected take the solid accent fill with accent-text. Classic
+Sonic Pi also colour-codes control groups (pink = play, orange =
+editor controls, blue = info/help/preferences); keep that grouping
+logic in border/text colour, consistently across views.
+
+### Kicker
+Eyebrow above headings: 11px / 700 / uppercase / tracking 0.1em, in
+the second colour (blue role). See §3. Use it to label sections
+(transport, buffers, log) instead of inventing micro-labels.
+
+### Toggles, chapter chips, find bar
+The pill family: 999px radius, 2px outline like the button-chip,
+accent fill only when on/selected, hover tints border and text.
 
 ### Editor
 Black (dark) / white (light) ground, syntax palette above, pink caret,
@@ -186,7 +215,7 @@ Always visible, numbered or named, never hidden behind a menu.
 
 ### Panels (log, help, preferences, mixer)
 Flat panes on the ground colour with hairline internal borders; headers
-in surface grey or plain text, not cards. Sliders: pink handle, grey
+in surface grey, plain text or kicker (§3), not cards. Sliders: pink handle, grey
 track. Scrollbars: dark thumb on ground-colour track, blue on hover.
 Menus: surface background, light text, selected item solid pink.
 Status bar: ground colour, blue text (dark scheme, measured).
@@ -197,14 +226,16 @@ Trace in accent pink, second channel blue, on black. No grid glow, no
 gradient fills: a bright line on black is the whole effect.
 
 ### Dialogs and popovers
-Surface background, hairline border, 6px radius, the one allowed shadow.
-Primary button pink, secondary grey, hover blue.
+Surface background, hairline border, 8px radius where not cut, **no
+shadow** (measured: popovers are shadowless). Primary button pink
+fill; secondary is the outline button-chip, hover tinting border and
+text.
 
 ## 6. States (measured unless noted)
 
 | State | Treatment |
 | --- | --- |
-| Hover | Fill turns blue (`#4c83ff` dark, `#1e90ff` light) — not a lighter grey |
+| Hover | Filled controls: fill turns blue (`#4c83ff` dark, `#1e90ff` light). Outline button-chips/toggles: border and text tint accent, **no fill** (measured) |
 | Pressed | Solid pink fill |
 | Selected (tab, menu, list) | Solid pink fill, white text |
 | Focus | Always visible: 2px accent ring on uncut controls; on cut-corner controls the ring is clipped away, so underline + edge colour instead (measured) |
@@ -219,7 +250,8 @@ Primary button pink, secondary grey, hover blue.
 - Spend pink like it costs money: transport, selection, caret, scope,
   current tab, symbols. Then stop.
 - Let hover go blue and selection go pink, everywhere, without exception.
-- Set everything in the mono face, chrome included.
+- Keep the two voices: system-ui prose/UI, Hack code only; kicker
+  11px/700/uppercase/0.1em in the second colour above headings.
 - Keep panes rectangular, flat and hairline-separated; density over air.
 - Cut the top-right and bottom-left corners (45°) of primary/chosen
   controls, edge stripe across each cut; square corners elsewhere.
@@ -228,13 +260,17 @@ Primary button pink, secondary grey, hover blue.
   a theme that only works in full colour has missed the point).
 
 **Don't**
-- No gradients, glows, glass, blur or drop shadows on surfaces.
-- No rounded cards, pills, or floating panels.
-- No proportional UI font, no letter-spaced uppercase labels.
+- No gradients, glows, glass, blur or drop shadows — popovers
+  included; the video play button is the only shadow.
+- No rounded cards or floating panels. Pill (999px) only where it
+  belongs: toggles, chapter chips, find bar.
+- No mono chrome and no system-ui code; the two voices stay in
+  their lanes. Letter-spaced uppercase only as the kicker.
 - No extra accent hues: blue, gold, orange, green and red already have
   jobs; a sixth colour needs a job description first.
 - No pink body text or pink-on-grey small text; pink is a fill and a
-  signal, body text stays foreground.
+  signal, body text stays foreground. Same for string green and
+  light keyword orange at small sizes (contrast note, §2.1).
 - Don't copy Sonic Pi's icons, logo, samples or code into Tidal Studio;
   this theme is the visual system, re-expressed. (Licences in README.)
 
