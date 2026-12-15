@@ -163,6 +163,9 @@ def cmd_remove_track(tid, sess, lang="es"):
              "cambios": {"pistas": [], "eliminar": [tid]}}, 1.0, 1, "delete-track")
 
 
+LEARNED_HOOK = None   # Autotune: función (texto, sesión, idioma) -> (respuesta, conf, aciertos, regla) | None
+
+
 def exact_command(text, session, lang="es"):
     """Orden exacta y sin margen creativo («pon el tempo a 100», «quita la pista d3»): respuesta sin IA con los mismos
     «cambios» que daría Maestro, comprobando antes los candados. Devuelve (respuesta, confianza, aciertos, regla) o None."""
@@ -176,7 +179,14 @@ def exact_command(text, session, lang="es"):
     if m:
         return cmd_remove_track(m.group(1).lower(), sess, lang)
     # 0.38.2: sin IA, pista por nombre aproximado: volumen, silenciar/solo, efectos con paso fijo, tempo relativo, elegir opción
-    return volume.command(t, sess, lang) or quickcmd.command(t, sess, lang)
+    r = volume.command(t, sess, lang) or quickcmd.command(t, sess, lang)
+    if r or not LEARNED_HOOK:
+        return r
+    try:   # Autotune: recetas aprendidas de tu uso y caché de respuestas de enseñanza (0 tokens); un fallo aquí nunca rompe el chat
+        return LEARNED_HOOK(t, sess, lang)
+    except Exception as e:  # noqa: BLE001
+        print(f"[autotune] {e}")
+        return None
 
 
 def index_context(index, text, song_id, n):
