@@ -316,6 +316,7 @@ jobs:
   notes:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: read }   # edits release bodies; reads PRs to list them (the top-level contents: read made every edit fail silently)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Write notes for releases that need them
@@ -337,7 +338,8 @@ jobs:
             needs_notes "$T" || continue
             v="${T#v}"
             if [ -s "packaging/release-notes/$v.md" ]; then cp "packaging/release-notes/$v.md" "$NOTES"; else python3 tools/release_notes.py "$T" > "$NOTES"; fi
-            gh release edit "$T" --notes-file "$NOTES" && echo "Notes written for $T"
+            gh release edit "$T" --notes-file "$NOTES"   # fails the job loudly if it cannot edit
+            echo "Notes written for $T"
             needs_notes "$T" && echo "::warning::Release $T still has placeholder notes after rewriting (no PR found?)" || true
           done
 
