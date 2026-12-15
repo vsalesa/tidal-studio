@@ -24,11 +24,11 @@ _SENTINEL = object()
 
 # Valores de serie de los ajustes de Autotune (cfg["autotune"]). Etapa B los lee con tunables.get().
 AUTOTUNE_DEFAULTS = {
-    "mode": "approval", "llm": "local", "notify": "balanced", "card_min_risk": "medium", "max_cards_per_day": 3,
-    "quiet_moments_only": True, "notify_verdicts": True, "muted": [],
+    "mode": "approval", "llm": "local", "notify": "balanced", "card_min_risk": "medium", "max_cards_per_day": 1,
+    "card_style": "digest", "quiet_moments_only": True, "notify_verdicts": "reverts_only", "muted": [],
     "run_every": "requests", "run_every_n": 50, "min_hours_between_runs": 24, "proposal_every_days": 1,
     "cooldown_days": 7, "max_changes_per_run": 2, "observe_requests": 50, "observe_days": 7,
-    "phase": 1, "phase_targets": [10, 25, 40, 60],
+    "run_at_hour": 9, "run_weekday": 0, "phase": 1, "phase_targets": [10, 25, 40, 60],
 }
 PHASE_TARGETS = tuple(AUTOTUNE_DEFAULTS["phase_targets"])
 
@@ -101,11 +101,14 @@ def _build():
     au("notify", "enum", choices=("silent", "balanced", "detailed", "custom"))
     au("card_min_risk", "enum", choices=RISKS)
     au("max_cards_per_day", "int", lo=0, hi=50)
+    au("card_style", "enum", choices=("digest", "each"))
     au("quiet_moments_only", "bool")
-    au("notify_verdicts", "bool")
+    au("notify_verdicts", "enum", choices=("none", "reverts_only", "all"))
     au("muted", "str_list")
     au("run_every", "enum", choices=("requests", "daily", "weekly", "manual"))
     au("run_every_n", "int", lo=1, hi=100000)
+    au("run_at_hour", "int", lo=0, hi=23)
+    au("run_weekday", "int", lo=0, hi=6)
     au("min_hours_between_runs", "int", lo=0, hi=720)
     au("proposal_every_days", "int", lo=0, hi=90)
     au("cooldown_days", "int", lo=0, hi=90)
@@ -114,6 +117,18 @@ def _build():
     au("observe_days", "int", lo=1, hi=60)
     au("phase", "int", lo=1, hi=4)
     au("phase_targets", "int_list", lo=1, hi=100)
+    # ---- umbrales del recetario de reglas (Autotune etapa B): valores del usuario, no versionados; Autotune no los toca
+    for k, v, t, lo, hi in (("accept_min", 0.85, "float", 0.5, 1.0), ("min_requests", 20, "int", 5, 10000), ("min_signals", 5, "int", 2, 1000),
+                            ("trim_ratio", 0.5, "float", 0.1, 0.9), ("trim_headroom", 1.3, "float", 1.05, 3.0), ("truncations_to_raise", 2, "int", 1, 100),
+                            ("goodput_min", 80.0, "float", 10.0, 100.0), ("bad_to_strict", 2, "int", 1, 100), ("revert_drop_points", 10.0, "float", 1.0, 50.0),
+                            ("phase_hold_days", 14, "int", 1, 365), ("recipe_min_accepted", 5, "int", 2, 100), ("recipe_backtest_min", 0.9, "float", 0.5, 1.0),
+                            ("fewshot_cap", 6, "int", 0, 50), ("cache_max", 200, "int", 0, 5000), ("cancel_min", 3, "int", 1, 100), ("ctx_tokens_in", 4000, "int", 500, 200000)):
+        _add("autotune.rules." + k, t, v, section="autotune-rules", lo=lo, hi=hi, versioned=False)
+    # ---- umbrales de la exportación del uso de IA (antes fijos en aiexport.summarize); un paso por cambio, riesgo medio
+    _add("aiexport.min_responses", "int", 5, section="aiexport", lo=1, hi=1000, max_step=1, risk="medium", metric="export quality")
+    _add("aiexport.min_signals", "int", 3, section="aiexport", lo=1, hi=1000, max_step=1, risk="medium", metric="export quality")
+    _add("aiexport.accept_min", "float", 0.85, section="aiexport", lo=0.5, hi=1.0, max_step=0.05, risk="medium", metric="export quality")
+    _add("aiexport.max_bad_json", "int", 0, section="aiexport", lo=0, hi=100, max_step=1, risk="medium", metric="export quality")
 
 
 _build()

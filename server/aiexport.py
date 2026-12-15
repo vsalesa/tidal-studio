@@ -138,7 +138,19 @@ def _pct(vals, p):
     return vals[min(len(vals) - 1, int(round(p * (len(vals) - 1))))] if vals else None
 
 
-def summarize(reqs, events, quality=None, days=30):
+THRESHOLDS = {"min_responses": 5, "min_signals": 3, "accept_min": 0.85, "max_bad_json": 0}   # de serie; en la app salen del registro (aiexport.*)
+
+
+def thresholds(cfg):
+    """Umbrales de los candidatos a modelo local, leídos del registro de ajustes (Autotune etapa B); de serie los de siempre."""
+    try:
+        import tunables
+        return {k: tunables.get(cfg or {}, "aiexport." + k) for k in THRESHOLDS}
+    except Exception:  # noqa: BLE001
+        return dict(THRESHOLDS)
+
+
+def summarize(reqs, events, quality=None, days=30, thr=None):
     """Cifras para decidir qué pasar al modelo local, y la lista de candidatos (reglas simples, sin IA)."""
     paths = {}
     for r in reqs:
@@ -177,12 +189,13 @@ def summarize(reqs, events, quality=None, days=30):
                         "bad": s["bad"], "bad_json": s["bad_json"], "escalated": s["escalated"], "tokens_in": s["tokens_in"], "tokens_out": s["tokens_out"],
                         "free_tokens": s["free"], "p50_ms": _pct(s["ms"], .5)})
     cands = []
+    T = {**THRESHOLDS, **(thr or {})}
     for x in by_role:
-        if "local" in str(x["engine"]).lower() or x["responses"] < 5:
+        if "local" in str(x["engine"]).lower() or x["responses"] < T["min_responses"]:
             continue
-        ok = x["signals"] >= 3 and (x["accept_rate"] or 0) >= 0.85 and x["bad_json"] == 0
+        ok = x["signals"] >= T["min_signals"] and (x["accept_rate"] or 0) >= T["accept_min"] and x["bad_json"] <= T["max_bad_json"]
         small = x["responses"] and (x["tokens_out"] / x["responses"]) < 300
-        if ok or (small and x["signals"] < 3):
+        if ok or (small and x["signals"] < T["min_signals"]):
             cands.append({"role": x["role"], "engine_now": x["engine"], "responses": x["responses"], "accept_rate": x["accept_rate"], "avg_tokens_out": round(x["tokens_out"] / x["responses"]),
                           "why": "alta aceptación con pocos fallos|high acceptance with few failures" if ok else "respuestas cortas, pocas señales aún|short answers, few signals yet"})
     claude = by_path.get("claude", {})
@@ -260,7 +273,7 @@ def build(ledger, agents=None, cfg=None, days=30, text="full", version="", versi
             quality = agents.quality(cfg, days)
         except Exception:  # noqa: BLE001
             quality = {}
-    s = summarize(reqs, evs, quality, days)
+    s = summarize(reqs, evs, quality, days, thresholds(cfg))
     meta = {"generated": time.strftime("%Y-%m-%d %H:%M", time.gmtime()) + " UTC", "app_version": version}
     s["generated"], s["app_version"], s["text_mode"] = meta["generated"], meta["app_version"], text
     if versions is None:

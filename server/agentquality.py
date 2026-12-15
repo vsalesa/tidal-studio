@@ -307,12 +307,12 @@ class Store:
         if status not in ("approved", "dismissed", "reverted"):
             return None
         with self.lock:
-            row = self.db.execute("SELECT id,role,from_engine,to_engine,status FROM proposals WHERE id=?", (pid,)).fetchone()
+            row = self.db.execute("SELECT id,role,from_engine,to_engine,status,kind FROM proposals WHERE id=?", (pid,)).fetchone()
         if not row:
             return None
         with self.lock, self.db:
             self.db.execute("UPDATE proposals SET status=?, resolved_ts=? WHERE id=?", (status, time.time(), pid))
-        return {"id": row[0], "role": row[1], "from": row[2], "to": row[3], "status": status}
+        return {"id": row[0], "role": row[1], "from": row[2], "to": row[3], "status": status, "kind": row[5]}
 
 
 def apply_engine_change(cfg, role, to_engine, revert_to=None):
