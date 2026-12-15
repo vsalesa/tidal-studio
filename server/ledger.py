@@ -13,6 +13,8 @@ import sqlite3
 import threading
 import time
 
+import paramversions
+
 DAYS = 365
 SLO_START_MS = 5000     # objetivo de inicio (TTFT), Ajustes → Límites; provisional hasta tener 2 semanas de datos
 SLO_FINISH_MS = 30000   # objetivo de final (respuesta completa)
@@ -34,7 +36,7 @@ def _pct(sorted_vals, p):
 
 
 class Ledger:
-    def __init__(self, path, version=""):
+    def __init__(self, path, version="", on_migrate=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         self.version = version
         self.lock = threading.Lock()
@@ -45,6 +47,13 @@ class Ledger:
                      ("gen_ms", "INTEGER"), ("gen_out", "INTEGER"), ("outcome", "TEXT")):   # bases de la 0.26
             if c not in cols:
                 self.db.execute(f"ALTER TABLE executions ADD COLUMN {c} {t}")
+        if "param_version" not in cols:   # Autotune: versión de parámetros en vigor (NULL = v0, antes de las versiones)
+            if on_migrate and self.db.execute("SELECT 1 FROM executions LIMIT 1").fetchone():
+                try:
+                    on_migrate()   # compat: copia de seguridad antes de tocar una base con datos
+                except Exception as e:  # noqa: BLE001
+                    print(f"[ledger] backup: {e}")
+            self.db.execute("ALTER TABLE executions ADD COLUMN param_version INTEGER")
         self.db.commit()
 
     def record(self, req):
@@ -65,12 +74,12 @@ class Ledger:
             prov = llm.get("note") or ("local" if tm is not llm and tm.get("ttft_ms") is not None else None)
             with self.lock, self.db:
                 self.db.execute("INSERT OR REPLACE INTO executions(id,ts,version,text,answered_by,total_ms,llm_calls,tokens_in,tokens_out,"
-                                "tokens_cached,provider,layers,steps,local_ms,ttft_ms,first_text_ms,gen_ms,gen_out,outcome) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "tokens_cached,provider,layers,steps,local_ms,ttft_ms,first_text_ms,gen_ms,gen_out,outcome,param_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                 (pub["id"], pub["t"], self.version, pub["text"], pub["answered_by"] or ("llm" if used else ""),
                                  pub["total_ms"], int(llm.get("calls") or (1 if used else 0)), tin, tout, cached,
                                  prov, json.dumps(lay, ensure_ascii=False),
                                  json.dumps(pub.get("steps") or [], ensure_ascii=False), local,
-                                 tm.get("ttft_ms"), tm.get("first_text_ms"), tm.get("gen_ms") or None, tm.get("gen_out") or None, outcome))
+                                 tm.get("ttft_ms"), tm.get("first_text_ms"), tm.get("gen_ms") or None, tm.get("gen_out") or None, outcome, paramversions.current_n()))
         except Exception as e:  # noqa: BLE001
             print(f"[ledger] {e}")
 

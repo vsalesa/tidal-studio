@@ -15,6 +15,7 @@ import time
 import uuid
 
 import agents
+import paramversions
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events(
@@ -45,11 +46,18 @@ WEEK = 7 * 86400
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, on_migrate=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         self.lock = threading.Lock()
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
+        if "param_version" not in [r[1] for r in self.db.execute("PRAGMA table_info(events)")]:   # Autotune: NULL = v0
+            if on_migrate and self.db.execute("SELECT 1 FROM events LIMIT 1").fetchone():
+                try:
+                    on_migrate()   # compat: copia de seguridad antes de tocar una base con datos
+                except Exception as e:  # noqa: BLE001
+                    print(f"[agentquality] backup: {e}")
+            self.db.execute("ALTER TABLE events ADD COLUMN param_version INTEGER")
         self.db.commit()
 
     # ---------------------------------------------------------------- registro
@@ -62,11 +70,11 @@ class Store:
             tin, tout = (tokens or (None, None))[:2]
             with self.lock, self.db:
                 self.db.execute("INSERT INTO events(id,ts,request_id,role,dept,engine,who,reason,confidence,tracks,params,text,tokens_in,tokens_out,"
-                                "free_tokens,escalated,schema_ok,ms,applied,net) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)",
+                                "free_tokens,escalated,schema_ok,ms,applied,net,param_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?)",
                                 (eid, time.time(), req_id, decision.get("specialist") or "maestro", decision.get("dept") or "maestro",
                                  used or ("maestro" if decision.get("who") != "specialist" else None), decision.get("who"), decision.get("reason"),
                                  decision.get("confidence"), json.dumps([r["track"] for r in prov]), json.dumps(sorted({p for r in prov for p in r["params"]})),
-                                 str(text or "")[:160], tin, tout, int(free_tokens or 0), 1 if state.get("escalated") else 0, 1 if schema_ok else 0, ms, 1 if net else 0))
+                                 str(text or "")[:160], tin, tout, int(free_tokens or 0), 1 if state.get("escalated") else 0, 1 if schema_ok else 0, ms, 1 if net else 0, paramversions.current_n()))
             return eid
         except Exception as e:  # noqa: BLE001
             print(f"[agentquality] {e}")
