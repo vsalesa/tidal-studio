@@ -7,7 +7,7 @@ en vivo con un profesor de IA ("Maestro") que te acompaña en cada paso, aunque 
 
 **Web: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (presentación, capturas y cómo instalarlo; pulsa ES para verla en español).
 
-**Última versión: 0.38.2** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
+**Última versión: 0.38.4** · [descárgala para Mac, Windows o Linux](#una-app-de-verdad-en-tu-ordenador) · [novedades](#novedades-versión-a-versión) · [todas las versiones](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/es/estudio.png)
 
@@ -459,6 +459,26 @@ La vista de estado de **Componentes** (Ajustes) lista los componentes y acciones
 | Modelos por rol (Ajustes → Agentes) | Componentes y acciones |
 |---|---|
 | ![Modelos por rol](docs/screenshots/es/modelos-por-rol.png) | ![Vista de estado de componentes](docs/screenshots/es/estado-componentes.png) |
+
+### Autotune: Maestro necesita cada vez menos la IA de pago
+
+Maestro **ajusta ahora sus propios parámetros** a partir de lo que ya pasó (el libro de uso de IA y tu opinión), de modo que más órdenes
+las resuelven reglas simples, luego el modelo local gratis, y Claude queda como último recurso (*quitar andamios*). **Ajustes → Autotune**:
+
+- **Modo**: *Apagado*, *Aprobación* (predeterminado: Maestro propone, tú apruebas) o *Automático* (solo aplica solo lo de riesgo bajo; el riesgo alto y los cambios de motor siempre preguntan).
+- **Interrupciones y frecuencia**: cuántas tarjetas, desde qué riesgo, solo en momentos tranquilos, silenciar una regla; ejecutar cada N peticiones, a diario, cada semana o a demanda (di «ejecuta autotune»).
+- **Tarjeta en el chat**: antes → después, la evidencia, el efecto esperado y el riesgo, con Aprobar, Descartar, ¿Por qué? y No volver a preguntar. Tras aplicar ves la observación, un veredicto con gráfico y **Deshacer** (o di «deshacer último ajuste»).
+- **Versiones de parámetros**: cada cambio es una versión numerada; compara dos cualesquiera, mira el impacto de cada una, restaura (una versión nueva, nada se reescribe). **Monitor → Autotune** tiene gráficos de Salud, Cronología, Versiones y Tokens gastados.
+- **Recetas y caché desde tu uso**: las respuestas repetidas que aceptaste pasan a ser recetas probadas que se sirven sin IA; las preguntas de enseñanza idénticas se responden desde una caché.
+- **Seguridad**: una puerta determinista revisa cada cambio; las metas congeladas (objetivos de latencia, umbrales de calidad, reglas de la pasarela, el tope de 2 llamadas, los límites de tus datos) no se tocan nunca; un valor inventado por un LLM jamás se aplica; todo se puede deshacer.
+
+| Ajustes → Autotune | Una tarjeta en el chat |
+|---|---|
+| ![Ajustes de Autotune](docs/screenshots/es/autotune-ajustes.png) | ![Tarjeta de Autotune en el chat](docs/screenshots/es/autotune-chat.png) |
+
+| Monitor → Autotune: Salud | Versiones de parámetros e impacto |
+|---|---|
+| ![Salud de Autotune](docs/screenshots/es/autotune-salud.png) | ![Versiones de Autotune](docs/screenshots/es/autotune-versiones.png) |
 
 ### Las canciones de versiones anteriores se actualizan al abrirlas
 
@@ -1325,6 +1345,7 @@ Cada versión tiene sus instaladores para Mac, Windows y Linux en la [página de
 | **0.38.0** | **Cimientos.** Maestro funciona igual con cualquier proveedor (Ajustes → Modelos por rol, prompts según la ventana de contexto, JSON estructurado, reintentos HTTP y cancelación); componentes y acciones salen de registros y se dibujan con A2UI, con una vista de estado de Componentes; Maestro puede responder con una [tarjeta de mezcla](#una-tarjeta-de-mezcla-que-maestro-construye-para-ti); [cada opción A/B tiene su volumen e Igualar volumen](#volumen-en-cada-opción-e-igualar-volumen); y [las canciones de versiones anteriores se actualizan al abrirlas](#las-canciones-de-versiones-anteriores-se-actualizan-al-abrirlas) con copia de seguridad y Deshacer. |
 | **0.38.2** | **Más órdenes resueltas sin IA.** Maestro resuelve ahora con reglas simples, sin llamar a Claude, silenciar, reactivar y solo de una pista, más o menos reverb, delay y brillo con un paso fijo, tempo relativo ("un poco más rápido") y elegir la opción A a D; si hay duda, declina y pregunta al modelo como antes. Las órdenes de volumen son más estrictas: si el mensaje pide algo más que volumen, va al modelo. La exportación de uso de IA separa la salida de Claude en tokens estimados de código Tidal y de texto, y el Monitor y el panel de uso nombran la regla que respondió cada orden. ![Uso de IA de Maestro](docs/screenshots/es/uso-ia-maestro.png) |
 | **0.38.1** | **Exportar el uso de IA de Maestro.** **Ajustes → Copia privada → Uso de IA de Maestro** junta lo que hizo cada vía (reglas sin IA, modelo local gratis, Claude de pago) con tokens, tiempos, fallos de validación, respaldos y la aceptación de cada rol en ficheros `ai-usage/` (`requests.jsonl`, `agent-events.jsonl`, `summary.json`, `SUMMARY.md`, `FORMAT.md`), listos para dárselos a Claude y afinar Maestro para que use más el modelo local. Un gráfico de cuatro pasos (reunir → limpiar → ficheros → repo privado), una barra con el reparto por vía y una tabla con los roles que podrían pasar al modelo local. Se quitan claves y correos; puedes omitir el texto de los mensajes. Guarda en una carpeta o sube a tu repositorio privado de datos (antes comprueba que es privado). ![Uso de IA de Maestro](docs/screenshots/es/uso-ia-maestro.png) |
+| **0.38.4** | **Autotune de Maestro.** Maestro ajusta sus propios parámetros para usar menos la IA de pago (primero reglas, luego el modelo local, al final Claude): modos, interrupciones, frecuencia, versiones de parámetros con su impacto, gráfico de salud, recetas y caché desde tu uso, y una puerta de seguridad con metas congeladas y deshacer. Además: renombrar una canción con doble clic en su ruta, seis temas de Sonic Pi y todas las capturas retomadas. ![Salud de Autotune](docs/screenshots/es/autotune-salud.png) |
 | **0.37.0** | **Exportar a WAV con fundido de salida calculado** en los últimos segundos; Automático solo funde la cola real, nunca la música. |
 | **0.36.9** | **Las teclas del piano conservan su borde en la biblioteca de instrumentos.** Las teclas del teclado de la biblioteca habían perdido el contorno con el aspecto plano; vuelven a tenerlo en todos los temas. |
 | **0.36.8** | **El mismo color en todos los botones de la cabecera.** Teclado MIDI, Exportar y Silencio usaban un verde fijo; ahora llevan el mismo relleno del color del tema que Archivo y Cursos por género en todos los temas. Nuevo proyecto, Archivo, Cursos por género, Escuchar, ayuda y el enlace de actualización también siguen al tema, y el interruptor de efectos usa el color del tema. |

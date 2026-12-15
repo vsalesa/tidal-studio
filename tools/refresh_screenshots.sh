@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Retake EVERY README/website screenshot (EN + ES) from the current app, with the fakes of docs/screenshot-tool.
-# Usage: tools/refresh_screenshots.sh [stage ...]     stages: main update github tabs llm memory sync (default: all)
+# Usage: tools/refresh_screenshots.sh [stage ...]     stages: main update github tabs llm memory sync autotune (default: all)
 # It works on a copy of the repo (without .git/.claude), starts the studios it needs on ports 8765+ (set PORT0) and
 # copies the new images into docs/screenshots (and docs/screenshots/es). See docs/screenshot-tool/README.md.
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")/.." && pwd); T=${W:-/tmp/tidal-shots}; [ "${FRESH:-0}" = 1 ] && rm -rf "$T"; mkdir -p "$T"; rm -rf "$T/ts"; mkdir "$T/ts"
 tar -C "$SRC" --exclude=.git --exclude=.claude --exclude=__pycache__ --exclude=node_modules -cf - . | tar -C "$T/ts" -xf -   # no .git/.claude: copying them (2.4 GB per run) filled the cloud disk and aborted the run
 cd "$T/ts"; TS=$PWD; TOOL=$TS/docs/screenshot-tool
-PORT0=${PORT0:-8765}; STAGES=${*:-main update github tabs llm memory sync}
+PORT0=${PORT0:-8765}; STAGES=${*:-main update github tabs llm memory sync autotune}
 mkdir -p "$T/en" "$T/es/es" "$T/Music" "$T/done"
 PIDS=(); trap 'kill ${PIDS[@]} 2>/dev/null || true' EXIT
 CFG='{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"you/songs"}}'
@@ -42,8 +42,8 @@ shots() {
 }
 want() { [[ " $STAGES " == *" $1 "* ]] && [ ! -f "$T/done/$1" ]; }
 # copy every image that already exists in docs/screenshots, plus the new ones, then mark the stage done
-NEW_EN="chat-mix-card chat-options-volume models-per-role components-status ai-usage-export"
-NEW_ES="chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes uso-ia-maestro"
+NEW_EN="chat-mix-card chat-options-volume models-per-role components-status ai-usage-export autotune-settings autotune-inbox autotune-parameters autotune-chat autotune-health autotune-versions autotune-timeline autotune-tokens"
+NEW_ES="chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes uso-ia-maestro autotune-ajustes autotune-bandeja autotune-parametros autotune-chat autotune-salud autotune-versiones autotune-cronologia autotune-tokens"
 copy_out() {
   for f in "$T"/en/*.png; do [ -f "$f" ] && [ -f "$SRC/docs/screenshots/$(basename "$f")" ] && cp "$f" "$SRC/docs/screenshots/"; done
   for f in "$T"/es/es/*.png; do [ -f "$f" ] && [ -f "$SRC/docs/screenshots/es/$(basename "$f")" ] && cp "$f" "$SRC/docs/screenshots/es/"; done
@@ -131,7 +131,16 @@ if want sync; then   # v019: a second computer that gets its memory back from (f
   finish_stage sync
 fi
 
+if want autotune; then   # 0.38.4: a studio with seeded Autotune data (versions, changes, 33 days of requests) -> v0384.js
+  UDA=$(UD autotune); rm -rf "$UDA"; mkdir -p "$UDA"
+  python3 "$TS/tools/seed_autotune_demo.py" "$UDA" >/dev/null
+  start_studio $((PORT0+13)) "$UDA"
+  shots $((PORT0+13)) v0384
+  stop_last
+  finish_stage autotune
+fi
+
 copy_out
 # a complete run stamps the screenshots with the app version (tests/test_screenshots_stamp.py checks it)
-if [ "$STAGES" = "main update github tabs llm memory sync" ]; then cp "$SRC/packaging/VERSION" "$SRC/docs/screenshots/.version"; fi
+if [ "$STAGES" = "main update github tabs llm memory sync autotune" ]; then cp "$SRC/packaging/VERSION" "$SRC/docs/screenshots/.version"; fi
 echo "Done. Output kept in $T. Review git status, then follow docs/RELEASE_CHECKLIST.md"

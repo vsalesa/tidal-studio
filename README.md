@@ -11,7 +11,7 @@ with an AI teacher ("Maestro") who supports you at every step, even if you know 
 
 **Website: [vsalesa.github.io/tidal-studio](https://vsalesa.github.io/tidal-studio/)** (overview, screenshots and install steps).
 
-**Latest version: 0.38.2** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
+**Latest version: 0.38.4** · [download for Mac, Windows or Linux](#a-real-app-on-your-computer) · [what's new](#whats-new-version-by-version) · [all releases](https://github.com/vsalesa/tidal-studio/releases)
 
 ![Tidal Studio](docs/screenshots/studio.png)
 
@@ -452,6 +452,26 @@ The **Components** status view (Settings) lists the components and actions Maest
 | Models per role (Settings → Agents) | Components and actions |
 |---|---|
 | ![Models per role](docs/screenshots/models-per-role.png) | ![Components status view](docs/screenshots/components-status.png) |
+
+### Autotune: Maestro needs the paid AI less and less
+
+Maestro now **tunes its own settings** from what already happened (the AI usage ledger and your feedback), so more orders are
+answered by plain rules, then by the free local model, and Claude is the last resort (*de-scaffolding*). **Settings → Autotune**:
+
+- **Mode**: *Off*, *Approval* (default: Maestro proposes, you approve) or *Automatic* (only low-risk changes apply alone; high risk and engine changes always ask).
+- **Interruptions and frequency**: how many cards, from which risk, only at quiet moments, mute a rule; run every N requests, daily, weekly or on demand (say «run autotune»).
+- **Chat card**: before → after, the evidence, expected effect and risk, with Approve, Dismiss, Why? and Don't ask again. After applying you see the observation, a verdict with a chart and **Undo** (or say «undo last tune»).
+- **Parameter versions**: every change is a numbered version; compare any two, see each one's impact, restore (a new version, nothing is rewritten). **Monitor → Autotune** has Health charts, Timeline, Versions and Tokens spent.
+- **Recipes and cache from your usage**: repeated answers you accepted become back-tested recipes served without AI; identical teaching questions are answered from a cache.
+- **Safety**: a deterministic gate checks every change; frozen goals (latency targets, quality cut-offs, gateway rules, the 2-call cap, your data limits) are never touched; an LLM-invented value is never applied; everything is undoable.
+
+| Settings → Autotune | A card in the chat |
+|---|---|
+| ![Autotune settings](docs/screenshots/autotune-settings.png) | ![Autotune card in the chat](docs/screenshots/autotune-chat.png) |
+
+| Monitor → Autotune: Health | Parameter versions and impact |
+|---|---|
+| ![Autotune health](docs/screenshots/autotune-health.png) | ![Autotune versions](docs/screenshots/autotune-versions.png) |
 
 ### Songs from older versions are updated when you open them
 
@@ -1289,6 +1309,7 @@ Each version has its installers for Mac, Windows and Linux on the [releases page
 | **0.38.0** | **Foundations.** Maestro works the same with any provider (Settings → Models per role, context-aware prompts, structured JSON, HTTP retries and cancel); components and actions come from registries, rendered through A2UI, with a Components status view; Maestro can answer with a [mix card](#a-mix-card-maestro-builds-for-you); [every A/B option has its own volume and Match loudness](#volume-for-every-option-and-match-loudness); and [songs from older versions are updated on load](#songs-from-older-versions-are-updated-when-you-open-them) with a backup and Undo. |
 | **0.38.2** | **More orders answered without AI.** Maestro now handles in plain rules, with no Claude call, muting, unmuting and solo of a track, reverb, delay and brightness up or down by a fixed step, relative tempo ("a bit faster") and picking option A to D; when in doubt it declines and asks the model as before. Volume orders are stricter, so a message asking for more than volume goes to the model. The AI usage export now splits Claude's output into estimated Tidal code and text tokens, and the Monitor and the usage panel name the rule that answered each order. ![Maestro AI usage](docs/screenshots/ai-usage-export.png) |
 | **0.38.1** | **Export Maestro's AI usage.** **Settings → Private backup → Maestro AI usage** bundles what each path did (rules without AI, the free local model, paid Claude) with tokens, timings, validation failures, fallbacks and each role's acceptance into `ai-usage/` files (`requests.jsonl`, `agent-events.jsonl`, `summary.json`, `SUMMARY.md`, `FORMAT.md`), ready to hand to Claude so it can tune Maestro to use the local model more. A four-step graphic shows gather → clean → files → private repo, a bar shows the share per path, and a table lists roles that could move to the local model. Keys and emails are removed; you can leave out the message text. Save to a folder or push to your private data repository (it checks it is private first). ![Maestro AI usage](docs/screenshots/ai-usage-export.png) |
+| **0.38.4** | **Maestro Autotune.** Maestro tunes its own settings to use the paid AI less (rules first, then the local model, then Claude): modes, interruptions, frequency, parameter versions with impact, a health chart, recipes and a cache from your usage, and a safety gate with frozen goals and undo. Also: rename a song by double-clicking its path, six Sonic Pi themes, and all screenshots retaken. ![Autotune health](docs/screenshots/autotune-health.png) |
 | **0.37.0** | **Export to WAV with a computed fade-out** over the last seconds; Automatic only fades the real tail, never the music. |
 | **0.36.9** | **Piano keys keep their border in the instrument library.** The keys of the library keyboard had lost their outline in the flat look; they have it again in every theme. |
 | **0.36.8** | **Same colour for every header button.** MIDI keyboard, Export and Hush used a fixed green; they now use the same theme-tinted fill as File and Genre courses in every theme. New project, File, Genre courses, Listen, help and the update link follow the theme too, and the effects switch uses the theme colour. |
