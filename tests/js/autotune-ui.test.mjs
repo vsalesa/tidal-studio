@@ -73,3 +73,14 @@ test("etiqueta de respuesta: receta o caché; nada para otras", () => {
   assert.match(A.replyLabelHTML({ kind: "cache" }), /from cache/);
   assert.equal(A.replyLabelHTML({ kind: "run" }), ""); assert.equal(A.replyLabelHTML(null), "");
 });
+
+test("fmtVal: 0 en max_tokens se muestra como automático con el valor efectivo", () => {
+  assert.equal(A.fmtVal(0, "router.max_tokens"), "auto (1800)");
+  assert.equal(A.fmtVal(0, "agents.roles.acordes.max_tokens"), "auto");
+  assert.equal(A.fmtVal(0, "limits.lm_conf"), "0");
+  assert.equal(A.fmtVal(540, "router.max_tokens"), "540");
+});
+
+test("trText: en inglés no toca nada", () => {
+  assert.equal(A.trText("Fewer cut-off answers."), "Fewer cut-off answers.");
+});

@@ -2,7 +2,7 @@
 // El Monitor se repinta cada 1,5 s; esta vista guarda su propio nodo y su estado para no parpadear ni perder el cursor.
 import { L, EN } from "./i18n.js";
 import { chartsSVG, tilesHTML, authorKind, authorName, spark } from "./autotune-charts.js";
-import { title, fmtVal, riskChip, stateChip, ago, whenText, cardAction } from "./autotune.js";
+import { title, trText, fmtVal, riskChip, stateChip, ago, whenText, cardAction } from "./autotune.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const root = document.createElement("div");
@@ -78,8 +78,8 @@ function timelineView() {
   return `<div class="atm-tl">${h.changes.map((c) => {
     const o = c.observe && c.observe.total ? Math.min(100, Math.round((c.observe.done / c.observe.total) * 100)) : null;
     const undo = ["applied", "observing", "kept"].includes(c.state);
-    return `<div class="atm-tlrow" data-at-card="${esc(c.id)}"><div class="atm-tl-main"><b>${esc(title(c))}</b><code>${c.key ? `${esc(c.key)} ${esc(fmtVal(c.from))} → ${esc(fmtVal(c.to))}` : ""}</code>
-      ${c.state === "rejected_by_gate" || c.state === "muted" ? `<small class="hint">${esc(c.reason || "")}</small>` : `<small class="hint">${esc(c.expected || "")}</small>`}
+    return `<div class="atm-tlrow" data-at-card="${esc(c.id)}"><div class="atm-tl-main"><b>${esc(title(c))}</b><code>${c.key ? `${esc(c.key)} ${esc(fmtVal(c.from, c.key))} → ${esc(fmtVal(c.to, c.key))}` : ""}</code>
+      ${c.state === "rejected_by_gate" || c.state === "muted" ? `<small class="hint">${esc(trText(c.reason) || "")}</small>` : `<small class="hint">${esc(trText(c.expected) || "")}</small>`}
       ${o !== null ? `<div class="at-obs"><div class="at-bar"><i style="width:${o}%"></i></div><small>${L(`${c.observe.done} de ${c.observe.total} respuestas`, `${c.observe.done} of ${c.observe.total} replies`)}</small></div>` : ""}</div>
       <div class="atm-tl-spark">${Array.isArray(c.sparkline) && c.sparkline.length > 1 ? `${spark(c.sparkline, { w: 110, h: 28 })}<small>${L("goodput antes y después", "goodput before and after")}</small>` : ""}</div>
       <div class="atm-tl-r">${riskChip(c.risk)}${stateChip(c.state)}<small class="hint">${esc(ago(c.ts))}</small>${undo ? `<button type="button" data-at-act="undo" data-id="${esc(c.id)}">${L("Deshacer", "Undo")}</button>` : ""}</div></div>`;
@@ -88,7 +88,7 @@ function timelineView() {
 const pager = (n, p, pages) => `<div class="at-pager"><button type="button" data-atm-pg="${n}:-1" ${p <= 1 ? "disabled" : ""}>${L("Anterior", "Previous")}</button><span>${L("Página", "Page")} ${p} ${L("de", "of")} ${pages}</span><button type="button" data-atm-pg="${n}:1" ${p >= pages ? "disabled" : ""}>${L("Siguiente", "Next")}</button></div>`;
 
 // ------------------------------------------------------------------ Versiones
-const diffChips = (diff) => Object.entries(diff || {}).slice(0, 3).map(([k, v]) => `<span class="atm-dchip">${esc(String(k).split(".").slice(-1)[0])} ${esc(fmtVal(v[0]))}→${esc(fmtVal(v[1]))}</span>`).join("") + (Object.keys(diff || {}).length > 3 ? `<span class="atm-dchip">+${Object.keys(diff).length - 3}</span>` : "");
+const diffChips = (diff) => Object.entries(diff || {}).slice(0, 3).map(([k, v]) => `<span class="atm-dchip">${esc(String(k).split(".").slice(-1)[0])} ${esc(fmtVal(v[0], k))}→${esc(fmtVal(v[1], k))}</span>`).join("") + (Object.keys(diff || {}).length > 3 ? `<span class="atm-dchip">+${Object.keys(diff).length - 3}</span>` : "");
 const authorChip = (a) => `<span class="atm-auth atm-auth-${authorKind(a)}">${esc(authorName(a))}</span>`;
 const METRICS = () => ({
   goodput: [L("Goodput", "Goodput"), "pct"], acceptance: [L("Tasa de aceptación", "Acceptance rate"), "rate"], schema_ok: [L("Formato correcto", "Schema OK"), "pct"],
@@ -124,7 +124,7 @@ function versionsView() {
   const nA = im ? Math.max(0, ...Object.values(im.metrics || {}).map((m) => m.n_a || 0)) : 0, nB = im ? Math.max(0, ...Object.values(im.metrics || {}).map((m) => m.n_b || 0)) : 0;
   const all = Array.from({ length: cur }, (_, i) => cur - i);
   const right = `<div class="atm-vdetail"><h4>v${S.sel} ${L("frente a", "vs")} ${im ? `v${im.vs}` : "—"} ${im && S.vs ? "" : L("(su padre)", "(its parent)")}</h4>
-    <div class="atm-vdiff">${im && im.diff && Object.keys(im.diff).length ? Object.entries(im.diff).map(([k, d]) => `<code>${esc(k)}: ${esc(fmtVal(d[0]))} → ${esc(fmtVal(d[1]))}</code>`).join("") : `<code>${L("sin cambios de valores", "no value changes")}</code>`}</div>
+    <div class="atm-vdiff">${im && im.diff && Object.keys(im.diff).length ? Object.entries(im.diff).map(([k, d]) => `<code>${esc(k)}: ${esc(fmtVal(d[0], k))} → ${esc(fmtVal(d[1], k))}</code>`).join("") : `<code>${L("sin cambios de valores", "no value changes")}</code>`}</div>
     ${im && rows ? `<table class="atm-imp"><thead><tr><th>${L("Métrica", "Metric")}</th><th>v${im.vs}</th><th>v${im.version}</th><th>${L("Cambio", "Change")}</th><th>${L("Banda", "Band")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <p class="hint">n = ${nA} ${L("peticiones", "requests")} (v${im.vs}) vs ${nB} (v${im.version}) · ${L("Muestra mínima", "Minimum sample")}: ${im.min_requests} ${L("por lado", "per side")}</p><p class="hint">${esc(conf)}</p>`
       : `<p class="hint">${L("Esta versión no tiene padre con el que compararla, o aún no hay datos.", "This version has no parent to compare with, or there is no data yet.")}</p>`}
@@ -191,7 +191,7 @@ async function onHover(e) {
     const k = pick[0], mm = ms[k], [nm, ty] = METRICS()[k];
     return `<small>${esc(nm)} ${esc(chg(mm, ty))} · ${esc(VERD()[mm.verdict])}</small>`;
   };
-  const draw = (im) => { tip.innerHTML = `<b>${esc(m.label)} · ${esc(authorName(m.author))}</b>${Object.entries(m.diff || {}).slice(0, 3).map(([k, d]) => `<div class="atm-tipd">${esc(String(k).split(".").slice(-1)[0])} ${esc(fmtVal(d[0]))} → ${esc(fmtVal(d[1]))}</div>`).join("")}${verdictLine(im)}`; tip.hidden = false; place(); };
+  const draw = (im) => { tip.innerHTML = `<b>${esc(m.label)} · ${esc(authorName(m.author))}</b>${Object.entries(m.diff || {}).slice(0, 3).map(([k, d]) => `<div class="atm-tipd">${esc(String(k).split(".").slice(-1)[0])} ${esc(fmtVal(d[0], k))} → ${esc(fmtVal(d[1], k))}</div>`).join("")}${verdictLine(im)}`; tip.hidden = false; place(); };
   draw(S.tipCache[m.n]);
   if (!S.tipCache[m.n]) { const im = await S.api(`/api/autotune/versions/${m.n}/impact`).catch(() => null); if (im) { S.tipCache[m.n] = im; if (!tip.hidden && tip.querySelector("b").textContent.startsWith(m.label)) draw(im); } }
 }
