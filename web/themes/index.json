@@ -2736,6 +2736,114 @@
    "cap": "round",
    "btn": "99px",
    "shape": "soft"
+  },
+  {
+   "id": "sonic-pi-dark",
+   "name": "Sonic Pi Dark",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#1e1e1e",
+    "#ededed",
+    "#ff1493"
+   ],
+   "contrast": 17.9,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
+  },
+  {
+   "id": "sonic-pi-light",
+   "name": "Sonic Pi Light",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#ededed",
+    "#000000",
+    "#ff1493"
+   ],
+   "contrast": 21.0,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
+  },
+  {
+   "id": "sonic-pi-high-contrast",
+   "name": "Sonic Pi High Contrast",
+   "dark": false,
+   "group": "more",
+   "swatch": [
+    "#ffffff",
+    "#ececec",
+    "#000000",
+    "#99004a"
+   ],
+   "contrast": 21.0,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
+  },
+  {
+   "id": "sonic-pi-mild-dark",
+   "name": "Sonic Pi Mild Dark",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#1e1e1e",
+    "#2e2e2e",
+    "#d4d4d4",
+    "#ce9178"
+   ],
+   "contrast": 11.2,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
+  },
+  {
+   "id": "sonic-pi-phosphor",
+   "name": "Sonic Pi Phosphor",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#0a0e0a",
+    "#12210f",
+    "#64d450",
+    "#39ff14"
+   ],
+   "contrast": 10.3,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
+  },
+  {
+   "id": "sonic-pi-signal",
+   "name": "Sonic Pi Signal",
+   "dark": true,
+   "group": "more",
+   "swatch": [
+    "#000000",
+    "#141414",
+    "#ffffff",
+    "#1e90ff"
+   ],
+   "contrast": 21.0,
+   "radius": 4.0,
+   "pill": "999px",
+   "cap": "square",
+   "btn": "4px",
+   "shape": "angular"
   }
  ]
 }

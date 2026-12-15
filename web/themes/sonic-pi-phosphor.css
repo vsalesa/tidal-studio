@@ -1,0 +1,46 @@
+/* Tema «Sonic Pi Phosphor» · generado por tools/gen_sonic_pi_themes.py (spec propia en design/sonic-pi-theme/, inspirada en Sonic Pi; sin código, iconos ni fuentes suyos) */
+:root {
+  --paper: #0a0e0a;
+  --card: #12210f;
+  --sunk: #060706;
+  --ink: #64d450;
+  --ink-2: #4fb23f;
+  --ink-3: #3e8f34;
+  --rule: #1d291b;
+  --rule-strong: #3b7d2f;
+  --accent: #39ff14;
+  --accent-ink: #0a0e0a;
+  --accent-soft: #1c4a14;
+  --teal: #f5c451;
+  --teal-soft: #1c4a14;
+  --gold: #f5c451;
+  --gold-soft: #1c4a14;
+  --plum: #5fb550;
+  --plum-soft: #1c4a14;
+  --danger: #f5c451;
+  --ok: #5fb550;
+  --k-percusion: #39ff14;
+  --k-bajo: #f5c451;
+  --k-armonia: #5fb550;
+  --k-melodia: #f5c451;
+  --k-textura: #3e8f34;
+  --k-fx: #4fb23f;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Bitstream Vera Sans Mono", monospace;
+  --r: 8px;
+  --r-sm: 4px;
+  --r-xs: 0px;
+  --r-pill: 999px;
+  --r-btn: 4px;
+  --btn-fw: 500;
+  --btn-bg: #1b3016;
+  --btn-bd: transparent;
+  --btn-bd-hover: #39ff14;
+  --bw: 2px;
+  --ico-w: 2px;
+  --ico-cap: square;
+  --ico-join: miter;
+  --shadow: none;
+  color-scheme: dark;
+}
