@@ -1,4 +1,4 @@
-// Capturas de 0.38.1: Ajustes → Repositorio privado de datos → Uso de IA de Maestro (exportar para analizar el modelo local).
+// Capturas de 0.38.1 (y 0.38.2: reparto código/texto y reglas por nombre): Ajustes → Repositorio privado de datos → Uso de IA de Maestro (exportar para analizar el modelo local).
 //   OUT=../screenshots LANGS=en node v0381.js
 const { chromium, open, shot, sunday, T } = require('./lib');
 const now = Date.now() / 1000;
@@ -11,6 +11,8 @@ const ax = {
   summary: { format: 1, days: 30, requests: 412, agent_events: 188,
     by_path: { rules: { requests: 171, share: 0.415 }, local: { requests: 96, share: 0.233 }, claude: { requests: 145, share: 0.352 } },
     claude_tokens: { in: 412300, out: 58900 },
+    claude_out_split: { requests: 145, code_tokens_est: 41200, text_tokens_est: 17700, code_share: 0.7 },
+    rule_hits: { 'set-volume': 64, 'set-mute': 41, 'set-tempo': 33, 'set-effect': 21, 'pick-option': 12 },
     local_candidates: [{ role: 'drums', engine_now: 'claude', responses: 52, accept_rate: 0.93, why: 'alta aceptación con pocos fallos|high acceptance with few failures' },
                        { role: 'tempo', engine_now: 'claude', responses: 31, accept_rate: null, why: 'respuestas cortas, pocas señales aún|short answers, few signals yet' }] },
   files: { 'ai-usage/FORMAT.md': 1900, 'ai-usage/summary.json': 3100, 'ai-usage/SUMMARY.md': 1800, 'ai-usage/requests.jsonl': 240000, 'ai-usage/agent-events.jsonl': 61000 },
