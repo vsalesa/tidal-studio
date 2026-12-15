@@ -1,0 +1,94 @@
+# Sonic Pi design system, as a Tidal Studio theme
+
+A theme specification extracted from [Sonic Pi](https://sonic-pi.net/code.html)'s
+visual system, so Tidal Studio can wear it as an optional theme. This folder
+is the spec; applying it is a separate step (see "How to apply" below).
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `DESIGN_SYSTEM.md` | The full specification: palette, typography, components, states, do / don't. |
+| `tokens.json` | Structured design tokens (colour, type, spacing, radii, shadows, syntax), each marked `measured` or `estimated`. |
+| `theme.css` | Ready-to-use CSS variables for `data-theme="sonic-pi-dark"` and `data-theme="sonic-pi-light"`. |
+| `README.md` | This file: what it is and how to apply it. |
+
+## Where the values come from
+
+Colour values marked **measured** were read on 2026-12-15 from Sonic Pi's
+published theme definitions
+(`app/gui/model/sonicpitheme.cpp`, `darkTheme()` / `lightTheme()` in
+[sonic-pi-net/sonic-pi](https://github.com/sonic-pi-net/sonic-pi/blob/dev/app/gui/model/sonicpitheme.cpp)).
+The dark scheme is the primary one: pure black ground, deeppink accent,
+blue / gold / orange / green signal colours, Hack monospace everywhere.
+
+Values marked **estimated** (spacing, radii, shadows, exact font sizes) are
+adaptations: Sonic Pi is a native Qt app, so those numbers are chosen to
+reproduce its look — a grid of rectangles, hairline borders, flat surfaces —
+on Tidal Studio's surfaces, including ones Sonic Pi does not have.
+
+## How to apply (instructions for Claude)
+
+Goal: add Sonic Pi as a selectable theme in Tidal Studio without changing
+the default theme or any behaviour.
+
+1. Read `DESIGN_SYSTEM.md` and `tokens.json` in this folder first.
+2. Find Tidal Studio's existing theme mechanism (CSS variables / theme
+   definitions). Map the `--sp-*` variables in `theme.css` onto the
+   existing semantic variables one-to-one; do not rename existing
+   variables and do not hard-code hex values in components.
+3. Register two themes, `sonic-pi-dark` (primary) and `sonic-pi-light`,
+   alongside the existing ones, selectable wherever themes are chosen.
+   Keep the current default unchanged.
+4. Apply the component rules, not just the palette:
+   - Transport / primary actions (Play, Stop) take the solid pink fill
+     with white label; secondary controls stay grey, turn blue on hover,
+     pink when pressed or selected.
+   - Editor: black background, white default text, pink caret and
+     selection, syntax colours from the `--sp-syntax-*` variables
+     (keywords gold, functions and symbols pink, numbers blue, strings
+     green, comments grey).
+   - Tabs: grey fill, white text, selected tab solid pink.
+   - Log/console rows: colour-coded chips (grey info, pink cue path,
+     orange cue data, blue level, red error), monospace, dense.
+   - Waveform/scope traces: pink, second channel blue, on black.
+   - Sliders: pink handle on grey track. Scrollbars: dark thumb,
+     blue on hover.
+   - Shape: square panes and tabs, hairline borders, no floating
+     cards, no shadows except true overlays. Barely-there radius
+     (3px) on buttons/inputs at most, never pill-shaped.
+   - Type: one monospace face for code and chrome alike
+     (`--sp-font-mono` / `--sp-font-ui`). Keep editor zoom controls.
+5. Accessibility: focus ring always visible (2px, `--sp-focus-ring`);
+   do not rely on colour alone where Sonic Pi pairs it with a label or
+   position. Check text contrast when mapping: pink and blue are fills
+   and large-text colours first; body text stays `--sp-foreground`.
+6. Verify both schemes render, the theme switch persists like the
+   existing themes, and nothing outside theming changed. Screenshot
+   editor, transport, tabs and log in both schemes for review.
+
+If Tidal Studio's UI is not CSS-variable driven in some surface (native
+widgets, canvas, editor theme format), translate the same tokens into
+that surface's format from `tokens.json` rather than approximating from
+the CSS.
+
+## Principles in one paragraph
+
+Black stage, one loud accent. Sonic Pi's interface is built for dark
+rooms and classrooms at once: a pure black (or pure white) ground, grey
+chrome in two steps, and deeppink reserved for what matters — transport,
+selection, caret, scope, the current buffer. Blue means hover and
+numbers, gold means keywords, green means strings, orange means data.
+Everything is monospace, rectangular and flat; colour, not shadow or
+weight, carries the hierarchy. See `DESIGN_SYSTEM.md` for the full spec.
+
+## Licences
+
+This folder is an original specification inspired by Sonic Pi's visual
+system. It contains **no Sonic Pi code, assets, icons or fonts**, and
+copying those would need their licences: Sonic Pi app MIT, web and
+plugin AGPL-3.0, documentation CC BY-SA 4.0, samples CC0. Hack, Sonic
+Pi's GUI font, is open source under the MIT / Bitstream Vera licence;
+if Tidal Studio bundles it, do so under its own licence, or rely on the
+fallback mono stack in `theme.css`. Colour values themselves are facts
+read from the published theme definitions and are credited above.

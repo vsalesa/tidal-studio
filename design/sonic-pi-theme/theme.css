@@ -1,0 +1,255 @@
+/*
+ * Sonic Pi theme for Tidal Studio
+ * --------------------------------
+ * CSS variables extracted from Sonic Pi's visual system
+ * (dark scheme primary, light scheme included).
+ *
+ * Colour values were read from Sonic Pi's published theme definitions
+ * (app/gui/model/sonicpitheme.cpp, darkTheme() / lightTheme()) on
+ * 2026-12-15. Spacing, radii and shadows are adaptations: Sonic Pi is a
+ * native Qt app, so those are estimated to match its look, and are
+ * marked as such in tokens.json / DESIGN_SYSTEM.md.
+ *
+ * This is an original theme specification inspired by Sonic Pi's
+ * design. It contains no Sonic Pi code, assets, icons or fonts.
+ * Sonic Pi: app MIT, web/plugin AGPL-3.0, docs CC BY-SA 4.0.
+ * Hack, its GUI font, is open source (MIT / Bitstream Vera licence);
+ * bundle or reference it under its own licence, or use the fallbacks.
+ *
+ * Usage: import this file and put data-theme="sonic-pi-dark" (or
+ * "sonic-pi-light") on the root element, then consume the variables.
+ * Variable names are semantic so they can be mapped onto Tidal
+ * Studio's existing theme variables one-to-one.
+ */
+
+:root[data-theme="sonic-pi-dark"] {
+  /* Surfaces: pure black ground, two grey steps above it */
+  --sp-background: #000000;
+  --sp-surface: #1e1e1e;
+  --sp-surface-raised: #5e5e5e;
+  --sp-surface-sunken: #0d0d0d;
+
+  /* Text */
+  --sp-foreground: #ededed;
+  --sp-foreground-strong: #ffffff;
+  --sp-foreground-muted: #5e5e5e;
+
+  /* Borders */
+  --sp-border: #1e1e1e;
+  --sp-border-internal: #0d0d0d;
+  --sp-border-strong: #ffffff;
+
+  /* Accent and signal colours */
+  --sp-accent: #ff1493;          /* deeppink: transport, selection, caret, scope */
+  --sp-accent-text: #ffffff;
+  --sp-blue: #4c83ff;            /* numbers, hover, second scope */
+  --sp-gold: #fbde2d;            /* keywords */
+  --sp-orange: #ff8c00;          /* darkorange: cue data, editor controls */
+  --sp-green: #61ce3c;           /* strings */
+  --sp-warning: #ff0000;         /* errors */
+
+  /* States: hover goes blue, pressed/selected go solid pink */
+  --sp-hover: #4c83ff;
+  --sp-pressed: #ff1493;
+  --sp-selected: #ff1493;
+  --sp-selected-text: #ffffff;
+  --sp-focus-ring: #ff1493;
+  --sp-disabled-opacity: 0.45;
+
+  /* Editor */
+  --sp-editor-background: #000000;
+  --sp-editor-foreground: #ffffff;
+  --sp-editor-margin-foreground: #5e5e5e;
+  --sp-editor-margin-background: #000000;
+  --sp-caret: #ff1493;
+  --sp-caret-line: #0d0d0d;
+  --sp-selection-background: #ff1493;
+  --sp-selection-foreground: #ffffff;
+  --sp-find-match-background: #ff1493;
+  --sp-matched-brace-foreground: #ff1493;
+  --sp-matched-brace-background: #ededed;
+  --sp-indent-guide: #4c83ff;
+
+  /* Syntax */
+  --sp-syntax-default: #ffffff;
+  --sp-syntax-comment: #5e5e5e;
+  --sp-syntax-keyword: #fbde2d;
+  --sp-syntax-function: #ff1493;
+  --sp-syntax-symbol: #ff1493;
+  --sp-syntax-number: #4c83ff;
+  --sp-syntax-string: #61ce3c;
+  --sp-syntax-error: #ff0000;
+
+  /* Log / cue chips */
+  --sp-log-background: #000000;
+  --sp-log-foreground: #ffffff;
+  --sp-log-info-background: #5e5e5e;
+  --sp-log-accent-background: #ff1493;  /* cue path */
+  --sp-log-data-background: #ff8c00;    /* cue data */
+  --sp-log-blue-background: #4c83ff;
+  --sp-log-chip-foreground: #ffffff;
+  --sp-log-error-foreground: #ff0000;
+  --sp-log-error-background: #ffffff;
+
+  /* Scope / waveform */
+  --sp-scope: #ff1493;
+  --sp-scope-2: #4c83ff;
+  --sp-scope-background: #000000;
+
+  /* Controls */
+  --sp-button-background: #5e5e5e;
+  --sp-button-foreground: #ffffff;
+  --sp-button-border: #ffffff;
+  --sp-tab-background: #5e5e5e;
+  --sp-tab-foreground: #ffffff;
+  --sp-tab-selected-background: #ff1493;
+  --sp-slider: #ff1493;
+  --sp-slider-track: #5e5e5e;
+  --sp-scrollbar: #1e1e1e;
+  --sp-scrollbar-background: #000000;
+  --sp-scrollbar-hover: #4c83ff;
+  --sp-link: #ff1493;
+  --sp-statusbar-background: #000000;
+  --sp-statusbar-foreground: #4c83ff;
+  --sp-menu-background: #1e1e1e;
+  --sp-menu-foreground: #ededed;
+  --sp-menu-selected-background: #ff1493;
+  --sp-tooltip-background: #5e5e5e;
+  --sp-tooltip-foreground: #ffffff;
+
+  /* Typography: one mono face for code and chrome alike */
+  --sp-font-mono: "Hack", "Menlo", "Bitstream Vera Sans Mono", monospace;
+  --sp-font-ui: "Hack", "Menlo", "Bitstream Vera Sans Mono", monospace;
+  --sp-font-size-editor: 15px;
+  --sp-font-size-ui: 13px;
+  --sp-font-size-small: 11px;
+  --sp-font-size-title: 16px;
+  --sp-line-height-editor: 1.45;
+  --sp-line-height-ui: 1.4;
+
+  /* Spacing and shape: a grid of rectangles, hairlines, no cards */
+  --sp-space-xs: 4px;
+  --sp-space-sm: 8px;
+  --sp-space-md: 12px;
+  --sp-space-lg: 16px;
+  --sp-space-xl: 24px;
+  --sp-pane-gap: 2px;
+  --sp-control-padding: 6px 12px;
+  --sp-radius-none: 0px;
+  --sp-radius-sm: 3px;
+  --sp-radius-md: 6px;
+  --sp-border-width: 1px;
+  --sp-focus-ring-width: 2px;
+  --sp-shadow-none: none;
+  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="sonic-pi-light"] {
+  --sp-background: #ffffff;
+  --sp-surface: #ededed;
+  --sp-surface-raised: #d3d3d3;
+  --sp-surface-sunken: #ededed;
+
+  --sp-foreground: #5e5e5e;
+  --sp-foreground-strong: #000000;
+  --sp-foreground-muted: #d3d3d3;
+
+  --sp-border: #ededed;
+  --sp-border-internal: #d3d3d3;
+  --sp-border-strong: #d3d3d3;
+
+  --sp-accent: #ff1493;
+  --sp-accent-text: #ffffff;
+  --sp-blue: #1e90ff;
+  --sp-gold: #ff8c00;            /* keywords are orange in the light scheme */
+  --sp-orange: #ff8c00;
+  --sp-green: #61ce3c;
+  --sp-warning: #ff0000;
+
+  --sp-hover: #1e90ff;
+  --sp-pressed: #ff1493;
+  --sp-selected: #ff1493;
+  --sp-selected-text: #ffffff;
+  --sp-focus-ring: #ff1493;
+  --sp-disabled-opacity: 0.45;
+
+  --sp-editor-background: #ffffff;
+  --sp-editor-foreground: #5e5e5e;
+  --sp-editor-margin-foreground: #d3d3d3;
+  --sp-editor-margin-background: #ffffff;
+  --sp-caret: #ff1493;
+  --sp-caret-line: #ffffff;
+  --sp-selection-background: #ff1493;
+  --sp-selection-foreground: #ffffff;
+  --sp-find-match-background: #ff1493;
+  --sp-matched-brace-foreground: #ff1493;
+  --sp-matched-brace-background: #ededed;
+  --sp-indent-guide: #1e90ff;
+
+  --sp-syntax-default: #5e5e5e;
+  --sp-syntax-comment: #5e5e5e;
+  --sp-syntax-keyword: #ff8c00;
+  --sp-syntax-function: #ff1493;
+  --sp-syntax-symbol: #ff1493;
+  --sp-syntax-number: #0070e0;   /* darker blue: 4.8:1 text contrast on white */
+  --sp-syntax-string: #61ce3c;
+  --sp-syntax-error: #ff0000;
+
+  --sp-log-background: #ffffff;
+  --sp-log-foreground: #5e5e5e;
+  --sp-log-info-background: #5e5e5e;
+  --sp-log-accent-background: #ff1493;
+  --sp-log-data-background: #ff8c00;
+  --sp-log-blue-background: #1e90ff;
+  --sp-log-chip-foreground: #ffffff;
+  --sp-log-error-foreground: #ff0000;
+  --sp-log-error-background: #ffffff;
+
+  --sp-scope: #ff1493;
+  --sp-scope-2: #1e90ff;
+  --sp-scope-background: #ffffff;
+
+  --sp-button-background: #5e5e5e;
+  --sp-button-foreground: #ffffff;
+  --sp-button-border: #d3d3d3;
+  --sp-tab-background: #5e5e5e;
+  --sp-tab-foreground: #ffffff;
+  --sp-tab-selected-background: #ff1493;
+  --sp-slider: #ff1493;
+  --sp-slider-track: #d3d3d3;
+  --sp-scrollbar: #d3d3d3;
+  --sp-scrollbar-background: #ffffff;
+  --sp-scrollbar-hover: #1e90ff;
+  --sp-link: #ff1493;
+  --sp-statusbar-background: #ffffff;
+  --sp-statusbar-foreground: #5e5e5e;
+  --sp-menu-background: #ededed;
+  --sp-menu-foreground: #5e5e5e;
+  --sp-menu-selected-background: #ff1493;
+  --sp-tooltip-background: #d3d3d3;
+  --sp-tooltip-foreground: #000000;
+
+  --sp-font-mono: "Hack", "Menlo", "Bitstream Vera Sans Mono", monospace;
+  --sp-font-ui: "Hack", "Menlo", "Bitstream Vera Sans Mono", monospace;
+  --sp-font-size-editor: 15px;
+  --sp-font-size-ui: 13px;
+  --sp-font-size-small: 11px;
+  --sp-font-size-title: 16px;
+  --sp-line-height-editor: 1.45;
+  --sp-line-height-ui: 1.4;
+
+  --sp-space-xs: 4px;
+  --sp-space-sm: 8px;
+  --sp-space-md: 12px;
+  --sp-space-lg: 16px;
+  --sp-space-xl: 24px;
+  --sp-pane-gap: 2px;
+  --sp-control-padding: 6px 12px;
+  --sp-radius-none: 0px;
+  --sp-radius-sm: 3px;
+  --sp-radius-md: 6px;
+  --sp-border-width: 1px;
+  --sp-focus-ring-width: 2px;
+  --sp-shadow-none: none;
+  --sp-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
