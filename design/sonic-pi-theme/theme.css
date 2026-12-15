@@ -138,6 +138,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -248,6 +253,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -356,6 +366,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -379,6 +394,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -479,6 +499,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -502,6 +527,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -602,6 +632,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -625,6 +660,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -725,6 +765,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;
@@ -748,6 +793,11 @@
   --sp-radius-none: 0px;
   --sp-radius-sm: 3px;
   --sp-radius-md: 6px;
+  --sp-cut-sm: 6px;   /* segmented chosen button */
+  --sp-cut: 7px;      /* buffer number, SET/JAM chips, dialog close, toast */
+  --sp-cut-md: 9px;   /* site/primary buttons, active list item */
+  --sp-cut-lg: 12px;  /* dialogs, theme menu */
+  --sp-cut-shape: polygon(0 0, calc(100% - var(--sp-cut-md)) 0, 100% var(--sp-cut-md), 100% 100%, var(--sp-cut-md) 100%, 0 calc(100% - var(--sp-cut-md)));
   --sp-border-width: 1px;
   --sp-focus-ring-width: 2px;
   --sp-shadow-none: none;

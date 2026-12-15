@@ -67,9 +67,11 @@ the default theme or any behaviour.
    - Waveform/scope traces: pink, second channel blue, on black.
    - Sliders: pink handle on grey track. Scrollbars: dark thumb,
      blue on hover.
-   - Shape: square panes and tabs, hairline borders, no floating
-     cards, no shadows except true overlays. Barely-there radius
-     (3px) on buttons/inputs at most, never pill-shaped.
+   - Shape: square panes, hairline borders, no floating cards, no
+     shadows except true overlays. Primary/chosen controls have the
+     top-right and bottom-left corners cut at 45° (`--sp-cut*`
+     variables, edge stripe across each cut; see DESIGN_SYSTEM.md
+     §4). Never pill-shaped.
    - Type: one monospace face for code and chrome alike
      (`--sp-font-mono` / `--sp-font-ui`). Keep editor zoom controls.
 5. Accessibility: focus ring always visible (2px, `--sp-focus-ring`);

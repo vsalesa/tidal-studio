@@ -119,12 +119,35 @@ needed — colour plus position carries the meaning, text carries the rest.
   No letter-spaced uppercase micro-labels; that is a different design
   language.
 
-## 4. Spacing, shape, elevation (estimated)
+## 4. Spacing, shape, elevation (spacing estimated; cut corners measured)
 
 - 4px base unit; 4 / 8 / 12 / 16 / 24px steps. Controls padded
   6px × 12px. Panes separated by hairlines with a 2px gap at most.
-- Radius: 0 on panes, editor, log, tabs. 3px maximum on buttons and
-  inputs. 6px on dialogs/popovers only. Never pill-shaped.
+- **Cut corners (measured, Sonic Pi web app/site CSS).** The signature
+  shape: the **top-right and bottom-left corners are cut off at 45°**,
+  the other two stay square. It marks the app's "chosen things" and its
+  primary actions. Measured cut sizes (`--cut`, the leg of the cut):
+  6px on a segmented control's chosen button (tray 8px); 7px on the
+  buffer number box, SET/JAM/metro chips, dialog close and toast; 9px
+  on site/primary buttons and the active list item; 10px on theme
+  scheme buttons; 12px on dialogs and the theme menu. In CSS:
+  `clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut),
+  100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)))` with
+  `border-radius: 0`. A bordered cut shape has its edge drawn across
+  each cut as a stripe in the edge colour (width
+  `calc(var(--cut) * 0.7071 + border-width)` along the diagonal), and
+  that edge colour follows hover/pressed like the straight borders do.
+  Clip-path also clips any focus ring or shadow round the shape, so
+  keyboard focus on a cut control is shown by underlining (segmented
+  control) or by the fill/edge colour, never by an outline.
+  Nuance: ordinary in-app chips (top-bar tabs, mini buttons) are the
+  rounded exception in the web app (8px radius, 2px border); the cut
+  belongs to chosen/primary/segmented things. For Tidal Studio's
+  transport and primary buttons, use the cut (9px) — that is the
+  recognisable Sonic Pi silhouette.
+- Radius: 0 on panes, editor, log and cut shapes. 3px maximum on
+  inputs. 6px on dialogs/popovers only where not cut. Never
+  pill-shaped.
 - Borders: 1px hairlines (`#1e1e1e` outer, `#0d0d0d` internal in dark;
   white button borders in dark scheme are measured and part of the look).
 - Shadows: none on surfaces. One soft shadow for true overlays only:
@@ -136,7 +159,8 @@ needed — colour plus position carries the meaning, text carries the rest.
 
 ### Transport (Run / Stop / Save / Record)
 The loudest element on screen: large pink buttons, white glyph + label,
-grouped together. In Tidal Studio: Play/Stop and each view's primary
+grouped together, **top-right and bottom-left corners cut at 45°**
+(9px cut, §4). In Tidal Studio: Play/Stop and each view's primary
 action take the accent fill. Nothing else competes with them.
 
 ### Secondary controls, grouped by colour
@@ -155,7 +179,9 @@ marker fills, blue syntax-error markers. Zoom controls visible.
 Live-execution flash/markers, if Tidal Studio has them, in accent pink.
 
 ### Tabs / buffers
-Grey fill, white text, square; selected tab solid pink with white text.
+Grey fill, white text; the buffer number box is cut at the
+top-right and bottom-left corners (7px, §4); selected tab solid pink
+with white text.
 Always visible, numbered or named, never hidden behind a menu.
 
 ### Panels (log, help, preferences, mixer)
@@ -181,7 +207,7 @@ Primary button pink, secondary grey, hover blue.
 | Hover | Fill turns blue (`#4c83ff` dark, `#1e90ff` light) — not a lighter grey |
 | Pressed | Solid pink fill |
 | Selected (tab, menu, list) | Solid pink fill, white text |
-| Focus | 2px accent ring, always visible (estimated width; visibility is the point) |
+| Focus | Always visible: 2px accent ring on uncut controls; on cut-corner controls the ring is clipped away, so underline + edge colour instead (measured) |
 | Disabled | 45% opacity, no colour change (estimated) |
 | Error | Red text/fill as in §2.4; syntax errors blue markers, runtime errors pink in the original's log language |
 
@@ -195,6 +221,8 @@ Primary button pink, secondary grey, hover blue.
 - Let hover go blue and selection go pink, everywhere, without exception.
 - Set everything in the mono face, chrome included.
 - Keep panes rectangular, flat and hairline-separated; density over air.
+- Cut the top-right and bottom-left corners (45°) of primary/chosen
+  controls, edge stripe across each cut; square corners elsewhere.
 - Pair colour with label or position so meaning survives colour-blindness
   and greyscale (Sonic Pi ships high-contrast and accessible modes;
   a theme that only works in full colour has missed the point).
