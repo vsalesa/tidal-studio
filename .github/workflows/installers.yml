@@ -328,6 +328,7 @@ jobs:
             [ -z "$(echo "$b" | tr -d '[:space:]')" ] && return 0
             first="$(echo "$b" | head -1)"
             [[ "$first" == "## What's Changed"* ]] && return 0
+            echo "$b" | grep -q "^Maintenance release\.$" && return 0   # the placeholder text of notes generated when no PR was found
             if [[ "$first" =~ ^"## What's new in "v?([0-9.]+) ]] && [ "${BASH_REMATCH[1]}" != "${1#v}" ]; then return 0; fi
             return 1
           }
@@ -405,6 +406,7 @@ jobs:
             [ -z "$(echo "$b" | tr -d '[:space:]')" ] && return 0
             first="$(echo "$b" | head -1)"
             [[ "$first" == "## What's Changed"* ]] && return 0
+            echo "$b" | grep -q "^Maintenance release\.$" && return 0   # the placeholder text of notes generated when no PR was found
             if [[ "$first" =~ ^"## What's new in "v?([0-9.]+) ]] && [ "${BASH_REMATCH[1]}" != "${1#v}" ]; then return 0; fi
             return 1
           }
