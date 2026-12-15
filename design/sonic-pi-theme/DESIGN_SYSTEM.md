@@ -217,3 +217,67 @@ map `--sp-*` variables from `theme.css` onto Tidal Studio's existing
 theme variables, register `sonic-pi-dark` and `sonic-pi-light` beside
 the existing themes, keep the default unchanged, and verify with
 screenshots of editor, transport, tabs and log in both schemes.
+
+## 9. All six Sonic Pi schemes
+
+Sonic Pi v5 ships **six colour schemes** — the `ColourScheme` enum in
+`app/gui/model/sonicpitheme.h`: Light, Dark, High Contrast, Mild Dark,
+Phosphor and Signal. The web version is a port of the same source
+(`app/web/app/src/theme.js` reads the schemes generated from the native
+theme definitions), so there is no separate web palette; the plugin
+uses the same GUI. Editor/syntax colours are part of each scheme, not a
+separate theme axis. Two further axes exist but are **not themes**:
+the icon set (Classic vs Pro, pairing with every scheme) and global
+filters layered over any scheme (hue rotation, hue spread 0–100,
+monochrome, invert). A Tidal Studio implementation may offer the
+filters later; the six schemes below are the themes to register:
+`sonic-pi-light`, `sonic-pi-dark`, `sonic-pi-high-contrast`,
+`sonic-pi-mild-dark`, `sonic-pi-phosphor`, `sonic-pi-signal`.
+Dark and Light are specified in §2; the other four follow. All values
+measured from `highContrastTheme()`, `mildDarkTheme()`,
+`phosphorTheme()` and `signalTheme()` unless noted. Mild Dark, Phosphor
+and Signal derive from a desaturated Dark base in the source; chrome
+surfaces they do not override are mapped here to each scheme's own
+control/border colours.
+
+### 9.1 High Contrast (`sonic-pi-high-contrast`)
+Maximum legibility on white: ground `#ffffff`, text `#000000`, plum
+accent `#99004a` (transport, selection, caret, scope, symbols), blue
+`#003cc7` (numbers, hover, scope 2, indent guides), keyword/cue-data
+`#4f4303`, strings `#285516`, comments black, caret line `#ededed`,
+buttons/tabs black-grey (`#2b2b2b` / `#000000`) with white text, log
+chips plum/blue/`#4f4303` with white text, error `#d00000` on white.
+This is the accessibility scheme: keep its contrast ratios intact.
+
+### 9.2 Mild Dark (`sonic-pi-mild-dark`)
+Low-contrast dark, adapted in Sonic Pi from a community contribution:
+ground `#1e1e1e`, text `#d4d4d4`, muted salmon accent `#ce9178`
+(hover also salmon, not blue), numbers/scope 2 `#9cdcfe`, keywords
+`#fad870`, strings `#6a9955`, comments/margin `#6a7a6a`, border
+`#4d4d4d`, control surface `#2e2e2e`, cue data amber `#ffdc73`,
+error rose `#ff7396` on `#6b3b47`. Text on accent fills is the ground
+colour, not white.
+
+### 9.3 Phosphor (`sonic-pi-phosphor`)
+Green-CRT: ground `#0a0e0a`, text `#64d450`, neon accent `#39ff14`
+(caret, scope, symbols, functions), amber `#f5c451` as the only second
+hue (numbers, keywords, scope 2, cue data, errors), strings `#5fb550`,
+comments `#3e5939`, border `#1d291b`, surfaces `#12210f`, selection
+`#173012`, selected tab dimmed to `#3b7d2f` so it does not glare,
+hover mid-green `#3b7d2f`. All greens share one hue in the source and
+differ by saturation/value; preserve that discipline.
+
+### 9.4 Signal (`sonic-pi-signal`)
+High-contrast blue-and-gold: ground `#000000`, text `#ffffff`, blue
+`#1e90ff` primary accent (selection, caret, scope, symbols, numbers,
+hover), gold `#ffd700` secondary (keywords, functions, strings,
+scope 2, cue data with black text), comments `#8a8a8a`, border
+`#2a2a2a`, control surface `#141414`, menus `#0a0a0a`, buttons black
+ringed in blue. Two signature colours over stark black/white.
+
+### 9.5 Shared across schemes
+Typography, spacing, shape, component rules and state logic from
+§3–§6 apply unchanged; only the colour roles move. In every scheme:
+accent = transport/selection/caret/scope, hover and selected are
+solid fills, syntax roles keep their jobs even when the hue changes
+(e.g. strings are gold in Signal, amber-adjacent in Phosphor).

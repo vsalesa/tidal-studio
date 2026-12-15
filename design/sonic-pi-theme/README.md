@@ -10,15 +10,22 @@ is the spec; applying it is a separate step (see "How to apply" below).
 | --- | --- |
 | `DESIGN_SYSTEM.md` | The full specification: palette, typography, components, states, do / don't. |
 | `tokens.json` | Structured design tokens (colour, type, spacing, radii, shadows, syntax), each marked `measured` or `estimated`. |
-| `theme.css` | Ready-to-use CSS variables for `data-theme="sonic-pi-dark"` and `data-theme="sonic-pi-light"`. |
+| `theme.css` | Ready-to-use CSS variables for all six Sonic Pi schemes: `sonic-pi-dark`, `sonic-pi-light`, `sonic-pi-high-contrast`, `sonic-pi-mild-dark`, `sonic-pi-phosphor`, `sonic-pi-signal`. |
 | `README.md` | This file: what it is and how to apply it. |
 
 ## Where the values come from
 
 Colour values marked **measured** were read on 2026-12-15 from Sonic Pi's
 published theme definitions
-(`app/gui/model/sonicpitheme.cpp`, `darkTheme()` / `lightTheme()` in
+(`app/gui/model/sonicpitheme.cpp` in
 [sonic-pi-net/sonic-pi](https://github.com/sonic-pi-net/sonic-pi/blob/dev/app/gui/model/sonicpitheme.cpp)).
+Sonic Pi v5 ships six colour schemes (the `ColourScheme` enum in
+`sonicpitheme.h`): **Light, Dark, High Contrast, Mild Dark, Phosphor
+and Signal** — all six are in this folder. The web version ports the
+same source (`app/web/app/src/theme.js`), so there is no separate web
+palette. Editor/syntax colours belong to each scheme. The Classic/Pro
+icon set and the global filters (hue rotation, hue spread, monochrome,
+invert) are independent axes in Sonic Pi, not extra themes.
 The dark scheme is the primary one: pure black ground, deeppink accent,
 blue / gold / orange / green signal colours, Hack monospace everywhere.
 
@@ -37,9 +44,14 @@ the default theme or any behaviour.
    definitions). Map the `--sp-*` variables in `theme.css` onto the
    existing semantic variables one-to-one; do not rename existing
    variables and do not hard-code hex values in components.
-3. Register two themes, `sonic-pi-dark` (primary) and `sonic-pi-light`,
-   alongside the existing ones, selectable wherever themes are chosen.
-   Keep the current default unchanged.
+3. Register all six themes — `sonic-pi-dark` (primary),
+   `sonic-pi-light`, `sonic-pi-high-contrast`, `sonic-pi-mild-dark`,
+   `sonic-pi-phosphor`, `sonic-pi-signal` — alongside the existing
+   ones, selectable wherever themes are chosen. Keep the current
+   default unchanged. Per-scheme palettes are in `DESIGN_SYSTEM.md` §9;
+   the component rules below apply to every scheme, with each scheme's
+   accent/hover colours substituted (e.g. hover is salmon in Mild
+   Dark, mid-green in Phosphor, blue in Signal and High Contrast).
 4. Apply the component rules, not just the palette:
    - Transport / primary actions (Play, Stop) take the solid pink fill
      with white label; secondary controls stay grey, turn blue on hover,
@@ -63,9 +75,9 @@ the default theme or any behaviour.
    do not rely on colour alone where Sonic Pi pairs it with a label or
    position. Check text contrast when mapping: pink and blue are fills
    and large-text colours first; body text stays `--sp-foreground`.
-6. Verify both schemes render, the theme switch persists like the
+6. Verify all six schemes render, the theme switch persists like the
    existing themes, and nothing outside theming changed. Screenshot
-   editor, transport, tabs and log in both schemes for review.
+   editor, transport, tabs and log in each scheme for review.
 
 If Tidal Studio's UI is not CSS-variable driven in some surface (native
 widgets, canvas, editor theme format), translate the same tokens into
