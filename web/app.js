@@ -4246,15 +4246,12 @@ function tabWhere(s) {
   return L("En este navegador (Mis proyectos)", "In this browser (My projects)");
 }
 const tabIcon = (s) => s && s.github && (s.github.slug || s.github.pending) ? "cloud" : s && s.file ? "file" : s && s.course ? "course" : "melodia";
-let tabEditing = false;   // mientras se escribe el nombre en la pestaña, la barra no se repinta
-// Doble clic en la pestaña: el nombre pasa a ser un campo; Intro guarda (y renombra también en GitHub), Esc cancela
-async function editTabName(i) {
-  if (tabEditing || i < 0 || i >= tabs.ids.length) return;
-  if (i !== tabs.active) { await switchTab(i); if (tabs.active !== i) return; }
-  const el = $("#doc-tabs").querySelector(`.doc-tab[data-i="${i}"] .dt-name`); if (!el) return;
+let tabEditing = false;   // mientras se escribe un nombre en la pestaña o en la cabecera, no se repintan
+// Campo en el sitio para renombrar la canción abierta: Intro guarda (y renombra también la carpeta en GitHub), Esc cancela
+function inlineRename(el, repaint, cls) {
   tabEditing = true;
   const old = state.name || "", inp = document.createElement("input");
-  inp.className = "dt-edit"; inp.value = old || tabTitle(state); inp.maxLength = 120; inp.setAttribute("aria-label", L("Nombre de la canción", "Song name"));
+  inp.className = cls; inp.value = old || tabTitle(state); inp.maxLength = 120; inp.setAttribute("aria-label", L("Nombre de la canción", "Song name"));
   el.replaceWith(inp); inp.focus(); inp.select();
   let done = false;
   const finish = async (ok) => {
@@ -4262,14 +4259,28 @@ async function editTabName(i) {
     const v = inp.value.trim();
     tabEditing = false;
     if (ok && v && v !== old) {
-      try { toastSoft(await renameSong(v)); } catch (e) { { const [es, en] = String(e.message || e).split("|"); toast(L(es, en || es)); } }
+      try { toastSoft(await renameSong(v)); } catch (e) { const [es, en] = String(e.message || e).split("|"); toast(L(es, en || es)); }
     }
-    delete $("#doc-tabs").dataset.html; renderTabs();
+    repaint();
   };
   inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); };
   inp.onblur = () => finish(true);
   inp.onpointerdown = (e) => e.stopPropagation();
   inp.ondblclick = (e) => e.stopPropagation();
+}
+const repaintAll = () => { delete $("#doc-tabs").dataset.html; renderTabs(); renderFileStatus(); };
+// Doble clic en la pestaña: el nombre pasa a ser un campo
+async function editTabName(i) {
+  if (tabEditing || i < 0 || i >= tabs.ids.length) return;
+  if (i !== tabs.active) { await switchTab(i); if (tabs.active !== i) return; }
+  const el = $("#doc-tabs").querySelector(`.doc-tab[data-i="${i}"] .dt-name`);
+  if (el) inlineRename(el, repaintAll, "dt-edit");
+}
+// Doble clic en la ruta de GitHub (o del archivo) de la cabecera: el mismo renombrado, con la carpeta de GitHub incluida
+function editChipName() {
+  const el = $("#file-chip") && $("#file-chip").querySelector("code");
+  if (tabEditing || !el) return;
+  inlineRename(el, repaintAll, "fc-edit");
 }
 function renderTabs() {
   const bar = $("#doc-tabs"); if (!bar || tabEditing) return;
@@ -4386,6 +4397,8 @@ function initTabs() {
     if (e.button !== 0 || e.target.closest("[data-close-tab]")) return;
     const t = e.target.closest(".doc-tab"); if (t) { const i = +t.dataset.i; setTimeout(() => switchTab(i), 0); }
   };
+  $("#file-chip").ondblclick = (e) => { if (e.target.closest("code")) editChipName(); };
+  $("#file-chip").title = L("Doble clic en la ruta para renombrar la canción", "Double-click the path to rename the song");
   bar.ondblclick = (e) => { const t = e.target.closest(".doc-tab"); if (t && !e.target.closest("[data-close-tab]")) editTabName(+t.dataset.i); };
   bar.onauxclick = (e) => { const t = e.target.closest(".doc-tab"); if (t && e.button === 1) { e.preventDefault(); closeTab(+t.dataset.i); } };
   bar.onmousedown = (e) => { if (e.button === 1) e.preventDefault(); };
@@ -4428,7 +4441,7 @@ const lastDir = () => (state.file && state.file.path && dirOf(state.file.path)) 
 
 // Cabecera: nombre del archivo y si hay cambios sin guardar
 function renderFileStatus() {
-  const chip = $("#file-chip"); if (!chip) return;
+  const chip = $("#file-chip"); if (!chip || tabEditing) return;
   const f = state.file, dirty = isDirty(), gh = state.github && (state.github.slug || state.github.pending) ? state.github : null;
   chip.hidden = !f && !gh;
   chip.classList.toggle("dirty", dirty);
