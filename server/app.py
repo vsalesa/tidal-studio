@@ -202,7 +202,7 @@ DEFAULT_CONFIG = {
     "memory": {"auto_approve": False, "observe_chat": True, "learn_picks": True, "backup": True, "backup_folder": "tidal-studio"},
 }
 
-_config_lock = threading.Lock()
+_config_lock = threading.RLock()   # re-entrante: update_config guarda con save_config bajo el mismo cerrojo
 
 
 def load_config():
@@ -253,6 +253,38 @@ def save_config(cfg, author="user", message=""):
         apply_live(cfg)
     except Exception as e:  # noqa: BLE001  aplicar no debe impedir guardar
         print(f"[config] {e}")
+
+
+
+class ConfigAbort(Exception):
+    """Lanzada dentro de update_config para no guardar nada; `result` es lo que devuelve update_config."""
+    def __init__(self, result=None):
+        super().__init__("abort")
+        self.result = result
+
+
+def update_config(fn, author="user", message=""):
+    """Lectura-modificación-escritura atómica de config.json: carga, aplica `fn(cfg)` y guarda, todo bajo `_config_lock`,
+    así dos peticiones a la vez (ajustes del usuario y Autotune) no se pisan. Devuelve lo que devuelva `fn`;
+    si `fn` lanza ConfigAbort no se guarda y se devuelve `.result`."""
+    with _config_lock:
+        cfg = load_config()
+        try:
+            r = fn(cfg)
+        except ConfigAbort as a:
+            return a.result
+        save_config(cfg, author, message)
+        return r
+
+def save_keys(cfg, keys, author="user", message=""):
+    """Guarda solo las secciones `keys` de `cfg` sobre la config más reciente (cargada bajo el cerrojo): no pisa lo que otra
+    petición cambió mientras tanto en otras secciones. Devuelve la config guardada."""
+    def mod(c):
+        for k in keys:
+            if k in cfg:
+                c[k] = cfg[k]
+        return c
+    return update_config(mod, author, message)
 
 
 _live = {"backup": None}
@@ -507,9 +539,7 @@ def install_default_plugins():
     print("[plugins] Descargando los plugins por defecto / downloading default plugins…")
     try:
         got = pluginset.ensure_defaults(cfg)
-        fresh = load_config()  # por si cambiaste algo mientras tanto
-        fresh["plugins"]["defaults_done"] = cfg["plugins"]["defaults_done"]
-        save_config(fresh)
+        update_config(lambda fresh: fresh["plugins"].__setitem__("defaults_done", cfg["plugins"]["defaults_done"]), "user", "default plugins")
         DEFAULT_PLUGINS.update(state="done", installed=got)
         if got:
             print(f"[plugins] Instalado / installed: {', '.join(got)}")
@@ -614,7 +644,7 @@ try:
     if LEDGER and AGENTS:
         _tunes = tunechanges.Store(paths.AUTOTUNE_DB)
         AT = autotune.Engine(_tunes, autotune_learn.Learn(_tunes, APP_VERSION), LEDGER, AGENTS, load_config, save_config, APP_VERSION,
-                             backup=lambda: backup.create("before-tune-changes", APP_VERSION))
+                             update_config=update_config, backup=lambda: backup.create("before-tune-changes", APP_VERSION))
         router.LEARNED_HOOK = AT.serve_learned
 except Exception as _e:  # noqa: BLE001
     print(f"[autotune] {_e}")
@@ -1086,7 +1116,7 @@ class Handler(SimpleHTTPRequestHandler):
         """En modo «auto» se aplica y se avisa; en «propose» queda en la bandeja de Agentes."""
         if prop.get("auto") and AGENTS:
             AGENTS.resolve(prop["id"], "approved")
-            save_config(agentquality.apply_engine_change(load_config(), prop["role"], prop["to"]), "R1" if prop.get("kind") == "try_local" else "R2", f"{prop['role']}: {prop['from']} -> {prop['to']}")
+            update_config(lambda c: c.update(agentquality.apply_engine_change(c, prop["role"], prop["to"])), "R1" if prop.get("kind") == "try_local" else "R2", f"{prop['role']}: {prop['from']} -> {prop['to']}")
             out = {**prop, "status": "approved"}
         else:
             out = {**prop, "status": "pending"}
@@ -1541,7 +1571,7 @@ class Handler(SimpleHTTPRequestHandler):
                                  **({"max_tokens": r["max_tokens"]} if r["max_tokens"] else {})}
             cfg["agents"] = {"enabled": eff["enabled"], "profile": eff["profile"], "min_confidence": eff["min_confidence"],
                              "learning": eff["learning"], "roles": keep}
-            save_config(cfg)
+            save_keys(cfg, ["agents"], "user", "agents settings")
             return self._json(agents_public(cfg))
         if path == "/api/agents/reset":
             sid = str(data.get("role") or "")
@@ -1553,7 +1583,7 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 cur = {"enabled": bool(cur.get("enabled")), "profile": "balanced"}
             cfg["agents"] = cur
-            save_config(cfg, "reset", f"agents reset {sid or 'all'}")
+            save_keys(cfg, ["agents"], "reset", f"agents reset {sid or 'all'}")
             return self._json(agents_public(cfg))
         if not AGENTS:
             return self._json({"error": "Sin disco escribible"}, 503)
@@ -1571,11 +1601,9 @@ class Handler(SimpleHTTPRequestHandler):
             if not res:
                 return self._json({"error": "Propuesta no encontrada"}, 404)
             if act == "approve":
-                cfg = agentquality.apply_engine_change(cfg, res["role"], res["to"])
-                save_config(cfg, "R1" if res.get("kind") == "try_local" else "R2", f"{res['role']}: {res['from']} -> {res['to']}")
+                update_config(lambda c: c.update(agentquality.apply_engine_change(c, res["role"], res["to"])), "R1" if res.get("kind") == "try_local" else "R2", f"{res['role']}: {res['from']} -> {res['to']}")
             elif act == "revert":
-                cfg = agentquality.apply_engine_change(cfg, res["role"], res["from"])
-                save_config(cfg, "undo", f"{res['role']}: back to {res['from']}")
+                update_config(lambda c: c.update(agentquality.apply_engine_change(c, res["role"], res["from"])), "undo", f"{res['role']}: back to {res['from']}")
             if AT:
                 AT.sync_from_legacy(res["id"], res["status"])
             return self._json(agents_public(load_config()))
@@ -1706,7 +1734,7 @@ class Handler(SimpleHTTPRequestHandler):
                     if k in data:
                         cur[k] = bool(data[k])
                 cfg["memory"] = {**DEFAULT_CONFIG["memory"], **cur}
-                save_config(cfg)
+                save_keys(cfg, ["memory"], "user", "memory settings")
                 return self._json(self._memory_status())
             if path == "/api/memory/add":
                 MEMORY.add(data.get("text"), data.get("scope") or "global", data.get("scope_key") or "", source="manual", by="user")
@@ -1828,7 +1856,7 @@ class Handler(SimpleHTTPRequestHandler):
             if data.get("clamp_min") is not None:
                 slc["clamp_min"] = max(2, min(200, int(data["clamp_min"])))
             cfg["soundlab"] = slc
-            save_config(cfg)
+            save_keys(cfg, ["soundlab"], "user", "soundlab settings")
             return self._json(self._soundlab_status())
         if path == "/api/soundlab/packs":
             # Packs comprados: se analizan donde están (solo local, nunca se suben ni se exportan)
@@ -1847,7 +1875,7 @@ class Handler(SimpleHTTPRequestHandler):
                     packs.append({"path": pth, "name": str(data.get("name") or os.path.basename(pth))[:60]})
             slc["packs"] = packs
             cfg["soundlab"] = slc
-            save_config(cfg)
+            save_keys(cfg, ["soundlab"], "user", "soundlab settings")
             return self._json(self._soundlab_status())
         if path == "/api/soundlab/analyze":
             if not ANALYZER:
@@ -2377,7 +2405,7 @@ class Handler(SimpleHTTPRequestHandler):
                     if data.get("token"):
                         new["token"] = str(data["token"]).strip()
                     cfg["data_repo"] = new
-                    save_config(cfg)
+                    save_keys(cfg, ["data_repo"], "user", "data repo settings")
                 elif path == "/api/datarepo/check":
                     with _backup_lock:
                         _datarepo["check"] = datarepo.check(cfg)
@@ -2408,9 +2436,7 @@ class Handler(SimpleHTTPRequestHandler):
                 v = paramversions.get(n)
                 if not v:
                     return self._json({"error": "unknown version"}, 404)
-                cfg = load_config()
-                tunables.apply_snapshot(cfg, v["snapshot"])
-                save_config(cfg, "undo", f"restore v{n}")
+                update_config(lambda cfg: tunables.apply_snapshot(cfg, v["snapshot"]), "undo", f"restore v{n}")
                 return self._json({"ok": True, "restored": n, "current": paramversions.current_n()})
             if path.startswith("/api/autotune") and path != "/api/autotune/versions/restore":
                 r_ = self._autotune_post(path, data) if AT else ({"error": "Autotune no disponible (sin disco escribible)"}, 503)
@@ -2427,52 +2453,51 @@ class Handler(SimpleHTTPRequestHandler):
                 cur = localmodel.settings(cfg)
                 cfg["local_model"] = {**(cfg.get("local_model") if isinstance(cfg.get("local_model"), dict) else {}),
                                       "enabled": bool(data.get("enabled", cur["enabled"]))}
-                save_config(cfg)
+                save_keys(cfg, ["local_model"], "user", "local model")
                 if cfg["local_model"]["enabled"]:
                     threading.Thread(target=localmodel.RUNTIME.start, args=(cfg,), daemon=True).start()   # se carga mientras sigues
                 else:
                     localmodel.RUNTIME.stop()
                 return self._json(localmodel.RUNTIME.status(cfg))
             if path == "/api/config":
-                cfg = load_config()
-                if data.get("provider") in ("openai", "anthropic", "claudecode"):
-                    cfg["provider"] = data["provider"]
-                for p in ("openai", "anthropic", "claudecode"):
-                    for k, v in (data.get(p) or {}).items():
-                        if k == "api_key" and (v is None or "…" in v or v == "••••"):
-                            continue  # no sobrescribir con la versión enmascarada
-                        if k in cfg[p]:
-                            cfg[p][k] = v.strip() if isinstance(v, str) else v
-                for k, v in (data.get("samples") or {}).items():
-                    if k == "freesound_key" and (v is None or "…" in v or v == "••••"):
-                        continue
-                    if k in cfg["samples"] and isinstance(v, str):
-                        cfg["samples"][k] = v.strip()
-                for k, v in (data.get("github") or {}).items():
-                    if k == "token" and (v is None or "…" in v or v == "••••"):
-                        continue
-                    if k in cfg["github"] and isinstance(v, str):
-                        cfg["github"][k] = v.strip()
-                    elif k == "create_new" and isinstance(v, bool):
-                        cfg["github"][k] = v
-                if "temperature" in data:
-                    cfg["temperature"] = float(data["temperature"])
-                if isinstance(data.get("tracks"), dict) and "count" in data["tracks"]:
-                    cfg["tracks"] = {"count": tracklimit.clamp(data["tracks"]["count"])}
-                    save_config(cfg)
-                    ENGINE.set_tracks(cfg["tracks"]["count"])
-                if isinstance(data.get("limits"), dict):
-                    cfg["limits"] = limits.clean(data["limits"])
-                    limits.apply(cfg)
-                if isinstance(data.get("models"), dict):
-                    providers.clean_models(data["models"], cfg)   # 0.38: Modelos por rol (rol -> modelo, ventana, tope)
-                if "ai_timeout" in data:
-                    cfg["ai_timeout"] = max(30, min(1800, int(float(data["ai_timeout"]))))
-                if isinstance(data.get("router"), dict):
-                    router.update(cfg, data["router"])
-                if data.get("skills_mode") in skillset.MODES:
-                    cfg.setdefault("skills", {})["mode"] = data["skills_mode"]
-                save_config(cfg)
+                def _settings_mod(cfg):
+                    if data.get("provider") in ("openai", "anthropic", "claudecode"):
+                        cfg["provider"] = data["provider"]
+                    for p in ("openai", "anthropic", "claudecode"):
+                        for k, v in (data.get(p) or {}).items():
+                            if k == "api_key" and (v is None or "…" in v or v == "••••"):
+                                continue  # no sobrescribir con la versión enmascarada
+                            if k in cfg[p]:
+                                cfg[p][k] = v.strip() if isinstance(v, str) else v
+                    for k, v in (data.get("samples") or {}).items():
+                        if k == "freesound_key" and (v is None or "…" in v or v == "••••"):
+                            continue
+                        if k in cfg["samples"] and isinstance(v, str):
+                            cfg["samples"][k] = v.strip()
+                    for k, v in (data.get("github") or {}).items():
+                        if k == "token" and (v is None or "…" in v or v == "••••"):
+                            continue
+                        if k in cfg["github"] and isinstance(v, str):
+                            cfg["github"][k] = v.strip()
+                        elif k == "create_new" and isinstance(v, bool):
+                            cfg["github"][k] = v
+                    if "temperature" in data:
+                        cfg["temperature"] = float(data["temperature"])
+                    if isinstance(data.get("tracks"), dict) and "count" in data["tracks"]:
+                        cfg["tracks"] = {"count": tracklimit.clamp(data["tracks"]["count"])}
+                        ENGINE.set_tracks(cfg["tracks"]["count"])
+                    if isinstance(data.get("limits"), dict):
+                        cfg["limits"] = limits.clean(data["limits"])
+                        limits.apply(cfg)
+                    if isinstance(data.get("models"), dict):
+                        providers.clean_models(data["models"], cfg)   # 0.38: Modelos por rol (rol -> modelo, ventana, tope)
+                    if "ai_timeout" in data:
+                        cfg["ai_timeout"] = max(30, min(1800, int(float(data["ai_timeout"]))))
+                    if isinstance(data.get("router"), dict):
+                        router.update(cfg, data["router"])
+                    if data.get("skills_mode") in skillset.MODES:
+                        cfg.setdefault("skills", {})["mode"] = data["skills_mode"]
+                cfg = update_config(lambda c: (_settings_mod(c), c)[1], "user", "settings")
                 return self._json(public_config(cfg))
 
             if path == "/api/llm/test":
@@ -2528,7 +2553,7 @@ class Handler(SimpleHTTPRequestHandler):
                 except (ValueError, OSError) as e:
                     return self._err(str(e), data.get("lang") or "es", 400)
                 cfg.setdefault("songs", {})["dir"] = songfiles._root or ""
-                save_config(cfg)
+                save_keys(cfg, ["songs"], "user", "songs folder")
                 return self._json(r)
             if path == "/api/songs/rename":
                 songfiles.configure(load_config())
@@ -2885,10 +2910,10 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({**appupdate.public(cfg), **r})
                 elif act == "auto":
                     up["auto_check"] = bool(data.get("on"))
-                    save_config(cfg)
+                    save_keys(cfg, ["updates"], "user", "updates")
                 elif act == "skip":
                     up["skipped"] = str(data.get("version") or "")
-                    save_config(cfg)
+                    save_keys(cfg, ["updates"], "user", "updates")
                 else:
                     return self._json({"error": "Ruta no encontrada"}, 404)
                 return self._json(appupdate.public(cfg))
@@ -2903,12 +2928,12 @@ class Handler(SimpleHTTPRequestHandler):
                         cur = set(pl.get("disabled") or [])
                         (cur.discard if data.get("on") else cur.add)(name)
                         pl["disabled"] = sorted(cur)
-                        save_config(cfg)
+                        save_keys(cfg, ["plugins"], "user", "plugins")
                     elif act == "prefer":
                         cur = set(pl.get("preferred") or [])
                         (cur.add if data.get("on") else cur.discard)(name)
                         pl["preferred"] = sorted(cur)
-                        save_config(cfg)
+                        save_keys(cfg, ["plugins"], "user", "plugins")
                     elif act == "install":
                         r = install_any(cfg, data.get("url"), data.get("names"))
                         return self._json({**r, "skills": skillset.public(skillset.scan(cfg)),
@@ -2932,7 +2957,7 @@ class Handler(SimpleHTTPRequestHandler):
                                            "plugins": pluginset.public(pluginset.scan(cfg))})
                     elif act == "autoupdate":
                         pl["auto_update"] = bool(data.get("on"))
-                        save_config(cfg)
+                        save_keys(cfg, ["plugins"], "user", "plugins")
                     else:
                         return self._json({"error": "Ruta no encontrada"}, 404)
                 except (pluginset.PluginError, skillset.SkillError) as e:
@@ -2965,7 +2990,7 @@ class Handler(SimpleHTTPRequestHandler):
                             ons = set(sk.get("enabled") or [])
                             (ons.add if on else ons.discard)(name)
                             sk["enabled"] = sorted(ons)
-                        save_config(cfg)
+                        save_keys(cfg, ["skills"], "user", "skills")
                     elif act == "install":
                         r = skillset.install(data.get("url"), cfg["github"].get("token", ""))
                         return self._json({**r, "skills": skillset.public(skillset.scan(cfg))})
@@ -3014,9 +3039,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({"error": "forbidden"}, 403)
                 out = data.get("out")
                 if out is not None:
-                    cfg = load_config()
-                    cfg.setdefault("audio", {})["out"] = str(out or "")[:200]
-                    save_config(cfg)
+                    update_config(lambda cfg: cfg.setdefault("audio", {}).__setitem__("out", str(out or "")[:200]), "user", "audio output")
                 threading.Thread(target=ENGINE.restart_audio, args=(out,), daemon=True).start()
                 return self._json({"ok": True})
             if path == "/api/engine/stop":

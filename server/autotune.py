@@ -50,11 +50,23 @@ def _L(lang):
     return lambda es, en: en if str(lang or "es").startswith("en") else es
 
 
+class _Invalid(Exception):
+    """Aborta una actualización de configuración sin guardar."""
+
+
+class _Stop(Exception):
+    def __init__(self, result):
+        super().__init__("stop")
+        self.result = result
+
+
 class Engine:
-    def __init__(self, store, learn, ledger, agents_store, load_config, save_config, app_version="", backup=None, llm_call=None, now=time.time):
+    def __init__(self, store, learn, ledger, agents_store, load_config, save_config, app_version="", backup=None, llm_call=None, now=time.time, update_config=None):
         self.store, self.learn, self.ledger, self.agents = store, learn, ledger, agents_store
         self.load_config, self.save_config, self.app_version, self.backup = load_config, save_config, app_version, backup
         self.llm_call = llm_call or self._default_llm
+        self._cfg_lock = threading.RLock()
+        self.update_config = update_config or self._update_config
         self.now = now
         self.lock = threading.RLock()
         self.running = False
@@ -68,30 +80,43 @@ class Engine:
     def cfg(self):
         return self.load_config()
 
+    def _update_config(self, fn, author="user", message=""):
+        """Lectura-modificación-escritura de la configuración entera bajo un solo cerrojo (si la app no aporta el suyo)."""
+        with self._cfg_lock:
+            cfg = self.load_config()
+            r = fn(cfg)
+            self.save_config(cfg, author, message)
+            return r
+
     def settings(self, cfg=None):
         cfg = cfg or self.cfg()
         return {k: tunables.get(cfg, "autotune." + k) for k in KEYS}
 
     def set_config(self, patch):
         """Valida y guarda ajustes de Autotune. Un preset rellena los valores finos; editar uno fino pasa el preset a «custom»."""
-        cfg = self.cfg()
         errs, patch = {}, dict(patch or {})
         patch.pop("lang", None)   # la interfaz añade «lang» a todo POST; no es un ajuste
         if "notify" in patch and patch["notify"] in PRESETS:
             patch = {**PRESETS[patch["notify"]], **{k: v for k, v in patch.items() if k != "notify"}, "notify": patch["notify"]}
         elif any(k in patch for k in PRESETS["balanced"]) and "notify" not in patch:
             patch["notify"] = "custom"
-        for k, v in patch.items():
-            if k not in KEYS:
-                errs[k] = "unknown key"
-                continue
-            try:
-                tunables.set(cfg, "autotune." + k, v)
-            except ValueError as e:
-                errs[k] = str(e)
-        if errs:
+
+        def mod(cfg):
+            for k, v in patch.items():
+                if k not in KEYS:
+                    errs[k] = "unknown key"
+                    continue
+                try:
+                    tunables.set(cfg, "autotune." + k, v)
+                except ValueError as e:
+                    errs[k] = str(e)
+            if errs:
+                raise _Invalid()
+
+        try:
+            self.update_config(mod, "user", "autotune settings")
+        except _Invalid:
             return {"error": "invalid", "fields": errs}, 400
-        self.save_config(cfg, "user", "autotune settings")
         return {"ok": True, "settings": self.settings(self.cfg())}, 200
 
     # ---------------------------------------------------------------- silenciar
@@ -108,16 +133,16 @@ class Engine:
         return any(m["target"] in (rule, key) for m in self._mutes())
 
     def mute(self, target, days=0):
-        cfg = self.cfg()
-        cur = [m for m in self._mutes(cfg) if m["target"] != target]
-        cur.append({"target": target, "until": self.now() + days * DAY if days else None})
-        cfg.setdefault("autotune", {})["muted"] = [m["target"] + (f"|{int(m['until'])}" if m["until"] else "") for m in cur]
-        self.save_config(cfg, "user", f"mute {target}")
+        def mod(cfg):
+            cur = [m for m in self._mutes(cfg) if m["target"] != target]
+            cur.append({"target": target, "until": self.now() + days * DAY if days else None})
+            cfg.setdefault("autotune", {})["muted"] = [m["target"] + (f"|{int(m['until'])}" if m["until"] else "") for m in cur]
+        self.update_config(mod, "user", f"mute {target}")
 
     def unmute(self, target):
-        cfg = self.cfg()
-        cfg.setdefault("autotune", {})["muted"] = [m["target"] + (f"|{int(m['until'])}" if m["until"] else "") for m in self._mutes(cfg) if m["target"] != target]
-        self.save_config(cfg, "user", f"unmute {target}")
+        def mod(cfg):
+            cfg.setdefault("autotune", {})["muted"] = [m["target"] + (f"|{int(m['until'])}" if m["until"] else "") for m in self._mutes(cfg) if m["target"] != target]
+        self.update_config(mod, "user", f"unmute {target}")
 
     # ---------------------------------------------------------------- política de avisos
     def plan(self, cand, cfg=None):
@@ -497,7 +522,6 @@ class Engine:
         c = self.store.get(cid)
         if not c:
             return False, "not found"
-        cfg = self.cfg()
         if c["kind"] == "recipe":
             ok, why = learnmod.valid_spec(c["new"])
             if not ok:
@@ -509,15 +533,20 @@ class Engine:
         e = tunables.entry(c["key"])
         if not e or e["frozen"] or e["const"] or e["section"].startswith("autotune"):
             return False, "key not tunable"
-        cur = tunables.get(cfg, c["key"])
-        if c["source"] != "migration" and cur != c["old"]:
-            return False, "stale: the value changed since the proposal"
-        try:
-            self._set_value(cfg, c, c["new"])
-        except ValueError as ex:
-            return False, str(ex)
         base = M.compute(self._recent_rows(self._need(c)), M.version_snaps())
-        self.save_config(cfg, author or c["rule"], c["title_en"] or c["key"])
+
+        def mod(cfg):
+            cur = tunables.get(cfg, c["key"])
+            if c["source"] != "migration" and cur != c["old"]:
+                raise _Stop((False, "stale: the value changed since the proposal"))
+            try:
+                self._set_value(cfg, c, c["new"])
+            except ValueError as ex:
+                raise _Stop((False, str(ex)))
+        try:
+            self.update_config(mod, author or c["rule"], c["title_en"] or c["key"])
+        except _Stop as st:
+            return st.result
         self.store.set_status(cid, "approved", "approved")
         self.store.set_status(cid, "observing", "applied", version=paramversions.current_n(), baseline=self._base_brief(base), observe=self._observe_info(c))
         self._sync_legacy(c, "approved")
@@ -546,13 +575,17 @@ class Engine:
             self.learn.demote_recipe((c["observe"] or {}).get("recipe"), note)
             self.store.set_status(c["id"], "reverted", note)
             return True, "ok"
-        cfg = self.cfg()
         old = c["old"]
+
+        def mod(cfg):
+            try:
+                self._set_value(cfg, {**c, "source": "x"}, old)
+            except ValueError as ex:
+                raise _Stop((False, str(ex)))
         try:
-            self._set_value(cfg, {**c, "source": "x"}, old)
-        except ValueError as ex:
-            return False, str(ex)
-        self.save_config(cfg, author, f"undo {c['key']}")
+            self.update_config(mod, author, f"undo {c['key']}")
+        except _Stop as st:
+            return st.result
         self.store.set_status(c["id"], "reverted", note)
         self._sync_legacy(c, "reverted")
         return True, "ok"
@@ -735,27 +768,32 @@ class Engine:
         vs = [v for v in paramversions.all_versions() if re.fullmatch(r"R\d", str(v["author"]))]
         if not vs:
             return {"error": "no autotune changes"}, 404
-        cfg = self.cfg()
-        v = paramversions.restore(vs[0]["parent"] or 0, cfg, "undo", "undo all autotune changes") if vs[0]["parent"] else None
-        if v is None:
-            return {"error": "nothing to restore"}, 409
-        self.save_config(cfg, "undo", "undo all autotune changes")
+        def mod(cfg):
+            v = paramversions.restore(vs[0]["parent"] or 0, cfg, "undo", "undo all autotune changes") if vs[0]["parent"] else None
+            if v is None:
+                raise _Stop(({"error": "nothing to restore"}, 409))
+        try:
+            self.update_config(mod, "undo", "undo all autotune changes")
+        except _Stop as st:
+            return st.result
         for c in self.store.list(LIVE + ("kept",), per=200)["changes"]:
             if c["kind"] != "recipe" and c["source"] != "migration":
                 self.store.set_status(c["id"], "reverted", "undo all")
         return {"ok": True, "restored": vs[0]["parent"], "current": paramversions.current_n()}, 200
 
     def reset_to_recommended(self, key=None):
-        cfg = self.cfg()
         keys = [key] if key else [e["key"] for e in tunables.list_entries() if e["versioned"] and not e["frozen"]]
-        n = 0
-        for k in keys:
-            try:
-                tunables.set(cfg, k, tunables.recommended(k))
-                n += 1
-            except (ValueError, KeyError):
-                pass
-        self.save_config(cfg, "reset", "reset to recommended")
+        n = [0]
+
+        def mod(cfg):
+            for k in keys:
+                try:
+                    tunables.set(cfg, k, tunables.recommended(k))
+                    n[0] += 1
+                except (ValueError, KeyError):
+                    pass
+        self.update_config(mod, "reset", "reset to recommended")
+        n = n[0]
         return {"ok": True, "reset": n, "current": paramversions.current_n()}, 200
 
     # ---------------------------------------------------------------- frases exactas del chat
@@ -905,12 +943,18 @@ class Engine:
             return {"error": "unknown key"}, 404
         if e["frozen"] or e["const"]:
             return {"error": f"{key} is frozen"}, 403
-        cfg = self.cfg()
+        out = {}
+
+        def mod(cfg):
+            try:
+                out["v"] = tunables.set(cfg, key, value)
+            except ValueError as ex:
+                raise _Stop(({"error": str(ex)}, 400))
         try:
-            v = tunables.set(cfg, key, value)
-        except ValueError as ex:
-            return {"error": str(ex)}, 400
-        self.save_config(cfg, "user", f"set {key}")
+            self.update_config(mod, "user", f"set {key}")
+        except _Stop as st:
+            return st.result
+        v = out["v"]
         return {"ok": True, "key": key, "value": v, "current": paramversions.current_n()}, 200
 
     def ack(self):
