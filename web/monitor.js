@@ -6,6 +6,7 @@ import { agentsQualityHTML } from "./agents.js";
 import { L, EN } from "./i18n.js";
 import { icon } from "./icons.js";
 import { SAFE_STATS } from "./safe.js";
+import { mountAutotune } from "./autotune-monitor.js";
 import { latencyBarHTML, latencyTableHTML, goodputHTML } from "./latency.js";
 
 const $ = (s) => document.querySelector(s);
@@ -115,7 +116,7 @@ function paint() {
   const ly = rc.layers || {};
   const det = selLayer && req ? req.layers[selLayer] : null;
   const box = $("#monitor-body");
-  const TABS = [["layers", L("Capas", "Layers")], ["trace", L("Rastro", "Trace")], ["latency", L("Latencia", "Latency")], ["hist", L("Histórico", "History")], ["agents", L("Agentes", "Agents")], ["limits", L("Límites", "Limits")]];
+  const TABS = [["layers", L("Capas", "Layers")], ["trace", L("Rastro", "Trace")], ["latency", L("Latencia", "Latency")], ["hist", L("Histórico", "History")], ["agents", L("Agentes", "Agents")], ["autotune", "Autotune"], ["limits", L("Límites", "Limits")]];
   const pane = (k, html) => `<section class="mn-pane${mtab === k ? " on" : ""}" data-pane="${k}">${html}</section>`;
   box.innerHTML = `
     <nav class="mn-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" class="mn-tab${mtab === k ? " on" : ""}" data-mtab="${k}">${t}</button>`).join("")}</nav>
@@ -151,6 +152,7 @@ function paint() {
     ${pane("latency", `${goodputHTML(hist && hist.goodput)}<h4>${L("Esta petición", "This request")}</h4>${latencyBarHTML(req && req.layers)}<h4>${L("Por proveedor y versión", "By provider and version")}</h4>${latencyTableHTML(hist && hist.latency)}`)}
     ${pane("hist", `${savingsHTML(sm.savings, hist && hist.savings)}${histHTML(true)}`)}
     ${pane("agents", `${agentsQualityHTML(agentData)}`)}
+    ${pane("autotune", mtab === "autotune" ? `<div id="atm-slot"></div>` : "")}
     ${pane("limits", `<details class="mn-limits-box" open>
       <summary>${icon("sliders", 14)} ${L("Límites del enrutador", "Router limits")}</summary>
       <form id="mn-limits" class="mn-limits">
@@ -168,6 +170,8 @@ function paint() {
         <div class="row end"><span class="hint mn-saved"></span><button class="primary" type="submit">${L("Guardar límites", "Save limits")}</button></div>
       </form>
     </details>`)}`;
+  box.dataset.mt = mtab;
+  if (mtab === "autotune") { const slot = box.querySelector("#atm-slot"); if (slot) mountAutotune(slot, api); }
   fitTables(box);
 }
 
