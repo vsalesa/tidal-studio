@@ -1,0 +1,59 @@
+# Screenshots as their own piece (Victor 2026-12-15): retakes EVERY README/website screenshot with the fake-engine
+# tool (tools/refresh_screenshots.sh) on a runner, so a release never waits for them and no Claude session has to
+# babysit a 1-2 hour run. Opens a PR with only docs/screenshots (+ the version stamp); merging it triggers
+# pages.yml, which syncs the website. Run it by hand, or it starts when packaging/VERSION changes on main.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [packaging/VERSION]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: false
+
+jobs:
+  retake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "22" }
+      - name: Playwright + Chromium
+        run: |
+          npm install -g playwright
+          npx playwright install --with-deps chromium
+      - name: Retake all screenshots (all stages, resumable)
+        env:
+          W: ${{ runner.temp }}/tidal-shots
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          tools/refresh_screenshots.sh 2>&1 | tee "$RUNNER_TEMP/shots.log"
+          grep "^FAIL" "$RUNNER_TEMP/shots.log" && echo "::warning::Some scenes failed (see log); their old images were kept" || true
+      - name: Upload the new images
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: screenshots, path: docs/screenshots, retention-days: 14 }
+      - name: Open a PR with docs/screenshots only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="$(cat packaging/VERSION)"; br="screenshots/v$v"
+          git config user.name "vsalesa"; git config user.email "728765+vsalesa@users.noreply.github.com"
+          git checkout -b "$br"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "No screenshot changes"; exit 0; fi
+          git commit -m "Retake all screenshots for $v"
+          git push -f origin "$br"
+          body=$'Retaken by .github/workflows/screenshots.yml: every README (EN+ES) and website screenshot, plus docs/screenshots/.version.\nMerge it, then Pages sync updates the website.'
+          gh api repos/${{ github.repository }}/pulls -f title="Retake all screenshots for $v" -f head="$br" -f base=main -f body="$body" \
+            || echo "::warning::Could not open the PR (enable Settings > Actions > Allow GitHub Actions to create pull requests); branch $br is pushed"
