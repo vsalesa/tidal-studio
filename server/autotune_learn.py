@@ -451,7 +451,7 @@ class Learn:
         for o in self._obs("WHERE remote=1 AND role IS NOT NULL AND has_changes=1 ORDER BY ts DESC LIMIT 400", (), agents):
             if not self.is_accepted(o):
                 continue
-            fid = hashlib.sha1(f"{o['role']}|{o['request_id']}".encode()).hexdigest()[:10]
+            fid = hashlib.sha1(f"{o['role']}|{o['request_id']}".encode(), usedforsecurity=False).hexdigest()[:10]
             with self.lock, self.db:
                 c = self.db.execute("INSERT OR IGNORE INTO fewshot VALUES(?,?,?,?,?,?,?)", (fid, o["role"], o["ts"], aiexport.scrub(o["text"])[:160],
                                                                                           json.dumps(o["answer"], ensure_ascii=False)[:900], o["request_id"], o["app"]))
@@ -474,7 +474,7 @@ class Learn:
     @staticmethod
     def qkey(text, lang):
         q = " ".join(re.findall(r"[a-z0-9]+", volume._norm(text)))
-        return hashlib.sha1(f"{str(lang or 'es')[:2]}|{q}".encode()).hexdigest()[:16], q
+        return hashlib.sha1(f"{str(lang or 'es')[:2]}|{q}".encode(), usedforsecurity=False).hexdigest()[:16], q
 
     def refresh_cache(self, agents=None, limit=200):
         n = 0
