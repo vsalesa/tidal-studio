@@ -4,11 +4,13 @@
 # It works on a copy of the repo (without .git/.claude), starts the studios it needs on ports 8765+ (set PORT0) and
 # copies the new images into docs/screenshots (and docs/screenshots/es). See docs/screenshot-tool/README.md.
 set -euo pipefail
-SRC=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); mkdir "$T/ts"
+# Work dir is STABLE (W, default /tmp/tidal-shots) so a killed run resumes: finished stages are skipped (FRESH=1 starts over)
+# and the images are copied into docs/screenshots after EVERY stage, so a crash never loses everything.
+SRC=$(cd "$(dirname "$0")/.." && pwd); T=${W:-/tmp/tidal-shots}; [ "${FRESH:-0}" = 1 ] && rm -rf "$T"; mkdir -p "$T"; rm -rf "$T/ts"; mkdir "$T/ts"
 tar -C "$SRC" --exclude=.git --exclude=.claude --exclude=__pycache__ --exclude=node_modules -cf - . | tar -C "$T/ts" -xf -   # no .git/.claude: copying them (2.4 GB per run) filled the cloud disk and aborted the run
 cd "$T/ts"; TS=$PWD; TOOL=$TS/docs/screenshot-tool
 PORT0=${PORT0:-8765}; STAGES=${*:-main update github tabs llm memory sync}
-mkdir -p "$T/en" "$T/es/es" "$T/Music"
+mkdir -p "$T/en" "$T/es/es" "$T/Music" "$T/done"
 PIDS=(); trap 'kill ${PIDS[@]} 2>/dev/null || true' EXIT
 CFG='{"provider":"anthropic","anthropic":{"api_key":"sk-ant-demo"},"github":{"token":"demo","repo":"you/songs"}}'
 
@@ -37,7 +39,17 @@ shots() {
     BASE=http://127.0.0.1:$port SONGS=$T/Music L=es LANGS=es OUT="$T/es" node "$s.js" || echo "FAIL $s es"
   done
 }
-want() { [[ " $STAGES " == *" $1 "* ]]; }
+want() { [[ " $STAGES " == *" $1 "* ]] && [ ! -f "$T/done/$1" ]; }
+# copy every image that already exists in docs/screenshots, plus the new ones, then mark the stage done
+NEW_EN="chat-mix-card chat-options-volume models-per-role components-status ai-usage-export"
+NEW_ES="chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes uso-ia-maestro"
+copy_out() {
+  for f in "$T"/en/*.png; do [ -f "$f" ] && [ -f "$SRC/docs/screenshots/$(basename "$f")" ] && cp "$f" "$SRC/docs/screenshots/"; done
+  for f in "$T"/es/es/*.png; do [ -f "$f" ] && [ -f "$SRC/docs/screenshots/es/$(basename "$f")" ] && cp "$f" "$SRC/docs/screenshots/es/"; done
+  for n in $NEW_EN; do [ -f "$T/en/$n.png" ] && cp "$T/en/$n.png" "$SRC/docs/screenshots/" || true; done
+  for n in $NEW_ES; do [ -f "$T/es/es/$n.png" ] && cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/" || true; done
+}
+finish_stage() { copy_out; touch "$T/done/$1"; echo "stage $1 done, images copied"; }
 UD() { echo "$T/user-$1"; }
 
 if want main; then
@@ -48,6 +60,7 @@ if want main; then
   shots "$PORT0" v031-shots v031-more v031-loops v033 v033b v034 v0343 locations v035 v035lat themes \
     v013 v016 v017 v022 v024 v0251 v0261 v027 v0272 v028 v029 v030 v031 v0381 v038docs
   stop_last
+  finish_stage main
 fi
 
 if want update; then   # a studio that believes it runs 0.37.0 and a local Release feed (0.38.0) with a slow installer
@@ -57,6 +70,7 @@ if want update; then   # a studio that believes it runs 0.37.0 and a local Relea
   start_studio $((PORT0+2)) "$(UD update)" TIDAL_STUDIO_RUNTIME="$T/rt" TIDAL_STUDIO_UPDATE_FEED="$T/rel/release.json"
   shots $((PORT0+2)) app-update
   stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'; export HOME=$HOME_BAK
+  finish_stage update
 fi
 
 
@@ -69,12 +83,14 @@ if want github; then
     -d '{"project":{"name":"Night drive","bpm":100,"tracks":[{"id":"d1","name":"Kick","kind":"percusion","code":"s \"bd*4\""}]}}'
   shots $((PORT0+4)) ghimport
   stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+  finish_stage github
 fi
 
 if want tabs; then
   start_studio $((PORT0+5)) "$(UD tabs)"
   shots $((PORT0+5)) tabs
   stop_last
+  finish_stage tabs
 fi
 
 if want llm; then   # a fake OpenAI-compatible LLM with fixed replies
@@ -84,6 +100,7 @@ if want llm; then   # a fake OpenAI-compatible LLM with fixed replies
   start_studio $((PORT0+7)) "$(UD llm)"
   shots $((PORT0+7)) v014 v015 v020 v021
   stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+  finish_stage llm
 fi
 
 if want memory; then   # v018/v0201/v025: empty data folders
@@ -94,6 +111,7 @@ if want memory; then   # v018/v0201/v025: empty data folders
   start_studio $((PORT0+9)) "$T/userdata-v025"
   shots $((PORT0+9)) v025
   stop_last
+  finish_stage memory
 fi
 
 if want sync; then   # v019: a second computer that gets its memory back from (fake) GitHub, plus another person's shared memory
@@ -107,11 +125,10 @@ if want sync; then   # v019: a second computer that gets its memory back from (f
   curl -s -o /dev/null "http://127.0.0.1:$((PORT0+12))/api/memory" || true; sleep 15   # let the second computer pull its memory first
   shots $((PORT0+12)) v019
   stop_last; kill "${PIDS[-1]}" 2>/dev/null || true; unset 'PIDS[-1]'
+  finish_stage sync
 fi
 
-# copy: every image that already exists in docs/screenshots, plus the new ones of 0.38
-for f in "$T"/en/*.png; do if [ -f "$SRC/docs/screenshots/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/"; fi; done
-for f in "$T"/es/es/*.png; do if [ -f "$SRC/docs/screenshots/es/$(basename "$f")" ]; then cp "$f" "$SRC/docs/screenshots/es/"; fi; done
-for n in chat-mix-card chat-options-volume models-per-role components-status ai-usage-export; do [ -f "$T/en/$n.png" ] && cp "$T/en/$n.png" "$SRC/docs/screenshots/" || true; done
-for n in chat-tarjeta-mezcla chat-opciones-volumen modelos-por-rol estado-componentes uso-ia-maestro; do [ -f "$T/es/es/$n.png" ] && cp "$T/es/es/$n.png" "$SRC/docs/screenshots/es/" || true; done
+copy_out
+# a complete run stamps the screenshots with the app version (tests/test_screenshots_stamp.py checks it)
+if [ "$STAGES" = "main update github tabs llm memory sync" ]; then cp "$SRC/packaging/VERSION" "$SRC/docs/screenshots/.version"; fi
 echo "Done. Output kept in $T. Review git status, then follow docs/RELEASE_CHECKLIST.md"

@@ -21,6 +21,14 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/model_routing.py\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/screenshots_stale.py\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -29,6 +37,14 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/model_routing.py\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/screenshots_stale.py\""
           }
         ]
       }
