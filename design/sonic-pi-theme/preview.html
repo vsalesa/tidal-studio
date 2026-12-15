@@ -1010,6 +1010,34 @@ small.note{color:var(--sp-foreground-muted)}
 .findbar{border:2px solid var(--sp-button-border);border-radius:var(--sp-radius-pill);padding:3px 12px;color:var(--sp-foreground-muted);font-family:var(--sp-font-mono);font-size:var(--sp-font-size-code)}
 code{font-family:var(--sp-font-mono);font-size:var(--sp-font-size-code)}
 
+
+/* Objects & animated graphics (DESIGN_SYSTEM.md section 10) */
+[data-theme^="sonic-pi-"]{--sp-meter-level:var(--sp-scope-2);--sp-meter-hot:var(--sp-accent);--sp-spectrum-bar:var(--sp-scope);--sp-spectrum-bar-2:var(--sp-scope-2);--sp-beat:var(--sp-accent);--sp-record:var(--sp-accent);--sp-icon:var(--sp-foreground);--sp-icon-hover:var(--sp-hover);--sp-icon-on:var(--sp-accent)}
+.chrome{display:flex;gap:4px;align-items:center;padding:6px 8px;background:var(--sp-surface);border-bottom:1px solid var(--sp-border)}
+.chrome .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:none;background:none;color:var(--sp-icon);cursor:pointer;border-radius:var(--sp-radius-md)}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn:hover{color:var(--sp-icon-hover);background:var(--sp-surface-raised,var(--sp-surface))}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.on{color:var(--sp-icon-on)}
+.icon-btn.close-x{--cut:var(--sp-cut);border:1.5px solid var(--sp-border-strong);border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.divider{display:flex;align-items:center;gap:8px;padding:2px 8px;background:var(--sp-background);color:var(--sp-foreground-muted);font-size:var(--sp-font-size-small);cursor:row-resize;border-top:1px solid var(--sp-border);border-bottom:1px solid var(--sp-border)}
+.divider:hover{background:var(--sp-accent);color:var(--sp-accent-text)}
+.divider svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.metro{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--sp-surface);flex-wrap:wrap}
+.bpm{font-family:var(--sp-font-mono);font-size:22px;color:var(--sp-foreground-strong);cursor:ns-resize}
+.beat{width:14px;height:14px;border-radius:50%;background:var(--sp-surface-raised,var(--sp-surface));border:2px solid var(--sp-beat);display:inline-block}
+.beat.on{background:var(--sp-beat)}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:var(--sp-record);display:inline-block;animation:recblink 1s steps(1,end) infinite}
+@keyframes recblink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.rec-dot,.editor .caret{animation:none}}
+.anim{background:var(--sp-scope-background);padding:8px 12px}
+.anim canvas{display:block;width:100%}
+.anim .cap{font-size:var(--sp-font-size-small);color:var(--sp-foreground-muted);font-family:var(--sp-font-mono);padding:2px 0 6px}
+.knobs{display:flex;gap:18px;padding:10px 12px;background:var(--sp-surface);align-items:center;flex-wrap:wrap}
+.knob{text-align:center;font-size:var(--sp-font-size-small);color:var(--sp-foreground-muted)}
+.knob svg{width:54px;height:54px;display:block}
+.toast{display:inline-block;--cut:var(--sp-cut);background:var(--sp-surface-raised,var(--sp-surface));color:var(--sp-foreground-strong);padding:6px 12px;border-radius:0;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 </style>
 </head>
 <body>
@@ -1042,6 +1070,32 @@ function panel(id,label){
     <button class="btn" disabled>Rec</button>
     <small class="note">120 bpm</small>
   </div>
+
+  <div class="chrome" aria-label="Window and panel chrome">
+    <button class="icon-btn" title="Collapse panel"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="icon-btn" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button>
+    <button class="icon-btn" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+    <span class="spacer"></span>
+    <button class="icon-btn" title="Minimize (OS)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="icon-btn" title="Maximize card"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+    <button class="icon-btn" title="Restore card"><svg viewBox="0 0 24 24"><path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/></svg></button>
+    <button class="icon-btn" title="Maximize window (OS)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button>
+    <button class="icon-btn close-x" title="Close dialog"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="metro">
+    <span class="beat" data-beat></span>
+    <span class="bpm" title="BPM scrubber: drag, double-click resets to 60">120</span><small class="note">bpm · tap</small>
+    <button class="toggle" aria-pressed="true">Link</button>
+    <span class="rec-dot" title="Recording"></span><small class="note">rec</small>
+    <span class="toast">toast · cut 7px</span>
+  </div>
+  <div class="anim"><div class="cap">scope · stereo wave, glow + trail</div><canvas data-anim="scope" height="56"></canvas></div>
+  <div class="anim"><div class="cap">spectrum / EQ · L above centre, R below, peak marks, 100 / 1k / 10k</div><canvas data-anim="spectrum" height="72"></canvas></div>
+  <div class="anim"><div class="cap">levels · cells per channel, 0 dB wall at 78%, hot = limiter, volume fader on scale</div><canvas data-anim="levels" height="36"></canvas></div>
+  <div class="knobs"><div class="knob"><svg viewBox="0 0 54 54"><path d="M11.4,42.6 A22 22 0 1 1 42.6,42.6" fill="none" stroke="var(--sp-border-strong)" stroke-width="4"/><path d="M11.4,42.6 A22 22 0 1 1 27.0,5.0" fill="none" stroke="var(--sp-accent)" stroke-width="4"/><text x="27" y="31" text-anchor="middle" fill="var(--sp-foreground-strong)" font-size="12" font-family="var(--sp-font-mono)">60</text></svg>note</div><div class="knob"><svg viewBox="0 0 54 54"><path d="M11.4,42.6 A22 22 0 1 1 42.6,42.6" fill="none" stroke="var(--sp-border-strong)" stroke-width="4"/><path d="M11.4,42.6 A22 22 0 1 1 12.7,10.3" fill="none" stroke="var(--sp-accent)" stroke-width="4"/><text x="27" y="31" text-anchor="middle" fill="var(--sp-foreground-strong)" font-size="12" font-family="var(--sp-font-mono)">0.8</text></svg>release</div><div class="knob"><svg viewBox="0 0 54 54"><path d="M11.4,42.6 A22 22 0 1 1 42.6,42.6" fill="none" stroke="var(--sp-border-strong)" stroke-width="4"/><path d="M11.4,42.6 A22 22 0 1 1 47.3,18.6" fill="none" stroke="var(--sp-accent)" stroke-width="4"/><text x="27" y="31" text-anchor="middle" fill="var(--sp-foreground-strong)" font-size="12" font-family="var(--sp-font-mono)">0.9</text></svg>amp</div><div class="knob"><svg viewBox="0 0 54 54"><path d="M11.4,42.6 A22 22 0 1 1 42.6,42.6" fill="none" stroke="var(--sp-border-strong)" stroke-width="4"/><path d="M11.4,42.6 A22 22 0 1 1 45.9,15.8" fill="none" stroke="var(--sp-accent)" stroke-width="4"/><text x="27" y="31" text-anchor="middle" fill="var(--sp-foreground-strong)" font-size="12" font-family="var(--sp-font-mono)">72</text></svg>volume</div>
+    <label>cutoff <input type="range" min="0" max="100" value="55"></label>
+  </div>
+  <div class="divider" title="Drag to resize · chevron hides the panel"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>divider · drag to resize, chevron collapses panel</span></div>
   <div class="tabs"><span class="tab selected">buffer 1</span><span class="tab">buffer 2</span><span class="tab">buffer 3</span></div>
   <div class="editor" tabindex="0"><span class="ln">1 </span><span class="com">-- bossa pattern</span>
 <span class="ln">2 </span><span class="kw">let</span> pat = <span class="fn">sound</span> <span class="str">"bd ~ [sn bd] ~"</span>
@@ -1086,6 +1140,59 @@ function choose(id,label){
 sel.innerHTML = THEMES.map(([id,label])=>`<button data-id="${id}" aria-pressed="false">${label}</button>`).join('');
 sel.addEventListener('click',e=>{const b=e.target.closest('button'); if(b) choose(b.dataset.id,b.textContent);});
 choose('sonic-pi-dark','Dark');
+// Animated graphics: scope, spectrum/EQ, levels, beat (DESIGN_SYSTEM.md 10.3).
+// Ballistics follow the measured rules: spectrum fall 60dB/s, peak hold
+// 0.5s then 45dB/s; levels peak fall 26dB/s, wall at 78%.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function themeColours(el){const s=getComputedStyle(el);const g=n=>s.getPropertyValue(n).trim();
+  return {bg:g('--sp-scope-background'),scope:g('--sp-scope'),scope2:g('--sp-scope-2'),fg:g('--sp-foreground'),muted:g('--sp-foreground-muted'),accent:g('--sp-accent'),level:g('--sp-meter-level'),hot:g('--sp-meter-hot')};}
+function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth||300,h=cv.height;cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h];}
+const specState=new WeakMap(), lvlState=new WeakMap();
+function drawScope(cv,t){const[x,w,h]=fit(cv),c=themeColours(cv.closest('.panel'));
+  x.fillStyle=c.bg;x.fillRect(0,0,w,h);
+  for(const[ch,col,amp,ph]of[[0,c.scope,.38,0],[1,c.scope2,.26,1.7]]){
+    for(const[lw,al]of[[14,.12],[6,.25],[2,1]]){x.beginPath();x.strokeStyle=col;x.globalAlpha=al;x.lineWidth=lw;
+      for(let i=0;i<=w;i+=3){const v=Math.sin(i*.045+t*.004+ph)*Math.sin(i*.008-t*.0016+ph)*amp*h+Math.sin(i*.16+t*.01)*3;
+        const y=h/2+v;i===0?x.moveTo(i,y):x.lineTo(i,y);}x.stroke();}}
+  x.globalAlpha=1;}
+function drawSpectrum(cv,t,dt){const[x,w,h]=fit(cv),c=themeColours(cv.closest('.panel'));
+  x.fillStyle=c.bg;x.fillRect(0,0,w,h);
+  const buckets=Math.max(4,Math.min(256,Math.floor(w/4))),step=Math.max(2,Math.floor(w/buckets)),bw=step-2,centre=h/2-6,scale=centre-4;
+  let st=specState.get(cv);if(!st||st.n!==buckets){st={n:buckets,bars:[new Float32Array(buckets),new Float32Array(buckets)],peaks:[new Float32Array(buckets),new Float32Array(buckets)],ages:[new Float32Array(buckets),new Float32Array(buckets)]};specState.set(cv,st);}
+  for(let ch=0;ch<2;ch++)for(let k=0;k<buckets;k++){
+    const f=k/buckets,target=Math.max(0,Math.min(1,(Math.sin(t*.002+k*.35+ch*2)*.5+.5)*(1-f*.75)*(.55+.45*Math.sin(t*.0007+k*.05))));
+    let bar=st.bars[ch][k];bar+= (target>bar)?(target-bar)*.35:-(60/70)*(dt/1000);bar=Math.max(0,Math.min(1,bar));st.bars[ch][k]=bar;
+    if(bar>=st.peaks[ch][k]){st.peaks[ch][k]=bar;st.ages[ch][k]=0;}else{st.ages[ch][k]+=dt;if(st.ages[ch][k]>500)st.peaks[ch][k]=Math.max(bar,st.peaks[ch][k]-(45/70)*(dt/1000));}
+    const s=Math.max(1,bar*scale),px=k*step+1;
+    x.fillStyle=ch===0?c.scope:c.scope2;
+    x.fillRect(px,ch===0?centre-s:centre+1,bw,s);
+    const ps=st.peaks[ch][k]*scale;if(ps>s+1){x.fillStyle=c.fg;x.fillRect(px,ch===0?centre-ps:centre+ps,bw,1);}}
+  x.fillStyle=c.muted;x.font='9px monospace';
+  for(const[f,n]of[[100,'100'],[1000,'1k'],[10000,'10k']]){const px=(Math.log(f/30)/Math.log(20000/30))*w;x.fillRect(px,h-10,1,4);x.fillText(n,px+3,h-1);}}
+function drawLevels(cv,t,dt){const[x,w,h]=fit(cv),c=themeColours(cv.closest('.panel'));
+  x.fillStyle=c.bg;x.fillRect(0,0,w,h);
+  let st=lvlState.get(cv);if(!st){st={peak:[-60,-60],over:0};lvlState.set(cv,st);}
+  const wall=.78,cellW=3,gap=1.5,cells=Math.floor(w/(cellW+gap)),barH=(h-8)/2;
+  const dbToFrac=db=>db<=-18?wall*.45*(db+60)/42:wall*(.45+.55*(db+18)/18);
+  for(let ch=0;ch<2;ch++){const now=-8+7*Math.sin(t*.003+ch*1.3)+4*Math.sin(t*.011+ch);
+    st.peak[ch]=Math.max(now,st.peak[ch]-26*dt/1000);
+    const lit=dbToFrac(Math.min(0,st.peak[ch]))/wall,over=Math.max(0,st.peak[ch]-2)/12;
+    for(let i=0;i<cells;i++){const f=i/cells;x.globalAlpha=f<=lit?1:.18;
+      x.fillStyle=(f>wall&&f<=wall+over*(1-wall))?c.hot:c.level;
+      x.fillRect(i*(cellW+gap),2+ch*(barH+4),cellW,barH);}}
+  x.globalAlpha=1;x.fillStyle=c.fg;x.fillRect(w*wall-1,0,2,h);
+  x.fillStyle=c.accent;x.fillRect(w*.9-1,0,2,h);} // volume fader on the meter scale
+let last=performance.now();
+function animate(now){const dt=Math.min(100,now-last);last=now;
+  document.querySelectorAll('canvas[data-anim]').forEach(cv=>{
+    if(cv.dataset.anim==='scope')drawScope(cv,now);
+    else if(cv.dataset.anim==='spectrum')drawSpectrum(cv,now,dt);
+    else drawLevels(cv,now,dt);});
+  const beatOn=(now%500)<110; // 120 bpm
+  document.querySelectorAll('[data-beat]').forEach(b=>b.classList.toggle('on',beatOn));
+  if(!reduced)requestAnimationFrame(animate);}
+requestAnimationFrame(animate);
+
 </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ is the spec; applying it is a separate step (see "How to apply" below).
 | `DESIGN_SYSTEM.md` | The full specification: palette, typography, components, states, do / don't. |
 | `tokens.json` | Structured design tokens (colour, type, spacing, radii, shadows, syntax), each marked `measured` or `estimated`. |
 | `theme.css` | Ready-to-use CSS variables for all six Sonic Pi schemes: `sonic-pi-dark`, `sonic-pi-light`, `sonic-pi-high-contrast`, `sonic-pi-mild-dark`, `sonic-pi-phosphor`, `sonic-pi-signal`. |
-| `preview.html` | Self-contained preview of all six themes and their components. Open it directly in a browser (double-click the file); the CSS is embedded, no server or dependencies needed. |
+| `preview.html` | Self-contained preview of all six themes, their components and the animated graphics (scope, spectrum/EQ, level meters, beat) plus window/panel chrome icons. Open it directly in a browser (double-click the file); the CSS is embedded, no server or dependencies needed. |
 | `README.md` | This file: what it is and how to apply it. |
 
 ## Where the values come from
@@ -41,6 +41,20 @@ uppercase tracking 0.1em in the second colour; popovers shadowless,
 shadow only on the video play button. Remaining **estimated** values
 (spacing, line heights) are adaptations for Tidal Studio surfaces
 Sonic Pi does not have.
+
+## Component inventory
+
+`DESIGN_SYSTEM.md` §10 inventories every Sonic Pi object: transport
+pulsadores (Run/Stop/Record), metro/BPM/tap/Link, beat indicator,
+animated scope (mono/stereo/Lissajous), spectrum/EQ bars, level/volume
+meters with the limiter wall, arc-dial knobs, sliders, tracks/mixer,
+metrics, piano roll, panels, dialogs, toast, find bar, and the window
+and panel chrome icons (maximize, minimize/restore, fullscreen,
+close, collapse/expand chevrons, resize dividers). Tokens are in
+`tokens.json` under `component.objects`, `component.animatedGraphics`
+and `component.windowChrome`; variables in `theme.css`
+(`--sp-meter-*`, `--sp-spectrum-*`, `--sp-beat`, `--sp-record`,
+`--sp-icon-*`, `--sp-scope-*`).
 
 ## How to apply (instructions for Claude)
 

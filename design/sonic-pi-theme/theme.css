@@ -936,3 +936,24 @@
   --sp-kicker-weight: 700;
   --sp-kicker-tracking: 0.1em;
 }
+
+/* Objects & animated graphics (DESIGN_SYSTEM.md §10, measured roles):
+   meter level = Scope_2, hot/limiting + record + beat = accent,
+   spectrum bars = Scope colours, chrome icons = foreground/hover. */
+:root[data-theme^="sonic-pi-"] {
+  --sp-meter-level: var(--sp-scope-2);
+  --sp-meter-hot: var(--sp-accent);
+  --sp-meter-off-opacity: 0.18;
+  --sp-spectrum-bar: var(--sp-scope);
+  --sp-spectrum-bar-2: var(--sp-scope-2);
+  --sp-spectrum-peak: var(--sp-foreground-strong);
+  --sp-beat: var(--sp-accent);
+  --sp-record: var(--sp-accent);
+  --sp-icon: var(--sp-foreground);
+  --sp-icon-hover: var(--sp-hover);
+  --sp-icon-on: var(--sp-accent);
+  --sp-icon-size: 24px;
+  --sp-icon-stroke: 2px;
+  --sp-scope-line-width: 2px;
+  --sp-scope-glow: 12px;
+}

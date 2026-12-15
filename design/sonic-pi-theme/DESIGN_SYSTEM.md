@@ -345,3 +345,146 @@ Typography, spacing, shape, component rules and state logic from
 accent = transport/selection/caret/scope, hover and selected are
 solid fills, syntax roles keep their jobs even when the hue changes
 (e.g. strings are gold in Signal, amber-adjacent in Phosphor).
+
+## 10. Component inventory — objects, animated graphics, window chrome
+
+Inventoried 2026-12-15 from Sonic Pi's published GUI/web source
+(`app/gui/widgets/`, `app/web/app/src/` — `scope.js`, `spectrum.js`,
+`levels.js`, `icons.js`, `index.html`, `style.css`) in
+[sonic-pi-net/sonic-pi](https://github.com/sonic-pi-net/sonic-pi).
+**Measured** = read from that source; **estimated** = adaptation.
+No Sonic Pi icons or assets are reproduced: glyphs below are described
+by shape and drawn generically (outline stroke icons, 24px viewBox,
+2px round stroke in the web app — measured).
+
+### 10.1 Toolbar / transport objects (measured)
+
+One toolbar row of icon buttons (24px glyphs): **Run** (play triangle),
+**Stop** (square), **Record** (circle; while recording the glyph blinks
+accent at 1s steps, steady under reduced-motion), **Load**, **Save and
+Share**, **Code Size − / +**, **Scope** toggle, **Info**, **Help**,
+**Preferences**, **Full Screen (zen)**. States: hover colours the glyph
+with the hover colour; pressed scales the button to 0.9; disabled is
+35% opacity; toggles that are on (scope/info/help/prefs/zen) fill the
+glyph with the accent; Run flashes its glyph for 420ms on each run.
+Run/Stop/Record are the loud group (§5); the rest stay quiet outline
+glyphs in foreground colour. Tooltips carry title + description.
+
+### 10.2 Metro, tempo and beat (measured)
+
+- **BPM scrubber**: the Link tempo as an editable number — drag or
+  scroll to scrub, double-click resets to 60; flashes a cue on change.
+- **Tap tempo** button: click repeatedly to the beat; the button
+  flashes ~100ms per tap/beat.
+- **Link toggle**: Ableton Link on/off with a visibility state
+  (local machine only vs local network), glyph contrasted against its
+  fill when on.
+- **Beat indicator**: the tap/metro flash is the beat light — accent
+  fill on the beat, off between beats; in Tidal Studio terms a small
+  dot/chip pulsing once per beat, bar accent stronger (estimated).
+- **Time warp** edit and a chevron expander for the warp row.
+
+### 10.3 Animated graphics
+
+**Scope / oscilloscope (measured).** Three views, as native: mono
+wave, stereo (both channels), and Lissajous (left across, right up).
+Window 2048 frames (~43ms at 48kHz), redrawn every frame. Trace 2px
+with a glow pass (wider, translucent strokes under the line) and a
+trail: each paint washes the last with the background, so the trace
+fades behind itself (trail preference, default keep ~75%). Colours are
+the theme's Scope / Scope_2 (accent / blue role in dark and light;
+per scheme in §9) on the pane background. Pausing freezes the last
+frame. Silence draws a flat centre line. No grid glow, no gradient
+fill — bright line, glow, trail, black.
+
+**Spectrum / EQ bars (measured).** Native's spectrum panel: FFT of
+4096 frames, bins grouped into log-spaced buckets from 30Hz to 20kHz
+(one bucket per 4px of panel width, 4–256 buckets), power in dB over a
+70dB range. Left channel bars rise above the centre line, right
+channel hangs below it; 1px gap either side of each bar. A 1px peak
+mark stands at each bucket's peak while it is above the bar. Ballistics:
+bar rises eased (63% in ~50ms), falls 60dB/s; peak holds 0.5s then
+falls 45dB/s; the background wash fades fallen heights above the bars
+(native washes 70/255 per ~30fps tick). Frequency ticks 100 / 1k / 10k
+labelled along the foot in 9px mono. Bar colour = Scope colour per
+channel, peak mark lighter (estimated tint).
+
+**Level / volume meters (measured).** Two rows of lit cells, one per
+channel, following the mix peak: cell 3px wide, 1.5px gap, unlit cells
+at 18% opacity. Scale −60..0dBFS with 0dB at 78% of the run ("the
+wall"); the top 18dB gets 55% of the travel. Peak rises instantly,
+falls 26dB/s. Past the wall the run continues in the **hot accent**
+only by how hard the limiter is cutting (up to +12dB over) — hot means
+limiting, never merely loud. Level colour is Scope_2 (second scope
+colour); hot colour is the accent. The **volume fader rides on the
+meter's own scale**: a fader bar at the ceiling position, dragged
+horizontally; cells just short of it light hot while limiting. Under
+the spectrum panel, per-channel RMS segment meters use the bars'
+ballistics over 60dB.
+
+**Loop scopes / cards (measured).** Small per-loop/card scopes mirror
+the main scope, with a "heard" state (silent loops stay flat/dim).
+Code cards, error cards (red/white inversion, close X, code line) and
+theme cards reuse the cut-corner shape (§4).
+
+**Piano roll / note keyboard (measured presence).** Note keyboard in
+completion (one octave, chevrons for octave shift, circle-plus/minus
+24px round glyph buttons) and a piano-roll view for synth cards;
+keys in foreground/surface steps, active notes accent (estimated).
+
+### 10.4 Controls: knobs, sliders, dials (measured)
+
+- **Arc dial / knob**: palette-driven arc track + value arc in the
+  highlight (accent) colour, numeric value in the centre (type-scale
+  role, optional suffix like °). Dragging is relative — the click
+  anchors and turning nudges, the value never jumps to the clicked
+  angle; double-click the centre to type an exact value; arrow keys
+  work. Used for volume and hue in preferences; synth knobs follow
+  the same anatomy (note / release / amp core line per synth).
+- **Sliders**: accent handle, grey track (§5); mixer/track sliders
+  and the volume fader-on-meter (§10.3) are the same family.
+- **Toggles**: pill (§5), accent fill when on.
+- **Segmented control**: tray cut 8px, chosen button cut 6px with
+  accent fill; focus underlined (§4).
+
+### 10.5 Panels, lists, dialogs (measured)
+
+Buffer tabs (§5), log + cues panes with a draggable divider, help /
+docs pane (info tabs, chapter chips), preferences/settings pane,
+tracks/mixer panel, metrics panel (label + value rows, mono),
+sets view, share panel, quickstart/tutorial pane, completion popup
+(with note keyboard), find bar (pill; Aa case toggle, chevron
+prev/next, X close, soft square hover highlight, muted Aa/X),
+tooltips, toast (cut 7px), dialogs (cut 12px, close button cut 7px,
+30px, 1.5px edge, hover accent tint), error strip/pane, status bar
+(blue text in dark), splash/welcome. Lists: active item cut 9px with
+accent fill. Scrollbars thin, thumb dark, blue on hover.
+
+### 10.6 Window and panel chrome icons (measured shapes)
+
+Sonic Pi does not draw its own OS window buttons in the desktop app
+(the OS does); its chrome icons are in-app, outline glyphs on a 24px
+grid, 2px round stroke, foreground colour, hover = hover colour,
+pressed = scale 0.9, on/active = accent fill:
+
+| Icon | Shape (described, drawn generically) | Where |
+| --- | --- | --- |
+| Maximize | four corner brackets pointing out | card out to fill its pane |
+| Minimize / restore | four corner brackets pointing in | card back to its place |
+| Full screen (zen) | expand glyph, swaps to un-zen glyph when on | toolbar toggle |
+| Close | X, two diagonal strokes | dialogs (cut 7px button), error pane, find bar |
+| Hide bar | chevron-up; rotates 180° when folded | site bar, 30px button, 18px glyph |
+| Collapse / expand panel | chevron on the divider grip (16px, pointing the way the panel goes; down = put away, up = bring back) | side column, drawer/help divider |
+| Resize divider | 1px hairline, col/row-resize cursor, hover fills accent; grip chevron sits on it | panel, scope, log/cues, drawer splitters |
+| Scope resize | tap scope to toggle half/full height | scope container |
+| Panel full size | chevron-up beside drawer grip; down steps back | help panel |
+| Zoom in/out | circle-plus / circle-minus, 24px | code size, piano octave |
+| More / expand row | chevron-down, rotates 180° when open | time warp row |
+| Drag grip | diagonal dotted grip | cards/lists reordering |
+
+Cut corners apply to dialog close and toast (7px) and dialogs/theme
+menu (12px); toolbar glyph buttons and chevron grips are uncut.
+For Tidal Studio window chrome (if it ever draws its own): minimize =
+dash, maximize = square, restore = overlapping squares, close = X,
+same 24px/2px outline language, hover tint, close hover accent/red
+(estimated — Sonic Pi leaves OS chrome to the OS).
