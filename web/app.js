@@ -48,6 +48,7 @@ import { maxTracks, setMaxTracks, TRACKS_MIN, TRACKS_MAX } from "./tracklimit.js
 import { renderLimits, collectLimits } from "./limits.js";
 import { renderLocalModel } from "./localmodel.js";
 import { renderAgents, agentChipHTML } from "./agents.js";
+import { renderAutotuneSettings, refreshAutotuneBadge, cardHTML as atCardHTML, cardAction as atCardAction, pollCards as atPollCards, replyLabelHTML as atReplyLabel } from "./autotune.js";
 import { renderModels } from "./models.js";
 import { renderComponentsStatus } from "./components-status.js";
 import { renderCapabilities } from "./capabilities.js";
@@ -718,6 +719,8 @@ function toastSoft(text) {
   clearTimeout(toastSoft.t); toastSoft.t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 const doUndo = () => {
+  const am = [...state.chat].reverse().find((x) => x.role === "assistant");   // Autotune: deshacer una receta o una respuesta de caché la degrada
+  if (am && am.autotune && am.monitorId && !am.atUndone) { am.atUndone = true; api("/api/autotune/feedback", { request_id: am.monitorId, signal: "undo" }).catch(() => {}); }
   const m = [...state.chat].reverse().find((x) => x.role === "assistant" && x.agente && x.agente.id);   // 0.35: deshacer cuenta como fallo del agente que lo hizo
   if (m && !m.agente.undone) { m.agente.undone = true; api("/api/agents/feedback", { event_id: m.agente.id, kind: "undo" }).catch(() => {}); }
   return restoreSong(histUndo(state), L("Deshecho", "Undone"));
@@ -1809,6 +1812,7 @@ function renderChat() {
     const el = document.createElement("div");
     el.className = "msg " + m.role;
     el.dataset.mi = mi;
+    if (m.atcard) { el.className = "msg at-msg-wrap"; el.innerHTML = atCardHTML(m.atcard); box.appendChild(el); return; }   // tarjeta de Autotune (server/autotune.py)
     if (m.role === "assistant") el.innerHTML = md(m.content); else el.textContent = m.content;   // la IA puede usar Markdown: se convierte a HTML con lista blanca (safe.js)
     if (m.planTag) el.insertAdjacentHTML("afterbegin", `<div class="pl-tag">${icon("steps", 12)} ${esc(m.planTag)}</div>`);
     if (m.plan) el.insertAdjacentHTML("beforeend", planHTML(m, mi, planRun && planRun.mi === mi));
@@ -1831,6 +1835,7 @@ function renderChat() {
     if (m.controles && m.controles.length) el.insertAdjacentHTML("beforeend", safe(renderControls(m.controles, state, mi)));
     if (m.skills) el.insertAdjacentHTML("beforeend", skillsLineHTML(m.skills));
     if (m.agente || m.agentes_pregunta || m.agentes_propuesta) el.insertAdjacentHTML("beforeend", agentsLineHTML(m));
+    if (m.autotune && atReplyLabel(m.autotune)) el.insertAdjacentHTML("beforeend", `<div class="ag-line">${atReplyLabel(m.autotune)}</div>`);
     if (m.trace && m.trace.events && m.trace.events.length) el.insertAdjacentHTML("beforeend", traceHTML(m.trace));
     box.appendChild(el);
   });
@@ -2113,8 +2118,9 @@ async function askLLM(opts = {}) {
       plan = newPlan(r.plan, opts.request || lastRealRequest());
     }
     const options = plan ? [PLAN_START(), PLAN_STEPWISE(), PLAN_ALL()] : opts.planStep ? [] : (r.opciones || []);
-    say(r.mensaje || "…", options, { ...(plan ? { plan } : {}), ...(opts.planTag ? { planTag: opts.planTag } : {}), ...(r.variantes && r.variantes.length ? { variantes: r.variantes } : {}), ...(r.descargas && r.descargas.length ? { descargas: r.descargas } : {}), ...(r.instrumentos && r.instrumentos.length ? { instrumentos: r.instrumentos } : {}), explicacion: r.explicacion, reto: r.reto, changes: summary, diff, ...(controles.length ? { controles } : {}), ...(r.skills ? { skills: { ...r.skills, ...(r.command ? { command: r.command } : {}) } } : {}), ...(r.agente ? { agente: r.agente } : {}), ...(r.agentes_pregunta ? { agentes_pregunta: r.agentes_pregunta, agentes_texto: lastUser } : {}), ...(r.agentes_propuesta ? { agentes_propuesta: r.agentes_propuesta } : {}), ...(r.agentes_atribuido ? { agentes_atribuido: r.agentes_atribuido } : {}), ...(keepTrace(r.trace || lastTrace) ? { trace: keepTrace(r.trace || lastTrace) } : {}) });
+    say(r.mensaje || "…", options, { ...(plan ? { plan } : {}), ...(opts.planTag ? { planTag: opts.planTag } : {}), ...(r.variantes && r.variantes.length ? { variantes: r.variantes } : {}), ...(r.descargas && r.descargas.length ? { descargas: r.descargas } : {}), ...(r.instrumentos && r.instrumentos.length ? { instrumentos: r.instrumentos } : {}), explicacion: r.explicacion, reto: r.reto, changes: summary, diff, ...(controles.length ? { controles } : {}), ...(r.skills ? { skills: { ...r.skills, ...(r.command ? { command: r.command } : {}) } } : {}), ...(r.agente ? { agente: r.agente } : {}), ...(r.autotune ? { autotune: r.autotune, monitorId: r.monitor } : {}), ...(r.agentes_pregunta ? { agentes_pregunta: r.agentes_pregunta, agentes_texto: lastUser } : {}), ...(r.agentes_propuesta ? { agentes_propuesta: r.agentes_propuesta } : {}), ...(r.agentes_atribuido ? { agentes_atribuido: r.agentes_atribuido } : {}), ...(keepTrace(r.trace || lastTrace) ? { trace: keepTrace(r.trace || lastTrace) } : {}) });
     renderIdeas();
+    atAfterReply();
     return { ok: true, r };
   } catch (e) {
     trace.end();
@@ -2140,6 +2146,14 @@ async function askLLM(opts = {}) {
   }
 }
 
+// Autotune: tras una respuesta de Maestro (y solo si no suena música ni hay nada en marcha) se piden las tarjetas que tocan ahora
+async function atAfterReply() {
+  if (busy || live()) return;
+  const cards = await atPollCards(api, { quiet: true });
+  if (!cards.length) { refreshAutotuneBadge(api); return; }
+  for (const c of cards) state.chat.push({ role: "system", content: "", atcard: c });
+  save(); renderChat(); refreshAutotuneBadge(api);
+}
 function applyChanges(c) {
   const notes = [];
   // Candados: lo bloqueado no se toca (pistas enteras, partes, BPM). Lo que se descarta se avisa en el resumen.
@@ -3910,6 +3924,7 @@ async function openSettings() {
   renderThemes($("#theme-settings"));
   renderLocalModel($("#lmod-settings"), api);
   renderAgents($("#agents-settings"), api);
+  renderAutotuneSettings($("#autotune-settings"), api);
   renderModels($("#models-settings"), api);
   renderComponentsStatus($("#components-status"), api);
   renderCapabilities($("#cap-settings"), api);
@@ -4739,6 +4754,7 @@ async function openSkills(focus = "") {
   const f = focus && ($(`#skills-body .sk-card[data-name="${CSS.escape(focus)}"]`) || $(`#skills-body .pl-card[data-plugin="${CSS.escape(focus)}"]`));
   if (f) f.scrollIntoView({ block: "nearest" });
   refreshSkillCount();
+  refreshAutotuneBadge(api);
 }
 function wireSkills() {
   const body = $("#skills-body");
@@ -5440,6 +5456,17 @@ function init() {
   $("#chat").addEventListener("click", (e) => { const b = e.target.closest("[data-skill],[data-plugin]"); if (b) openSkills(b.dataset.skill || b.dataset.plugin); });
   // Instrumento grande que Maestro quiere usar: se abre en la biblioteca para descargarlo
   $("#chat").addEventListener("click", (e) => { const b = e.target.closest("[data-instlib]"); if (b) openInstLib({ id: b.dataset.instlib }); });
+  $("#chat").addEventListener("click", (e) => {   // Autotune: botones de la tarjeta
+    const b = e.target.closest("[data-at-act]"); if (!b) return;
+    const mi = +b.closest(".msg").dataset.mi, m = state.chat[mi];
+    atCardAction(api, b, (card, act, id) => {
+      if (!m || !m.atcard) return;
+      if (m.atcard.kind === "digest") { if (card) m.atcard.items = m.atcard.items.map((i) => (i.id === id ? card : i)); else m.atcard.items = m.atcard.items.filter((i) => i.id !== id); }
+      else if (card) m.atcard = card;
+      if (act === "mute" || act === "dismiss") { if (m.atcard.kind !== "digest" || !m.atcard.items.length) state.chat.splice(mi, 1); }
+      save(); renderChat(); refreshAutotuneBadge(api);
+    });
+  });
   $("#chat").addEventListener("click", async (e) => {   // 0.35: «¿te refieres a…?» y propuestas de la red de agentes
     const c = e.target.closest("[data-ag-confirm]"), p = e.target.closest("[data-ag-prop]");
     if (c) { c.disabled = true; try { await api("/api/agents/attribute", { event_id: c.dataset.agConfirm, text: c.dataset.agText }); c.closest(".ag-ask").innerHTML = `<small>${L("Anotado, gracias.", "Noted, thanks.")}</small>`; } catch { c.disabled = false; } }
