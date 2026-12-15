@@ -31,7 +31,7 @@ Rules:
 - `packaging/VERSION` on `main` publishes a release; dev-only changes do not need a version bump.
 - Docs: README.md (English) + README.es.md (Spanish). Diagrams: PlantUML -> SVG -> PNG, never ASCII art.
 - Model choice for coding sessions: `docs/MODEL_ROUTING.md` (Spanish: `docs/MODEL_ROUTING.es.md`).
-- References for Claude to analyse: `docs/TOASTER.md` (Toaster: hear a song, get its Strudel code), `docs/TIDALLOOPER.md` (TidalLooper: live sampling in SuperDirt).
+- References for Claude to analyse: `docs/TOASTER.md` (Toaster: hear a song, get its Strudel code), `docs/TIDALLOOPER.md` (TidalLooper: live sampling in SuperDirt), `docs/SONIC_PI.md` (Sonic Pi: live coding in education, reference to study).
 
 ## Release rule: refresh ALL screenshots
 
