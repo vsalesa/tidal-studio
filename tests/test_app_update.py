@@ -172,6 +172,48 @@ class Flow(Base):
 
 
 @unittest.skipIf(sys.platform == "win32" or not shutil.which("bash"), "bash script")
+class Rollback(Base):
+    """Volver a una versión anterior: mismo camino que actualizar, con copia de seguridad antes."""
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(self.rt, "VERSION"), "w") as f:
+            f.write("0.38.4\n")
+        self.feed = [release("0.38.4"), release("0.38.3"), release("0.37.0"), release("0.39.0")]
+        au.http_get = lambda url: json.dumps(self.feed).encode()
+
+    def test_lists_only_older(self):
+        vs = [r["version"] for r in au.older_releases()]
+        self.assertEqual(vs, ["0.38.3", "0.37.0"])
+        flags = {r["version"]: r["predates_format"] for r in au.older_releases()}
+        self.assertTrue(flags["0.37.0"])
+        self.assertFalse(flags["0.38.3"])
+
+    def test_rejects_newer_or_same(self):
+        for v in ("0.38.4", "0.39.0", ""):
+            with self.assertRaises(ValueError):
+                au.select_older(v)
+
+    def test_select_download_install_backs_up(self):
+        calls = []
+        au.BEFORE_INSTALL = lambda rollback=False: calls.append(rollback)
+        try:
+            s = au.select_older("0.38.3")
+            self.assertEqual((s["state"], s["latest"], s["rollback"]), ("available", "0.38.3", True))
+            self.assertTrue(au.public({})["rollback"])
+            self.assertEqual(au.download()["state"], "ready")
+            os.environ["TIDAL_STUDIO_SHELL_PID"] = "4242"
+            au.install("en")
+            self.assertEqual(calls, [True])  # copia ANTES de tocar nada, marcada como rollback
+            self.assertTrue(self.spawned)
+        finally:
+            au.BEFORE_INSTALL = None
+
+    def test_normal_check_clears_rollback(self):
+        au.select_older("0.38.3")
+        au.http_get = lambda url: json.dumps(release("0.39.0") if url == au.API else self.feed).encode()
+        self.assertFalse(au.check()["rollback"])
+
+
 class DebHelper(Base):
     """Ejecuta de verdad el script de Linux con pkexec, apt-get y tidal-studio simulados."""
 

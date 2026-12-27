@@ -9,6 +9,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const LATER_KEY = "tidal-studio-update-later";   // «Más tarde»: no volver a avisar de esa versión hasta mañana
 let st = null;
 let timer = null;
+let older = null;   // versiones anteriores disponibles (null = sin cargar), o {error}
 
 async function call(path, body) {
   const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: LANG, ...body }) };
@@ -59,6 +60,12 @@ function actionsHTML(s, where) {
 }
 
 function statusText(s) {
+  if (s.rollback && ["available", "downloading", "verifying", "ready", "installing"].includes(s.state)) {
+    return s.state === "ready"
+      ? L(`La ${s.latest} está descargada. Al instalar, la app se cierra y se abre de nuevo con esa versión. Antes se guarda una copia de tus datos. ${passwordHint(s)}`,
+        `${s.latest} is downloaded. Installing closes the app and opens that version. A copy of your data is saved first. ${passwordHint(s)}`)
+      : L(`Descargando la versión ${s.latest}…`, `Downloading version ${s.latest}…`);
+  }
   if (s.state === "checking") return L("Buscando versiones nuevas…", "Checking for new versions…");
   if (s.state === "uptodate") {
     const when = s.checked_at ? new Date(s.checked_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
@@ -80,7 +87,7 @@ function statusText(s) {
 
 // ------------------------------------------------------------------ aviso arriba
 function bannerVisible(s) {
-  if (!s || !s.latest || !["available", "downloading", "verifying", "ready", "installing"].includes(s.state)) return false;
+  if (!s || s.rollback || !s.latest || !["available", "downloading", "verifying", "ready", "installing"].includes(s.state)) return false;
   if (s.skipped === s.latest && s.state === "available") return false;
   try {
     const later = JSON.parse(localStorage.getItem(LATER_KEY) || "{}");
@@ -128,8 +135,30 @@ function renderSettings() {
     </div>
     <p class="hint upd-status">${esc(statusText(s))}</p>
     ${notes && s.latest && s.state !== "uptodate" ? `<details class="upd-notes-s"><summary>${L(`Novedades de la ${esc(s.latest)}`, `What's new in ${esc(s.latest)}`)}</summary>${notesHTML(notes)}</details>` : ""}
+    ${rollbackHTML(s)}
     <p class="hint">${L("Las versiones nuevas salen de las Releases de GitHub. El instalador se comprueba (SHA-256) antes de abrirlo; tus canciones, samples y ajustes no se tocan.",
       "New versions come from the GitHub Releases. The installer is verified (SHA-256) before it runs; your songs, samples and settings are left alone.")}</p>`;
+}
+
+function rollbackHTML(s) {
+  if (s.kind === "source") return "";
+  const busy = ["downloading", "verifying", "installing"].includes(s.state);
+  let body;
+  if (!older) {
+    body = `<button type="button" data-u="older">${icon("cloud", 14)} ${L("Ver versiones anteriores", "Show older versions")}</button>`;
+  } else if (older.error) {
+    body = `<p class="upd-err">${esc(older.error)}</p><button type="button" data-u="older">${L("Reintentar", "Retry")}</button>`;
+  } else if (!older.list.length) {
+    body = `<p class="hint">${L("No hay versiones anteriores con instalador para tu ordenador.", "No older versions with an installer for your computer.")}</p>`;
+  } else {
+    const opts = older.list.map((r) => `<option value="${esc(r.version)}" ${r.version === older.pick ? "selected" : ""}>${esc(r.version)}${r.published_at ? " · " + esc(r.published_at.slice(0, 10)) : ""}</option>`).join("");
+    const cur = older.list.find((r) => r.version === older.pick);
+    body = `<div class="row"><select data-u="pick">${opts}</select>
+      <button type="button" data-u="rollback" ${busy ? "disabled" : ""}>${L("Volver a esta versión", "Go back to this version")}</button></div>
+      ${cur && cur.predates_format ? `<p class="hint upd-err">${L("Esta versión es anterior a la 0.38: no conoce el formato nuevo de las canciones y puede ignorar lo que guardaste con versiones nuevas (tus archivos no se borran).", "This version predates 0.38: it doesn't know the newer song format and may ignore what newer versions saved (your files are not deleted).")}</p>` : ""}`;
+  }
+  return `<div class="upd-rollback"><h4>${L("Volver a una versión anterior", "Go back to an older version")}</h4>${body}
+    <p class="hint">${L("Antes de instalar se hace una copia de seguridad de tus canciones, chats y ajustes; puedes restaurarla si algo sale mal.", "A backup of your songs, chats and settings is made before installing; you can restore it if anything goes wrong.")}</p></div>`;
 }
 
 function render() { renderBanner(); renderSettings(); }
@@ -144,6 +173,17 @@ async function act(a, el) {
     if (a === "later") {
       try { localStorage.setItem(LATER_KEY, JSON.stringify({ v: st.latest, at: Date.now() })); } catch { /* */ }
       document.getElementById("upd-banner").hidden = true; return;
+    }
+    if (a === "older") {
+      try { const r = await call("/api/appupdate/older", {}); older = { list: r.releases, pick: (r.releases[0] || {}).version }; }
+      catch (err) { older = { error: err.message }; }
+      render(); return;
+    }
+    if (a === "pick") { older.pick = el.value; render(); return; }
+    if (a === "rollback") {
+      if (!confirm(L(`Vas a volver a la versión ${older.pick}. Se guarda una copia de tus datos antes de instalar. ¿Continuar?`,
+        `You are going back to version ${older.pick}. A copy of your data is saved before installing. Continue?`))) return;
+      st = await call("/api/appupdate/rollback", { version: older.pick }); poll(800);
     }
     if (a === "skip") st = await call("/api/appupdate/skip", { version: st.latest });
     if (a === "auto") st = await call("/api/appupdate/auto", { on: el.checked });
@@ -170,11 +210,11 @@ async function act(a, el) {
 function bind(root) {
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-u]");
-    if (!b || b.dataset.u === "auto") return;
+    if (!b || b.dataset.u === "auto" || b.dataset.u === "pick") return;
     e.preventDefault();
     act(b.dataset.u, b);
   });
-  root.addEventListener("change", (e) => { if (e.target.dataset.u === "auto") act("auto", e.target); });
+  root.addEventListener("change", (e) => { if (e.target.dataset.u === "auto" || e.target.dataset.u === "pick") act(e.target.dataset.u, e.target); });
 }
 
 async function refresh() {
