@@ -2006,6 +2006,16 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._err(e, lang)
             except Exception as e:  # noqa: BLE001  un MIDI raro no debe tumbar el estudio
                 return self._err(f"No he podido leer el archivo: {e}|Couldn't read the file: {e}", lang)
+        if path in ("/api/import/audio/deformer/install", "/api/import/audio/deformer/remove"):
+            if not self._same_origin():
+                return self._json({"error": "forbidden"}, 403)
+            body = self._body() or {}
+            try:
+                if path.endswith("/remove"):
+                    return self._json(audioimport.remove_deformer())
+                return self._json(audioimport.install_deformer(str(body.get("model") or "s"), body.get("accept_license") is True))
+            except ValueError as e:
+                return self._err(e, body.get("lang") or "es")
         if path == "/api/import/audio/install":
             if not self._same_origin():
                 return self._json({"error": "forbidden"}, 403)

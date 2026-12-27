@@ -2,7 +2,7 @@
 
 Se ejecuta con el Python de las herramientas de audio (~/.tidal-studio/audio-tools), NO con el del
 estudio, porque necesita MSST o Demucs (separar instrumentos), basic-pitch (pasar a notas) y librosa (tempo).
-Uso: python audio_worker.py entrada.mp3 salida.mid carpeta_temporal [auto|msst|demucs] [carpeta_de_modelos]
+Uso: python audio_worker.py entrada.mp3 salida.mid carpeta_temporal [auto|msst|demucs|deformer] [carpeta_de_modelos]
 Va escribiendo «PROGRESS <0-100> <texto>» para que el estudio enseñe por dónde va.
 """
 import os
@@ -119,12 +119,65 @@ def separate_demucs(path, work, announce=True):
     return {k: os.path.join(d, k + ".wav") for k in STEMS if os.path.exists(os.path.join(d, k + ".wav"))}
 
 
+def separate_deformer(path, work):
+    """DeFormer (Meta FAIR, CC-BY-NC, opcional): 12 familias de instrumentos en una pasada.
+    Se guardan los 12 (para el Laboratorio de sonido) y se devuelven los 4 que usa la transcripción:
+    batería, bajo, voz y «resto» (= todo lo armónico y melódico; los efectos de sonido no).
+    """
+    ckpt = os.environ.get("DEFORMER_CKPT")
+    if not ckpt or not os.path.exists(ckpt):
+        raise RuntimeError("falta el modelo DeFormer")
+    os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    import librosa
+    import soundfile as sf
+    import torch
+    from deformer import Separator, load_model
+    dev = "cuda" if torch.cuda.is_available() else "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu"
+    progress(22, f"Separando en 12 familias con DeFormer ({dev})…", f"Separating into 12 families with DeFormer ({dev})…")
+    print(f"DEVICE {dev}", flush=True)
+    y, sr = librosa.load(path, sr=None, mono=False)
+    wav = torch.from_numpy(np.atleast_2d(y).astype("float32"))
+    try:
+        sep = Separator(load_model(ckpt, device=dev), overlap=0.5 if dev != "cpu" else 0.25)
+        out = sep.separate(wav, sr)
+    except Exception:
+        if dev == "cpu":
+            raise
+        print("DeFormer falló en la GPU, pruebo con la CPU", flush=True)
+        sep = Separator(load_model(ckpt, device="cpu"), overlap=0.25)
+        out = sep.separate(wav, sr)
+    sr = int(sr)
+    stems = {}
+    rest = None
+    for name, t in out.items():
+        a = t.cpu().numpy()  # [C, N]
+        sf.write(os.path.join(work, f"deformer-{name}.wav"), a.T, sr)
+        if name in ("drums", "bass", "vocals"):
+            p = os.path.join(work, name + ".wav")
+            sf.write(p, a.T, sr)
+            stems[name] = p
+        elif name != "sfx":
+            rest = a if rest is None else rest + a
+    if rest is not None:
+        p = os.path.join(work, "other.wav")
+        sf.write(p, rest.T, sr)
+        stems["other"] = p
+    return stems
+
+
 def separate(path, work, engine="auto", models_dir=None):
     """Devuelve {nombre: ruta.wav}.
     msst/auto: batería, voz y resto con MSST (SCNet XL) y el bajo con Demucs, que en nuestras pruebas con
     canciones reales (MUSDB18) separa mejor el bajo; si MSST falla, todo con Demucs.
     demucs: todo con Demucs (rápido)."""
     models_dir = models_dir or os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "..", "models")
+    if engine == "deformer":
+        try:
+            return separate_deformer(path, work)
+        except Exception as e:  # noqa: BLE001
+            print(f"DeFormer falló, uso MSST: {e}", flush=True)
+            progress(20, "DeFormer no ha funcionado aquí: uso MSST…", "DeFormer didn't work here: using MSST…")
+            engine = "auto"
     if engine in ("auto", "msst"):
         try:
             stems = separate_msst(path, work, os.path.abspath(models_dir))

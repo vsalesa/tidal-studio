@@ -140,6 +140,7 @@ async function engineView(file, name, st) {
   const gpu = st.accel && st.accel !== "cpu";
   const tM = secs ? mins(secs * (gpu ? 1.5 : 6.5)) : "", tD = secs ? mins(secs * 0.7) : "";
   const rec = gpu ? "msst" : "demucs";
+  const df = st.deformer || {}, dfInstalled = !!df.installed;
   ctx.body.innerHTML = `<h2 class="q" style="font-size:24px;margin:4px 0">${esc(name)}</h2>
     <p class="wz-help">${L("¿Cómo separo los instrumentos?", "How should I separate the instruments?")}</p>
     <div class="np-choices">
@@ -147,10 +148,48 @@ async function engineView(file, name, st) {
         <span>${L("Modelo SCNet XL de MSST para batería, voz y el resto, y Demucs para el bajo. Notas más limpias, sobre todo en la batería.", "MSST's SCNet XL model for drums, vocals and the rest, plus Demucs for the bass. Cleaner notes, above all on drums.")}${tM ? `<br><b class="imp-time">${L("Tardará", "Takes")} ${tM}${gpu ? "" : L(" (sin tarjeta gráfica)", " (no graphics card)")}</b>` : ""}</span></button>
       <button class="np-choice ${rec === "demucs" ? "rec" : ""}" data-e="demucs">${rec === "demucs" ? `<em>${L("Recomendado", "Recommended")}</em>` : ""}${icon("play", 26)}<b>${L("Rápido: Demucs", "Fast: Demucs")}</b>
         <span>${L("Todo con Demucs. Algo menos limpio, pero mucho más rápido en ordenadores sin tarjeta gráfica.", "Everything with Demucs. A bit less clean, but much faster on computers without a graphics card.")}${tD ? `<br><b class="imp-time">${L("Tardará", "Takes")} ${tD}</b>` : ""}</span></button>
+      ${dfInstalled ? `<button class="np-choice" data-e="deformer">${icon("wand", 26)}<b>DeFormer ${esc((df.model || "s").toUpperCase())}</b>
+        <span>${L("12 familias de instrumentos (piano, guitarras, vientos, cuerdas…) en vez de 4. Solo uso no comercial. Es más lento.", "12 instrument families (piano, guitars, winds, strings…) instead of 4. Non-commercial use only. Slower.")}</span></button>` : ""}
     </div>
+    ${deformerPanel(df)}
     <div class="wz-nav"><button data-a="back">${icon("back", 16)} ${L("Elegir otro archivo", "Choose another file")}</button></div>`;
   ctx.body.querySelector(".np-choices").onclick = (e) => { const b = e.target.closest("button[data-e]"); if (b) audioFlow(file, name, b.dataset.e); };
+  wireDeformer(() => engineView(file, name, st));
   ctx.body.querySelector(".wz-nav").onclick = (e) => { if (e.target.closest("button")?.dataset.a === "back") pickView(); };
+}
+
+// DeFormer (opcional, apagado por defecto): estado, aviso de licencia e instalación
+function deformerPanel(df) {
+  const inst = df.install || {}, running = inst.state === "running";
+  const sz = df.sizes_mb || { s: 184, m: 610 };
+  const status = df.installed ? L(`Instalado (modelo ${(df.model || "s").toUpperCase()})`, `Installed (model ${(df.model || "s").toUpperCase()})`) : L("No instalado", "Not installed");
+  return `<div class="df-panel">
+    <h3>DeFormer <span class="hint">${L("· opcional", "· optional")}</span> <span class="df-state ${df.installed ? "on" : ""}">${status}</span></h3>
+    <p class="hint">${L("Separador de Meta FAIR con 12 familias de instrumentos. Licencia CC-BY-NC 4.0: solo uso no comercial, por eso no viene incluido y lo bajas tú. Funciona con tarjeta gráfica NVIDIA, Apple Silicon (Metal) o CPU, sin probar aún en todos. MSST y Demucs siguen como están.", "Meta FAIR separator with 12 instrument families. CC-BY-NC 4.0 license: non-commercial use only, so it isn't bundled and you download it yourself. Works with an NVIDIA card, Apple Silicon (Metal) or CPU, not yet tested on all. MSST and Demucs stay as they are.")}</p>
+    ${running ? `<div class="imp-bar"><div style="width:${Math.max(2, inst.pct || 0)}%"></div></div><p class="wz-help">${esc(msg(inst.msg))}</p>` : ""}
+    ${inst.state === "error" ? `<p class="imp-err">${esc(msg(inst.msg))}</p>` : ""}
+    ${df.installed ? `<button data-df="remove">${L("Quitar DeFormer", "Remove DeFormer")}</button>` : df.tools_ready ? `<div class="df-form">
+      <label><input type="checkbox" data-df="accept"> ${L("Acepto la licencia CC-BY-NC 4.0 (solo uso no comercial)", "I accept the CC-BY-NC 4.0 license (non-commercial use only)")}</label>
+      <label>${L("Modelo", "Model")} <select data-df="model"><option value="s">S · ${sz.s} MB · ${L("rápido", "fast")}</option><option value="m">M · ${sz.m} MB · ${L("más calidad", "better quality")}</option></select></label>
+      <button class="primary" data-df="install" ${running ? "disabled" : ""}>${icon("download", 14)} ${running ? L("Instalando…", "Installing…") : L("Instalar DeFormer", "Install DeFormer")}</button></div>` : `<p class="hint">${L("Primero hacen falta las herramientas de audio.", "The audio tools are needed first.")}</p>`}
+  </div>`;
+}
+
+function wireDeformer(refresh) {
+  const root = ctx.body.querySelector(".df-panel");
+  if (!root) return;
+  const post = async (url, body) => { try { await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, lang: LANG }) }); } catch { /* lo enseña el estado */ } };
+  const wait = () => { stopPoll(); polling = setTimeout(async () => { if (!ctx.isOpen()) return; let st = {}; try { st = await (await fetch("/api/import/audio/status")).json(); } catch { /* */ } if ((st.deformer?.install?.state) === "running") return wait(); refresh(); }, 1500); };
+  root.onclick = async (e) => {
+    const a = e.target.closest("button")?.dataset.df;
+    if (a === "install") {
+      if (!root.querySelector("[data-df=accept]").checked) return root.querySelector("[data-df=accept]").parentElement.classList.add("imp-err");
+      await post("/api/import/audio/deformer/install", { model: root.querySelector("[data-df=model]").value, accept_license: true });
+      wait();
+    }
+    if (a === "remove") { await post("/api/import/audio/deformer/remove", {}); refresh(); }
+  };
+  if ((root.querySelector(".imp-bar"))) wait();
 }
 
 function pollJob(id, name) {

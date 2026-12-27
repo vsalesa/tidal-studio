@@ -59,6 +59,7 @@ def status():
     if ready and os.path.exists(MARKER):
         out["msst"] = True
         out["accel"] = accel()
+    out["deformer"] = deformer_status(ready)
     return out
 
 
@@ -69,8 +70,8 @@ def _set(**kw):
             _install["log"].append(kw["msg"])
 
 
-def _run(cmd, on_line=None):
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+def _run(cmd, on_line=None, env=None):
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env)
     tail = []
     for line in p.stdout:
         line = line.rstrip()
@@ -150,7 +151,13 @@ def start_job(filename, data, engine=None):
         raise ValueError("El audio es demasiado grande (máx. 80 MB)|The audio file is too big (max 80 MB)")
     if not status()["ready"]:
         raise ValueError("Faltan las herramientas de audio|The audio tools aren't installed")
-    eng = engine if engine in ("msst", "demucs") else SEPARATOR
+    eng = engine if engine in ("msst", "demucs", "deformer") else SEPARATOR
+    env = None
+    if eng == "deformer":
+        ck = deformer_ckpt()
+        if not ck:
+            raise ValueError("DeFormer no está instalado|DeFormer isn't installed")
+        env = dict(os.environ, DEFORMER_CKPT=ck)
     jid = uuid.uuid4().hex[:12]
     work = tempfile.mkdtemp(prefix="tidal-import-")
     src = os.path.join(work, "song" + ext)
@@ -167,7 +174,7 @@ def start_job(filename, data, engine=None):
                 if "PROGRESS " in l:  # a veces llega pegado detrás de una barra de progreso
                     _, pct, msg = l[l.rfind("PROGRESS "):].split(" ", 2)
                     job.update(pct=int(pct), msg=msg)
-            _run([tools_python(), os.path.join(HERE, "audio_worker.py"), src, out, work, eng, MODELS], line)
+            _run([tools_python(), os.path.join(HERE, "audio_worker.py"), src, out, work, eng, MODELS], line, env)
             with open(out, "rb") as f:
                 job["midi"] = f.read()
             keep_stems(work, job["name"], jid)
@@ -182,7 +189,7 @@ def start_job(filename, data, engine=None):
 
 
 STEMS = os.path.join(os.path.dirname(TOOLS), "stems")
-STEM_KEYS = ("drums", "bass", "vocals", "other")
+STEM_KEYS = ("drums", "bass", "vocals", "other", "piano", "guitar", "wind", "pitched_perc", "keys", "sitar", "sfx", "strings")
 
 
 def keep_stems(work, name, jid):
@@ -199,6 +206,118 @@ def keep_stems(work, name, jid):
                     shutil.copy2(os.path.join(d, f), os.path.join(dst, f))
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------- DeFormer (opcional, apagado por defecto)
+# DeFormer (Meta FAIR) separa en 12 familias de instrumentos. Código y pesos son CC-BY-NC 4.0: solo uso no comercial, así
+# que NO va en los instaladores: cada persona lo instala por su cuenta, aceptando la licencia, y los pesos se bajan de
+# Hugging Face a su ordenador. Si algún día piden un token (modelo con acceso restringido): HF_TOKEN en el entorno.
+DEFORMER_PKG = "https://github.com/facebookresearch/DeFormer/archive/refs/heads/main.zip"
+DEFORMER_DIR = os.path.join(MODELS, "deformer")
+DEFORMER_MARKER = os.path.join(TOOLS, "deformer-ready")
+DEFORMER_MODELS = {"s": ("deformer_s.pt", 184), "m": ("deformer_m.pt", 610)}
+DEFORMER_URL = "https://huggingface.co/facebook/DeFormer/resolve/main/"
+DEFORMER_SLOTS = ("drums", "bass", "vocals", "piano", "ac_guitar", "e_guitar", "wind", "pitched_perc", "keys", "sitar", "sfx", "strings")
+_dinst = {"state": "idle", "pct": 0, "msg": ""}
+
+
+def _deformer_model():
+    try:
+        with open(DEFORMER_MARKER, encoding="utf-8") as f:
+            m = f.read().strip()
+    except OSError:
+        return None
+    return m if m in DEFORMER_MODELS and os.path.exists(os.path.join(DEFORMER_DIR, DEFORMER_MODELS[m][0])) else None
+
+
+def deformer_ckpt():
+    m = _deformer_model()
+    return os.path.join(DEFORMER_DIR, DEFORMER_MODELS[m][0]) if m else None
+
+
+def deformer_status(tools_ready=None):
+    if tools_ready is None:
+        tools_ready = os.path.exists(tools_python()) and os.path.exists(MARKER)
+    with _lock:
+        inst = dict(_dinst)
+    return {"installed": bool(_deformer_model()), "model": _deformer_model(), "tools_ready": bool(tools_ready), "install": inst,
+            "license": "CC-BY-NC-4.0", "stems": list(DEFORMER_SLOTS),
+            "sizes_mb": {k: v[1] for k, v in DEFORMER_MODELS.items()}}
+
+
+def _dset(**kw):
+    with _lock:
+        _dinst.update(kw)
+
+
+def _fetch(url, dest, pct0, pct1, token=None):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"} if token else {})
+    tmp = dest + ".part"
+    with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0)
+        got = 0
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+            got += len(b)
+            if total:
+                _dset(pct=int(pct0 + (pct1 - pct0) * got / total), msg=f"Descargando el modelo ({got >> 20}/{total >> 20} MB)…|Downloading the model ({got >> 20}/{total >> 20} MB)…")
+    os.replace(tmp, dest)
+
+
+def install_deformer(model="s", accepted=False):
+    """Instala DeFormer en el entorno de las herramientas de audio y baja sus pesos. Pide aceptar la licencia."""
+    if not accepted:
+        raise ValueError("Hay que aceptar la licencia CC-BY-NC 4.0 (solo uso no comercial)|You must accept the CC-BY-NC 4.0 license (non-commercial use only)")
+    if model not in DEFORMER_MODELS:
+        raise ValueError("Modelo desconocido|Unknown model")
+    if not (os.path.exists(tools_python()) and os.path.exists(MARKER)):
+        raise ValueError("Primero instala las herramientas de audio (MSST)|Install the audio tools (MSST) first")
+    with _lock:
+        if _dinst["state"] == "running":
+            return deformer_status()
+        _dinst.update(state="running", pct=1, msg="Instalando DeFormer…|Installing DeFormer…")
+
+    def work():
+        try:
+            py = tools_python()
+            _dset(pct=3, msg="Instalando el paquete DeFormer…|Installing the DeFormer package…")
+            _run([py, "-m", "pip", "install", "--progress-bar", "off", "--no-deps", DEFORMER_PKG])
+            os.makedirs(DEFORMER_DIR, exist_ok=True)
+            fname = DEFORMER_MODELS[model][0]
+            dest = os.path.join(DEFORMER_DIR, fname)
+            if not os.path.exists(dest):
+                tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+                try:
+                    _fetch(DEFORMER_URL + fname, dest, 10, 95, tok)
+                except Exception as e:  # noqa: BLE001
+                    if "401" in str(e) or "403" in str(e):
+                        raise RuntimeError("Hugging Face pide acceso: acepta la licencia en huggingface.co/facebook/DeFormer y arranca el estudio con HF_TOKEN=tu_token|Hugging Face wants access: accept the license at huggingface.co/facebook/DeFormer and start the studio with HF_TOKEN=your_token") from e
+                    raise
+            _dset(pct=97, msg="Comprobando…|Checking…")
+            _run([py, "-c", "import deformer"])
+            with open(DEFORMER_MARKER, "w", encoding="utf-8") as f:
+                f.write(model)
+            _dset(state="done", pct=100, msg="Listo|Ready")
+        except Exception as e:  # noqa: BLE001
+            _dset(state="error", msg=f"No se pudo instalar DeFormer|Couldn't install DeFormer: {str(e)[-500:]}")
+
+    threading.Thread(target=work, daemon=True).start()
+    return deformer_status()
+
+
+def remove_deformer():
+    """Quita DeFormer (pesos y marcador); MSST y Demucs siguen como estaban."""
+    try:
+        os.remove(DEFORMER_MARKER)
+    except OSError:
+        pass
+    shutil.rmtree(DEFORMER_DIR, ignore_errors=True)
+    _dset(state="idle", pct=0, msg="")
+    return deformer_status()
 
 
 def job_public(job):
