@@ -2006,6 +2006,32 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._err(e, lang)
             except Exception as e:  # noqa: BLE001  un MIDI raro no debe tumbar el estudio
                 return self._err(f"No he podido leer el archivo: {e}|Couldn't read the file: {e}", lang)
+        if path == "/api/import/audio/stems-to-loops":
+            if not self._same_origin():
+                return self._json({"error": "forbidden"}, 403)
+            body = self._body() or {}
+            avail = dict(audioimport.job_stems(str(body.get("id") or "")))
+            job = audioimport.get_job(str(body.get("id") or "")) or {}
+            want = [x for x in (body.get("stems") or list(avail)) if x in avail]
+            if not want:
+                return self._err("No hay pistas separadas de este audio|There are no separated stems for this audio", body.get("lang") or "es", 404)
+            song = job.get("name") or "song"
+            added = []
+            for stem in want:
+                with open(avail[stem], "rb") as f:
+                    data = f.read()
+                added.append(loops.import_file(LIBRARY, f"{stem}.wav", data, f"{song}-{stem}", song))
+            return self._json({"added": added, "n": sum(1 for a in added if a.get("name"))})
+        if path in ("/api/import/audio/deformer/install", "/api/import/audio/deformer/remove"):
+            if not self._same_origin():
+                return self._json({"error": "forbidden"}, 403)
+            body = self._body() or {}
+            try:
+                if path.endswith("/remove"):
+                    return self._json(audioimport.remove_deformer())
+                return self._json(audioimport.install_deformer(str(body.get("model") or "s"), body.get("accept_license") is True))
+            except ValueError as e:
+                return self._err(e, body.get("lang") or "es")
         if path == "/api/import/audio/install":
             if not self._same_origin():
                 return self._json({"error": "forbidden"}, 403)
