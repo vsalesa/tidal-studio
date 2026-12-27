@@ -30,6 +30,7 @@ import net
 
 REPO = "vsalesa/tidal-studio"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
+RELEASES_API = f"https://api.github.com/repos/{REPO}/releases?per_page=30"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATES_DIR = os.path.join(os.path.expanduser("~"), ".tidal-studio", "updates")
@@ -164,6 +165,7 @@ def public(cfg=None):
         "auto_check": up.get("auto_check", True) is not False,
         "skipped": up.get("skipped") or "",
         "page": s.get("page") or RELEASES_PAGE,
+        "rollback": bool(s.get("rollback")),
         "platform": {"darwin": "mac", "win32": "windows"}.get(sys.platform, "linux"),
     })
     s.pop("_path", None)
@@ -192,12 +194,66 @@ def check(lang="es"):
     info = {"latest": latest, "notes": {"en": whats_new(rel.get("body"), "en"), "es": whats_new(rel.get("body"), "es")}, "page": rel.get("html_url") or RELEASES_PAGE,
             "published_at": rel.get("published_at") or "", "asset": pick_asset(rel), "checked_at": int(time.time())}
     if latest and newer(latest, cur):
+        info["rollback"] = False
         # ¿ya está descargado de antes?
         path = _target(info["asset"]) if info["asset"] else ""
         ready = bool(path) and _verify(path, info["asset"], quick=True)
         _set(state="ready" if ready else "available", _path=path if ready else "", progress=1 if ready else 0, **info)
     else:
-        _set(state="uptodate", **info)
+        _set(state="uptodate", rollback=False, **info)
+    return dict(STATE)
+
+
+# ------------------------------------------------------------------ volver a una versión anterior
+# Mismo camino que actualizar (descargar -> verificar SHA-256 -> instalar al cerrar), pero con una Release más vieja.
+# Antes de instalar siempre hay copia de seguridad de tus datos (backup.create), así que se puede volver a la nueva.
+FORMAT_NOTE = {"min_format_version": "0.38"}  # desde la 0.38 las canciones llevan `v` (server/migrate.py)
+
+
+def older_releases(lang="es"):
+    """Versiones publicadas MENORES que la instalada y con instalador para este equipo (más nueva primero)."""
+    try:
+        rels = json.loads(_get(RELEASES_API))
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"{e}{net.ssl_hint(e)}") from e
+    cur = current_version()
+    out = []
+    for r in rels if isinstance(rels, list) else []:
+        ver = str(r.get("tag_name") or "").lstrip("v")
+        if not ver or r.get("draft") or r.get("prerelease") or not newer(cur, ver):
+            continue
+        asset = pick_asset(r)
+        if not asset:
+            continue
+        out.append({"version": ver, "published_at": r.get("published_at") or "", "page": r.get("html_url") or "",
+                    "size": asset["size"], "predates_format": newer(FORMAT_NOTE["min_format_version"], ver)})
+    out.sort(key=lambda x: parse_version(x["version"]), reverse=True)
+    return out
+
+
+def select_older(version, lang="es"):
+    """Prepara la vuelta a `version` (debe ser anterior a la instalada). Deja el estado en «available» con rollback=True;
+    después se descarga e instala como cualquier actualización."""
+    with _lock:
+        if STATE["state"] in ("downloading", "installing", "verifying"):
+            raise ValueError("Espera a que termine la descarga o la instalación / wait for the current download or install")
+    version = str(version or "").lstrip("v")
+    if not newer(current_version(), version):
+        raise ValueError("Solo se puede volver a una versión anterior / only an older version can be chosen")
+    try:
+        rels = json.loads(_get(RELEASES_API))
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"{e}{net.ssl_hint(e)}") from e
+    rel = next((r for r in rels if str(r.get("tag_name") or "").lstrip("v") == version), None) if isinstance(rels, list) else None
+    asset = pick_asset(rel) if rel else None
+    if not rel or not asset:
+        raise ValueError("Esa versión no tiene instalador para tu ordenador / that version has no installer for your computer")
+    path = _target(asset)
+    ready = _verify(path, asset, quick=True) if os.path.exists(path) else False
+    _set(state="ready" if ready else "available", _path=path if ready else "", progress=1 if ready else 0, error="",
+         latest=version, rollback=True, asset=asset, page=rel.get("html_url") or RELEASES_PAGE,
+         published_at=rel.get("published_at") or "", checked_at=int(time.time()),
+         notes={"en": whats_new(rel.get("body"), "en"), "es": whats_new(rel.get("body"), "es")})
     return dict(STATE)
 
 
@@ -368,7 +424,7 @@ def install(lang="es"):
     # 0.25: copia de seguridad de tus datos antes de que el instalador toque nada
     if BEFORE_INSTALL:
         try:
-            BEFORE_INSTALL()
+            BEFORE_INSTALL(rollback=True) if STATE.get("rollback") else BEFORE_INSTALL()
         except Exception as e:  # noqa: BLE001  una copia fallida no debe dejarte sin actualizar, pero se avisa
             print(f"[backup] antes de actualizar: {e}")
     try:

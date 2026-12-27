@@ -113,7 +113,7 @@ if "--check" not in sys.argv:
     except Exception as _e:  # noqa: BLE001  nunca impedir que el estudio arranque
         STARTUP_DATA["error"] = str(_e)
         print(f"[datos] {_e}")
-appupdate.BEFORE_INSTALL = lambda: backup.create(f"update-from-{APP_VERSION}", APP_VERSION)
+appupdate.BEFORE_INSTALL = lambda rollback=False: backup.create(f"{'rollback' if rollback else 'update'}-from-{APP_VERSION}", APP_VERSION)
 
 DEFAULT_CONFIG = {
     "provider": "openai",          # "openai" (cualquier API compatible) o "anthropic" (Claude)
@@ -2902,6 +2902,22 @@ class Handler(SimpleHTTPRequestHandler):
                     appupdate.check(lang)
                 elif act == "download":
                     appupdate.start_download()
+                elif act == "older":
+                    try:
+                        appupdate.GITHUB_TOKEN = ((cfg.get("github") or {}).get("token") or "").strip()
+                        return self._json({"releases": appupdate.older_releases(lang)})
+                    except ValueError as e:
+                        return self._json({"error": str(e)}, 502)
+                elif act == "rollback":
+                    newest = appupdate.STATE.get("latest") if not appupdate.STATE.get("rollback") else ""
+                    try:
+                        appupdate.select_older(data.get("version"), lang)
+                    except ValueError as e:
+                        return self._json({"error": str(e)}, 400)
+                    appupdate.start_download()
+                    if newest:  # quien vuelve atrás a propósito no quiere el aviso de la versión de la que viene
+                        up["skipped"] = newest
+                        save_keys(cfg, ["updates"], "user", "updates")
                 elif act == "install":
                     try:
                         r = appupdate.install(lang)
