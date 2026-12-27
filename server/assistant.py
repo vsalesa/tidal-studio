@@ -522,6 +522,8 @@ def _clean_code(code, track_id):
 
 
 def _parse_changes(cambios):
+    if not isinstance(cambios, dict):
+        cambios = {}
     pistas = []
     for p in cambios.get("pistas") or []:
         if not isinstance(p, dict):
