@@ -121,8 +121,8 @@ def separate_demucs(path, work, announce=True):
 
 def separate_deformer(path, work):
     """DeFormer (Meta FAIR, CC-BY-NC, opcional): 12 familias de instrumentos en una pasada.
-    Se guardan los 12 (para el Laboratorio de sonido) y se devuelven los 4 que usa la transcripción:
-    batería, bajo, voz y «resto» (= todo lo armónico y melódico; los efectos de sonido no).
+    Se guardan los 12 (para el Laboratorio de sonido y los loops) y se devuelven los que tienen notas (todos menos «sfx»):
+    cada familia se transcribe por separado (piano, guitarras, cuerdas…); las que suenan casi a cero se descartan luego.
     """
     ckpt = os.environ.get("DEFORMER_CKPT")
     if not ckpt or not os.path.exists(ckpt):
@@ -148,20 +148,13 @@ def separate_deformer(path, work):
         out = sep.separate(wav, sr)
     sr = int(sr)
     stems = {}
-    rest = None
     for name, t in out.items():
         a = t.cpu().numpy()  # [C, N]
         sf.write(os.path.join(work, f"deformer-{name}.wav"), a.T, sr)
-        if name in ("drums", "bass", "vocals"):
+        if name != "sfx":  # los efectos de sonido no son notas
             p = os.path.join(work, name + ".wav")
             sf.write(p, a.T, sr)
             stems[name] = p
-        elif name != "sfx":
-            rest = a if rest is None else rest + a
-    if rest is not None:
-        p = os.path.join(work, "other.wav")
-        sf.write(p, rest.T, sr)
-        stems["other"] = p
     return stems
 
 
@@ -314,6 +307,14 @@ def write_midi(out, tempo, parts, ppq=480):
         f.write(b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), ppq) + b"".join(tracks))
 
 
+# Familias de DeFormer con notas: pista, nombre, programa General MIDI, rango en Hz (frecuencia mínima y máxima)
+DEFORMER_PLAN = [
+    ("piano", "Piano", 0, 28, 2000), ("keys", "Keys", 4, 28, 2000), ("ac_guitar", "Acoustic guitar", 25, 40, 1400),
+    ("e_guitar", "Electric guitar", 27, 40, 1400), ("strings", "Strings", 48, 40, 2000), ("wind", "Wind", 73, 200, 2000),
+    ("pitched_perc", "Pitched percussion", 11, 200, 2000), ("sitar", "Sitar", 104, 100, 1500),
+]
+
+
 def main(src, out, work, engine="auto", models_dir=None):
     stems = separate(src, work, engine, models_dir)
     progress(55, "Buscando el pulso y el tempo…", "Finding the beat and tempo…")
@@ -326,10 +327,15 @@ def main(src, out, work, engine="auto", models_dir=None):
     loudest = max(rms.values() or [0]) or 1.0
     stems = {k: v for k, v in stems.items() if rms[k] >= loudest * 0.05}  # pistas casi en silencio: fuera
     parts = []
-    plan = [("bass", "Bass", 0, 33, 30, 400, 55), ("other", "Chords", 1, 0, 80, 2000, 70), ("vocals", "Melody", 2, 52, 80, 1400, 85)]
-    for i, (stem, name, ch, prog, lo, hi, pct) in enumerate(plan):
-        if stem not in stems:
-            continue
+    # (pista, nombre, programa GM, Hz mínimo, Hz máximo). El canal se asigna al construir (el 9 es la batería).
+    plan = [("bass", "Bass", 33, 30, 400), ("other", "Chords", 0, 80, 2000), ("vocals", "Melody", 52, 80, 1400)]
+    plan += [(k, n, pr, lo, hi) for k, n, pr, lo, hi in DEFORMER_PLAN if k in stems]
+    plan = [x for x in plan if x[0] in stems]
+    for i, (stem, name, prog, lo, hi) in enumerate(plan):
+        ch = i if i < 9 else i + 1
+        if ch > 15:
+            break
+        pct = 55 + int(35 * i / max(1, len(plan)))
         progress(pct, f"Pasando a notas: {name}…", f"Transcribing: {name}…")
         notes = transcribe(stems[stem], lo, hi)
         if stem == "bass":  # el bajo: una nota cada vez, la más grave
@@ -342,7 +348,8 @@ def main(src, out, work, engine="auto", models_dir=None):
                     continue
                 mono.append(n)
             notes = mono
-        parts.append((name, ch, prog, [(to_beats(s, beats), to_beats(e, beats), p, 40 + a * 87) for s, e, p, a in notes]))
+        if notes:
+            parts.append((name, ch, prog, [(to_beats(s, beats), to_beats(e, beats), p, 40 + a * 87) for s, e, p, a in notes]))
     if "drums" in stems:
         progress(92, "Leyendo la batería…", "Reading the drums…")
         hits = drum_hits(stems["drums"])

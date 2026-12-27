@@ -61,6 +61,31 @@ class DeformerOptionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             audioimport.start_job("a.wav", b"x", "deformer")
 
+    def test_job_stems_prefers_the_twelve_deformer_files(self):
+        d = os.path.join(self.tmp, "stemsdir")
+        os.makedirs(d)
+        for n in ("drums.wav", "bass.wav", "deformer-drums.wav", "deformer-piano.wav", "deformer-sfx.wav"):
+            open(os.path.join(d, n), "wb").close()
+        audioimport._jobs["j1"] = {"id": "j1", "state": "done", "pct": 100, "msg": "", "name": "x", "error": None, "stems_dir": d}
+        self.assertEqual([n for n, _ in audioimport.job_stems("j1")], ["drums", "piano", "sfx"])
+        self.assertEqual(audioimport.job_public(audioimport._jobs["j1"])["stems"], ["drums", "piano", "sfx"])
+        audioimport._jobs["j1"]["stems_dir"] = None
+        self.assertEqual(audioimport.job_stems("j1"), [])
+
+    def test_keep_stems_keeps_deformer_names(self):
+        work = os.path.join(self.tmp, "w")
+        os.makedirs(work)
+        for n in ("deformer-piano.wav", "song.wav"):
+            open(os.path.join(work, n), "wb").close()
+        old = audioimport.STEMS
+        audioimport.STEMS = os.path.join(self.tmp, "kept")
+        try:
+            dst = audioimport.keep_stems(work, "Mi canción", "abcdef123")
+            self.assertEqual(os.listdir(dst), ["deformer-piano.wav"])
+            self.assertIsNone(audioimport.keep_stems(os.path.join(self.tmp, "none"), "x", "zzzzzz"))
+        finally:
+            audioimport.STEMS = old
+
 
 if __name__ == "__main__":
     unittest.main()

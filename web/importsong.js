@@ -170,7 +170,8 @@ function deformerPanel(df) {
     ${inst.state === "error" ? `<p class="imp-err">${esc(msg(inst.msg))}</p>` : ""}
     ${df.installed ? `<button data-df="remove">${L("Quitar DeFormer", "Remove DeFormer")}</button>` : df.tools_ready ? `<div class="df-form">
       <label><input type="checkbox" data-df="accept"> ${L("Acepto la licencia CC-BY-NC 4.0 (solo uso no comercial)", "I accept the CC-BY-NC 4.0 license (non-commercial use only)")}</label>
-      <label>${L("Modelo", "Model")} <select data-df="model"><option value="s">S · ${sz.s} MB · ${L("rápido", "fast")}</option><option value="m">M · ${sz.m} MB · ${L("más calidad", "better quality")}</option></select></label>
+      <label>${L("Modelo", "Model")} <select data-df="model"><option value="s">S · ${sz.s} MB · ${L("rápido, recomendado", "fast, recommended")}</option><option value="m">M · ${sz.m} MB · ${L("más calidad, pide 24 GB de RAM", "better quality, wants 24 GB of RAM")}</option></select></label>
+      <p class="hint">${L("Memoria aproximada al separar: S unos 7 GB, M unos 11 GB (en Macs con 16 GB, usa S y cierra otras apps).", "Approximate memory while separating: S about 7 GB, M about 11 GB (on 16 GB Macs use S and close other apps).")}</p>
       <button class="primary" data-df="install" ${running ? "disabled" : ""}>${icon("download", 14)} ${running ? L("Instalando…", "Installing…") : L("Instalar DeFormer", "Install DeFormer")}</button></div>` : `<p class="hint">${L("Primero hacen falta las herramientas de audio.", "The audio tools are needed first.")}</p>`}
   </div>`;
 }
@@ -202,7 +203,7 @@ function pollJob(id, name) {
     if (j.state === "done") {
       const bin = atob(j.midi); const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      cur = { name, midi: bytes, start: null, bars: 0, fromAudio: true, off: new Set() };
+      cur = { name, midi: bytes, start: null, bars: 0, fromAudio: true, off: new Set(), jobId: id, stems: j.stems || [] };
       return analyse();
     }
     busyView(name, j.pct, msg(j.msg), `<p class="hint">${L("Separar instrumentos tarda de 1 a 6 veces lo que dura la canción, según el separador y si tu ordenador tiene tarjeta gráfica o Apple Silicon. Puedes dejar esta ventana abierta.", "Separating the instruments takes 1 to 6 times the song's length, depending on the separator and whether your computer has a graphics card or Apple Silicon. You can leave this window open.")}</p>`);
@@ -295,6 +296,7 @@ function resultView() {
       <button data-a="back">${icon("back", 16)} ${L("Otro archivo", "Another file")}</button>
       <div class="right">
         <button data-a="listen">${icon("speaker", 14)} ${L("Escuchar", "Listen")}</button>
+        ${cur.stems && cur.stems.length ? `<button data-a="loops">${icon("download", 14)} ${L(`Cargar ${cur.stems.length} pistas como loops`, `Load ${cur.stems.length} stems as loops`)}</button>` : ""}
         <button data-a="study">${icon("explain", 14)} ${L("Estudiarla tal cual", "Study it as is")}</button>
         <button data-a="inspire">${icon("maestro", 14)} ${L("Crear algo nuevo con Maestro", "Create something new with Maestro")}</button>
         <button data-a="generate" class="primary">${icon("wand", 14)} ${L("Generar en un estilo…", "Generate in a style…")}</button>
@@ -317,6 +319,13 @@ function resultView() {
       if (btn.dataset.playing) { ctx.hush(); delete btn.dataset.playing; btn.innerHTML = icon("speaker", 14) + " " + L("Escuchar", "Listen"); return; }
       ctx.listen(chosen(), s.studio_bpm);
       btn.dataset.playing = "1"; btn.innerHTML = icon("stop", 14) + " " + L("Parar", "Stop");
+      return;
+    }
+    if (a === "loops") {
+      btn.disabled = true; btn.textContent = L("Cargando…", "Loading…");
+      fetch("/api/import/audio/stems-to-loops", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: cur.jobId, lang: LANG }) })
+        .then((r) => r.json()).then((r) => { btn.textContent = r.error ? r.error : L(`✓ ${r.n} loops en Mis sonidos`, `✓ ${r.n} loops in My sounds`); })
+        .catch(() => { btn.disabled = false; btn.textContent = L("No se pudo cargar", "Couldn't load"); });
       return;
     }
     const picked = chosen();

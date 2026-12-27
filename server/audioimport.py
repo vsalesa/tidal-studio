@@ -177,7 +177,7 @@ def start_job(filename, data, engine=None):
             _run([tools_python(), os.path.join(HERE, "audio_worker.py"), src, out, work, eng, MODELS], line, env)
             with open(out, "rb") as f:
                 job["midi"] = f.read()
-            keep_stems(work, job["name"], jid)
+            job["stems_dir"] = keep_stems(work, job["name"], jid)
             job.update(state="done", pct=100)
         except Exception as e:  # noqa: BLE001
             job.update(state="error", error=str(e)[-600:])
@@ -197,6 +197,7 @@ def keep_stems(work, name, jid):
     Van a ~/.tidal-studio/stems/<canción>-<id>/; se pueden borrar sin problema."""
     safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in (name or "song"))[:40] or "song"
     dst = os.path.join(STEMS, f"{safe}-{jid[:6]}")
+    kept = False
     try:
         for d, _, files in os.walk(work):
             for f in files:
@@ -204,8 +205,10 @@ def keep_stems(work, name, jid):
                 if low.endswith((".wav", ".flac")) and any(k in low for k in STEM_KEYS):
                     os.makedirs(dst, exist_ok=True)
                     shutil.copy2(os.path.join(d, f), os.path.join(dst, f))
+                    kept = True
     except OSError:
         pass
+    return dst if kept else None
 
 
 # ---------------------------------------------------------------- DeFormer (opcional, apagado por defecto)
@@ -320,8 +323,22 @@ def remove_deformer():
     return deformer_status()
 
 
+def job_stems(jid):
+    """Pistas separadas de un trabajo ya hecho: [(nombre, ruta)]. Las de DeFormer son las 12 familias."""
+    job = _jobs.get(jid)
+    d = job and job.get("stems_dir")
+    if not d or not os.path.isdir(d):
+        return []
+    files = sorted(f for f in os.listdir(d) if f.lower().endswith((".wav", ".flac")))
+    deformer = [f for f in files if f.startswith("deformer-")]
+    use = deformer or files  # con DeFormer, las 12 sin repetir las 4 de la transcripción
+    return [(os.path.splitext(f)[0].replace("deformer-", ""), os.path.join(d, f)) for f in use]
+
+
 def job_public(job):
-    return {k: job[k] for k in ("id", "state", "pct", "msg", "name", "error")}
+    out = {k: job[k] for k in ("id", "state", "pct", "msg", "name", "error")}
+    out["stems"] = [n for n, _ in job_stems(job["id"])] if job.get("state") == "done" else []
+    return out
 
 
 def get_job(jid):
